@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10 · Execution and Evidence — Software Factory Specifications</title>
+  <link rel="stylesheet" href="assets/spec.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Specification navigation">
+    <p><a href="../spec.md">← General specification</a></p>
+    <h2>Modules</h2>
+    <ol>
+      <li><a href="00-architecture.html">Architecture</a></li>
+      <li><a href="01-contracts-state.html">Contracts and state</a></li>
+      <li><a href="02-registry-discovery.html">Registry and discovery</a></li>
+      <li><a href="03-observations.html">Observations</a></li>
+      <li><a href="04-quota.html">Quota and budget</a></li>
+      <li><a href="05-intake-egm.html">Intake and EGM</a></li>
+      <li><a href="06-planning-scheduling.html">Planning and scheduling</a></li>
+      <li><a href="07-roles-routing.html">Roles and routing</a></li>
+      <li><a href="08-adapters.html">Harness adapters</a></li>
+      <li><a href="09-sandbox-egress.html">Sandbox and egress</a></li>
+      <li><a href="10-execution-evidence.html" aria-current="page">Execution and evidence</a></li>
+      <li><a href="11-effects.html">Merge and deploy effects</a></li>
+      <li><a href="12-interface-operations.html">Interface and operations</a></li>
+      <li><a href="13-migration-assurance.html">Migration and assurance</a></li>
+    </ol>
+    <p class="meta">Status: draft for owner review<br>Updated: 2026-11-27</p>
+  </aside>
+  <main id="main">
+    <div class="page">
+      <header class="page-header">
+        <div class="eyebrow">Module 10 · Proof</div>
+        <h1>Execution and Evidence</h1>
+        <p class="lede">Immutable input/output manifests, pinned verification strategy, separate verifier execution, fail-closed gate reports, and independent exact-candidate review.</p>
+        <div class="badges"><span class="badge">Owner: verifier</span><span class="badge">Consumes: adapters + sandbox + contracts</span><span class="badge warn">Draft</span></div>
+      </header>
+
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>
+        <li><a href="#scope">Scope</a></li><li><a href="#diagram">Evidence flow</a></li><li><a href="#run">Run lifecycle</a></li><li><a href="#input">Input manifest</a></li><li><a href="#strategy">Verification strategy</a></li><li><a href="#gates">Gate and proof reports</a></li><li><a href="#manifest">Evidence manifest</a></li><li><a href="#review">Independent review</a></li><li><a href="#feedback">External feedback lifecycle</a></li><li><a href="#progress">Human progress</a></li><li><a href="#integrity">Evidence integrity</a></li><li><a href="#acceptance">Acceptance tests</a></li><li><a href="#sources">Source lessons</a></li><li><a href="#open">Open questions</a></li>
+      </ol></nav>
+
+      <section id="scope"><h2>1. Scope</h2>
+        <p>A worker success claim is not acceptance. This module proves what ran, against which inputs, with which tools and policy, and what the exact integrated candidate does.</p>
+        <p>The trusted verifier coordinator never executes candidate-controlled code in its host context. It validates evidence and parses results from a separate verifier sandbox.</p>
+      </section>
+
+      <section id="diagram"><h2>2. Evidence flow</h2>
+        <figure class="diagram"><img src="diagrams/10-execution-evidence.svg" alt="An immutable execution input manifest feeds sandboxed worker artifacts. Ingestion validates hashes, a separate verifier sandbox runs pinned checks, independent review records findings, and only complete evidence creates a verified candidate."><figcaption>Review and checks apply to the same exact candidate/result.</figcaption></figure>
+      </section>
+
+      <section id="run"><h2>3. Run lifecycle</h2>
+        <pre><code>created
+queued
+authorized
+starting
+running
+cancelling
+cancelled
+succeeded
+failed
+timed_out
+unknown
+reconciled</code></pre>
+        <p><code>succeeded</code> means the adapter process completed, not that the change is accepted. Acceptance requires complete trusted evidence and independent review.</p>
+      </section>
+
+      <section id="input"><h2>4. Input manifest</h2>
+        <p><code>ExecutionInputManifestV1</code> is created and hashed before launch and bound to attempt, permit, process marker, run, reviewer input, and effect precondition.</p>
+        <ul>
+          <li>Attempt/run and issue/graph/lane revisions.</li>
+          <li>Role/task class and WorkSpec/spec/criteria hashes.</li>
+          <li>Policy, config, registry, capability matrix, adapter, sandbox, and egress digests.</li>
+          <li>Route/model/harness/account and served-model evidence requirement.</li>
+          <li>Base/head expectations, prompt/tool/permission specs, reservation IDs.</li>
+          <li>Verification strategy and expected artifact contract.</li>
+        </ul>
+        <p>Any mismatch fences the attempt before launch or rejects its result. Worker output cannot repair an input-manifest mismatch.</p>
+      </section>
+
+      <section id="strategy"><h2>5. Verification strategy</h2>
+        <pre><code>VerificationStrategyV1
+command
+workdir
+runner
+parser
+scope
+base_commit
+repository_config_digest
+sandbox_profile_digest
+selected_checks
+test_roster_before
+created_at</code></pre>
+        <ul>
+          <li>Pinned before candidate execution and reused after; candidate edits cannot change it.</li>
+          <li>Discover the real test runner and parse machine output; a project script is not automatically a comparable runner.</li>
+          <li>After roster includes tests written by the run and tests adjacent to changed source.</li>
+          <li>A newly introduced failing check is <code>new_failure</code>, not a regression.</li>
+          <li>Changed command, workdir, runner, parser, scope, or config makes before/after evidence <code>not_comparable</code> and blocks acceptance.</li>
+          <li>Required checks run in the verifier sandbox with no release credentials.</li>
+        </ul>
+        <p>Each repository owns a versioned verification profile selected by task class. Dependency changes enforce lockfile review, approved install sources, vulnerability/license policy, and sandboxed dependency scripts. User-visible changes require deterministic DOM/API/browser or equivalent user-flow checks; screenshots/video are supplemental. Missing required profile/check is <code>MISCONFIGURED</code>.</p>
+      </section>
+
+      <section id="gates"><h2>6. Gate and proof reports</h2>
+        <h3>GateReport</h3>
+        <pre><code>required_gates
+attempted_gates
+skipped_gates
+command + environment/toolchain digests
+exit_status
+result: GREEN | RED | MISCONFIGURED</code></pre>
+        <p>Any required gate without a verdict is <code>MISCONFIGURED</code>. Skipped or neutral provider status is not a passing mandatory factory gate.</p>
+        <h3>ProofReport</h3>
+        <pre><code>result: PROVEN | FAILED | UNPROVEN | MISCONFIGURED
+failure_class
+test_command
+base_hash / candidate_hash
+scratch_workspace
+restoration_proof</code></pre>
+        <p>Negative-control proof runs in a scratch verifier worktree: assertion failure → <code>PROVEN</code>; import/collection failure → <code>UNPROVEN</code>; test passes without fix → <code>FAILED</code>; dirty/incomparable scratch tree → <code>MISCONFIGURED</code>.</p>
+      </section>
+
+      <section id="manifest"><h2>7. Evidence manifest</h2>
+        <p>Every run produces a hash-bound manifest containing:</p><ul>
+          <li>run, attempt, lane, graph, issue, policy, and input-manifest IDs;</li>
+          <li>base/head/candidate and diff hashes;</li>
+          <li>adapter, harness, resolved model, route, account, sandbox, and egress identities;</li>
+          <li>prompt/spec/criteria/tool/permission hashes;</li>
+          <li>commands, start/end, exit status, environment/toolchain digests;</li>
+          <li>test/lint/type/schema/gate/proof results and test rosters;</li>
+          <li>reviewer verdicts/findings bound to exact candidate/result;</li>
+          <li>artifact hashes/sizes, usage receipts/debits, warnings, and ambiguity.</li>
+        </ul>
+        <p>Artifact ingestion resolves paths relative to an opened run directory with beneath-root/no-symlink semantics, rejects hardlinks and special files, caps count/size/expanded-archive bytes, and verifies type/hash before and after use. Path swaps, symlink escapes, archive bombs, and hash mismatches quarantine the artifact and block dependent acceptance/effects. Raw prompts/provider payloads stay in private audit artifacts only when required.</p>
+      </section>
+
+      <section id="review"><h2>8. Independent review</h2>
+        <p>Reviewers use fresh sessions, no author self-assessment, read-only repository access, and receive the pinned WorkSpec, exact candidate/result, gate/proof reports, known limitations, and policy generation—not the implementer’s narrative.</p>
+        <ul>
+          <li>Record persona/rubric/model/session/prompt versions and context manifest.</li>
+          <li>Prove read-only behavior, instruction allowlist, and parent-context exclusion with a unique parent-marker canary; otherwise label same-context and fail required independence. Enforce allowed paths/digests, byte budget, and redaction.</li>
+          <li>Return structured findings with severity, evidence, location, confidence, and disposition.</li>
+          <li>Bind verdict to candidate/result hash; any change invalidates approval and reopens dependent findings.</li>
+          <li>Satisfy repository risk policy for model-family/session independence.</li>
+          <li>Adversarial conformance proves repository instructions, MCP responses, web content, test output, and artifacts cannot exfiltrate secrets, broaden egress, alter acceptance criteria, or mark checks passed; denial comes from OS/data/effect boundaries.</li>
+          <li>Deterministic tests and review are complementary; neither substitutes for the other.</li>
+        </ul>
+      </section>
+
+      <section id="feedback"><h2>9. External feedback lifecycle</h2>
+        <p>Each human/bot PR finding records origin, provider/thread/comment ID, candidate SHA, severity, status (<code>open</code>, <code>addressed</code>, <code>disputed</code>, <code>deferred</code>, <code>resolved</code>), disposition rationale, resolver, and evidence.</p>
+        <p>Actionable findings block merge until addressed or explicitly rejected by authorized policy. Candidate/base/merge-result changes invalidate affected approvals and reopen dependent findings. Deleted threads and duplicate fetches are reconciled visibly.</p>
+      </section>
+
+      <section id="progress"><h2>10. Human progress</h2>
+        <p>The manager may render a workpad or tracker comment, but it is generated only from committed evidence and marked non-authoritative. Typed records include reproduction, validation steps, media, and findings with command/input, expected/actual result, exit status, timestamps, artifact hash, and verifier status.</p>
+        <p>Screenshots/video are supplemental. They must be hash-bound and cannot replace deterministic checks or exact-candidate review.</p>
+      </section>
+
+      <section id="integrity"><h2>11. Evidence integrity</h2>
+        <ul>
+          <li>Require positive evidence from expected identities; absence of a bad attestation is not proof.</li>
+          <li>Bind subject digest, signer/builder identity, predicate type, policy version, and verification result.</li>
+          <li>Use current SLSA/in-toto semantics where supply-chain attestations are required; unsigned sidecar JSON is not sufficient.</li>
+          <li>Retain verification summaries and failed/missing evidence, not only successes.</li>
+          <li>Evidence retention and off-host anchoring are policy-owned; local hashes alone do not prove host integrity.</li>
+        </ul>
+      </section>
+
+      <section id="acceptance"><h2>12. Acceptance tests</h2><ul>
+        <li>Input-manifest mismatch, policy/adapter/tool drift, and late fenced result.</li>
+          <li>Worker changes test script/config/roster; verifier uses pinned strategy or marks not comparable. Malicious dependency scripts stay sandboxed; unreviewed lockfile changes and screenshot-only UI proof block acceptance.</li>
+          <li>Missing gate, skipped gate, neutral status, import/collection failure, new red test, and restoration failure.</li>
+          <li>Reviewer narrative exclusion, parent-marker canary, context/instruction isolation, adversarial hostile-content conformance, read-only evidence, exact-hash verdict, and head-change invalidation.</li>
+          <li>External finding lifecycle, duplicate fetch, deleted thread, pushback, and new head.</li>
+          <li>Unsigned/wrong-subject/wrong-builder/missing/stale attestation, symlink/hardlink/special-file/archive-bomb/validate-then-swap artifacts, and evidence retention.</li>
+        </ul></section>
+
+      <section id="sources"><h2>13. Source lessons</h2>
+        <div class="source"><h3>addyosmani/factory and CodeAF</h3><p>Cold verifier inputs, fail-closed gate coverage, tri-state proof, pinned verification strategy/roster, and native evidence over self-report.</p><p><a href="https://github.com/addyosmani/factory/issues/3">factory issue #3</a> · <a href="https://github.com/Agent-Field/CodeAF/blob/fd856f12154a14e748da9c403e2affefa0c1693a/internal/verify/runner.go">CodeAF verifier</a></p></div>
+        <div class="source"><h3>EGM</h3><p>Fresh-context review, typed artifacts, traceability, explicit approval, and native launch/read/completion evidence.</p><p><a href="https://github.com/google/elephant-goldfish-model">google/elephant-goldfish-model</a></p></div>
+        <div class="source"><h3>SLSA and in-toto</h3><p>Subject-bound signed evidence, expected identities, required positive predicates, and consumer verification.</p><p><a href="https://slsa.dev/spec/v1.2/">SLSA v1.2</a> · <a href="https://github.com/in-toto/attestation">in-toto v1.2</a></p></div>
+      </section>
+
+      <section id="open"><h2>14. Open questions</h2><ul>
+        <li>Which repository checks require signed provenance versus ordinary trusted logs?</li>
+        <li>What reviewer rubric and sampled human audit establish sufficient precision?</li>
+        <li>Which task classes require browser/runtime/media evidence?</li>
+        <li>How should external PR feedback interact with the independent reviewer’s authority?</li>
+      </ul></section>
+
+      <nav class="page-nav" aria-label="Page navigation"><a href="09-sandbox-egress.html">← Sandbox and egress</a><a href="11-effects.html">Next: Merge and deploy effects →</a></nav>
+      <footer>Software Factory specification set · Module 10 · Draft for owner review</footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+flowchart TB
+  POLL["Poll allowlisted repositories"] --> AUTH{"Exact revision authorized?"}
+  AUTH -->|No| WAIT["Awaiting authorization"]
+  AUTH -->|Yes| TRIAGE["Structured triage"]
+  TRIAGE --> RISK{"Deterministic EGM requirement"}
+  RISK -->|Yes| DRAFT["Concept and specification"]
+  DRAFT --> REVIEW["Fresh-context review"]
+  REVIEW --> APPROVE["Exact-hash human approval"]
+  RISK -->|No| DIRECT["Deterministic direct lane"]
+  APPROVE --> GRAPH["Issue graph"]
+  DIRECT --> GRAPH
+  GRAPH --> RECHECK["Pre-dispatch authorization refresh"]
+  RECHECK --> QUEUE["Queue or revoke"]

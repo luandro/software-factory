@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>00 · Architecture — Software Factory Specifications</title>
+  <link rel="stylesheet" href="assets/spec.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Specification navigation">
+    <p><a href="../spec.md">← General specification</a></p>
+    <h2>Modules</h2>
+    <ol>
+      <li><a href="00-architecture.html" aria-current="page">Architecture</a></li>
+      <li><a href="01-contracts-state.html">Contracts and state</a></li>
+      <li><a href="02-registry-discovery.html">Registry and discovery</a></li>
+      <li><a href="03-observations.html">Observations</a></li>
+      <li><a href="04-quota.html">Quota and budget</a></li>
+      <li><a href="05-intake-egm.html">Intake and EGM</a></li>
+      <li><a href="06-planning-scheduling.html">Planning and scheduling</a></li>
+      <li><a href="07-roles-routing.html">Roles and routing</a></li>
+      <li><a href="08-adapters.html">Harness adapters</a></li>
+      <li><a href="09-sandbox-egress.html">Sandbox and egress</a></li>
+      <li><a href="10-execution-evidence.html">Execution and evidence</a></li>
+      <li><a href="11-effects.html">Merge and deploy effects</a></li>
+      <li><a href="12-interface-operations.html">Interface and operations</a></li>
+      <li><a href="13-migration-assurance.html">Migration and assurance</a></li>
+    </ol>
+    <p class="meta">Status: draft for owner review<br>Updated: 2026-11-27</p>
+  </aside>
+  <main id="main">
+    <div class="page">
+      <header class="page-header">
+        <div class="eyebrow">Module 00 · System-wide</div>
+        <h1>Architecture</h1>
+        <p class="lede">A single-host, Rust-first control plane that turns authorized issues into verified changes through deterministic scheduling, qualified harnesses, isolated execution, and destination-bound effects.</p>
+        <div class="badges">
+          <span class="badge">Owner: software-factory</span>
+          <span class="badge">Runtime: harness-manager</span>
+          <span class="badge warn">Draft for owner review</span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#purpose">Purpose and non-goals</a></li>
+          <li><a href="#topology">Topology and trust zones</a></li>
+          <li><a href="#ownership">Module ownership</a></li>
+          <li><a href="#invariants">Global invariants</a></li>
+          <li><a href="#execution-model">Execution model</a></li>
+          <li><a href="#simplicity">Simplicity budget</a></li>
+          <li><a href="#failure">Failure and recovery</a></li>
+          <li><a href="#acceptance">Acceptance gates</a></li>
+          <li><a href="#sources">Source lessons</a></li>
+          <li><a href="#open">Open questions</a></li>
+        </ol>
+      </nav>
+
+      <section id="purpose">
+        <h2>1. Purpose and non-goals</h2>
+        <p>The factory discovers and validates coding harnesses, observes model routes and subscription capacity, classifies models into factory roles, plans issue work as parallel lanes, executes qualified adapters safely, and carries verified changes through merge and deployment policy.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Goals</h3>
+            <ul>
+              <li>Capability-first routing, then economy within the highest eligible band.</li>
+              <li>Deterministic code for authorization, accounting, leases, parsing, and effects.</li>
+              <li>Hash-bound evidence and independent review of the exact integrated result.</li>
+              <li>Automation by default inside explicit policy; human checkpoints for setup, EGM, and high-risk ambiguity.</li>
+              <li>A sanitized, replayable local dashboard that can be exposed safely.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Non-goals</h3>
+            <ul>
+              <li>Distributed or multi-host scheduling.</li>
+              <li>Arbitrary shell execution as a first-class adapter.</li>
+              <li>Scraping credentials from CodexBar or harness configuration.</li>
+              <li>Automatically enabling every discovered executable.</li>
+              <li>Treating model names or public leaderboards as proof of identity or fitness.</li>
+              <li>Replacing GitHub, CodexBar, or free-models-junior in the first implementation.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="topology">
+        <h2>2. Topology and trust zones</h2>
+        <figure class="diagram">
+          <img src="diagrams/00-architecture.svg" alt="GitHub intake flows through planning, routing, sandboxed execution, verification, and effects. SQLite anchors every module and projects state to the UI.">
+          <figcaption>System data flow. SQLite is the only mutable authority; external systems are reached through narrow adapters and durable intents.</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Zone</th><th>Components</th><th>Trust rule</th></tr></thead>
+            <tbody>
+              <tr><td>Operator plane</td><td>Setup review, CLI, dashboard, policy/registry edits, artifact access</td><td>Authenticated, audited, least privilege; never mounted into workers.</td></tr>
+              <tr><td>Control plane</td><td>Reducer, scheduler, router, verifier coordinator, effect runner</td><td>Single writer; deterministic transitions; no candidate-controlled code in host context.</td></tr>
+              <tr><td>Untrusted plane</td><td>Worker and verifier sandboxes, repository content, prompts, artifacts</td><td>No ambient credentials, no direct network, bounded resources, treated as hostile input.</td></tr>
+              <tr><td>Broker plane</td><td>Egress/data guard and scoped credential broker</td><td>Only path to external destinations; payload and operation policy enforced before provider TLS.</td></tr>
+              <tr><td>External authorities</td><td>GitHub, CodexBar, free-models-junior, model providers, deployment targets</td><td>Read/write only through versioned adapters; authoritative reconciliation for ambiguous outcomes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout danger">
+          <strong>Boundary rule:</strong> a worktree is not a sandbox, a fresh model context is not statistical independence, and an approved host/port is not permission to disclose data.
+        </div>
+      </section>
+
+      <section id="ownership">
+        <h2>3. Module ownership</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Module</th><th>Owns</th><th>Must not own</th></tr></thead>
+            <tbody>
+              <tr><td><a href="01-contracts-state.html">Contracts and state</a></td><td>IDs, schemas, migrations, transactions, outbox, projections</td><td>Routing policy or provider behavior</td></tr>
+              <tr><td><a href="02-registry-discovery.html">Registry and discovery</a></td><td>Candidates, enablement, capability matrices, setup review</td><td>Usage collection</td></tr>
+              <tr><td><a href="03-observations.html">Observations</a></td><td>Source normalization, freshness, provenance, conflict evidence</td><td>GitHub writes or quota authorization</td></tr>
+              <tr><td><a href="04-quota.html">Quota and budget</a></td><td>Windows, reservations, debits, headroom</td><td>Model choice</td></tr>
+              <tr><td><a href="05-intake-egm.html">Intake and EGM</a></td><td>Authorization, triage, specification approval</td><td>Scheduling or deployment</td></tr>
+              <tr><td><a href="06-planning-scheduling.html">Planning and scheduling</a></td><td>DAG validation, claims, leases, concurrency</td><td>Model inference</td></tr>
+              <tr><td><a href="07-roles-routing.html">Roles and routing</a></td><td>Hard gates, capability bands, scoring, pins</td><td>Lease allocation</td></tr>
+              <tr><td><a href="08-adapters.html">Harness adapters</a></td><td>Typed invocation, execution, parsing, attestation</td><td>Privileged effects</td></tr>
+              <tr><td><a href="09-sandbox-egress.html">Sandbox and egress</a></td><td>Process, filesystem, credential, network and data boundaries</td><td>Model choice</td></tr>
+              <tr><td><a href="10-execution-evidence.html">Execution and evidence</a></td><td>Run manifests, verifier results, independent review</td><td>Untrusted execution in host context</td></tr>
+              <tr><td><a href="11-effects.html">Merge and deploy effects</a></td><td>Effect intents, preconditions, reconciliation</td><td>Harness invocation</td></tr>
+              <tr><td><a href="12-interface-operations.html">Interface and operations</a></td><td>CLI, dashboard, replay, health, attention</td><td>Raw provider payloads</td></tr>
+              <tr><td><a href="13-migration-assurance.html">Migration and assurance</a></td><td>Ownership transfer, shadow comparison, rollback, traceability</td><td>Parallel legacy/new dispatch</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Dependencies point downward: contracts/state are central; policy, scheduler, router, adapters, verifier, and effects consume contracts; UI and CLI consume read models. Provider-specific behavior never leaks into core state machines. A versioned architecture fixture enumerates allowed edges and the mapping from Rust logical modules to these documentation modules; CI rejects undeclared imports, missing mappings, stale defaults, and conflicting normative text.</p>
+      </section>
+
+      <section id="invariants">
+        <h2>4. Global invariants</h2>
+        <ol>
+          <li>Every dispatch and privileged effect has current authorization for the exact issue revision, repository, operation, and policy generation.</li>
+          <li>Every worker launch has a committed attempt, fence, owner epoch, one-time permit, immutable input-manifest digest, and complete reservations.</li>
+          <li>Parallel attempts hold compatible path and semantic-domain claims; accepted outputs belong to the current graph and integrated candidate.</li>
+          <li>Reservations and debits consume headroom exactly once; unproven inclusion blocks dispatch rather than guessing.</li>
+          <li>Every assignment passes hard gates and is reproducible from immutable, versioned inputs.</li>
+          <li>Workers and verifiers remain inside assigned filesystem, process, credential, data-classification, and inspected egress boundaries.</li>
+          <li>Acceptance and release evidence applies to the exact candidate and merge/deploy result that will land.</li>
+          <li>Ambiguous external effects remain unresolved until authoritative destination reconciliation establishes the outcome.</li>
+          <li>Every visible UI state maps to a committed sequence and represents freshness, lag, and uncertainty accurately.</li>
+          <li>Each migrated responsibility has exactly one active writer or dispatcher and a tested rollback path.</li>
+        </ol>
+      </section>
+
+      <section id="execution-model">
+        <h2>5. Execution model</h2>
+        <div class="flow">
+          <ol>
+            <li><strong>Admit:</strong> refresh the issue by ID, prove exact-revision authorization, and freeze an execution snapshot.</li>
+            <li><strong>Plan:</strong> the planner proposes a typed DAG; deterministic code validates dependencies, claims, risk, and acceptance criteria.</li>
+            <li><strong>Route:</strong> apply hard gates, select the highest eligible capability band, then apply pin or weighted efficiency.</li>
+            <li><strong>Reserve:</strong> atomically reserve quota/budget for implementation, verification, review, and bounded repair.</li>
+            <li><strong>Launch:</strong> issue a one-time permit, create the cgroup/marker, run the qualified adapter inside the sandbox, and verify the live process.</li>
+            <li><strong>Verify:</strong> ingest hash-bound artifacts, execute checks in a separate verifier sandbox, and obtain independent exact-candidate review.</li>
+            <li><strong>Integrate:</strong> only the integration lane advances the combined candidate; rerun gates after base or graph changes.</li>
+            <li><strong>Effect:</strong> create a durable intent, enforce destination-side candidate/base/artifact preconditions, and reconcile ambiguous responses.</li>
+            <li><strong>Observe:</strong> publish sanitized projections and retain enough evidence to explain every decision and outcome.</li>
+          </ol>
+        </div>
+        <h3>One inference admission path</h3>
+        <p>Every model call—triage, EGM drafting/review, planning, research, implementation, verification, review, adjudication, evaluation, and fallback—uses a qualified adapter, the quota reservation path, and the egress/data guard. Each call records <code>call_class</code>, route/account, <code>reservation_id</code>, and <code>usage_receipt_id</code>. No helper or observer may bypass this path. Paid calls with unknown price/unit or no policy-approved conservative bound are blocked; free routes still require counter reservation.</p>
+        <h3>Configuration generations</h3>
+        <p>Every config, policy, registry, adapter, prompt, and rubric change produces a monotonic revision and digest. Candidate generations are fully validated before publication. Invalid reloads retain the last known good generation. In-flight attempts remain pinned to their original generation; reloads never mutate live tool, quota, route, or sandbox policy.</p>
+        <h3>Outcome taxonomy</h3>
+        <p>Adapter outcomes distinguish success, transient failure, capability failure, stall, input required, approval required, unsupported tool, malformed protocol, cancellation, and unknown. Only transient or capability failures may enter bounded retry/escalation. Input/approval requirements become durable blocked states. Unknown outcomes reconcile before claims, reservations, or workspaces are released.</p>
+      </section>
+
+      <section id="simplicity">
+        <h2>6. Simplicity budget</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Keep</th><th>Defer or reject until measured need</th></tr></thead>
+            <tbody>
+              <tr><td>One daemon, one SQLite authority, one flat reducer/state machine</td><td>Temporal, Step Functions, actor hierarchies, graph DSLs, distributed buses</td></tr>
+              <tr><td>Small fixed concurrency cap with explicit resource locks</td><td>Unlimited worktrees, dynamic reviewer swarms, multi-host scheduling</td></tr>
+              <tr><td>Capability bands plus pinned local canaries</td><td>Learned routers, judge cascades, leaderboard-driven promotion</td></tr>
+              <tr><td>Rootless Bubblewrap baseline with cgroups and a narrow broker</td><td>Universal microVM rollout or a general-purpose credential service</td></tr>
+              <tr><td>Append-only journal plus simple snapshots/outbox</td><td>Full CQRS/event-sourcing framework adoption</td></tr>
+              <tr><td>Risk-scaled EGM and one focused independent review</td><td>Fixed five-round/seven-reviewer ceremony for every task</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>New infrastructure requires a measured failure, scale requirement, or security need. The default answer is “use a smaller deterministic mechanism and instrument it first.”</p>
+      </section>
+
+      <section id="failure">
+        <h2>7. Failure and recovery</h2>
+        <ul>
+          <li>Reducer transitions are pure; external actions are durable intents executed by a separate runner.</li>
+          <li>Recovery revokes old owner epochs and pending launch permits before scanning process, cgroup, artifact, and provider evidence.</li>
+          <li>At-least-once attempts are safe only with idempotent effects and durable receipts.</li>
+          <li>Retries have one owner, deterministic caps, deadlines, and persisted schedules; nested retry layers are forbidden.</li>
+          <li>Human waiting is a normal durable state with a typed decision token, expiry, and escalation policy.</li>
+          <li>Unknown never means failed, succeeded, unused quota, or safe to retry.</li>
+        </ul>
+      </section>
+
+      <section id="acceptance">
+        <h2>8. Acceptance gates</h2>
+        <ul>
+          <li>Dependency-direction and role-surface tests prevent lower-level modules from importing policy, UI, or provider-specific behavior.</li>
+          <li>Every normative invariant maps to deterministic tests; every enabled adapter has an opt-in live smoke with disposable scoped resources.</li>
+          <li>Crash, stale-authorization, out-of-order observation, launch, egress, merge-race, replay, migration, and restore fault tests pass.</li>
+          <li>No safety gate is replaced by a coverage percentage, benchmark rank, model assertion, or artifact-existence check.</li>
+          <li>The first end-to-end issue-to-gate run operates in shadow mode before any automatic effect is enabled.</li>
+        </ul>
+      </section>
+
+      <section id="sources">
+        <h2>9. Source lessons</h2>
+        <div class="source"><h3>Immutable inputs and typed uncertainty</h3><p>Fabrica’s commit-pinned sessions, strict capability checks, and distinction between definite rejection and uncertain outcome support the execution-snapshot and reconciliation model.</p><p><a href="https://github.com/staltz/fabrica">github.com/staltz/fabrica</a></p></div>
+        <div class="source"><h3>Durable queue semantics and role-scoped ports</h3><p>dsh-superagent-prototype contributes effect generations, after-commit boundaries, context-without-authority, and compile-time role interfaces. Its high-trust execution model is explicitly rejected.</p><p><a href="https://github.com/deepseek-ai/dsh-superagent-prototype">github.com/deepseek-ai/dsh-superagent-prototype</a></p></div>
+        <div class="source"><h3>Operational contracts and regression discipline</h3><p>Symphony contributes last-known-good config, pre-spawn refresh, retry taxonomy, workspace containment, token-accounting precedence, and failure-derived regression tests. Its in-memory scheduler and prompt-only merge are rejected.</p><p><a href="https://github.com/openai/symphony">github.com/openai/symphony</a></p></div>
+        <div class="source"><h3>Deterministic orchestration without a workflow platform</h3><p>Temporal, XState, Step Functions, Anthropic, ADK, GitHub Actions, Git, and AWS guidance converge on pure reducers, durable intents/receipts, explicit human waiting, bounded loops, and one retry owner.</p><p><a href="https://docs.temporal.io/evaluate/understanding-temporal">Temporal</a> · <a href="https://stately.ai/docs/xstate/v5/pure-transitions">XState</a> · <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic</a> · <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS retry guidance</a></p></div>
+        <div class="source"><h3>Layered isolation and verifiable evidence</h3><p>Bubblewrap, gVisor, Firecracker, systemd, TLS, OAuth token exchange, SLSA, in-toto, and GitHub protected-branch docs support layered isolation, narrow credentials, trusted TLS termination, signed subject-bound evidence, and destination-side checks.</p><p><a href="https://gvisor.dev/docs/architecture_guide/security/">gVisor</a> · <a href="https://slsa.dev/spec/v1.2/">SLSA v1.2</a> · <a href="https://github.com/in-toto/attestation">in-toto</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub protected branches</a></p></div>
+      </section>
+
+      <section id="open">
+        <h2>10. Open questions</h2>
+        <ul>
+          <li>Which Linux isolation features are actually available to the service account: user namespaces, seccomp, cgroup v2 delegation, and KVM?</li>
+          <li>What is the smallest initial concurrency cap after measuring Git/cargo cache contention and review latency?</li>
+          <li>Which adapter outcomes are truly retryable, and which require reconciliation or human input?</li>
+          <li>What retention and off-host integrity policy applies to prompts, diffs, provider payloads, findings, and effect receipts?</li>
+          <li>Which metrics trigger adding complexity: cost per accepted task, escaped defects, reverts, p95 latency, conflict rate, or approval latency?</li>
+        </ul>
+      </section>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <span></span>
+        <a href="01-contracts-state.html">Next: Contracts and state →</a>
+      </nav>
+      <footer>Software Factory specification set · Module 00 · Draft for owner review</footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>

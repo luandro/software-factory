@@ -1,0 +1,17 @@
+flowchart TB
+  GH["GitHub issues"] --> IN["Intake and EGM"]
+  IN --> PLAN["Planner and lane graph"]
+  PLAN --> ROUTE["Capability-first router"]
+  ROUTE --> RUN["Sandboxed execution"]
+  RUN --> VERIFY["Verifier and review"]
+  VERIFY --> EFFECT["Merge and deploy effects"]
+  OBS["Observations and quota"] --> ROUTE
+  OBS --> PLAN
+  DB["SQLite authority and outbox"] --> IN
+  DB --> PLAN
+  DB --> ROUTE
+  DB --> RUN
+  DB --> VERIFY
+  DB --> EFFECT
+  DB --> UI["CLI and dashboard"]
+  EFFECT --> OBS

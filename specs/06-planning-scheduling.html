@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 · Planning and Scheduling — Software Factory Specifications</title>
+  <link rel="stylesheet" href="assets/spec.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Specification navigation">
+    <p><a href="../spec.md">← General specification</a></p>
+    <h2>Modules</h2>
+    <ol>
+      <li><a href="00-architecture.html">Architecture</a></li>
+      <li><a href="01-contracts-state.html">Contracts and state</a></li>
+      <li><a href="02-registry-discovery.html">Registry and discovery</a></li>
+      <li><a href="03-observations.html">Observations</a></li>
+      <li><a href="04-quota.html">Quota and budget</a></li>
+      <li><a href="05-intake-egm.html">Intake and EGM</a></li>
+      <li><a href="06-planning-scheduling.html" aria-current="page">Planning and scheduling</a></li>
+      <li><a href="07-roles-routing.html">Roles and routing</a></li>
+      <li><a href="08-adapters.html">Harness adapters</a></li>
+      <li><a href="09-sandbox-egress.html">Sandbox and egress</a></li>
+      <li><a href="10-execution-evidence.html">Execution and evidence</a></li>
+      <li><a href="11-effects.html">Merge and deploy effects</a></li>
+      <li><a href="12-interface-operations.html">Interface and operations</a></li>
+      <li><a href="13-migration-assurance.html">Migration and assurance</a></li>
+    </ol>
+    <p class="meta">Status: draft for owner review<br>Updated: 2026-11-27</p>
+  </aside>
+  <main id="main">
+    <div class="page">
+      <header class="page-header">
+        <div class="eyebrow">Module 06 · Deterministic work</div>
+        <h1>Planning and Scheduling</h1>
+        <p class="lede">Planner-proposed DAGs, scheduler-derived claims, transactional leases, bounded parallelism, and one integration path for the combined candidate.</p>
+        <div class="badges"><span class="badge">Owner: planner + scheduler</span><span class="badge">Consumes: intake + policy + quota</span><span class="badge warn">Draft</span></div>
+      </header>
+
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>
+        <li><a href="#scope">Scope</a></li><li><a href="#diagram">Scheduling flow</a></li><li><a href="#lane">Lane record</a></li><li><a href="#planning">Planning policy</a></li><li><a href="#claims">Conflict domains</a></li><li><a href="#leases">Leases and concurrency</a></li><li><a href="#retry">Retry and cancellation</a></li><li><a href="#integration">Integration</a></li><li><a href="#workspace">Workspace lifecycle</a></li><li><a href="#acceptance">Acceptance tests</a></li><li><a href="#sources">Source lessons</a></li><li><a href="#open">Open questions</a></li>
+      </ol></nav>
+
+      <section id="scope"><h2>1. Scope</h2>
+        <p>The planner proposes work; deterministic code decides what may run. The scheduler validates the DAG, derives path and semantic claims, reserves capacity, grants leases, enforces fairness, and controls integration.</p>
+        <p>Lane types are <code>research</code>, <code>plan</code>, <code>implement</code>, <code>test</code>, <code>review</code>, <code>integrate</code>, <code>merge</code>, and <code>deploy</code>. A bounded issue may use a direct implement → test → review → integrate graph.</p>
+      </section>
+
+      <section id="diagram"><h2>2. Scheduling flow</h2>
+        <figure class="diagram"><img src="diagrams/06-planning-scheduling.svg" alt="An authorized issue becomes a planner DAG. The scheduler derives path and domain claims, serializes conflicts, grants leases and reservations, runs parallel lanes, and sends the combined candidate through one integration lane."><figcaption>Unknown independence serializes work. Only the integration lane advances the combined candidate.</figcaption></figure>
+      </section>
+
+      <section id="lane"><h2>3. Lane record</h2>
+        <pre><code>stable lane key + graph revision
+role + required capability band
+dependencies
+acceptance criteria + WorkSpec hash
+declared read/write/interface/generated/test/config/dependency sets
+owned paths + conflict domains
+required tools + data classification
+budget/quota/review-slot estimate
+retry/escalation policy
+output artifact contract
+base commit + issue revision
+expected pain + risk tier</code></pre>
+        <p>Lane inputs belong to the current graph revision. Scope is bounded enough for one reviewable outcome; large changes decompose into vertical/tracer slices rather than one wide patch.</p>
+      </section>
+
+      <section id="planning"><h2>4. Planning policy</h2>
+        <ul>
+          <li>Low-risk, reversible work may use a short direct plan.</li>
+          <li>Schema, public contract, migration, destructive, security, and production-effect work requires a saved plan with alternatives, invariants, acceptance evidence, rollback, and non-goals.</li>
+          <li>Expected pain combines likelihood of later change with difficulty of change.</li>
+          <li>The planner cannot schedule workers, deploy, lower deterministic risk, or omit required conflict domains.</li>
+          <li>A behavior-preserving migration cannot implement until its oracle is established.</li>
+        </ul>
+      </section>
+
+      <section id="claims"><h2>5. Conflict domains</h2>
+        <p>File leases are necessary but insufficient. Domains include public APIs/interfaces, schemas/migrations, generated outputs, dependency manifests/lockfiles, configuration/deployment manifests, shared runtime behavior, test infrastructure, and documentation contracts used by code.</p>
+        <p>The scheduler derives claims from declared sets, repository domain rules, and the frozen base commit:</p>
+        <ul>
+          <li>Expand path globs against base and repository policy, including new-path rules; unresolved/broad patterns become wildcard claims.</li>
+          <li>Read/read overlap is compatible.</li>
+          <li>Any overlap with at least one writer conflicts, including reader/writer on the same path or semantic domain.</li>
+          <li>Shared interface/schema/generated/dependency/test/config/runtime claims conflict even when paths differ.</li>
+          <li>Every write path maps to a path claim; every touched domain has a semantic claim derived by the scheduler.</li>
+          <li>Omitted, unclassified, or unmappable shared-domain coverage becomes a wildcard claim conflicting with every parallel lane.</li>
+          <li>Actual diffs are re-expanded before integration; undeclared changes invalidate the attempt.</li>
+        </ul>
+      </section>
+
+      <section id="leases"><h2>6. Leases and concurrency</h2>
+        <ul>
+          <li>One transaction grants compatible path/domain claims, attempt fence, quota/budget/host reservations, review slot, and dispatch intent.</li>
+          <li>Repository/global concurrency, per-route limits, resource locks, and fairness all hold.</li>
+          <li>Fairness uses stable issue/lane ordering plus aging.</li>
+          <li>Recurring/due work has a stable key such as <code>(lane_id, graph_revision, scheduled_slot)</code>; missed-slot policy is explicit skip versus bounded catch-up.</li>
+          <li>Human-control actions retain a strict priority lane under saturation.</li>
+          <li>Automated review capacity is always reserved before candidate-producing dispatch; human-review capacity is reserved only when policy requires a person, never counted later from labels.</li>
+          <li><code>ReadySetV1</code> returns runnable lanes plus typed blockers and retry times. <code>paused</code> and <code>waiting</code> are orthogonal flags.</li>
+          <li>Claim heartbeat updates <code>seen_at</code> only; it never advances graph/work revision or emits a work-change event.</li>
+        </ul>
+        <div class="callout warn"><strong>Worktree limit:</strong> Git worktrees have per-worktree HEAD/index but share repository data and usually config. They isolate checkouts, not processes, credentials, ports, caches, or semantic conflicts.</div>
+      </section>
+
+      <section id="retry"><h2>7. Retry and cancellation</h2>
+        <div class="table-wrap"><table><thead><tr><th>Outcome</th><th>Default action</th></tr></thead><tbody>
+          <tr><td>Clean continuation</td><td>Continue same bounded stage without resending original prompt.</td></tr>
+          <tr><td>Transient failure</td><td>One retry owner; capped backoff; persisted schedule; idempotency required.</td></tr>
+          <tr><td>Capability failure</td><td>Bounded escalation as a new attempt/route; never expands authority.</td></tr>
+          <tr><td>Deterministic compile/test/review rejection</td><td>Repair loop or stop; not blind transport retry.</td></tr>
+          <tr><td>Input/approval required</td><td>Durable blocked/human state; no automatic retry.</td></tr>
+          <tr><td>Unknown outcome</td><td>Reconcile process/provider/artifacts/usage before retry or release.</td></tr>
+          <tr><td>Cancellation</td><td>Fence, stop future paid work, terminate process tree, preserve evidence.</td></tr>
+        </tbody></table></div>
+        <p>Both wall timeout and inactivity timeout are defined. Nested retries are forbidden. Start with one automated repair cycle; repeated failure moves to human review or terminal failure.</p>
+      </section>
+
+      <section id="integration"><h2>8. Integration</h2>
+        <ul>
+          <li>Only the repository integration lane advances the combined candidate; implementation lanes never merge independently against the same base.</li>
+          <li>Integration order is stable by repository, graph revision, and lane key.</li>
+          <li>Combined candidates receive integration checks even when lanes were disjoint.</li>
+          <li>Before integration, revalidate base head and all claims; base change requires rebase or replan.</li>
+          <li>Replanning supersedes affected attempts and invalidates downstream evidence and review-slot assumptions.</li>
+          <li>Accepted outputs belong to the current graph revision and exact integrated candidate.
+          <li>A late mandatory review may atomically reopen completion; a parent cannot report done before required review lands.</li>
+        </ul>
+      </section>
+
+      <section id="workspace"><h2>9. Workspace lifecycle</h2>
+        <div class="table-wrap"><table><thead><tr><th>Situation</th><th>Disposition</th></tr></thead><tbody>
+          <tr><td>Retry/continuation</td><td>Reuse only a valid fenced workspace and verified base.</td></tr>
+          <tr><td>Nonterminal revocation</td><td>Stop and quarantine/preserve evidence; no destructive reset.</td></tr>
+          <tr><td>Terminal completion</td><td>Archive required evidence, then remove clean worktree.</td></tr>
+          <tr><td>Unknown/live/fenced process</td><td>No removal or reuse.</td></tr>
+          <tr><td>Evidence archive failure</td><td>Keep workspace and block cleanup.</td></tr>
+          <tr><td>Symlink/root escape</td><td>Refuse create/remove and raise security diagnostic.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="acceptance"><h2>10. Acceptance tests</h2><ul>
+        <li>Cycle, stale input, overlapping write, read/write conflict, omitted domain, wildcard claim, and undeclared diff.</li>
+        <li>Simultaneous dispatch at review-slot/concurrency limits; fairness/aging; control priority under saturation.</li>
+        <li>Retry classes, stale retry token, wall/inactivity timeout, cancellation, and escalation-as-new-attempt.</li>
+        <li>Base change/replan during integration; combined candidate verification; review-slot release on every terminal path.</li>
+        <li>Workspace collision, symlink/root escape, unknown process, archive failure, and interrupted cleanup.</li>
+      </ul></section>
+
+      <section id="sources"><h2>11. Source lessons</h2>
+        <div class="source"><h3>Git and orchestration primary sources</h3><p>Git worktrees isolate checkouts only. Anthropic supports bounded orchestrator–workers; XState/Temporal support deterministic transitions and durable intents; AWS supports one retry owner.</p><p><a href="https://git-scm.com/docs/git-worktree">git-worktree</a> · <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic</a> · <a href="https://stately.ai/docs/xstate/v5/pure-transitions">XState</a> · <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS</a></p></div>
+        <div class="source"><h3>Symphony and addyosmani/factory</h3><p>Pre-spawn refresh, retry taxonomy, workspace containment, one reviewable item, tracer slices, and transactional review backpressure.</p><p><a href="https://github.com/openai/symphony">Symphony</a> · <a href="https://github.com/addyosmani/factory/issues/3">factory issue #3</a></p></div>
+        <div class="source"><h3>“12 Rules” talk</h3><p>Expected-pain planning and forward/back pressure prevent cheap generation from overwhelming review and the host.</p><p><a href="https://youtu.be/-NFMsM2y0Vk">youtu.be/-NFMsM2y0Vk</a></p></div>
+      </section>
+
+      <section id="open"><h2>12. Open questions</h2><ul>
+        <li>What initial concurrency/review-slot limits fit the host and human latency?</li>
+        <li>Which shared resources need explicit locks beyond Git metadata and build caches?</li>
+        <li>When is bounded catch-up preferable to skipping missed scheduled slots?</li>
+        <li>How should review-slot ownership change across replan, cancellation, and no-PR completion?</li>
+      </ul></section>
+
+      <nav class="page-nav" aria-label="Page navigation"><a href="05-intake-egm.html">← Intake and EGM</a><a href="07-roles-routing.html">Next: Roles and routing →</a></nav>
+      <footer>Software Factory specification set · Module 06 · Draft for owner review</footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>

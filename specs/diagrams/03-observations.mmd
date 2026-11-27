@@ -1,0 +1,11 @@
+flowchart TB
+  CB["CodexBar usage"] --> NORM["Normalize and validate"]
+  AA["Artificial Analysis"] --> NORM
+  JR["free-models-junior"] --> NORM
+  GH["GitHub and adapter health"] --> NORM
+  NORM --> OBS["Append-only observation evidence"]
+  OBS --> FRESH["Freshness and quality gate"]
+  OBS --> QUOTA["Quota windows"]
+  OBS --> ROUTE["Route evaluation"]
+  OBS --> UI["Status and provenance"]
+  OBS --> CONFLICT["Conflict quarantine"]

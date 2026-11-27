@@ -1,0 +1,13 @@
+flowchart TB
+  ROUTE["Eligible route"] --> BASE["Fixed window baseline"]
+  BASE --> RES["Atomic reservation"]
+  RES --> LAUNCH["Launch boundary"]
+  LAUNCH --> DEBIT["Implementation debit"]
+  DEBIT --> OBS["Authoritative observation"]
+  OBS --> INC{"Inclusion proven?"}
+  INC -->|Included| SETTLED["Keep inside observed aggregate"]
+  INC -->|Excluded| ADD["Add excluded debit"]
+  INC -->|Unproven| BLOCK["Conflicted window and zero headroom"]
+  SETTLED --> HEAD["Headroom decision"]
+  ADD --> HEAD
+  RES --> RESET["Reset creates new window and baseline"]

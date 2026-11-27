@@ -1,0 +1,11 @@
+flowchart TB
+  DB["SQLite committed sequence"] --> PROJ["Atomic projections"]
+  PROJ --> SNAP["Snapshot with resume cursor"]
+  PROJ --> EVENTS["Ordered outbox events"]
+  SNAP --> UI["Authenticated dashboard"]
+  EVENTS --> SSE["SSE and replay"]
+  DB --> CLI["JSON CLI and read-only plan"]
+  DB --> HEALTH["Health attention and reason codes"]
+  UI --> AUTH["TLS password or Tailscale"]
+  CLI --> AUTH
+  HEALTH --> OPS["Operator action and audit"]

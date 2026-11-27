@@ -1,0 +1,10 @@
+flowchart TB
+  WORKER["Untrusted worker"] --> SOCKET["Private Unix socket"]
+  VERIFIER["Untrusted verifier sandbox"] --> SOCKET
+  SOCKET --> GUARD["Trusted egress and data guard"]
+  GUARD --> POLICY{"Destination operation and data policy"}
+  POLICY -->|Allow| TLS["Re-encrypted provider request"]
+  POLICY -->|Deny| AUDIT["Audited denial"]
+  BROKER["Scoped credential broker"] --> GUARD
+  GUARD --> OBS["Redacted decision evidence"]
+  WORKER -. "No direct network or host sockets" .-> BLOCK["Kernel-enforced denial"]

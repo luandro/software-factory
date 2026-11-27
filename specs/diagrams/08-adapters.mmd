@@ -1,0 +1,11 @@
+flowchart TB
+  PROFILE["Versioned adapter profile"] --> BUILD["Build typed invocation"]
+  BUILD --> PERMIT["One-time launcher permit"]
+  PERMIT --> SANDBOX["Sandbox and cgroup marker"]
+  SANDBOX --> RUN["Headless harness process"]
+  RUN --> PARSE["Parse result and artifacts"]
+  PARSE --> ATTEST["Served-model evidence"]
+  ATTEST --> OUTCOME{"Outcome class"}
+  OUTCOME -->|Success| EVIDENCE["Evidence manifest"]
+  OUTCOME -->|Definite failure| RETRY["Bounded retry or escalation"]
+  OUTCOME -->|Unknown| RECON["Reconcile before retry"]

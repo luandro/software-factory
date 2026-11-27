@@ -1,0 +1,10 @@
+flowchart TB
+  ISSUE["Authorized issue and spec"] --> PLAN["Planner proposes DAG"]
+  PLAN --> CLAIM["Scheduler derives path and domain claims"]
+  CLAIM --> CHECK{"Claims compatible?"}
+  CHECK -->|No| SERIAL["Serialize or replan"]
+  CHECK -->|Yes| LEASE["Atomic leases and reservations"]
+  LEASE --> LANES["Parallel lane execution"]
+  LANES --> INTEGRATE["Single integration lane"]
+  INTEGRATE --> RESULT["Combined candidate verification"]
+  SERIAL --> LEASE
