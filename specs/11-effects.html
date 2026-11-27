@@ -63,7 +63,7 @@ due_at
 attempts
 last_error
 ordered
-intent_state
+intent_state: held | authorized | sent | succeeded | definitely_failed | unknown | reconciled
 destination_operation_id / revision
 exact input digests
 preconditions
@@ -73,6 +73,7 @@ approval reference</code></pre>
           <li>Physical attempt/operation identity exists before send.</li>
           <li>Inputs include candidate/base/merge-result or artifact/environment digests and policy generation.</li>
           <li>Any input or authorization change invalidates the intent.</li>
+          <li>One transaction revalidates <code>dispatch_epoch</code>, authorization, exact inputs, and destination preconditions immediately before every external call. A mismatch or epoch change marks the intent <code>held</code>; recovery/resume never sends it without a fresh revalidation.</li>
           <li>No process writes outside the single-owner transaction path.</li>
         </ul>
       </section>
@@ -107,7 +108,7 @@ approval reference</code></pre>
           <li>Merge/deploy effects never coalesce; each has its own idempotency identity.</li>
           <li>A handler may update/delete only its own <code>(effect_id, generation)</code>.</li>
           <li>Capacity deferral is not failure; backoff and attempt count are explicit.</li>
-          <li>Per-kind concurrency and strict ordering are policy-owned; unrelated effects do not head-of-line block unless required.</li>
+          <li>Merge effects serialize per repository; deploy/rollback effects serialize per destination and environment. A concurrent intent is <code>held</code> until the active effect reaches a terminal state or is explicitly superseded. Unrelated effects do not head-of-line block unless required.</li>
           <li>Shutdown leaves waiting/running intents durable for recovery.</li>
         </ul>
       </section>
@@ -147,10 +148,10 @@ approval reference</code></pre>
       <section id="acceptance"><h2>10. Acceptance tests</h2><ul>
         <li>Base advances after verification while candidate stays fixed; destination rejects.</li>
           <li>Candidate/result/check/review/policy/artifact/environment changes invalidate intent.</li>
-          <li>Crash before/after send, ambiguous response, duplicate request, out-of-order completion, and handler generation race.</li>
+          <li>Crash before/after send, stop/epoch change between revalidation and send, ambiguous response, duplicate request, out-of-order completion, and handler generation race. A held intent never sends on recovery/resume without fresh revalidation.</li>
           <li>Unsupported destination preconditions for merge/deploy; admin bypass, force-push, stale approval, wrong check App, skipped/neutral mandatory check, and missing audit trust anchor block automatic effects.</li>
           <li>Unsigned/wrong-subject/wrong-signer/missing attestation and staging/health failure.</li>
-          <li>Partial deploy, rollback ambiguity, concurrent deploy, and previous-artifact restore.</li>
+          <li>Partial deploy, rollback ambiguity, concurrent deploy/rollback held per destination/environment, and previous-artifact restore.</li>
           <li>Worker/cleanup-hook direct effect attempts fail closed.</li>
         </ul></section>
 

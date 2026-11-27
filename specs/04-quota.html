@@ -95,8 +95,8 @@ unit
 amount
 created_at
 expires_at
-state: reserved | debited | observed | voided | expired</code></pre>
-        <p>Each row represents exactly one <code>(attempt_id, dimension, window_id_or_resource_key, component)</code>. Unknown dimensions/components or missing resource identity are invalid. Every required dimension is reserved atomically and released or settled exactly once.</p>
+state: reserved | debited | observed | voided</code></pre>
+        <p>Each row represents exactly one <code>(attempt_id, dimension, window_id_or_resource_key, component)</code>. Unknown dimensions/components or missing resource identity are invalid. Every required dimension is reserved atomically and released or settled exactly once. <code>expired</code> is a window state, not a reservation outcome: a pre-launch elapsed <code>expires_at</code> becomes <code>voided</code>; a post-launch expiry never releases capacity, and the row remains in <code>active_reservations</code> until settled or terminally reconciled.</p>
         <ul>
           <li>The safety reserve is withheld capacity and subtracted exactly once.
           <li>If a fallback route may be invoked, reserve coverage for the more expensive of the asked and fallback routes until the choice settles. Unknown price blocks paid dispatch unless an explicit conservative estimate policy applies.</li>
@@ -175,7 +175,7 @@ else:
         <li>Included debit is not added twice; proven-excluded debit is added; unproven inclusion blocks.</li>
         <li>Older/equal/regressive observations cannot reduce high-water mark.</li>
         <li>Usage spanning reset, first observation after debit, aliases sharing one subscription, and missing baseline.</li>
-        <li>Estimate-to-actual correction, timeouts/crashes, escalation, release, and expiry.</li>
+        <li>Estimate-to-actual correction, timeouts/crashes, escalation, release, pre-launch expiry, and post-launch expiry that never restores headroom.</li>
         <li>Paid/free bounded-degraded behavior, hard-stale block, reset-without-reconfirmation.</li>
         <li>Review slot released exactly once on every terminal path; control actions remain responsive at saturation.</li>
       </ul></section>

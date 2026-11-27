@@ -152,8 +152,8 @@ restoration_proof</code></pre>
       </section>
 
       <section id="feedback"><h2>9. External feedback lifecycle</h2>
-        <p>Each human/bot PR finding records origin, provider/thread/comment ID, candidate SHA, severity, status (<code>open</code>, <code>addressed</code>, <code>disputed</code>, <code>deferred</code>, <code>resolved</code>), disposition rationale, resolver, and evidence.</p>
-        <p>Actionable findings block merge until addressed or explicitly rejected by authorized policy. Candidate/base/merge-result changes invalidate affected approvals and reopen dependent findings. Deleted threads and duplicate fetches are reconciled visibly.</p>
+        <p>Each human/bot PR finding records origin, provider/thread/comment ID, candidate SHA, severity, status (<code>open</code>, <code>addressed</code>, <code>disputed</code>, <code>deferred</code>, <code>resolved</code>, <code>unknown</code>), disposition rationale, resolver, and evidence.</p>
+        <p>Actionable findings block merge until addressed or explicitly rejected by authorized policy. Candidate/base/merge-result changes invalidate affected approvals and reopen dependent findings. A deleted or inaccessible required thread becomes <code>unknown</code> and remains blocking until an authorized resolve/reject with evidence; duplicate fetches are idempotent.</p>
       </section>
 
       <section id="progress"><h2>10. Human progress</h2>
@@ -176,7 +176,7 @@ restoration_proof</code></pre>
           <li>Worker changes test script/config/roster; verifier uses pinned strategy or marks not comparable. Malicious dependency scripts stay sandboxed; unreviewed lockfile changes and screenshot-only UI proof block acceptance.</li>
           <li>Missing gate, skipped gate, neutral status, import/collection failure, new red test, and restoration failure.</li>
           <li>Reviewer narrative exclusion, parent-marker canary, context/instruction isolation, adversarial hostile-content conformance, read-only evidence, exact-hash verdict, and head-change invalidation.</li>
-          <li>External finding lifecycle, duplicate fetch, deleted thread, pushback, and new head.</li>
+          <li>External finding lifecycle, duplicate fetch, deleted/inaccessible thread remains unknown and blocking, pushback, and new head.</li>
           <li>Unsigned/wrong-subject/wrong-builder/missing/stale attestation, symlink/hardlink/special-file/archive-bomb/validate-then-swap artifacts, and evidence retention.</li>
         </ul></section>
 
