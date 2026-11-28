@@ -7,5 +7,5 @@ flowchart TB
   DB --> CLI["JSON CLI and read-only plan"]
   DB --> HEALTH["Health attention and reason codes"]
   UI --> AUTH["TLS password or Tailscale"]
-  CLI --> AUTH
-  HEALTH --> OPS["Operator action and audit"]
+  CLI --> OPS["Operator action and audit"]
+  HEALTH --> OPS

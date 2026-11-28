@@ -7,4 +7,5 @@ flowchart TB
   POLICY -->|Deny| AUDIT["Audited denial"]
   BROKER["Scoped credential broker"] --> GUARD
   GUARD --> OBS["Redacted decision evidence"]
-  WORKER -. "No direct network or host sockets" .-> BLOCK["Kernel-enforced denial"]
+  WORKER -.->|No direct network or host sockets| BLOCK["Kernel-enforced denial"]
+  VERIFIER -.->|No direct network| BLOCK

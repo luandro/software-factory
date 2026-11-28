@@ -40,7 +40,7 @@
       </header>
 
       <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>
-        <li><a href="#scope">Scope</a></li><li><a href="#diagram">Migration flow</a></li><li><a href="#index">Index and ownership</a></li><li><a href="#migration">Migration protocol</a></li><li><a href="#shadow">Shadow comparison</a></li><li><a href="#compatibility">Compatibility and retention</a></li><li><a href="#traceability">Requirement traceability</a></li><li><a href="#decisions">Decision records</a></li><li><a href="#stages">Delivery stages</a></li><li><a href="#acceptance">Acceptance tests</a></li><li><a href="#sources">Source lessons</a></li><li><a href="#open">Open questions</a></li>
+        <li><a href="#scope">Scope</a></li><li><a href="#diagram">Migration flow</a></li><li><a href="#index">Index and ownership</a></li><li><a href="#migration">Migration protocol</a></li><li><a href="#shadow">Shadow comparison</a></li><li><a href="#compatibility">Compatibility and retention</a></li><li><a href="#traceability">Requirement traceability</a></li><li><a href="#decisions">Decision records</a></li><li><a href="#stages">Adoption gates</a></li><li><a href="#acceptance">Acceptance tests</a></li><li><a href="#sources">Source lessons</a></li><li><a href="#open">Open questions</a></li>
       </ol></nav>
 
       <section id="scope"><h2>1. Scope</h2>
@@ -54,6 +54,28 @@
 
       <section id="index"><h2>3. Index and ownership</h2>
         <p><code>index.json</code> is descriptive, not executable configuration. It points to pinned contract versions and records component status, owner, contracts, state paths, commands, dependencies, and migration ownership.</p>
+        <pre><code>{
+  "schema_version": 1,
+  "generated_at": "RFC3339",
+  "components": [{
+    "id": "harness-manager",
+    "repository": "~/Dev/AI/harness-manager",
+    "role": "control-plane",
+    "status": "planned | active | deprecated",
+    "owner": "software-factory",
+    "contracts": ["contract-id@version"],
+    "state_paths": ["~/.software-factory/state/current.json"],
+    "commands": ["harness-manager"],
+    "depends_on": [],
+    "migration": {"replaces": [], "status": "not-started"}
+  }],
+  "contracts": [{
+    "id": "factory-state",
+    "version": 1,
+    "owner": "harness-manager",
+    "schema": "contracts/factory-state.schema.json"
+  }]
+}</code></pre>
         <ul>
           <li>Every module, contract, test, tool, prompt, and documentation page appears in the index or a generated inventory.</li>
           <li>Docs/index/model-surface drift tests fail CI.</li>
@@ -101,8 +123,8 @@
           <li>Define retention for observations, runs, artifacts, prompts/config versions, effect receipts, and idempotency records.</li>
           <li>Never delete unresolved intents, unknown attempts, or referenced evidence.</li>
           <li><code>migrate</code> supports dry-run, verified backup, restore drill, and in-flight-run compatibility.</li>
-          <li>Rollback means data and ownership can be restored, not merely a flag change.
-          <li>A retention matrix defines duration, redaction, access, deletion, and legal hold for observations, prompts, provider payloads, diffs, artifacts, findings, human decisions, receipts, and idempotency records.
+          <li>Rollback means data and ownership can be restored, not merely a flag change.</li>
+          <li>A retention matrix defines duration, redaction, access, deletion, and legal hold for observations, prompts, provider payloads, diffs, artifacts, findings, human decisions, receipts, and idempotency records.</li>
           <li>Privileged-effect audit checkpoints are signed or exported to a configured trust anchor outside the worker/broker host trust zone. Without a configured anchor, automatic privileged effects remain disabled; human-only merge remains available.</li>
         </ul>
       </section>

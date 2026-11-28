@@ -4,10 +4,11 @@ flowchart TB
   PLAN --> ROUTE["Capability-first router"]
   ROUTE --> RUN["Sandboxed execution"]
   RUN --> VERIFY["Verifier and review"]
-  VERIFY --> EFFECT["Merge and deploy effects"]
+  VERIFY --> INTEGRATE["Single integration lane"]
+  INTEGRATE --> EFFECT["Merge and deploy effects"]
   OBS["Observations and quota"] --> ROUTE
   OBS --> PLAN
-  DB["SQLite authority and outbox"] --> IN
+  DB["SQLite authority and outbox (single writer)"] --> IN
   DB --> PLAN
   DB --> ROUTE
   DB --> RUN

@@ -3,11 +3,14 @@ flowchart TB
   AUTH -->|No| WAIT["Awaiting authorization"]
   AUTH -->|Yes| TRIAGE["Structured triage"]
   TRIAGE --> RISK{"Deterministic EGM requirement"}
+  TRIAGE -->|needs info or wait| WAIT["Awaiting authorization or input"]
   RISK -->|Yes| DRAFT["Concept and specification"]
   DRAFT --> REVIEW["Fresh-context review"]
   REVIEW --> APPROVE["Exact-hash human approval"]
   RISK -->|No| DIRECT["Deterministic direct lane"]
   APPROVE --> GRAPH["Issue graph"]
   DIRECT --> GRAPH
-  GRAPH --> RECHECK["Pre-dispatch authorization refresh"]
-  RECHECK --> QUEUE["Queue or revoke"]
+  GRAPH --> QUEUE["Queue"]
+  QUEUE --> RECHECK["Launch-transaction authorization refresh"]
+  RECHECK -->|Revoked| WAIT
+  RECHECK -->|Current| LAUNCH["Dispatch"]

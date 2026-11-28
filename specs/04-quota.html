@@ -75,6 +75,8 @@ reset_at
 observed_used                 # monotonic aggregate high-water mark
 debit_baseline_used          # fixed usage before first local debit
 debit_baseline_proof
+settlement_mode: exact_ledger | upper_bound
+max_unsettled_share
 source_observed_at            # provider accounting cutoff
 observation_id
 active_reservations
@@ -85,42 +87,54 @@ state</code></pre>
       </section>
 
       <section id="reservation"><h2>5. Reservations</h2>
-        <p>Before dispatch, reserve implementation, mandatory automated verification/review, retry/escalation allowance, local money, host resources, evaluation/probes if applicable, and a human-review slot only when deterministic policy sets <code>human_review_required</code>.</p>
+        <p>Before dispatch, reserve stage-admission capacity for the call owner (triage, EGM, planning, or attempt): implementation, mandatory automated verification/review, retry/escalation, local money, host resources, evaluation/probes if applicable, and a human-review slot only when deterministic policy sets <code>human_review_required</code>. Per-HTTP-turn rate/concurrency capacity is reserved separately by the broker.</p>
         <pre><code>reservation_id
-attempt_id
+owner_id: call_id | attempt_id | issue_id
+reservation_scope: stage_admission | per_turn
+human_gate_kind: egm_spec | pr_merge | high_risk_escalation | null
 dimension: provider_quota | money | host_resource | probe | evaluation | automated_review | human_review
 window_id_or_resource_key
-component: implementation | verification_review | retry_escalation | evaluation | probe | automated_review | human_review
+component: triage | egm | planning | implementation | automated_review | retry_escalation | evaluation | probe | human_review
 unit
 amount
 created_at
 expires_at
 state: reserved | debited | observed | voided</code></pre>
-        <p>Each row represents exactly one <code>(attempt_id, dimension, window_id_or_resource_key, component)</code>. Unknown dimensions/components or missing resource identity are invalid. Every required dimension is reserved atomically and released or settled exactly once. <code>expired</code> is a window state, not a reservation outcome: a pre-launch elapsed <code>expires_at</code> becomes <code>voided</code>; a post-launch expiry never releases capacity, and the row remains in <code>active_reservations</code> until settled or terminally reconciled.</p>
+        <p>Each row represents exactly one <code>(owner_id, reservation_scope, human_gate_kind, dimension, window_id_or_resource_key, component)</code>. Unknown dimensions/components or missing resource identity are invalid. Every required dimension is reserved atomically and released or settled exactly once. <code>expired</code> is a window state, not a reservation outcome: a pre-launch elapsed <code>expires_at</code> becomes <code>voided</code>; a post-launch expiry never releases capacity, and any still-reserved component row remains in <code>active_reservations</code> until settled or terminally reconciled.</p>
         <ul>
-          <li>The safety reserve is withheld capacity and subtracted exactly once.
+          <li>The safety reserve is withheld capacity and subtracted exactly once.</li>
           <li>If a fallback route may be invoked, reserve coverage for the more expensive of the asked and fallback routes until the choice settles. Unknown price blocks paid dispatch unless an explicit conservative estimate policy applies.</li>
           <li><code>reserved</code> becomes <code>voided</code> only before the launch boundary.</li>
-          <li>Crossing launch moves implementation out of active reservations into a debit.</li>
-          <li>Verification/review/retry components remain reserved until consumed, then move into their own debits.</li>
+          <li>Crossing launch moves the implementation component out of active reservations into a debit. Verification/review/retry components remain reserved until consumed, then move into their own debits.</li>
+          <li>Stage-admission windows include money and allowance windows with a real reset boundary. Per-turn windows include RPM/TPM/concurrency and rolling spend; rolling debits age out at <code>ended_at + window_duration</code>.</li>
           <li>Escalation to another route/window requires a new reservation; old unused capacity releases only after settlement or proven non-launch.</li>
         </ul>
       </section>
 
       <section id="headroom"><h2>6. Headroom</h2>
-        <pre><code>if debit_baseline_proof is missing or ambiguous_debits is nonempty:
+        <pre><code>if debit_baseline_proof is missing:
+    state = conflicted
+    headroom = 0
+else if settlement_mode == exact_ledger and ambiguous_debits is nonempty:
     state = conflicted
     headroom = 0
 else:
-    accounted_used = observed_used
-                     + sum(debit.amount where inclusion == excluded)
+    if settlement_mode == upper_bound:
+        accounted_used = observed_used + sum(unsettled_debits)
+    else:
+        accounted_used = observed_used
+                         + sum(debit.amount where inclusion == excluded)
     headroom = max(0,
       limit
       - accounted_used
       - sum(active_reservations)
       - safety_reserve
-    )</code></pre>
-        <p>Each debit records <code>inclusion: included | excluded | ambiguous</code>. Included means already represented in <code>observed_used</code>; excluded means proven absent and added; ambiguous blocks dispatch rather than guessing.</p>
+    )
+    if settlement_mode == upper_bound
+       and unsettled_debits > max_unsettled_share * limit:
+        state = degraded
+        block_new_dispatch = true</code></pre>
+        <p>Each debit records <code>inclusion: included | excluded | ambiguous</code>. Included means already represented in <code>observed_used</code>; excluded means proven absent; ambiguous means inclusion is unproven. <code>unsettled_debits</code> is the sum of excluded, ambiguous, and in-flight local debits. In <code>exact_ledger</code> mode ambiguity blocks dispatch. In <code>upper_bound</code> mode all unsettled debits are counted pessimistically until reset or quiescent zero-delta proof; this may overstate usage but cannot restore spent headroom.</p>
         <div class="callout danger"><strong>No heuristic:</strong> counter growth alone never proves a local debit is included. External usage may explain the growth. Without operation-level proof or an isolated delta with no overlapping ambiguity, the debit is ambiguous.</div>
       </section>
 
@@ -131,9 +145,9 @@ else:
           <li>Accept only newer provider accounting cutoffs. Equal-time samples must have identical normalized digests; older/different samples are audit-only.</li>
           <li><code>observed_used</code> is monotonic. Lower counters conflict and cannot restore headroom.</li>
           <li>When an observation covers a debit, a complete final operation ledger may prove inclusion or absence; an isolated pre/post delta may prove inclusion only if every overlapping operation is known.</li>
-          <li>A debit entirely after the accepted cutoff is excluded and added. A debit spanning the cutoff without proof is ambiguous.</li>
-          <li>A later observation may move excluded to included only with proof. Once included in a cumulative high-water mark, it remains included and is never added again.</li>
-          <li>Actual provider amount replaces estimate atomically. If existing proof does not cover the actual amount, the debit returns to ambiguous. Estimates and partial/missing receipts never serve as provider inclusion proof.</li>
+          <li>A debit entirely after the accepted cutoff is excluded. A debit spanning the cutoff without proof is ambiguous in exact-ledger mode and unsettled in upper-bound mode.</li>
+          <li>A later observation may move excluded to included only with proof. Once included in a cumulative high-water mark, it remains included and is never added again. In exact-ledger mode unproven overlap is ambiguous; in upper-bound mode it remains an unsettled debit counted pessimistically.</li>
+          <li>Actual provider amount replaces estimate atomically. If existing proof does not cover the actual amount, exact-ledger mode returns the debit to ambiguous and upper-bound mode keeps it unsettled. Estimates and partial/missing receipts never serve as provider inclusion proof.</li>
           <li>Timeouts and crashes never auto-void usage.</li>
         </ol>
       </section>
@@ -151,7 +165,7 @@ else:
 
       <section id="capacity"><h2>9. Host and review capacity</h2>
         <p>Host capacity is a first-class reservation dimension, not an afterthought. Start with a small fixed concurrency cap and explicit locks for Git metadata, build/package caches, ports, databases, and other shared resources. Increase only after measuring contention and review latency.</p>
-        <p>Automated independent review and human approval are separate capacity types. Automated review always reserves reviewer/model quota and concurrency. Human-review backpressure reserves slots only for EGM, high-risk, manual-merge, or other explicitly configured work. The human count includes candidates already awaiting a required person plus nonterminal work that will require one. Every terminal path—merge, close, cancellation, rejection, no-PR completion—releases each reserved row exactly once. Control-plane stop/retry/status/reconcile actions retain priority under saturation.</p>
+        <p>Automated independent review and human approval are separate capacity types. Automated review always reserves reviewer/model quota and concurrency. Human-review backpressure reserves slots only for EGM, high-risk, manual-merge, or other explicitly configured work, keyed by <code>(issue_id, human_gate_kind)</code> rather than attempt so retries and multiple lanes do not multiply the slot count. The human count includes candidates already awaiting a required person plus nonterminal work that will require one. Every terminal path—merge, close, cancellation, rejection, no-PR completion, or external PR reconciliation—releases each reserved row exactly once. Control-plane stop/retry/status/reconcile actions retain priority under saturation.</p>
       </section>
 
       <section id="stale"><h2>10. Freshness and failure</h2>
@@ -159,8 +173,8 @@ else:
           <li>Hard-stale quota blocks every automatic dispatch.</li>
           <li>Bounded degraded quota may be used only for low-risk direct lanes after on-demand refresh, with reduced concurrency and recorded freshness penalty; this applies equally to paid and free routes.</li>
           <li>Passing a reset timestamp changes state to <code>awaiting_reconfirmation</code>; it does not prove recovery.</li>
-          <li>Conflicting observations or ambiguous debit inclusion mark the window conflicted and set headroom to zero.</li>
-          <li>Rate limits, insufficient credits, auth failure, model removal, and provider errors block affected scopes with typed reason codes.
+          <li>Conflicting observations mark the window conflicted. Ambiguous debit inclusion sets exact-ledger headroom to zero; upper-bound windows count it pessimistically and block when the unsettled share or headroom limit is exceeded.</li>
+          <li>Rate limits, insufficient credits, auth failure, model removal, and provider errors block affected scopes with typed reason codes.</li>
           <li>A hard-ceiling rejection is <code>refused</code>; work that would fit after in-flight reservations settle is <code>held</code> with a retry time. Reservations remain until all owed receipts settle, even if an HTTP response already returned.</li>
         </ul>
       </section>
@@ -172,7 +186,8 @@ else:
 
       <section id="acceptance"><h2>12. Acceptance tests</h2><ul>
         <li>Concurrent dispatch cannot overspend any shared window, local budget, evaluation pool, or review-slot limit; schema rejects unknown dimensions/components and missing resource identity.</li>
-        <li>Included debit is not added twice; proven-excluded debit is added; unproven inclusion blocks.</li>
+        <li>Included debit is not added twice; proven-excluded debit is added; exact-ledger unproven inclusion blocks; upper-bound unproven inclusion is counted pessimistically without self-bricking while headroom remains.</li>
+        <li>Pre-attempt triage/EGM/planning calls reserve under <code>call_id</code>; per-turn RPM/rolling windows settle across short resets; human-review slots key by issue/gate, not attempt.</li>
         <li>Older/equal/regressive observations cannot reduce high-water mark.</li>
         <li>Usage spanning reset, first observation after debit, aliases sharing one subscription, and missing baseline.</li>
         <li>Estimate-to-actual correction, timeouts/crashes, escalation, release, pre-launch expiry, and post-launch expiry that never restores headroom.</li>

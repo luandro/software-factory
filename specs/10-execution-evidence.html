@@ -97,7 +97,7 @@ created_at</code></pre>
         <ul>
           <li>Pinned before candidate execution and reused after; candidate edits cannot change it.</li>
           <li>Discover the real test runner and parse machine output; a project script is not automatically a comparable runner.</li>
-          <li>After roster includes tests written by the run and tests adjacent to changed source.</li>
+          <li>The after-roster must include run-written and adjacent tests, and every scoped baseline test must still execute and pass. Missing, skipped, newly ignored, or unapproved-edited baseline tests fail verification as <code>RED</code>/<code>MISCONFIGURED</code>.</li>
           <li>A newly introduced failing check is <code>new_failure</code>, not a regression.</li>
           <li>Changed command, workdir, runner, parser, scope, or config makes before/after evidence <code>not_comparable</code> and blocks acceptance.</li>
           <li>Required checks run in the verifier sandbox with no release credentials.</li>
@@ -121,7 +121,7 @@ test_command
 base_hash / candidate_hash
 scratch_workspace
 restoration_proof</code></pre>
-        <p>Negative-control proof runs in a scratch verifier worktree: assertion failure → <code>PROVEN</code>; import/collection failure → <code>UNPROVEN</code>; test passes without fix → <code>FAILED</code>; dirty/incomparable scratch tree → <code>MISCONFIGURED</code>.</p>
+        <p>Negative-control proof is required only for <code>bugfix</code>/<code>regression</code> task classes; behavior-preserving migrations validate against the WorkSpec oracle, and greenfield features record <code>NOT_APPLICABLE</code>. When required, proof runs in a disposable verifier sandbox/worktree, never by reversing a patch in the candidate or shared worktree, and must prove restoration and cleanliness. Results are <code>PROVEN</code> (assertion failure), <code>FAILED</code> (passes without fix), <code>UNPROVEN</code> (import/collection/setup failure), or <code>MISCONFIGURED</code> (dirty/incomparable scratch state).</p>
       </section>
 
       <section id="manifest"><h2>7. Evidence manifest</h2>
@@ -174,7 +174,7 @@ restoration_proof</code></pre>
       <section id="acceptance"><h2>12. Acceptance tests</h2><ul>
         <li>Input-manifest mismatch, policy/adapter/tool drift, and late fenced result.</li>
           <li>Worker changes test script/config/roster; verifier uses pinned strategy or marks not comparable. Malicious dependency scripts stay sandboxed; unreviewed lockfile changes and screenshot-only UI proof block acceptance.</li>
-          <li>Missing gate, skipped gate, neutral status, import/collection failure, new red test, and restoration failure.</li>
+          <li>Missing gate, skipped gate, neutral status, import/collection failure, new red test, restoration failure, feature ProofReport NOT_APPLICABLE, and deleted/skipped/ignored baseline test.</li>
           <li>Reviewer narrative exclusion, parent-marker canary, context/instruction isolation, adversarial hostile-content conformance, read-only evidence, exact-hash verdict, and head-change invalidation.</li>
           <li>External finding lifecycle, duplicate fetch, deleted/inaccessible thread remains unknown and blocking, pushback, and new head.</li>
           <li>Unsigned/wrong-subject/wrong-builder/missing/stale attestation, symlink/hardlink/special-file/archive-bomb/validate-then-swap artifacts, and evidence retention.</li>

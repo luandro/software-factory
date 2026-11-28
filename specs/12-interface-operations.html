@@ -68,9 +68,9 @@
         <p>Each event includes schema version, sequence, ordinal, event ID, type, occurred time, entity, graph revision, and payload. Ordinals are positive decimal strings; <code>END_OF_TRANSACTION</code> is the reserved end sentinel.</p>
         <ul>
           <li>Snapshot at sequence <code>S</code> returns <code>resume_cursor = {ledger_id, schema_version, sequence: S, ordinal: END_OF_TRANSACTION}</code>.</li>
-          <li>Replay starts at the first matching event with sequence greater than <code>S</code>.</li>
+          <li>Replay from an end-of-transaction cursor starts at the first matching event with sequence greater than <code>S</code>; a mid-transaction cursor resumes numerically after its ordinal within <code>S</code>.</li>
           <li>Eventless commits and filtered events may create gaps; clients do not assume contiguity.</li>
-          <li>Cursor older than retention returns <code>resync_required</code> and a fresh snapshot. Cursors are scoped to schema and owner instance/epoch so an old cursor cannot skip a restarted owner’s new events.</li>
+          <li>Cursor older than retention returns <code>resync_required</code> and a fresh snapshot. Cursors bind <code>ledger_id</code>/schema/sequence/ordinal; a same-ledger restart emits <code>owner_epoch_changed</code> without invalidating the cursor. A restored/replaced ledger has a new <code>ledger_id</code> and forces resync.</li>
           <li>Events retained at least 30 days and 10,000; compaction records replay boundary.</li>
           <li>Duplicate event IDs suppressed; schema mismatch forces reload.</li>
           <li>Source observation age is separate from projection lag; p95 commit-to-UI lag ≤ 2 seconds locally.</li>
@@ -124,6 +124,13 @@ unknown</code></pre>
         <h3>Service health exits</h3>
         <p>Service-status commands use a separate namespace: <code>0</code> healthy, <code>1</code> runtime unavailable or duplicate owner, <code>2</code> degraded component, <code>3</code> setup required. These codes do not replace the command-result ladder above.</p>
         <p><code>plan</code> is read-only and returns intended transitions, selected route, reservations/effect intents, blockers, stable reason codes, and exit 0/2/1. Estimate-only commits no dispatch.</p>
+        <h3>Command envelope and verb mapping</h3>
+        <p>Every command emits <code>CommandEnvelopeV1</code> with <code>ok</code>, <code>settled</code>, <code>exit_namespace</code>, and <code>data: RunResultV1 | PlanResultV1 | HealthResultV1</code>. Nullable run/attempt fields are omitted for non-run commands.</p>
+        <div class="table-wrap"><table><thead><tr><th>Verbs</th><th>Exit namespace</th></tr></thead><tbody>
+          <tr><td><code>status</code>, <code>doctor</code></td><td>Service health: 0 healthy, 1 runtime unavailable/duplicate, 2 degraded, 3 setup required</td></tr>
+          <tr><td><code>plan</code> (including <code>--estimate-only</code>)</td><td>Plan: 0 in sync, 2 actionable changes, 1 error/blocked</td></tr>
+          <tr><td><code>setup</code>, <code>discover</code>, <code>observe</code>, <code>triage</code>, <code>route</code>, <code>run</code>, <code>tick</code>, <code>daemon</code>, <code>ui</code>, <code>stop</code>, <code>resume</code>, <code>reconcile</code>, <code>rebuild</code>, <code>migrate</code></td><td>Action: 0 done, 1 not started, 2 incomplete/unchecked, 3 policy/resource limit, 4 required input</td></tr>
+        </tbody></table></div>
       </section>
 
       <section id="health"><h2>7. Health and attention</h2>
@@ -137,7 +144,7 @@ unknown</code></pre>
           <li>Submit, status, inspect, explain, approve, reject, cancel, retry, resume, reconcile, rebuild, export evidence, and run drift.</li>
           <li>Human decisions are authenticated, typed, timestamped, tied to target hash/revision/token, and durable; duplicate/stale decisions are rejected visibly.</li>
           <li>Pause and wait are orthogonal flags; heartbeat updates <code>seen_at</code> only and never advances graph/work revision.</li>
-          <li>Authenticated <code>stop</code> atomically advances a durable <code>dispatch_epoch</code>, revokes outstanding launch permits, blocks new worker launches and merge/deploy intents, and requests fencing/cancellation. Already-sent effects reconcile rather than being assumed cancelled. <code>resume</code> is a separate authenticated decision that revalidates policy, authorization, and process state; stale work cannot resurrect.</li>
+          <li>Authenticated <code>stop</code> atomically sets <code>system_stopped</code>, advances <code>dispatch_epoch</code>, revokes permits/broker grants, blocks new worker launches and release intents, and terminates tracked launchers. Already-sent effects reconcile rather than being assumed cancelled. <code>resume</code> clears the stop for new work; held effects remain parked until explicit revalidation stamps a new generation/current epoch.</li>
           <li>Backup, restore drill, and migration dry-run use the same ledger and audit path.</li>
         </ul>
       </section>
@@ -151,8 +158,8 @@ unknown</code></pre>
         <li>Password/session/CSRF/rate-limit/TLS/Tailscale, Host/Origin validation, local credential, body limits, security headers, and authorization on every route.</li>
           <li>Stored/reflected XSS, ANSI/control injection, log forging, JSON embedding, oversized fields, and secret redaction.</li>
           <li>Duplicate, missing, eventless, multi-event, expired, schema-mismatched, and stale snapshot replay.</li>
-          <li>RunResultV1 key/exit consistency for success, pre-start failure, post-spend failure, unchecked, limit, question, and ambiguous effect.</li>
-          <li>Attention dedupe, dismissal, pause, exit codes, owner-scoped cursor after restart, and heartbeat-only no-change behavior.</li>
+          <li>Every CLI verb emits CommandEnvelopeV1 with the declared exit namespace; RunResultV1 key/exit consistency for success, pre-start failure, post-spend failure, unchecked, limit, question, and ambiguous effect.</li>
+          <li>Attention dedupe, dismissal, pause, exit codes, numeric mid-transaction cursor resume, same-ledger restart without resync, restored-ledger resync, and heartbeat-only no-change behavior.</li>
           <li>Operator can stop all work, identify stuck runs, cancel one run, and restore from tested backup without internal logs. Stop during reservation, permit, marker, worker start, and effect send fences correctly; resume cannot resurrect stale work.</li>
         </ul></section>
 

@@ -92,11 +92,11 @@
 
       <section id="precedence"><h2>7. Decision precedence</h2>
         <ol>
-          <li>Authorization, confidentiality/data ceiling, sandbox, lifecycle, required capability, and hard-stale quota are absolute.</li>
+          <li>Apply <code>ban</code> entries as a hard exclusion, then authorization, confidentiality/data ceiling, sandbox, lifecycle, required capability, and hard-stale quota gates.</li>
           <li>Determine minimum required band from complexity and deterministic risk policy.</li>
           <li>Keep eligible candidates at or above minimum; select the highest eligible band before pins or scoring.</li>
-          <li>If an eligible pin names a candidate in that band, select it; a pin in another band does not change selection.</li>
-          <li>Otherwise rank within the selected band by weighted score and stable tie-break.</li>
+          <li>If an eligible <code>pin</code> names a candidate in that band, select it; a pin in another band does not change selection.</li>
+          <li>Otherwise rank within the selected band by weighted score, apply a bounded <code>prefer</code> tie-break delta, and use stable tie-breaking. <code>auto</code> means policy-only selection.</li>
           <li>Hard-stale quota blocks. Bounded degraded quota is only for low-risk direct lanes after refresh, paid or free, with reduced concurrency and recorded penalty.</li>
           <li>Junior refresh is one in-flight operation using probe pool; absent/unqualified/over-budget junior makes free routes unknown.</li>
         </ol>
@@ -120,7 +120,7 @@
           <li>Cover deterministic checks, tool/schema reliability, representative repository tasks, seeded defects, escalation, cost, and latency.</li>
           <li>Use deterministic tests first. Reviewers get fresh context, pinned diff/spec, structured findings, and sampled human audit.</li>
           <li>Pairwise judging controls position order; reference-guided checks reduce reasoning errors. Judge agreement is not ground truth.</li>
-          <li>Do not use judge majority vote as proof of correctness or a cheap→strong cascade without measured benefit.
+          <li>Do not use judge majority vote as proof of correctness or a cheap→strong cascade without measured benefit.</li>
           <li>Scorer changes are factory-definition changes and must rerun known-failure detection. Contaminated, leaked, stale, consent-missing, or scorer-changed suites cannot promote a route.</li>
         </ul>
       </section>
@@ -131,7 +131,7 @@
       </section>
 
       <section id="acceptance"><h2>11. Acceptance tests</h2><ul>
-        <li>Same inputs → same decision; all rejected candidates have stable reasons.</li>
+        <li>Same inputs → same decision; all rejected candidates have stable reasons; a <code>ban</code> entry blocks even a pinned/highest-scoring route.</li>
           <li>Lower-band pin cannot override highest eligible band; eligible pin wins only within selected band.</li>
           <li>Hard-stale paid/free block; bounded-degraded exception limited to low-risk direct lanes.</li>
           <li>Role ports prevent unauthorized writes/effects; role-surface size budgets and index drift.</li>

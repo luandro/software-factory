@@ -45,7 +45,7 @@
 
       <section id="scope"><h2>1. Scope</h2>
         <p>Merge and deploy are separate privileged operations. This module is the only path for repository or deployment mutation. Models and workers may propose effects but cannot authorize or execute them directly.</p>
-        <p>Human-only merge is the MVP policy. Automatic effects are a later earned capability and are allowed only when deterministic policy authorizes the exact issue, candidate/result, artifact, environment, and destination preconditions, and privileged-effect audit checkpoints have a configured signed or off-host trust anchor.</p>
+        <p>Human-only merge is the MVP policy. Gate 1 permits candidate/tracker effects—<code>push_candidate_ref</code> to non-protected <code>factory/*</code> refs with expected-old-OID CAS, <code>upsert_pr</code>, <code>upsert_progress_comment</code>, and non-authorizing labels. Gate 3 release effects—<code>merge</code>, <code>deploy</code>, and <code>rollback</code>—are disabled in the MVP and require exact destination preconditions plus a configured signed/off-host audit trust anchor.</p>
       </section>
 
       <section id="diagram"><h2>2. Effect lifecycle</h2>
@@ -54,7 +54,7 @@
 
       <section id="intent"><h2>3. Effect intent</h2>
         <pre><code>effect_id
-kind: merge | deploy | other structured mutation
+kind: candidate_push | pr_upsert | progress_comment | label | merge | deploy | rollback
 idempotency_key
 payload_hash
 generation
@@ -69,7 +69,7 @@ exact input digests
 preconditions
 approval reference</code></pre>
         <ul>
-          <li>State and intent commit before any external request.</li>
+          <li>State and intent commit before any external request. Gate 1 candidate/tracker effects may run without an off-host anchor; Gate 3 release effects may not.</li>
           <li>Physical attempt/operation identity exists before send.</li>
           <li>Inputs include candidate/base/merge-result or artifact/environment digests and policy generation.</li>
           <li>Any input or authorization change invalidates the intent.</li>
@@ -147,6 +147,7 @@ approval reference</code></pre>
 
       <section id="acceptance"><h2>10. Acceptance tests</h2><ul>
         <li>Base advances after verification while candidate stays fixed; destination rejects.</li>
+          <li>Gate 1 with no trust anchor permits candidate/tracker effects but refuses merge/deploy/rollback; Gate 3 requires the anchor.</li>
           <li>Candidate/result/check/review/policy/artifact/environment changes invalidate intent.</li>
           <li>Crash before/after send, stop/epoch change between revalidation and send, ambiguous response, duplicate request, out-of-order completion, and handler generation race. A held intent never sends on recovery/resume without fresh revalidation.</li>
           <li>Unsupported destination preconditions for merge/deploy; admin bypass, force-push, stale approval, wrong check App, skipped/neutral mandatory check, and missing audit trust anchor block automatic effects.</li>
@@ -156,7 +157,7 @@ approval reference</code></pre>
         </ul></section>
 
       <section id="sources"><h2>11. Source lessons</h2>
-        <div class="source"><h3>GitHub and supply-chain primary docs</h3><p>Trusted-App checks, no admin bypass, merge queues, stale-review dismissal, current SLSA, and in-toto subject/predicate verification.</p><p><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub</a> · <a href="https://slsa.dev/spec/v1.2/">SLSA</a> · <a href="https://github.com/in-toto/attestation">in-toto</a></p></div>
+        <div class="source"><h3>GitHub and supply-chain primary docs</h3><p>Trusted-App checks, no admin bypass, merge queues, stale-review dismissal, current SLSA, and in-toto subject/predicate verification.</p><p><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repositories/managing-protected-branches/about-protected-branches">GitHub</a> · <a href="https://slsa.dev/spec/v1.2/">SLSA</a> · <a href="https://github.com/in-toto/attestation">in-toto</a></p></div>
         <div class="source"><h3>Fabrica, dsh, and CodeAF</h3><p>Typed uncertain outcomes, durable effect generations, pre-send identity, destination fingerprinting, and no duplicate after lost response.</p><p><a href="https://github.com/staltz/fabrica">Fabrica</a> · <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">dsh</a> · <a href="https://github.com/Agent-Field/CodeAF">CodeAF</a></p></div>
         <div class="source"><h3>AWS retry guidance</h3><p>Side-effecting calls need idempotency before retry and one retry owner.</p><p><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS Builders’ Library</a></p></div>
       </section>

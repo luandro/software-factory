@@ -62,7 +62,7 @@
           <li>no duplicate active owner.</li>
         </ul>
         <p>The authorization record binds repository, issue, <code>authorized_revision_hash</code>, label, actor, trigger event ID, authorization proof, and policy generation. The hash covers title, body, acceptance criteria, referenced specification/artifact hashes, and delegated parent binding.</p>
-        <div class="callout"><strong>Proof rule:</strong> the trigger event must be later than the latest protected-field change, come from a currently authorized actor, and carry or resolve to the same revision hash. Polling cannot reuse a historical label event after an edit. Removing/reapplying the label still requires proof for the new revision.</div>
+        <div class="callout"><strong>Proof rule:</strong> admission accepts either hash-explicit approval from a CLI/UI <code>HumanDecision</code> or authorized comment naming the current <code>authorized_revision_hash</code>, or label-based approval only when the latest protected edit is outside a strict quiet window before the label event (default at least 30 seconds; same-second or within-window edits fail closed). The actor must be currently authorized. Polling cannot reuse a historical label event after an edit; removing/reapplying the label still requires proof for the new revision.</div>
         <p>Model triage and the manager’s ordinary write credential cannot add/remove the authorizing label. Model-proposed labels are non-authorizing metadata.</p>
       </section>
 
@@ -121,8 +121,8 @@ migration_oracle_required</code></pre>
           <li>Fresh-context Goldfish reviewers challenge scope, simplicity, comprehension, scale/failure, security/abuse, and implementation readiness.</li>
           <li>Review fan-in records raw findings, dispositions, and traceability to spec sections.</li>
           <li>Findings are resolved or explicitly contested.</li>
-          <li>A configured approver approves the exact spec hash, issue revision, graph revision, policy generation, and expiry.</li>
-          <li>Any change to spec, acceptance criteria, issue revision, graph, or relevant policy invalidates approval.</li>
+          <li>A configured approver approves the exact spec hash, acceptance-criteria hash, authorized issue revision, policy generation, and expiry. The approval does not bind a graph revision, so scheduler replanning under the same WorkSpec remains valid.</li>
+          <li>Any change to spec, acceptance criteria, issue revision, or relevant policy invalidates approval. A graph/base change triggers replanning but does not by itself require a new EGM approval.</li>
         </ol>
         <p>Fresh context reduces anchoring but does not prove instruction isolation, model independence, or security isolation. Reviewer adapters must prove read-only behavior, context manifest, instruction allowlist, and native evidence; otherwise review stops or is labeled same-context.</p>
         <p>Low-risk direct lanes are allowed when deterministic acceptance criteria are sufficient. Full EGM ceremony is reserved for high expected pain.</p>
@@ -154,10 +154,11 @@ ready_to_merge
 merging
 deploying
 done
+done_externally_modified
 blocked
 failed
 cancelled</code></pre>
-        <p>Every transition records actor, reason, issue/graph/policy revisions, committed sequence, and evidence reference. Human waiting is a durable state with a decision token, options, consequences, and expiry.</p>
+        <p>Every transition records actor, reason, issue/graph/policy revisions, committed sequence, and evidence reference. Human waiting is a durable state with a decision token, options, consequences, and expiry. For human-only merge, GitHub reconciliation of a <code>ready_to_merge</code> issue binds the exact verified candidate SHA: external merge of that SHA transitions to <code>done</code>; commits that diverge transition to <code>done_externally_modified</code>; close without merge transitions to <code>cancelled</code>. Each path releases the issue’s human-review slot exactly once.</p>
       </section>
 
       <section id="revocation"><h2>10. Revocation and cleanup</h2>
@@ -173,7 +174,8 @@ cancelled</code></pre>
       </section>
 
       <section id="acceptance"><h2>11. Acceptance tests</h2><ul>
-        <li>Stale label event after edit, fresh reauthorization, closure, transfer, label removal, lost access, model-proposed label, and parent/subissue inheritance.</li>
+        <li>Stale label event after edit, same-second/quiet-window label proof, hash-explicit approval, fresh reauthorization, closure, transfer, label removal, lost access, model-proposed label, and parent/subissue inheritance.</li>
+        <li>External PR merge/close reconciliation of the exact candidate SHA, including diverged commits and one-time human-slot release; replan under unchanged WorkSpec does not invalidate EGM approval.</li>
         <li>Multi-page reads, duplicates, PRs, malformed candidate versus malformed refresh, 404, and edit/revoke between poll and spawn.</li>
         <li>Missing WorkSpec fields, unmapped paths, migration without oracle, triage truncation, and stale approval.</li>
         <li>Reviewer instruction/context isolation, read-only evidence, same-context labeling, and exact-hash approval.</li>

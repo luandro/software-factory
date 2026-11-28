@@ -81,7 +81,7 @@ supersedes / conflicts_with</code></pre>
           <tr><td>Free-model catalogue</td><td>4 hours</td><td>4 hours</td><td>4–6 hours</td><td>6 hours</td></tr>
           <tr><td>Capability/lifecycle metadata</td><td>Daily</td><td>48 hours</td><td>48 hours–7 days for pinned low-risk use</td><td>7 days for promotion</td></tr>
           <tr><td>Benchmark metadata</td><td>Daily or on release</td><td>7 days</td><td>7–30 days for ranking only</td><td>30 days for promotion</td></tr>
-          <tr><td>Factory baseline health</td><td>Each dispatch and 5 minutes</td><td>5 minutes</td><td>Block affected work unless explicit policy</td><td>Unknown baseline</td></tr>
+          <tr><td>Factory baseline health (per repository + default-branch HEAD)</td><td>On HEAD change or 1 hour</td><td>6 hours on current HEAD</td><td>6–24 hours on unchanged HEAD, low-risk direct only</td><td>24 hours or HEAD changed without checks</td></tr>
         </tbody></table></div>
         <p>Preflight refreshes usage older than 5 minutes before paid dispatch, free-model liveness older than 20 minutes, and catalogue older than 3h30m. Failed refresh may use only the bounded-degraded exception in the routing spec; otherwise the route is unknown or blocked. Freshness ranges are exhaustive: any age not explicitly fresh or bounded-degraded is unknown and follows the relevant block rule. Exact boundaries and clock skew are tested.</p>
       </section>
@@ -143,7 +143,7 @@ supersedes / conflicts_with</code></pre>
         <li>Cursor non-advance on failure, per-item quarantine, pagination, duplicates, 404, and malformed by-ID refresh.</li>
         <li>Secret/token redaction and reconstruction of a run without payload secrets.</li>
         <li>Dashboard totals reconcile to run/usage records; every metric has a definition.</li>
-        <li>Factory-health checks block affected dispatch and report explicit clean/unknown state.</li>
+        <li>Factory-health checks block affected dispatch and report explicit clean/unknown state; 6h/24h and HEAD-change boundaries are tested.</li>
       </ul></section>
 
       <section id="research"><h2>12. Source lessons</h2>

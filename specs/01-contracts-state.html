@@ -57,6 +57,7 @@
           <tr><td><code>FactoryRevision</code></td><td>Config/policy/registry/adapter/prompt/rubric digests and semantic validation result.</td><td>Immutable; invalid candidates never publish.</td></tr>
           <tr><td><code>ExecutionInputManifestV1</code></td><td>Attempt/run, issue/graph/lane revisions, role/task, route/account, adapter/sandbox/egress digests, prompt/spec/criteria hashes, base/head expectations, reservation IDs.</td><td>Digest bound to permit, marker, run, review, and effects.</td></tr>
           <tr><td><code>IssueAuthorization</code></td><td>Repository, issue, protected revision hash, actor, trigger event, proof, policy generation, expiry/revocation.</td><td>Exact-revision proof; stale records cannot be reused.</td></tr>
+          <tr><td><code>WorkSpec@1</code></td><td>Authorized issue/spec hashes, done criteria, expected/protected paths, gate floor, risk, policy generation, migration oracle, approver/expiry.</td><td>Immutable; issue/spec/policy change invalidates downstream work.</td></tr>
           <tr><td><code>LaneGraph</code></td><td>Stable lane keys, dependencies, acceptance criteria, claims, risk, budgets, output contract, base commit.</td><td>Immutable graph revisions; changes replan.</td></tr>
           <tr><td><code>RouteDecision</code></td><td>Pinned inputs, selected route, capability band, score breakdown, rejected candidates/reasons, reservation requirements, confidence.</td><td>Reproducible from recorded input digests.</td></tr>
           <tr><td><code>Attempt</code></td><td>Fence, owner epoch, permit, input manifest, claims, reservations, process identity, state and outcome.</td><td>Late results from old fences are rejected.</td></tr>
@@ -73,6 +74,7 @@
           <li><code>RepositoryId</code>: stable GitHub repository ID plus owner/name.</li>
           <li><code>IssueId</code> and <code>IssueRevision</code>: repository/issue plus protected-content hash.</li>
           <li><code>GraphId</code>/<code>GraphRevision</code> and <code>LaneId</code>: immutable plan versions.</li>
+          <li><code>WorkSpecId</code>: immutable authorized work specification version.</li>
           <li><code>AttemptId</code>, <code>RunId</code>, fence, owner epoch, and launch nonce.</li>
           <li><code>ModelId</code>, <code>RouteId</code>, <code>HarnessId</code>, and opaque <code>AccountId</code>.</li>
           <li><code>QuotaWindowId</code>: account, provider window kind, scope, unit, reset generation.</li>
@@ -85,18 +87,19 @@
         <h3>Required properties</h3><ul>
           <li>WAL mode, foreign keys, and <code>synchronous=FULL</code> for commits authorizing dispatch or effects.</li>
           <li>Embedded versioned migrations; newer schemas are refused.</li>
-          <li>Monotonic committed <code>sequence</code>; per-transaction event <code>ordinal</code>.</li>
+          <li>Monotonic committed <code>sequence</code>, <code>dispatch_epoch</code>, and durable <code>system_stopped</code>; per-transaction event <code>ordinal</code>.</li>
           <li>Single-writer daemon guarded by an exclusive lock. Mutating CLI commands use the same authenticated owner path.</li>
           <li>Atomic temp-file + fsync + rename + directory-sync publication for projections.</li>
         </ul>
         <h3>One transaction commits, as applicable</h3><ul>
-          <li>issue/graph/lane/attempt transition and current fence/owner epoch;</li>
+          <li>issue/graph/lane/attempt transition, current fence/owner epoch, dispatch epoch, and system-stop state;</li>
           <li>path and conflict-domain claims;</li>
           <li>quota/budget reservations and debit state;</li>
           <li>dispatch or effect intent;</li>
           <li>outbox event and audit metadata.</li>
         </ul>
         <div class="callout"><strong>After-commit rule:</strong> in-memory cache/health updates may occur after commit. Every external side effect must already have a durable intent in the committing transaction.</div>
+        <p>The state root uses <code>config/</code>, <code>state/</code>, <code>ledger/</code>, <code>runs/</code>, <code>worktrees/</code>, <code>logs/</code>, and <code>ui/</code>. Directories are <code>0700</code>; state, config, run, and log files are <code>0600</code>. One dedicated control-plane principal owns SQLite and trusted coordination; at most one broker principal holds upstream secrets. <code>doctor</code> fails closed on group/world-accessible state.</p>
       </section>
 
       <section id="reducer"><h2>6. Reducer and intents</h2>
@@ -119,14 +122,15 @@
 
       <section id="launch"><h2>7. Launch recovery</h2>
         <ol>
-          <li>Commit <code>authorized</code> attempt, fence, claims, reservations, owner epoch, and launch intent.</li>
+          <li>Commit <code>authorized</code> attempt, fence, claims, reservations, owner epoch, dispatch epoch, system-stop state, and launch intent.</li>
           <li>Launcher requests a one-time permit. The daemon revalidates all inputs, binds launcher boot ID/PID/start time, and records <code>launching</code>.</li>
           <li>Launcher creates run-specific cgroup and marker containing run/nonce/permit/epoch/process identity, then executes the immutable adapter.</li>
           <li>Attempt becomes <code>running</code> only after marker and live-process verification.</li>
-          <li>On restart, increment owner epoch and revoke all old permits before recovery scanning.</li>
+          <li>On restart, increment owner epoch, set system-stop state if required, revoke all old permits before recovery scanning, and block new launches while stopped.</li>
           <li>Release claims only when the old launcher is proven gone and no marker, cgroup, process, provider, or artifact evidence exists.</li>
           <li>Unknown attempts are fenced and terminated before workspace reuse; provider usage and artifacts reconcile first.</li>
         </ol>
+        <p><code>stop</code> atomically sets <code>system_stopped</code>, increments <code>dispatch_epoch</code>, revokes permits and broker grants, and terminates tracked launchers. If the daemon socket is wedged, the CLI stops the service unit, acquires the exclusive SQLite lock, and commits the same transition. <code>resume</code> clears <code>system_stopped</code> for new work but leaves held effects parked until an explicit revalidation stamps a new generation and current dispatch epoch.</p>
       </section>
 
       <section id="projections"><h2>8. Projections and replay</h2>
@@ -140,7 +144,7 @@ occurred_at
 entity_id
 graph_revision
 payload</code></pre>
-        <p>Event ordinals are positive decimal strings. <code>END_OF_TRANSACTION</code> is a reserved cursor sentinel. A cursor is <code>{ledger_id, schema_version, sequence, ordinal}</code>. A snapshot at sequence <code>S</code> returns <code>resume_cursor = {ledger_id, schema_version, sequence: S, ordinal: END_OF_TRANSACTION}</code>; replay starts at the first matching event with sequence greater than <code>S</code>. A ledger mismatch after restore/replacement returns <code>resync_required</code>; live streams also bind owner epoch.</p>
+        <p>Event ordinals are canonical positive decimal strings parsed numerically, or the reserved <code>END_OF_TRANSACTION</code> sentinel. A cursor is <code>{ledger_id, schema_version, sequence, ordinal}</code>. A snapshot at sequence <code>S</code> returns <code>resume_cursor = {ledger_id, schema_version, sequence: S, ordinal: END_OF_TRANSACTION}</code>. A mid-transaction cursor resumes at <code>(sequence == S and ordinal_num &gt; k)</code> or any later sequence. A ledger mismatch after restore/replacement returns <code>resync_required</code>; a same-ledger daemon restart emits an informational owner-epoch event without invalidating the cursor.</p>
         <ul>
           <li>Eventless commits and filtered events may create sequence gaps.</li>
           <li>Duplicate event IDs are suppressed; schema mismatch forces snapshot reload.</li>
@@ -171,8 +175,8 @@ payload</code></pre>
         <li>Every allowed state/event transition and every illegal transition.</li>
         <li>Commit/rollback, enqueue-before-commit, crash during handler, stale completion, and requeue-while-running.</li>
         <li>Old schema fixtures, concurrent migration, failed migration atomicity, fresh-vs-migrated equivalence, and newer-schema refusal.</li>
-        <li>Restart before permit, after permit, after marker, and after worker start; paused launcher after epoch revocation.</li>
-        <li>Duplicate, missing, eventless, multi-event, expired, and schema-mismatched replay cases.</li>
+        <li>Restart before permit, after permit, after marker, and after worker start; paused launcher after epoch revocation; stop during permit/marker and wedged-daemon fallback; resume never auto-sends held effects.</li>
+        <li>Duplicate, missing, eventless, multi-event, numeric mid-transaction, expired, and schema-mismatched replay cases; same-ledger restart resumes while a restored ledger resyncs.</li>
         <li>Stale config save returns conflict; invalid reload retains last-known-good; in-flight attempt remains pinned.</li>
         <li>Retention never deletes unresolved or referenced evidence; restore drill reproduces committed state.</li>
       </ul></section>

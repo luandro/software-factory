@@ -70,7 +70,7 @@ expected pain + risk tier</code></pre>
 
       <section id="planning"><h2>4. Planning policy</h2>
         <ul>
-          <li>Low-risk, reversible work may use a short direct plan.</li>
+          <li>Low-risk, reversible work may use a short direct plan. A low-risk single-domain <code>ready_to_implement</code> WorkSpec deterministically constructs a one-lane graph without a Planner LLM call and receives one independent review on the final candidate.</li>
           <li>Schema, public contract, migration, destructive, security, and production-effect work requires a saved plan with alternatives, invariants, acceptance evidence, rollback, and non-goals.</li>
           <li>Expected pain combines likelihood of later change with difficulty of change.</li>
           <li>The planner cannot schedule workers, deploy, lower deterministic risk, or omit required conflict domains.</li>
@@ -122,11 +122,12 @@ expected pain + risk tier</code></pre>
       <section id="integration"><h2>8. Integration</h2>
         <ul>
           <li>Only the repository integration lane advances the combined candidate; implementation lanes never merge independently against the same base.</li>
+          <li>The trusted integration coordinator performs deterministic <code>git merge --no-commit</code>/rebase in a dedicated integration worktree and dispatches a sandboxed conflict-resolution attempt only when deterministic merge reports a conflict.</li>
           <li>Integration order is stable by repository, graph revision, and lane key.</li>
           <li>Combined candidates receive integration checks even when lanes were disjoint.</li>
           <li>Before integration, revalidate base head and all claims; base change requires rebase or replan.</li>
           <li>Replanning supersedes affected attempts and invalidates downstream evidence and review-slot assumptions.</li>
-          <li>Accepted outputs belong to the current graph revision and exact integrated candidate.
+          <li>Accepted outputs belong to the current graph revision and exact integrated candidate.</li>
           <li>A late mandatory review may atomically reopen completion; a parent cannot report done before required review lands.</li>
         </ul>
       </section>
@@ -143,7 +144,7 @@ expected pain + risk tier</code></pre>
       </section>
 
       <section id="acceptance"><h2>10. Acceptance tests</h2><ul>
-        <li>Cycle, stale input, overlapping write, read/write conflict, omitted domain, wildcard claim, and undeclared diff.</li>
+        <li>Cycle, stale input, overlapping write, read/write conflict, omitted domain, wildcard claim, undeclared diff, and low-risk one-lane graph with zero Planner calls/one final review.</li>
         <li>Simultaneous dispatch at review-slot/concurrency limits; fairness/aging; control priority under saturation.</li>
         <li>Retry classes, stale retry token, wall/inactivity timeout, cancellation, and escalation-as-new-attempt.</li>
         <li>Base change/replan during integration; combined candidate verification; review-slot release on every terminal path.</li>
