@@ -1,7 +1,7 @@
 flowchart TB
   ROUTE["Eligible route"] --> BASE["Fixed window baseline"]
   BASE --> RES["Atomic reservation"]
-  RES -->|Pre-launch expiry| VOID["Voided reservation"]
+  RES -->|Prelaunch expiry| VOID["Voided reservation"]
   RES --> LAUNCH["Launch boundary"]
   LAUNCH --> DEBIT["Implementation debit"]
   DEBIT --> OBS["Authoritative observation"]

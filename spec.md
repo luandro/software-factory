@@ -50,7 +50,7 @@ SQLite authority anchors every transition, intent, reservation, event, and recov
 1. Every dispatch and privileged effect has current authorization for the exact issue revision, repository, operation, and policy generation.
 2. Every worker launch has a committed attempt, fence, owner epoch, one-time permit, immutable input-manifest digest, and complete reservations.
 3. Parallel attempts hold compatible path and semantic-domain claims; accepted outputs belong to the current graph and integrated candidate.
-4. Reservations and debits consume headroom exactly once; unproven quota inclusion blocks dispatch.
+4. Reservations and debits consume headroom exactly once; exact-ledger unproven inclusion blocks dispatch, upper-bound windows count unsettled debits pessimistically, and cumulative observations never reduce a high-water mark.
 5. Every assignment passes hard gates and is reproducible from immutable, versioned inputs.
 6. Workers and verifiers remain inside assigned filesystem, process, credential, data-classification, and inspected egress boundaries.
 7. Acceptance and release evidence applies to the exact candidate and merge/deploy result that will land.

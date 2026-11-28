@@ -104,7 +104,7 @@ supersedes / conflicts_with</code></pre>
           <li>Acceptance uses provider accounting cutoff/revision, not arrival order.</li>
           <li>Older samples are retained for audit but cannot overwrite newer accepted state.</li>
           <li>Equal-time samples are idempotent only when normalized digests match.</li>
-          <li>Lower quota counters never restore headroom; they conflict and block dependent decisions.</li>
+          <li>Lower cumulative quota counters never restore headroom; they conflict and block dependent decisions. Rolling/concurrency counters may decrease at a newer cutoff as usage ages out.</li>
           <li>Accepted, rejected, and conflicting observations are append-only with reason and supersession/conflict links.</li>
           <li>Clock skew, missing revision, or incompatible units produce unknown/conflicted state, not last-write-wins.</li>
         </ul>

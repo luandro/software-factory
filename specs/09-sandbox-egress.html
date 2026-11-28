@@ -64,7 +64,7 @@
 
       <section id="worker"><h2>4. Worker sandbox</h2>
         <ul>
-          <li>Per-run private Git clone backed by a read-only bare mirror, or a worktree whose common Git metadata is mounted strictly read-only with <code>GIT_OPTIONAL_LOCKS=0</code>; the trusted coordinator snapshots/commits verified edits. Each run also has a run-specific cgroup/PID marker.</li>
+          <li>Per-run private Git clone with <code>&lt;clone&gt;/.git</code> mounted read-only and <code>GIT_OPTIONAL_LOCKS=0</code>, backed by a read-only bare mirror, or a worktree whose common Git metadata is read-only. The trusted coordinator snapshots/commits verified working-tree edits using a coordinator-owned Git directory; workers cannot mutate refs/objects/config. Each run also has a run-specific cgroup/PID marker.</li>
           <li>Rootless Bubblewrap process tree with user, mount, PID, IPC, and network namespaces; no-new-privileges and seccomp policy.</li>
           <li>Ephemeral home/temp; explicit read-only toolchain/runtime mounts; minimum writable workspace/cache paths.</li>
           <li>No host shell history, SSH agent, Docker/container socket, D-Bus, agent socket, broker admin socket, or ambient credentials.</li>
@@ -88,7 +88,7 @@
       </section>
 
       <section id="broker"><h2>6. Egress broker</h2>
-        <p>The broker is a separately owned Rust service. Jobs see only a run-scoped filesystem Unix socket in a <code>0700</code> broker-owned directory. It speaks a narrow versioned HTTP/1.1 or HTTP/2 protocol; stock CLIs use a local base-URL override and, if needed, an unprivileged in-sandbox <code>127.0.0.1</code>→Unix-socket shim inside the network namespace. Authenticate peers with kernel credentials such as <code>SO_PEERCRED</code> and bind them to expected UID, PID/start time, cgroup, <code>run_id</code>, current fence, and <code>dispatch_epoch</code>. Abstract sockets and arbitrary <code>SCM_RIGHTS</code> transfer are disabled. Rate/resource-limit requests and fail closed when the broker is unavailable.</p>
+        <p>The broker is a separately owned Rust service. Jobs see only a run-scoped filesystem Unix socket in a cross-principal <code>0710</code> <code>broker:sf-egress</code> directory with a <code>0660</code> socket, or a per-run POSIX ACL granting traverse/read-write only to the expected peer UID. It speaks a narrow versioned HTTP/1.1 or HTTP/2 protocol; stock CLIs use a local base-URL override and, if needed, an unprivileged in-sandbox <code>127.0.0.1</code>→Unix-socket shim inside the network namespace. Authenticate peers with kernel credentials such as <code>SO_PEERCRED</code> and bind them to expected UID, PID/start time, cgroup, <code>run_id</code>, current fence, and <code>dispatch_epoch</code>. Abstract sockets and arbitrary <code>SCM_RIGHTS</code> transfer are disabled. Rate/resource-limit requests and fail closed when the broker is unavailable.</p>
         <h3>Default-deny network policy</h3>
         <ul>
           <li>Deny loopback, RFC1918, ULA, link-local, cloud metadata, IPv4-mapped IPv6, multicast, broadcast, UDP, raw sockets, and non-proxy ports.</li>
@@ -141,7 +141,7 @@
         <li>Metadata/private/link-local/loopback/IPv4-mapped IPv6/UDP/raw-socket/DNS-rebinding/redirect-to-private/proxy-bypass attempts fail closed; wrong peer, stale fence, abstract socket, and SCM_RIGHTS clients are refused.</li>
         <li>Memory/disk/PID attack cannot starve sibling or control plane; cancellation tears down descendants.</li>
         <li>Data guard rejects above-ceiling, unclassified, secret-bearing, malformed, and opaque payloads before TLS.</li>
-        <li>Stock CLI harness completes a fake-provider JSON call through the local base-URL/UDS guard with no sandbox secret; fence revocation aborts the stream. Verifier builds with read-only source, writable ephemeral target/temp, and pinned package fetches.</li>
+        <li>Stock CLI harness completes a fake-provider JSON call through the local base-URL/UDS guard with no sandbox secret; fence revocation aborts the stream. Cross-principal socket traversal works only for the expected peer UID/group; verifier builds use read-only source, writable ephemeral target/temp, and pinned package fetches.</li>
         <li>Broker peer rejection, FD-passing refusal, delegated-token scope/expiry, and destination audience enforcement.</li>
         <li>Symlink/root escape, stale permit, unknown process, evidence archive failure, and interrupted cleanup.</li>
       </ul></section>

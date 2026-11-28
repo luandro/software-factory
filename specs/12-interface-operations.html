@@ -144,7 +144,7 @@ unknown</code></pre>
           <li>Submit, status, inspect, explain, approve, reject, cancel, retry, resume, reconcile, rebuild, export evidence, and run drift.</li>
           <li>Human decisions are authenticated, typed, timestamped, tied to target hash/revision/token, and durable; duplicate/stale decisions are rejected visibly.</li>
           <li>Pause and wait are orthogonal flags; heartbeat updates <code>seen_at</code> only and never advances graph/work revision.</li>
-          <li>Authenticated <code>stop</code> atomically sets <code>system_stopped</code>, advances <code>dispatch_epoch</code>, revokes permits/broker grants, blocks new worker launches and release intents, and terminates tracked launchers. Already-sent effects reconcile rather than being assumed cancelled. <code>resume</code> clears the stop for new work; held effects remain parked until explicit revalidation stamps a new generation/current epoch.</li>
+          <li>Authenticated <code>stop</code> atomically sets <code>system_stopped</code>, advances <code>dispatch_epoch</code>, blocks all new model calls, launches, and Gate 1/Gate 3 sends, revokes permits/broker grants, and terminates all tracked worker/verifier cgroups. Already-sent effects reconcile rather than being assumed cancelled. The wedged-daemon fallback also stops/reloads the broker and kills recorded cgroups. <code>resume</code> clears the stop for new work; held effects remain parked until explicit revalidation stamps a new generation/current epoch.</li>
           <li>Backup, restore drill, and migration dry-run use the same ledger and audit path.</li>
         </ul>
       </section>

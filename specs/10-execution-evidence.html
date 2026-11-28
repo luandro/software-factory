@@ -115,13 +115,13 @@ exit_status
 result: GREEN | RED | MISCONFIGURED</code></pre>
         <p>Any required gate without a verdict is <code>MISCONFIGURED</code>. Skipped or neutral provider status is not a passing mandatory factory gate.</p>
         <h3>ProofReport</h3>
-        <pre><code>result: PROVEN | FAILED | UNPROVEN | MISCONFIGURED
-failure_class
-test_command
+        <pre><code>result: PROVEN | FAILED | UNPROVEN | MISCONFIGURED | NOT_APPLICABLE
+failure_class              # nullable when NOT_APPLICABLE
+test_command               # nullable when NOT_APPLICABLE
 base_hash / candidate_hash
-scratch_workspace
-restoration_proof</code></pre>
-        <p>Negative-control proof is required only for <code>bugfix</code>/<code>regression</code> task classes; behavior-preserving migrations validate against the WorkSpec oracle, and greenfield features record <code>NOT_APPLICABLE</code>. When required, proof runs in a disposable verifier sandbox/worktree, never by reversing a patch in the candidate or shared worktree, and must prove restoration and cleanliness. Results are <code>PROVEN</code> (assertion failure), <code>FAILED</code> (passes without fix), <code>UNPROVEN</code> (import/collection/setup failure), or <code>MISCONFIGURED</code> (dirty/incomparable scratch state).</p>
+scratch_workspace          # nullable when NOT_APPLICABLE
+restoration_proof          # nullable when NOT_APPLICABLE</code></pre>
+        <p>Negative-control proof is required only for <code>bugfix</code>/<code>regression</code> task classes. All other classes record <code>NOT_APPLICABLE</code>; migrations still require a passing WorkSpec oracle in <code>GateReport</code>. When required, proof runs in a disposable verifier sandbox/worktree, never by reversing a patch in the candidate or shared worktree, and must prove restoration and cleanliness. Results are <code>PROVEN</code> (assertion failure), <code>FAILED</code> (passes without fix), <code>UNPROVEN</code> (import/collection/setup failure), <code>MISCONFIGURED</code> (dirty/incomparable scratch state), or <code>NOT_APPLICABLE</code>.</p>
       </section>
 
       <section id="manifest"><h2>7. Evidence manifest</h2>

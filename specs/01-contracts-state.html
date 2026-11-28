@@ -99,7 +99,7 @@
           <li>outbox event and audit metadata.</li>
         </ul>
         <div class="callout"><strong>After-commit rule:</strong> in-memory cache/health updates may occur after commit. Every external side effect must already have a durable intent in the committing transaction.</div>
-        <p>The state root uses <code>config/</code>, <code>state/</code>, <code>ledger/</code>, <code>runs/</code>, <code>worktrees/</code>, <code>logs/</code>, and <code>ui/</code>. Directories are <code>0700</code>; state, config, run, and log files are <code>0600</code>. One dedicated control-plane principal owns SQLite and trusted coordination; at most one broker principal holds upstream secrets. <code>doctor</code> fails closed on group/world-accessible state.</p>
+        <p>The state root uses <code>config/</code>, <code>state/</code>, <code>ledger/</code>, <code>runs/</code>, <code>worktrees/</code>, <code>logs/</code>, and <code>ui/</code>. Directories are <code>0700</code>; state, config, run, and log files are <code>0600</code>. One dedicated control-plane principal owns SQLite and trusted coordination; at most one broker principal holds upstream secrets. <code>doctor</code> fails closed on group/world-accessible state/config/run/log paths, not on the deliberately cross-principal broker runtime socket.</p>
       </section>
 
       <section id="reducer"><h2>6. Reducer and intents</h2>
@@ -130,7 +130,7 @@
           <li>Release claims only when the old launcher is proven gone and no marker, cgroup, process, provider, or artifact evidence exists.</li>
           <li>Unknown attempts are fenced and terminated before workspace reuse; provider usage and artifacts reconcile first.</li>
         </ol>
-        <p><code>stop</code> atomically sets <code>system_stopped</code>, increments <code>dispatch_epoch</code>, revokes permits and broker grants, and terminates tracked launchers. If the daemon socket is wedged, the CLI stops the service unit, acquires the exclusive SQLite lock, and commits the same transition. <code>resume</code> clears <code>system_stopped</code> for new work but leaves held effects parked until an explicit revalidation stamps a new generation and current dispatch epoch.</p>
+        <p><code>stop</code> atomically sets <code>system_stopped</code>, increments <code>dispatch_epoch</code>, blocks all new model calls, launches, and Gate 1/Gate 3 effect sends, revokes permits and broker grants, and terminates all tracked worker/verifier cgroups—not only launchers. If the daemon socket is wedged, the CLI stops the service unit, stops/reloads the broker unit or otherwise revokes its grants, acquires the exclusive SQLite lock, commits the same transition, and kills recorded cgroups. <code>resume</code> clears <code>system_stopped</code> for new work but leaves held effects parked until an explicit revalidation stamps a new generation and current dispatch epoch.</p>
       </section>
 
       <section id="projections"><h2>8. Projections and replay</h2>
@@ -175,7 +175,7 @@ payload</code></pre>
         <li>Every allowed state/event transition and every illegal transition.</li>
         <li>Commit/rollback, enqueue-before-commit, crash during handler, stale completion, and requeue-while-running.</li>
         <li>Old schema fixtures, concurrent migration, failed migration atomicity, fresh-vs-migrated equivalence, and newer-schema refusal.</li>
-        <li>Restart before permit, after permit, after marker, and after worker start; paused launcher after epoch revocation; stop during permit/marker and wedged-daemon fallback; resume never auto-sends held effects.</li>
+        <li>Restart before permit, after permit, after marker, and after worker start; paused launcher after epoch revocation; stop during permit/marker, wedged-daemon fallback, all-cgroup termination, and broker revocation; resume never auto-sends held effects.</li>
         <li>Duplicate, missing, eventless, multi-event, numeric mid-transaction, expired, and schema-mismatched replay cases; same-ledger restart resumes while a restored ledger resyncs.</li>
         <li>Stale config save returns conflict; invalid reload retains last-known-good; in-flight attempt remains pinned.</li>
         <li>Retention never deletes unresolved or referenced evidence; restore drill reproduces committed state.</li>

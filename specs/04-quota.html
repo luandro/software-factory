@@ -49,7 +49,7 @@
       </section>
 
       <section id="diagram"><h2>2. Accounting flow</h2>
-        <figure class="diagram"><img src="diagrams/04-quota.svg" alt="An eligible route establishes a fixed window baseline, reserves atomically, crosses launch into a debit, and reconciles inclusion. Included debits remain in the aggregate, excluded debits are added, and unproven inclusion blocks headroom."><figcaption>Ambiguity blocks dispatch. Observations and debits are never charged twice or silently dropped.</figcaption></figure>
+        <figure class="diagram"><img src="diagrams/04-quota.svg" alt="An eligible route establishes a window baseline, reserves atomically, crosses launch into a debit, and reconciles inclusion. Included debits remain in the aggregate, excluded debits are added, exact-ledger ambiguity blocks, and upper-bound ambiguity is counted pessimistically."><figcaption>Exact-ledger ambiguity blocks dispatch; upper-bound windows count unsettled debits pessimistically. Observations and debits are never silently dropped.</figcaption></figure>
       </section>
 
       <section id="dimensions"><h2>3. Limit dimensions</h2>
@@ -67,14 +67,15 @@
 
       <section id="windows"><h2>4. Window identity</h2>
         <p>Multiple provider IDs may alias one canonical account. A window identity includes account, provider window kind, scope, unit, and reset generation. Routes sharing a subscription share the same window.</p>
-        <p>Window kind is explicit: <code>fixed_calendar</code>, <code>first_use_plus_duration</code>, <code>rolling</code>, <code>provider_reported</code>, or <code>unknown</code>. Store scope and sharing group; never collapse distinct provider semantics into one percentage.</p>
+        <p>Window kind is explicit: <code>fixed_calendar</code>, <code>first_use_plus_duration</code>, <code>rolling</code>, <code>provider_reported</code>, or <code>unknown</code>. Cumulative windows are fixed-calendar, first-use-plus-duration, and provider-reported counters within one reset generation. Rolling and concurrency windows are current-capacity windows whose usage can decrease as turns age out or complete. Store scope and sharing group; never collapse distinct provider semantics into one percentage.</p>
         <pre><code>limit
 provider_window_ref
+window_kind: fixed_calendar | first_use_plus_duration | rolling | provider_reported | unknown
 window_start
 reset_at
-observed_used                 # monotonic aggregate high-water mark
-debit_baseline_used          # fixed usage before first local debit
-debit_baseline_proof
+observed_used                 # monotonic for cumulative; current for rolling/concurrency
+debit_baseline_used          # fixed pre-debit usage for cumulative; null otherwise
+debit_baseline_proof         # reset/zero proof or rolling/concurrency semantics
 settlement_mode: exact_ledger | upper_bound
 max_unsettled_share
 source_observed_at            # provider accounting cutoff
@@ -99,12 +100,12 @@ unit
 amount
 created_at
 expires_at
-state: reserved | debited | observed | voided</code></pre>
-        <p>Each row represents exactly one <code>(owner_id, reservation_scope, human_gate_kind, dimension, window_id_or_resource_key, component)</code>. Unknown dimensions/components or missing resource identity are invalid. Every required dimension is reserved atomically and released or settled exactly once. <code>expired</code> is a window state, not a reservation outcome: a pre-launch elapsed <code>expires_at</code> becomes <code>voided</code>; a post-launch expiry never releases capacity, and any still-reserved component row remains in <code>active_reservations</code> until settled or terminally reconciled.</p>
+state: reserved | debited | observed | voided | released</code></pre>
+        <p>Each row represents exactly one <code>(owner_id, reservation_scope, human_gate_kind, dimension, window_id_or_resource_key, component)</code>. Unknown dimensions/components or missing resource identity are invalid. Every required dimension is reserved atomically and released or settled exactly once. <code>expired</code> is a window state, not a reservation outcome: a pre-launch elapsed <code>expires_at</code> becomes <code>voided</code>; a post-launch expiry alone never releases capacity. Proven-unconsumed post-launch components, completed host-resource leases, and resolved human-review gate slots use <code>released</code> without creating a fake debit.</p>
         <ul>
           <li>The safety reserve is withheld capacity and subtracted exactly once.</li>
           <li>If a fallback route may be invoked, reserve coverage for the more expensive of the asked and fallback routes until the choice settles. Unknown price blocks paid dispatch unless an explicit conservative estimate policy applies.</li>
-          <li><code>reserved</code> becomes <code>voided</code> only before the launch boundary.</li>
+          <li><code>reserved</code> becomes <code>voided</code> only before the launch boundary. Proven-unconsumed post-launch components, completed host leases, and resolved human-review gates become <code>released</code>.</li>
           <li>Crossing launch moves the implementation component out of active reservations into a debit. Verification/review/retry components remain reserved until consumed, then move into their own debits.</li>
           <li>Stage-admission windows include money and allowance windows with a real reset boundary. Per-turn windows include RPM/TPM/concurrency and rolling spend; rolling debits age out at <code>ended_at + window_duration</code>.</li>
           <li>Escalation to another route/window requires a new reservation; old unused capacity releases only after settlement or proven non-launch.</li>
@@ -112,7 +113,7 @@ state: reserved | debited | observed | voided</code></pre>
       </section>
 
       <section id="headroom"><h2>6. Headroom</h2>
-        <pre><code>if debit_baseline_proof is missing:
+        <pre><code>if (window_kind is cumulative and debit_baseline_proof is missing):
     state = conflicted
     headroom = 0
 else if settlement_mode == exact_ledger and ambiguous_debits is nonempty:
@@ -143,7 +144,7 @@ else:
           <li>Each debit records provider operation ID, normalized unit, amount, usage interval, window attribution, and inclusion proof.</li>
           <li>Observations map by account, provider window reference, and reset generation—not fetch time.</li>
           <li>Accept only newer provider accounting cutoffs. Equal-time samples must have identical normalized digests; older/different samples are audit-only.</li>
-          <li><code>observed_used</code> is monotonic. Lower counters conflict and cannot restore headroom.</li>
+          <li><code>observed_used</code> is monotonic within cumulative windows. A lower cumulative counter conflicts and cannot restore headroom. Rolling/concurrency observations may lower <code>observed_used</code> at a newer cutoff; add only unexpired/in-flight local debits not covered by that cutoff.</li>
           <li>When an observation covers a debit, a complete final operation ledger may prove inclusion or absence; an isolated pre/post delta may prove inclusion only if every overlapping operation is known.</li>
           <li>A debit entirely after the accepted cutoff is excluded. A debit spanning the cutoff without proof is ambiguous in exact-ledger mode and unsettled in upper-bound mode.</li>
           <li>A later observation may move excluded to included only with proof. Once included in a cumulative high-water mark, it remains included and is never added again. In exact-ledger mode unproven overlap is ambiguous; in upper-bound mode it remains an unsettled debit counted pessimistically.</li>
@@ -188,7 +189,8 @@ else:
         <li>Concurrent dispatch cannot overspend any shared window, local budget, evaluation pool, or review-slot limit; schema rejects unknown dimensions/components and missing resource identity.</li>
         <li>Included debit is not added twice; proven-excluded debit is added; exact-ledger unproven inclusion blocks; upper-bound unproven inclusion is counted pessimistically without self-bricking while headroom remains.</li>
         <li>Pre-attempt triage/EGM/planning calls reserve under <code>call_id</code>; per-turn RPM/rolling windows settle across short resets; human-review slots key by issue/gate, not attempt.</li>
-        <li>Older/equal/regressive observations cannot reduce high-water mark.</li>
+        <li>Older/equal/regressive cumulative observations cannot reduce high-water mark; rolling/concurrency observations can decrease at a newer cutoff and add only unexpired/in-flight debits.</li>
+        <li>Proven-unconsumed post-launch components, completed host leases, and resolved human-review gates transition to <code>released</code> without a fake debit.</li>
         <li>Usage spanning reset, first observation after debit, aliases sharing one subscription, and missing baseline.</li>
         <li>Estimate-to-actual correction, timeouts/crashes, escalation, release, pre-launch expiry, and post-launch expiry that never restores headroom.</li>
         <li>Paid/free bounded-degraded behavior, hard-stale block, reset-without-reconfirmation.</li>

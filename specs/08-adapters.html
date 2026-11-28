@@ -128,7 +128,7 @@ reconcile(attempt_id)</code></pre>
           <li>No direct network; only the private egress/data-guard socket.</li>
           <li>No host shell history, SSH agent, Docker/container socket, agent socket, or ambient provider credential.</li>
           <li>No shared writable Git metadata, service state, or release credential. Shared refs/remotes are read-only; the merge/rebase/cherry-pick/reset/push ban is enforced by that boundary, not CLI shims.</li>
-          <li>Workers cannot invoke <code>git merge</code>, <code>rebase</code>, <code>cherry-pick</code>, <code>reset</code>, or <code>push</code>; only the effects module may perform repository mutations.</li>
+          <li>Workers cannot invoke <code>git merge</code>, <code>rebase</code>, <code>cherry-pick</code>, <code>reset</code>, or <code>push</code>. The trusted coordinator may create local snapshot/integration commits; only the effects module may mutate shared refs/remotes or deployment destinations.</li>
           <li>Candidate-controlled hooks, tests, MCP servers, dependency scripts, and web content are untrusted.</li>
         </ul>
       </section>
