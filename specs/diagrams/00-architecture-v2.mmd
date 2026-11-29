@@ -1,0 +1,47 @@
+flowchart TB
+  HUMAN["human · feature + spec"]
+  SENTRY["Sentry issues"]
+  MAINT["maintenance cycle"]
+  CLAIRIC["clairic · extract typed fields"]
+  CLEF["clef · label · route · gate"]
+  POLICY["policy gate + eval map<br/>which model may do which step"]
+  SIZE{"size · S / M / L"}
+
+  HUMAN --> CLAIRIC
+  SENTRY --> CLAIRIC
+  MAINT --> CLAIRIC
+  CLAIRIC --> CLEF --> POLICY --> SIZE
+
+  S["S · cheap build<br/>free route"] --> SC["checks"]
+  M["M · plan + build"] --> MC["checks"]
+  L["L · senior plan<br/>sol then opus"] --> LC["checks"]
+  SIZE --> S
+  SIZE --> M
+  SIZE --> L
+
+  SC --> SR["review · clef + ocr"]
+  MC --> MR["review · rung by risk"]
+  LC --> LR["review · escalation ladder"]
+
+  SR -->|pass| AUTO["auto-merge"]
+  MR -->|pass| AUTO
+  LR -->|pass| HUMANM["human merge"]
+  LR -->|fail| HUMANM
+
+  AUTO --> DONE["reconcile + cleanup"]
+  HUMANM --> DONE
+  DONE --> OBS["observe · cost + quality scorecard"]
+  OBS -->|reorder routes · update eval map| POLICY
+
+  LADDER["escalation ladder<br/>clef/ocr → sol → opus → fable → astra → specialized (ocr · ohmybug)"]
+  LR -.-> LADDER
+
+  style HUMAN fill:#dbeafe,stroke:#2563eb
+  style SENTRY fill:#dbeafe,stroke:#2563eb
+  style MAINT fill:#dbeafe,stroke:#2563eb
+  style CLAIRIC fill:#dcfce7,stroke:#13795b
+  style CLEF fill:#dcfce7,stroke:#13795b
+  style POLICY fill:#fef3c7,stroke:#a15c00
+  style AUTO fill:#dcfce7,stroke:#13795b
+  style HUMANM fill:#fef3c7,stroke:#a15c00
+  style LADDER fill:#eef1f5,stroke:#5d6875
