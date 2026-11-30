@@ -35,6 +35,27 @@ def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def wrap(text, maxchars=36, maxlines=2):
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 <= maxchars:
+            cur = (cur + " " + w).strip()
+        else:
+            lines.append(cur)
+            cur = w
+            if len(lines) == maxlines:
+                break
+    if cur and len(lines) < maxlines:
+        lines.append(cur)
+    if len(lines) == maxlines:
+        # truncate the last line if the text did not fully fit
+        joined = " ".join(lines)
+        if len(joined) < len(text):
+            lines[-1] = lines[-1][: maxchars - 1].rstrip() + "…"
+    return lines
+
+
 def stage_y(i: int) -> int:
     return TOP + i * (BOX_H + GAP)
 
@@ -97,10 +118,9 @@ def render(m):
                    f'fill="{zone["fill"]}" stroke="{zone["stroke"]}" stroke-width="2"/>')
         out.append(f'<text x="{CX + 64}" y="{y + 30}" font-size="17" font-weight="700" '
                    f'fill="#172033">{esc(s["label"])}</text>')
-        out.append(f'<text x="{CX + 64}" y="{y + 54}" font-size="12.5" fill="#374151">'
-                   f'{esc(s["sub"])}</text>')
-        out.append(f'<text x="{CX + 64}" y="{y + 74}" font-size="11" fill="#6b7280">'
-                   f'zone: {esc(zone["label"])}</text>')
+        for li, line in enumerate(wrap(s["sub"])):
+            out.append(f'<text x="{CX + 64}" y="{y + 52 + li * 18}" font-size="12.5" '
+                       f'fill="#374151">{esc(line)}</text>')
 
     # Left column (external sources / models / tools).
     for n in m["left"]:
@@ -108,7 +128,7 @@ def render(m):
         cy = stage_y(n["anchor"] - 1) + BOX_H / 2
         y = cy - 30
         out.append(box(LEFT_X, y, LEFT_W, 60, zone["fill"], zone["stroke"], n["label"]))
-        out.append(arrow(LEFT_X + LEFT_W, cy, CX, cy, "feeds"))
+        out.append(arrow(LEFT_X + LEFT_W, cy, CX, cy))
 
     # Right column (ladder / data / human gate).
     for n in m["right"]:
@@ -118,7 +138,7 @@ def render(m):
         y = cy - h / 2
         out.append(box(RIGHT_X, y, RIGHT_W, h, zone["fill"], zone["stroke"], n["label"],
                        items=n.get("items")))
-        out.append(arrow(CX + BOX_W, cy, RIGHT_X, cy, "uses", dashed=(n["id"] == "human")))
+        out.append(arrow(CX + BOX_W, cy, RIGHT_X, cy, dashed=(n["id"] == "human")))
 
     # Legend.
     lx = 40
