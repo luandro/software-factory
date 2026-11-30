@@ -27,9 +27,9 @@ higher goal wins. If a feature serves none of these, it does not ship.
 
 7. **Tiered flows, not one complex system.** S/M/L sized at intake; small easy tasks never
    pay the large-task tax. Each size has its own path, checks, and review depth.
-8. **Escalation ladder for review.** Start cheap (clef/ocr), escalate by risk:
-   sol → opus → fable → astra → specialized (open-code-review, OhMyBug). Never downgrade to
-   hide a failure; escalate or wait.
+8. **Escalation ladder for review.** Start with open-code-review (automated review tool),
+   escalate by risk: sol → opus → fable → astra → OhMyBug (specialist review service). clef
+   decides at intake; it is not a reviewer. Never downgrade to hide a failure — escalate or wait.
 9. **Evals for every part.** Every stage has an eval that maps which model can do it safely.
    No model plays a role until its eval proves it clears the quality floor.
 10. **Only act when a good-enough model is available.** A task starts only when a model that
@@ -40,9 +40,9 @@ higher goal wins. If a feature serves none of these, it does not ship.
 12. **A quality floor, defined once.** "Good enough" = passes the repo's checks on the exact
     candidate **and** a reviewer at the right rung accepts the diff. Free/cheap routes must
     meet the floor; they never lower it.
-13. **The human merge gate — tiered by risk.** Low-risk, gate-passing, accepted changes
-    auto-merge under policy; high-risk, ambiguous, or base-moving changes wait for the owner.
-    The owner always audits what landed.
+13. **Auto-merge by default; human merge only when extreme.** A change merges itself once
+    every required reviewer passes with no drift from spec. The owner is pulled in only for
+    unresolved ambiguity or extreme risk, and always audits what landed.
 14. **Workers never touch the host.** A worker sees only its worktree, a throwaway HOME, time
     and memory caps — no `~/.ssh`, no cloud or subscription credentials.
 15. **Worker success is not acceptance.** The control plane runs the repo's checks on base and

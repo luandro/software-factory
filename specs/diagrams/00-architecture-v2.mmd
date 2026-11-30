@@ -4,18 +4,18 @@ flowchart TB
   github --> intake["Intake"]
   intake -->|authorized issue revision| extract["clairic (extraction model)"]
   extract --> decide["clef (decision model)"]
-  decide -->|small / medium / large| planner["Planner"]
+  decide -->|small / medium / large · route · risk| planner["Planner"]
   planner -->|one small pull request| router["Router"]
   discovery["free-models and model-state"] -->|route discovery| router
   usage["codexbar (usage tracker)"] -->|available capacity| router
-  router -->|qualified free models first| sandbox["Sandbox builds the change"]
+  router -->|cheapest qualified model first| sandbox["Sandbox builds the change"]
   sandbox --> verifier["Verifier runs repository checks"]
   verifier -->|checks pass| review["Independent model review"]
-  review -->|accepted, human approval required| merge["Human merge gate"]
-  merge -->|owner approves exact candidate| effects["Effects reconcile GitHub merge"]
-  review -->|accepted, low risk, policy allows| effects
+  review -->|every reviewer passes, no spec drift| effects["Effects reconcile GitHub merge"]
+  review -->|unresolved or extreme risk| merge["Human merge gate (rare)"]
+  merge -->|owner approves exact candidate| effects
   effects --> dashboard["Dashboard"]
-  legend["Colors and operating rules<br/>Blue: human · Green: cheap model · Purple: senior model<br/>Gold: deterministic control plane · Gray: external tool<br/>Small: direct plan · Medium: dependency plan · Large: senior splits scope<br/>Router uses evaluations for every model role<br/>Build: free routes, then stronger qualified models · Wait if none qualify<br/>Review starts at the rung required by risk<br/>clef → open-code-review (automated review tool)<br/>sol (first senior reviewer) → opus (senior escalation reviewer)<br/>fable (deeper review model) → astra (final senior model)<br/>OhMyBug (specialist review service)<br/>Checks and review bind to the exact commit · Changes reset both<br/>One repair pass, then escalate or park<br/>Dashboard shows owner and next action"]
+  legend["How to read this<br/>Blue: human · Green: cheap model · Purple: senior model<br/>Gold: deterministic control plane · Gray: external tool<br/>Intake: clairic extracts fields, clef decides size, route, and risk<br/>Small: direct plan · Medium: dependency plan · Large: senior splits scope<br/>Router: cheapest model that clears the role eval, escalate only if needed, wait if none<br/>Review ladder: open-code-review → sol → opus → fable → astra → OhMyBug<br/>sol, opus, fable, astra = senior review models · OhMyBug = specialist review service<br/>Auto-merge when all reviewers pass with no spec drift · Human merge only when extreme<br/>Checks and review bind to the exact commit · A change resets both<br/>One repair pass, then escalate or park · Dashboard shows owner and next action"]
   classDef person fill:#dbeafe,stroke:#2563eb,color:#111827
   classDef cheap fill:#dcfce7,stroke:#13795b,color:#111827
   classDef senior fill:#ede9fe,stroke:#7c3aed,color:#111827
