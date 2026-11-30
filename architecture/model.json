@@ -14,29 +14,31 @@
     { "n": 4, "id": "build",   "label": "Sandbox build",       "zone": "untrusted", "sub": "isolated worker; no host credentials" },
     { "n": 5, "id": "verify",  "label": "Verifier",            "zone": "untrusted", "sub": "repository checks on the exact candidate" },
     { "n": 6, "id": "review",  "label": "Independent review",  "zone": "control",   "sub": "escalation ladder, by risk" },
-    { "n": 7, "id": "merge",   "label": "Auto-merge",          "zone": "control",   "sub": "every reviewer passes, no spec drift" },
+    { "n": 7, "id": "merge",   "label": "Auto-merge",          "zone": "control",   "sub": "reviewers pass, no drift, base unchanged" },
     { "n": 8, "id": "effect",  "label": "Effects",             "zone": "control",   "sub": "reconcile the GitHub merge" },
     { "n": 9, "id": "observe", "label": "Observe",             "zone": "control",   "sub": "cost + quality scorecard feeds the eval map" }
   ],
   "spine": [
-    "authorized issue", "one small change", "candidate commit", "checks pass",
-    "verdicts", "green, no drift", "merged", "landed change", "feedback"
+    "authorized issue", "one small change", "candidate commit", "built change",
+    "checks pass", "verdicts", "merged", "landed change"
   ],
+  "feedback": "route health + eval map",
   "left": [
     { "id": "sources",   "label": "GitHub · Sentry · maintenance",      "zone": "external", "anchor": 1 },
-    { "id": "models",    "label": "clairic · clef · free routes",       "zone": "external", "anchor": 1 },
-    { "id": "discovery", "label": "free-models · model-state · codexbar", "zone": "external", "anchor": 3 }
+    { "id": "models",    "label": "clairic · clef (intake models)",      "zone": "external", "anchor": 1 },
+    { "id": "discovery", "label": "free-models · model-state · codexbar", "zone": "external", "anchor": 3 },
+    { "id": "freeroutes","label": "free routes (build targets)",         "zone": "external", "anchor": 3 }
   ],
   "right": [
     { "id": "ladder", "label": "Review ladder", "zone": "control", "anchor": 6,
       "items": ["open-code-review", "sol", "opus", "fable", "astra", "OhMyBug"] },
     { "id": "data",   "label": "SQLite authority · ~/.software-factory", "zone": "control", "anchor": 3,
-      "items": ["attempts", "outbox / intents", "eval map"] },
+      "items": ["attempts", "effect intents", "eval map"] },
     { "id": "human",  "label": "Rare human merge gate", "zone": "operator", "anchor": 7 }
   ],
   "rules": [
     "Cheapest first, escalate only if needed; never downgrade — wait for a qualified model.",
-    "Auto-merge by default; the human gate is rare (unresolved or extreme risk).",
+    "Auto-merge by default; the human gate is rare (unresolved, extreme, or base-moving).",
     "Evidence binds to the exact commit; any change resets checks and review.",
     "One repair pass, then escalate or park. Cost per accepted change is the metric."
   ]

@@ -10,11 +10,11 @@
 <line x1="720.0" y1="534" x2="720.0" y2="588" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
 <text x="728.0" y="555.0" font-size="12" fill="#6b7280">candidate commit</text>
 <line x1="720.0" y1="680" x2="720.0" y2="734" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
-<text x="728.0" y="701.0" font-size="12" fill="#6b7280">checks pass</text>
+<text x="728.0" y="701.0" font-size="12" fill="#6b7280">built change</text>
 <line x1="720.0" y1="826" x2="720.0" y2="880" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
-<text x="728.0" y="847.0" font-size="12" fill="#6b7280">verdicts</text>
+<text x="728.0" y="847.0" font-size="12" fill="#6b7280">checks pass</text>
 <line x1="720.0" y1="972" x2="720.0" y2="1026" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
-<text x="728.0" y="993.0" font-size="12" fill="#6b7280">green, no drift</text>
+<text x="728.0" y="993.0" font-size="12" fill="#6b7280">verdicts</text>
 <line x1="720.0" y1="1118" x2="720.0" y2="1172" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
 <text x="728.0" y="1139.0" font-size="12" fill="#6b7280">merged</text>
 <line x1="720.0" y1="1264" x2="720.0" y2="1318" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
@@ -57,7 +57,8 @@
 <text x="586" y="1061" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">7</text>
 <rect x="610" y="1026" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <text x="624" y="1056" font-size="17" font-weight="700" fill="#172033">Auto-merge</text>
-<text x="624" y="1078" font-size="12.5" fill="#374151">every reviewer passes, no spec drift</text>
+<text x="624" y="1078" font-size="12.5" fill="#374151">reviewers pass, no drift, base</text>
+<text x="624" y="1096" font-size="12.5" fill="#374151">unchanged</text>
 <circle cx="586" cy="1202" r="15" fill="#a15c00"/>
 <text x="586" y="1207" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">8</text>
 <rect x="610" y="1172" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
@@ -69,15 +70,18 @@
 <text x="624" y="1348" font-size="17" font-weight="700" fill="#172033">Observe</text>
 <text x="624" y="1370" font-size="12.5" fill="#374151">cost + quality scorecard feeds the</text>
 <text x="624" y="1388" font-size="12.5" fill="#374151">eval map</text>
-<rect x="30" y="166.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
-<text x="44" y="192.0" font-size="17" font-weight="700" fill="#172033">GitHub · Sentry · maintenance</text>
-<line x1="500" y1="196.0" x2="560" y2="196.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
-<rect x="30" y="166.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
-<text x="44" y="192.0" font-size="17" font-weight="700" fill="#172033">clairic · clef · free routes</text>
-<line x1="500" y1="196.0" x2="560" y2="196.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
-<rect x="30" y="458.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
-<text x="44" y="484.0" font-size="17" font-weight="700" fill="#172033">free-models · model-state · codexbar</text>
-<line x1="500" y1="488.0" x2="560" y2="488.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<rect x="30" y="129.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="155.0" font-size="17" font-weight="700" fill="#172033">GitHub · Sentry · maintenance</text>
+<line x1="500" y1="159.0" x2="610" y2="159.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<rect x="30" y="203.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="229.0" font-size="17" font-weight="700" fill="#172033">clairic · clef (intake models)</text>
+<line x1="500" y1="233.0" x2="610" y2="233.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<rect x="30" y="421.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="447.0" font-size="17" font-weight="700" fill="#172033">free-models · model-state · codexbar</text>
+<line x1="500" y1="451.0" x2="610" y2="451.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<rect x="30" y="495.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="521.0" font-size="17" font-weight="700" fill="#172033">free routes (build targets)</text>
+<line x1="500" y1="525.0" x2="610" y2="525.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
 <rect x="910" y="839.0" width="560" height="174" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <text x="924" y="865.0" font-size="17" font-weight="700" fill="#172033">Review ladder</text>
 <text x="924" y="887.0" font-size="13" fill="#4b5563">• open-code-review</text>
@@ -90,12 +94,14 @@
 <rect x="910" y="429.5" width="560" height="117" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <text x="924" y="455.5" font-size="17" font-weight="700" fill="#172033">SQLite authority · ~/.software-factory</text>
 <text x="924" y="477.5" font-size="13" fill="#4b5563">• attempts</text>
-<text x="924" y="496.5" font-size="13" fill="#4b5563">• outbox / intents</text>
+<text x="924" y="496.5" font-size="13" fill="#4b5563">• effect intents</text>
 <text x="924" y="515.5" font-size="13" fill="#4b5563">• eval map</text>
 <line x1="880" y1="488.0" x2="910" y2="488.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
 <rect x="910" y="1042.0" width="560" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
 <text x="924" y="1068.0" font-size="17" font-weight="700" fill="#172033">Rare human merge gate</text>
 <line x1="880" y1="1072.0" x2="910" y2="1072.0" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<line x1="520" y1="1364.0" x2="520" y2="196.0" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<text x="526" y="780.0" font-size="11" fill="#9ca3af">feedback: route health + eval map</text>
 <text x="40" y="1494" font-size="16" font-weight="700" fill="#111827">Legend</text>
 <rect x="40" y="1506" width="22" height="16" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
 <text x="70" y="1520" font-size="13" fill="#374151">Operator plane</text>
@@ -108,7 +114,7 @@
 <rect x="960" y="1506" width="22" height="16" rx="3" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
 <text x="990" y="1520" font-size="13" fill="#374151">External authorities</text>
 <text x="40" y="1550" font-size="13" fill="#4b5563">• Cheapest first, escalate only if needed; never downgrade — wait for a qualified model.</text>
-<text x="40" y="1572" font-size="13" fill="#4b5563">• Auto-merge by default; the human gate is rare (unresolved or extreme risk).</text>
+<text x="40" y="1572" font-size="13" fill="#4b5563">• Auto-merge by default; the human gate is rare (unresolved, extreme, or base-moving).</text>
 <text x="40" y="1594" font-size="13" fill="#4b5563">• Evidence binds to the exact commit; any change resets checks and review.</text>
 <text x="40" y="1616" font-size="13" fill="#4b5563">• One repair pass, then escalate or park. Cost per accepted change is the metric.</text>
 </svg>

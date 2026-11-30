@@ -53,7 +53,7 @@ Size is decided once at intake; small work never pays the large-task tax.
 
 | Size | Plan | Build | Review | Merge |
 |---|---|---|---|---|
-| **Small** | direct plan | cheapest free route | open-code-review, then clef confirm | auto |
+| **Small** | direct plan | cheapest free route | open-code-review | auto |
 | **Medium** | dependency plan | cheapest qualified | one rung above the risk floor | auto |
 | **Large** | senior splits scope | stronger qualified model | full ladder as needed | auto, human only if extreme |
 

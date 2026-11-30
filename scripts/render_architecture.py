@@ -122,13 +122,20 @@ def render(m):
             out.append(f'<text x="{CX + 64}" y="{y + 52 + li * 18}" font-size="12.5" '
                        f'fill="#374151">{esc(line)}</text>')
 
-    # Left column (external sources / models / tools).
+    # Left column (external sources / models / tools), stacked per anchor to avoid overlap.
+    from collections import defaultdict
+    groups = defaultdict(list)
     for n in m["left"]:
-        zone = z[n["zone"]]
-        cy = stage_y(n["anchor"] - 1) + BOX_H / 2
-        y = cy - 30
-        out.append(box(LEFT_X, y, LEFT_W, 60, zone["fill"], zone["stroke"], n["label"]))
-        out.append(arrow(LEFT_X + LEFT_W, cy, CX, cy))
+        groups[n["anchor"]].append(n)
+    for anchor, nodes in groups.items():
+        cy = stage_y(anchor - 1) + BOX_H / 2
+        total = len(nodes) * 60 + (len(nodes) - 1) * 14
+        y0 = cy - total / 2
+        for i, node in enumerate(nodes):
+            zone = z[node["zone"]]
+            y = y0 + i * (60 + 14)
+            out.append(box(LEFT_X, y, LEFT_W, 60, zone["fill"], zone["stroke"], node["label"]))
+            out.append(arrow(LEFT_X + LEFT_W, y + 30, CX + 50, y + 30))
 
     # Right column (ladder / data / human gate).
     for n in m["right"]:
@@ -139,6 +146,16 @@ def render(m):
         out.append(box(RIGHT_X, y, RIGHT_W, h, zone["fill"], zone["stroke"], n["label"],
                        items=n.get("items")))
         out.append(arrow(CX + BOX_W, cy, RIGHT_X, cy, dashed=(n["id"] == "human")))
+
+    # Feedback loop: Observe feeds route health + eval map back to Intake.
+    if m.get("feedback"):
+        fx = CX - 40
+        y1 = stage_y(0) + BOX_H / 2
+        y9 = stage_y(len(stages) - 1) + BOX_H / 2
+        out.append(f'<line x1="{fx}" y1="{y9}" x2="{fx}" y2="{y1}" stroke="#9ca3af" '
+                   f'stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arw)"/>')
+        out.append(f'<text x="{fx + 6}" y="{(y1 + y9) / 2}" font-size="11" fill="#9ca3af">'
+                   f'feedback: {esc(m["feedback"])}</text>')
 
     # Legend.
     lx = 40
