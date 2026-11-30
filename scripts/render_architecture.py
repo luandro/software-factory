@@ -83,8 +83,20 @@ def anchor(box, side):
             "top": (x + w / 2, y), "bottom": (x + w / 2, y + h)}[side]
 
 
-def draw_edge(a, b, label, dashed):
+def draw_edge(a, b, label, dashed, route=None):
     ca, cb = COL_ORDER[a["col"]], COL_ORDER[b["col"]]
+    if route == "gutter":
+        gx = 12
+        p1 = anchor(BOXES[a["id"]], "left")
+        p2 = anchor(BOXES[b["id"]], "left")
+        dash = ' stroke-dasharray="6 5"' if dashed else ""
+        out = [f'<polyline points="{p1[0]:.0f},{p1[1]:.0f} {gx},{p1[1]:.0f} {gx},{p2[1]:.0f} '
+               f'{p2[0]:.0f},{p2[1]:.0f}" fill="none" stroke="#9ca3af" stroke-width="1.6"{dash} '
+               f'marker-end="url(#arw)"/>']
+        if label:
+            out.append(f'<text x="{gx + 4}" y="{(p1[1] + p2[1]) / 2:.0f}" font-size="10.5" '
+                       f'fill="#9ca3af">{esc(label)}</text>')
+        return "\n".join(out)
     if ca < cb:
         p1, p2, s1, s2 = anchor(BOXES[a["id"]], "right"), anchor(BOXES[b["id"]], "left"), "right", "left"
     elif ca > cb:
@@ -132,6 +144,7 @@ def render(m):
     global BOXES
     BOXES, W, H = layout(m)
     z = m["zones"]
+    n_stages = sum(1 for n in m["nodes"] if n.get("number"))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
            f'font-family="Inter, system-ui, sans-serif">',
            '<defs><marker id="arw" markerWidth="10" markerHeight="10" refX="8" refY="3" '
@@ -140,11 +153,11 @@ def render(m):
            f'<text x="{W/2}" y="54" text-anchor="middle" font-size="26" font-weight="800" '
            f'fill="#111827">{esc(m["title"])}</text>',
            f'<text x="{W/2}" y="82" text-anchor="middle" font-size="14" fill="#6b7280">'
-           f'Follow the numbered stages ① to ⑨ top to bottom. Columns left→right: operator · control · broker · external.</text>']
+           f'Follow the numbered stages 1 to {n_stages} top to bottom. Columns left→right: operator · control · broker · external.</text>']
 
     by_id = {n["id"]: n for n in m["nodes"]}
     for e in m["edges"]:  # edges behind nodes
-        out.append(draw_edge(by_id[e["from"]], by_id[e["to"]], e.get("label"), e.get("dashed", False)))
+        out.append(draw_edge(by_id[e["from"]], by_id[e["to"]], e.get("label"), e.get("dashed", False), e.get("route")))
     for n in m["nodes"]:
         out.append(draw_node(n, BOXES[n["id"]], z))
 

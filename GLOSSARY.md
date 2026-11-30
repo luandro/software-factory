@@ -50,7 +50,8 @@ the spec or the diagram, it is defined here. No acronyms.
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
 - **Auto-merge by default.** A change merges itself once every required reviewer passes with no
-  drift from spec. The human merge gate is rare — only for unresolved ambiguity or extreme risk.
+  drift from spec. The human merge gate is rare — only for unresolved ambiguity, extreme risk,
+  or a base-moving change.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to
