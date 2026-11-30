@@ -31,18 +31,19 @@ Full list and extracted goals in [GOALS.md](GOALS.md).
 ## The loop (v1)
 
 ```text
-people / Sentry / maintenance
+people / Sentry / maintenance crons
   -> intake: authorize exact issue revision
   -> clairic extracts fields, clef decides size / route / risk
-  -> planner: one small pull request
+  -> spec creator (EGM): the specification
   -> router: cheapest qualified model (escalate only if needed, wait if none)
   -> sandbox builds the change
   -> verifier runs the repository's checks on the exact candidate
   -> review: open-code-review -> sol -> opus -> fable -> astra -> OhMyBug (by risk)
-  -> auto-merge when every reviewer passes with no spec drift
+  -> auto-merge when every reviewer passes, no drift, base unchanged
   -> effects reconcile the GitHub merge
-  -> dashboard shows what is waiting, owner, and cost per accepted change
+  -> reflection: update AGENTS.md and skills (context), improve docs, cleanup
   -> observe feeds route health and the eval map back into intake and router
+  -> dashboard shows what is waiting, owner, and cost per accepted change
 
 SQLite authority anchors every transition, intent, reservation, event, and recovery path.
 ```
@@ -51,10 +52,10 @@ SQLite authority anchors every transition, intent, reservation, event, and recov
 
 Size is decided once at intake; small work never pays the large-task tax.
 
-| Size | Plan | Build | Review | Merge |
+| Size | Spec creator (EGM) | Build | Review | Merge |
 |---|---|---|---|---|
-| **Small** | direct plan | cheapest free route | open-code-review | auto |
-| **Medium** | dependency plan | cheapest qualified | one rung above the risk floor | auto |
+| **Small** | direct spec | cheapest free route | open-code-review | auto |
+| **Medium** | spec + dependencies | cheapest qualified | one rung above the risk floor | auto |
 | **Large** | senior splits scope | stronger qualified model | full ladder as needed | auto, human only if extreme |
 
 ## Intake cascade

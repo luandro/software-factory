@@ -15,6 +15,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **fable** | Deeper senior review model. | Review ladder, rung 3. |
 | **astra** | Final senior review model. | Review ladder, rung 4. |
 | **specialized services** | Purpose-built reviewers (below). | Review ladder, last resort. |
+| **EGM** | Elephant-Goldfish Model — the spec-creation method the Spec creator uses to turn an issue into a specification. | Spec creator (stage 2). |
 
 ## Tools and services
 
@@ -33,12 +34,14 @@ the spec or the diagram, it is defined here. No acronyms.
 | Module | Owns |
 |---|---|
 | **Intake** | Authorizes the exact issue revision; runs clairic + clef; sizes and routes. |
-| **Planner** | Turns an authorized issue into one small pull request and a plan. |
+| **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
 | **Router** | Picks the cheapest qualified model that clears the role's eval; escalates only if needed; waits if none qualify. |
 | **Sandbox** | Runs the build in isolation — worktree, throwaway home, time and memory caps, no host credentials. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Independent model review, starting at the rung the risk requires. |
 | **Effects** | Reconciles the GitHub merge and confirms what landed. |
+| **Reflection** | Updates AGENTS.md and skills (context), improves documentation, and cleans up worktrees and sandboxes. |
+| **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
 | **Dashboard** | Shows what is waiting, who owns the next action, and cost per accepted change. |
 
 ## Operating rules

@@ -163,13 +163,14 @@
         <div class="flow">
           <ol>
             <li><strong>Intake:</strong> authorize the exact issue revision; <code>clairic</code> extracts typed fields; <code>clef</code> decides size, route, and risk with per-option probabilities.</li>
-            <li><strong>Plan:</strong> turn the issue into one small pull request; small is a direct plan, medium a dependency plan, large a senior-split scope.</li>
+            <li><strong>Spec creator (EGM):</strong> turn the authorized issue into one small pull request and its specification; small is a direct spec, medium adds dependencies, large a senior-split scope.</li>
             <li><strong>Route:</strong> pick the cheapest model that clears the role's eval and risk bar; escalate only if needed; wait if none qualify.</li>
             <li><strong>Build:</strong> run the qualified adapter inside the sandbox on the chosen model.</li>
             <li><strong>Verify:</strong> run the repository's checks on the exact candidate in a separate verifier sandbox.</li>
             <li><strong>Review:</strong> start at the rung the risk requires — open-code-review, then sol, opus, fable, astra, OhMyBug — and advance until acceptance or escalation.</li>
             <li><strong>Merge:</strong> auto-merge when every reviewer passes with no spec drift; the human gate is rare, only for unresolved ambiguity or extreme risk.</li>
             <li><strong>Effect:</strong> reconcile the GitHub merge and confirm what landed.</li>
+            <li><strong>Reflection:</strong> update <code>AGENTS.md</code> and skills (context), improve documentation, and clean up worktrees and sandboxes.</li>
             <li><strong>Observe:</strong> publish cost and quality scorecards; feed route health and the eval map back into intake and router.</li>
           </ol>
         </div>
