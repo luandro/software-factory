@@ -6,7 +6,7 @@
 - **Executable module:** `~/Dev/AI/harness-manager` (planned; not implemented)
 - **Index/contract hub:** `~/Dev/AI/software-factory`
 - **Shared state:** `~/.software-factory`
-- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram:** [specs/diagrams/00-architecture-v2.svg](specs/diagrams/00-architecture-v2.svg)
+- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-v2.svg](specs/diagrams/00-architecture-v2.svg) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg) — source of truth: [architecture/model.json](architecture/model.json)
 
 ## Purpose
 

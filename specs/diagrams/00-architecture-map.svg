@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1644" font-family="Inter, system-ui, sans-serif">
+<defs><marker id="arw" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#6b7280"/></marker></defs>
+<rect width="1500" height="1644" fill="#ffffff"/>
+<text x="750.0" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#111827">Software Factory — Detailed Architecture (v1)</text>
+<text x="750.0" y="80" text-anchor="middle" font-size="14" fill="#6b7280">Follow the numbered stages ① to ⑨ top to bottom. Color shows the trust zone.</text>
+<line x1="720.0" y1="242" x2="720.0" y2="296" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="263.0" font-size="12" fill="#6b7280">authorized issue</text>
+<line x1="720.0" y1="388" x2="720.0" y2="442" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="409.0" font-size="12" fill="#6b7280">one small change</text>
+<line x1="720.0" y1="534" x2="720.0" y2="588" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="555.0" font-size="12" fill="#6b7280">candidate commit</text>
+<line x1="720.0" y1="680" x2="720.0" y2="734" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="701.0" font-size="12" fill="#6b7280">checks pass</text>
+<line x1="720.0" y1="826" x2="720.0" y2="880" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="847.0" font-size="12" fill="#6b7280">verdicts</text>
+<line x1="720.0" y1="972" x2="720.0" y2="1026" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="993.0" font-size="12" fill="#6b7280">green, no drift</text>
+<line x1="720.0" y1="1118" x2="720.0" y2="1172" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="1139.0" font-size="12" fill="#6b7280">merged</text>
+<line x1="720.0" y1="1264" x2="720.0" y2="1318" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="728.0" y="1285.0" font-size="12" fill="#6b7280">landed change</text>
+<circle cx="586" cy="180" r="15" fill="#a15c00"/>
+<text x="586" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">1</text>
+<rect x="610" y="150" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="180" font-size="17" font-weight="700" fill="#172033">Intake</text>
+<text x="624" y="204" font-size="12.5" fill="#374151">clairic extracts fields; clef decides size, route, risk</text>
+<text x="624" y="224" font-size="11" fill="#6b7280">zone: Control plane</text>
+<circle cx="586" cy="326" r="15" fill="#a15c00"/>
+<text x="586" y="331" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">2</text>
+<rect x="610" y="296" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="326" font-size="17" font-weight="700" fill="#172033">Planner</text>
+<text x="624" y="350" font-size="12.5" fill="#374151">turn the issue into one small pull request</text>
+<text x="624" y="370" font-size="11" fill="#6b7280">zone: Control plane</text>
+<circle cx="586" cy="472" r="15" fill="#a15c00"/>
+<text x="586" y="477" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3</text>
+<rect x="610" y="442" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="472" font-size="17" font-weight="700" fill="#172033">Router</text>
+<text x="624" y="496" font-size="12.5" fill="#374151">cheapest qualified model; escalate only if needed</text>
+<text x="624" y="516" font-size="11" fill="#6b7280">zone: Control plane</text>
+<circle cx="586" cy="618" r="15" fill="#be3455"/>
+<text x="586" y="623" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">4</text>
+<rect x="610" y="588" width="270" height="92" rx="10" fill="#ffe4e6" stroke="#be3455" stroke-width="2"/>
+<text x="624" y="618" font-size="17" font-weight="700" fill="#172033">Sandbox build</text>
+<text x="624" y="642" font-size="12.5" fill="#374151">isolated worker; no host credentials</text>
+<text x="624" y="662" font-size="11" fill="#6b7280">zone: Untrusted plane</text>
+<circle cx="586" cy="764" r="15" fill="#be3455"/>
+<text x="586" y="769" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">5</text>
+<rect x="610" y="734" width="270" height="92" rx="10" fill="#ffe4e6" stroke="#be3455" stroke-width="2"/>
+<text x="624" y="764" font-size="17" font-weight="700" fill="#172033">Verifier</text>
+<text x="624" y="788" font-size="12.5" fill="#374151">repository checks on the exact candidate</text>
+<text x="624" y="808" font-size="11" fill="#6b7280">zone: Untrusted plane</text>
+<circle cx="586" cy="910" r="15" fill="#a15c00"/>
+<text x="586" y="915" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">6</text>
+<rect x="610" y="880" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="910" font-size="17" font-weight="700" fill="#172033">Independent review</text>
+<text x="624" y="934" font-size="12.5" fill="#374151">escalation ladder, by risk</text>
+<text x="624" y="954" font-size="11" fill="#6b7280">zone: Control plane</text>
+<circle cx="586" cy="1056" r="15" fill="#a15c00"/>
+<text x="586" y="1061" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">7</text>
+<rect x="610" y="1026" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="1056" font-size="17" font-weight="700" fill="#172033">Auto-merge</text>
+<text x="624" y="1080" font-size="12.5" fill="#374151">every reviewer passes, no spec drift</text>
+<text x="624" y="1100" font-size="11" fill="#6b7280">zone: Control plane</text>
+<circle cx="586" cy="1202" r="15" fill="#a15c00"/>
+<text x="586" y="1207" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">8</text>
+<rect x="610" y="1172" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="1202" font-size="17" font-weight="700" fill="#172033">Effects</text>
+<text x="624" y="1226" font-size="12.5" fill="#374151">reconcile the GitHub merge</text>
+<text x="624" y="1246" font-size="11" fill="#6b7280">zone: Control plane</text>
+<circle cx="586" cy="1348" r="15" fill="#a15c00"/>
+<text x="586" y="1353" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">9</text>
+<rect x="610" y="1318" width="270" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="624" y="1348" font-size="17" font-weight="700" fill="#172033">Observe</text>
+<text x="624" y="1372" font-size="12.5" fill="#374151">cost + quality scorecard feeds the eval map</text>
+<text x="624" y="1392" font-size="11" fill="#6b7280">zone: Control plane</text>
+<rect x="30" y="166.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="192.0" font-size="17" font-weight="700" fill="#172033">GitHub · Sentry · maintenance</text>
+<line x1="500" y1="196.0" x2="560" y2="196.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="538.0" y="190.0" font-size="12" fill="#6b7280">feeds</text>
+<rect x="30" y="166.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="192.0" font-size="17" font-weight="700" fill="#172033">clairic · clef · free routes</text>
+<line x1="500" y1="196.0" x2="560" y2="196.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="538.0" y="190.0" font-size="12" fill="#6b7280">feeds</text>
+<rect x="30" y="458.0" width="470" height="60" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="44" y="484.0" font-size="17" font-weight="700" fill="#172033">free-models · model-state · codexbar</text>
+<line x1="500" y1="488.0" x2="560" y2="488.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="538.0" y="482.0" font-size="12" fill="#6b7280">feeds</text>
+<rect x="910" y="839.0" width="560" height="174" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="924" y="865.0" font-size="17" font-weight="700" fill="#172033">Review ladder</text>
+<text x="924" y="887.0" font-size="13" fill="#4b5563">• open-code-review</text>
+<text x="924" y="906.0" font-size="13" fill="#4b5563">• sol</text>
+<text x="924" y="925.0" font-size="13" fill="#4b5563">• opus</text>
+<text x="924" y="944.0" font-size="13" fill="#4b5563">• fable</text>
+<text x="924" y="963.0" font-size="13" fill="#4b5563">• astra</text>
+<text x="924" y="982.0" font-size="13" fill="#4b5563">• OhMyBug</text>
+<line x1="880" y1="926.0" x2="910" y2="926.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="903.0" y="920.0" font-size="12" fill="#6b7280">uses</text>
+<rect x="910" y="429.5" width="560" height="117" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="924" y="455.5" font-size="17" font-weight="700" fill="#172033">SQLite authority · ~/.software-factory</text>
+<text x="924" y="477.5" font-size="13" fill="#4b5563">• attempts</text>
+<text x="924" y="496.5" font-size="13" fill="#4b5563">• outbox / intents</text>
+<text x="924" y="515.5" font-size="13" fill="#4b5563">• eval map</text>
+<line x1="880" y1="488.0" x2="910" y2="488.0" stroke="#6b7280" stroke-width="2" marker-end="url(#arw)"/>
+<text x="903.0" y="482.0" font-size="12" fill="#6b7280">uses</text>
+<rect x="910" y="1042.0" width="560" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="924" y="1068.0" font-size="17" font-weight="700" fill="#172033">Rare human merge gate</text>
+<line x1="880" y1="1072.0" x2="910" y2="1072.0" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<text x="903.0" y="1066.0" font-size="12" fill="#6b7280">uses</text>
+<text x="40" y="1494" font-size="16" font-weight="700" fill="#111827">Legend</text>
+<rect x="40" y="1506" width="22" height="16" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="70" y="1520" font-size="13" fill="#374151">Operator plane</text>
+<rect x="270" y="1506" width="22" height="16" rx="3" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="300" y="1520" font-size="13" fill="#374151">Control plane</text>
+<rect x="500" y="1506" width="22" height="16" rx="3" fill="#ffe4e6" stroke="#be3455" stroke-width="2"/>
+<text x="530" y="1520" font-size="13" fill="#374151">Untrusted plane</text>
+<rect x="730" y="1506" width="22" height="16" rx="3" fill="#dcfce7" stroke="#13795b" stroke-width="2"/>
+<text x="760" y="1520" font-size="13" fill="#374151">Broker plane</text>
+<rect x="960" y="1506" width="22" height="16" rx="3" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
+<text x="990" y="1520" font-size="13" fill="#374151">External authorities</text>
+<text x="40" y="1550" font-size="13" fill="#4b5563">• Cheapest first, escalate only if needed; never downgrade — wait for a qualified model.</text>
+<text x="40" y="1572" font-size="13" fill="#4b5563">• Auto-merge by default; the human gate is rare (unresolved or extreme risk).</text>
+<text x="40" y="1594" font-size="13" fill="#4b5563">• Evidence binds to the exact commit; any change resets checks and review.</text>
+<text x="40" y="1616" font-size="13" fill="#4b5563">• One repair pass, then escalate or park. Cost per accepted change is the metric.</text>
+</svg>
