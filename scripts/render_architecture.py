@@ -83,38 +83,49 @@ def anchor(box, side):
             "top": (x + w / 2, y), "bottom": (x + w / 2, y + h)}[side]
 
 
-def draw_edge(a, b, label, dashed, route=None):
+def draw_edge(a, b, label, dashed, route=None, twoway=False):
     ca, cb = COL_ORDER[a["col"]], COL_ORDER[b["col"]]
+    dash = ' stroke-dasharray="6 5"' if dashed else ""
+    off = 7 if twoway else 0
     if route == "gutter":
         gx = 12
-        p1 = anchor(BOXES[a["id"]], "left")
-        p2 = anchor(BOXES[b["id"]], "left")
-        dash = ' stroke-dasharray="6 5"' if dashed else ""
-        out = [f'<polyline points="{p1[0]:.0f},{p1[1]:.0f} {gx},{p1[1]:.0f} {gx},{p2[1]:.0f} '
-               f'{p2[0]:.0f},{p2[1]:.0f}" fill="none" stroke="#9ca3af" stroke-width="1.6"{dash} '
-               f'marker-end="url(#arw)"/>']
-        if label:
-            out.append(f'<text x="{gx + 4}" y="{(p1[1] + p2[1]) / 2:.0f}" font-size="10.5" '
-                       f'fill="#9ca3af">{esc(label)}</text>')
-        return "\n".join(out)
+        p1 = anchor(BOXES[a["id"]], "left"); p2 = anchor(BOXES[b["id"]], "left")
+        line = (f'<polyline points="{p1[0]:.0f},{p1[1]:.0f} {gx},{p1[1]:.0f} {gx},{p2[1]:.0f} '
+                f'{p2[0]:.0f},{p2[1]:.0f}" fill="none" stroke="#9ca3af" stroke-width="1.6"{dash} '
+                f'marker-end="url(#arw)"/>')
+        lab = (f'<text x="{gx + 4}" y="{(p1[1] + p2[1]) / 2:.0f}" font-size="10.5" fill="#6b7280" '
+               f'paint-order="stroke" stroke="#ffffff" stroke-width="3">{esc(label)}</text>') if label else ""
+        return line, lab
+    if ca == cb:  # same column
+        gx = COLS[a["col"]]["x"] + COLS[a["col"]]["w"] + 8
+        up = a["row"] > b["row"]
+        p1 = anchor(BOXES[a["id"]], "right"); p2 = anchor(BOXES[b["id"]], "right")
+        if route == "side" or up:
+            line = (f'<polyline points="{p1[0]:.0f},{p1[1]:.0f} {gx},{p1[1]:.0f} {gx},{p2[1]:.0f} '
+                    f'{p2[0]:.0f},{p2[1]:.0f}" fill="none" stroke="#9ca3af" stroke-width="1.6"{dash} '
+                    f'marker-end="url(#arw)"/>')
+            lab = (f'<text x="{gx + 4}" y="{(p1[1] + p2[1]) / 2:.0f}" font-size="10.5" fill="#6b7280" '
+                   f'paint-order="stroke" stroke="#ffffff" stroke-width="3">{esc(label)}</text>') if label else ""
+            return line, lab
+        p1 = anchor(BOXES[a["id"]], "bottom"); p2 = anchor(BOXES[b["id"]], "top")
+        line = (f'<line x1="{p1[0]:.0f}" y1="{p1[1]:.0f}" x2="{p2[0]:.0f}" y2="{p2[1]:.0f}" '
+                f'stroke="#9ca3af" stroke-width="1.6"{dash} marker-end="url(#arw)"/>')
+        lab = (f'<text x="{(p1[0]+p2[0])/2 + 8:.0f}" y="{(p1[1]+p2[1])/2 - 5:.0f}" font-size="10.5" '
+               f'fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">{esc(label)}</text>') if label else ""
+        return line, lab
     if ca < cb:
-        p1, p2, s1, s2 = anchor(BOXES[a["id"]], "right"), anchor(BOXES[b["id"]], "left"), "right", "left"
-    elif ca > cb:
-        p1, p2, s1, s2 = anchor(BOXES[a["id"]], "left"), anchor(BOXES[b["id"]], "right"), "left", "right"
+        p1, p2 = anchor(BOXES[a["id"]], "right"), anchor(BOXES[b["id"]], "left")
     else:
-        if a["row"] <= b["row"]:
-            p1, p2 = anchor(BOXES[a["id"]], "bottom"), anchor(BOXES[b["id"]], "top")
-        else:
-            p1, p2 = anchor(BOXES[a["id"]], "top"), anchor(BOXES[b["id"]], "bottom")
-        s1 = s2 = None
-    dash = ' stroke-dasharray="6 5"' if dashed else ""
-    out = [f'<line x1="{p1[0]:.0f}" y1="{p1[1]:.0f}" x2="{p2[0]:.0f}" y2="{p2[1]:.0f}" '
-           f'stroke="#9ca3af" stroke-width="1.6"{dash} marker-end="url(#arw)"/>']
+        p1, p2 = anchor(BOXES[a["id"]], "left"), anchor(BOXES[b["id"]], "right")
+    p1 = (p1[0], p1[1] + off); p2 = (p2[0], p2[1] + off)
+    line = (f'<line x1="{p1[0]:.0f}" y1="{p1[1]:.0f}" x2="{p2[0]:.0f}" y2="{p2[1]:.0f}" '
+            f'stroke="#9ca3af" stroke-width="1.6"{dash} marker-end="url(#arw)"/>')
+    lab = ""
     if label:
         mx, my = (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2
-        out.append(f'<text x="{mx:.0f}" y="{my - 5:.0f}" font-size="10.5" fill="#9ca3af" '
-                   f'text-anchor="middle">{esc(label)}</text>')
-    return "\n".join(out)
+        lab = (f'<text x="{mx:.0f}" y="{my - 5:.0f}" font-size="10.5" fill="#6b7280" text-anchor="middle" '
+               f'paint-order="stroke" stroke="#ffffff" stroke-width="3">{esc(label)}</text>')
+    return line, lab
 
 
 def draw_node(n, box, zones):
@@ -141,8 +152,9 @@ def draw_node(n, box, zones):
 
 
 def render(m):
-    global BOXES
+    global BOXES, COLS
     BOXES, W, H = layout(m)
+    COLS = m["columns"]
     z = m["zones"]
     n_stages = sum(1 for n in m["nodes"] if n.get("number"))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
@@ -156,10 +168,19 @@ def render(m):
            f'Follow the numbered stages 1 to {n_stages} top to bottom. Columns left→right: operator · control · broker · external.</text>']
 
     by_id = {n["id"]: n for n in m["nodes"]}
-    for e in m["edges"]:  # edges behind nodes
-        out.append(draw_edge(by_id[e["from"]], by_id[e["to"]], e.get("label"), e.get("dashed", False), e.get("route")))
+    pairs = {(e["from"], e["to"]) for e in m["edges"]}
+    lines, labels = [], []
+    for e in m["edges"]:  # lines behind boxes
+        twoway = (e["to"], e["from"]) in pairs
+        ln, lab = draw_edge(by_id[e["from"]], by_id[e["to"]], e.get("label"),
+                            e.get("dashed", False), e.get("route"), twoway)
+        lines.append(ln)
+        if lab:
+            labels.append(lab)
+    out.extend(lines)
     for n in m["nodes"]:
         out.append(draw_node(n, BOXES[n["id"]], z))
+    out.extend(labels)  # labels on top, with white outline
 
     # Legend
     lx, ly = 40, H - 150

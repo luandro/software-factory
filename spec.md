@@ -33,7 +33,7 @@ Full list and extracted goals in [GOALS.md](GOALS.md).
 ```text
 people / Sentry / maintenance crons
   -> intake: authorize exact issue revision
-  -> clairic extracts fields, clef decides size / route / risk
+  -> clairic extracts fields, clef decides size / tier / risk
   -> spec creator (EGM): the specification
   -> router: cheapest qualified model (escalate only if needed, wait if none)
   -> sandbox builds the change
@@ -61,7 +61,7 @@ Size is decided once at intake; small work never pays the large-task tax.
 ## Intake cascade
 
 - **clairic** (extraction model) pulls typed fields — severity, component, error class, affected files, confidence — out of an issue, Sentry event, or maintenance log.
-- **clef** (decision model) answers typed questions — size, route, risk — with a probability per option. It is **not** a reviewer.
+- **clef** (decision model) answers typed questions — size, tier, risk — with a probability per option. It is **not** a reviewer.
 - Intake owns authorization of the exact issue revision, including machine-proposed issues. A cheap label never lowers the quality floor; a low-confidence label escalates.
 
 ## Routing and the eval map
@@ -76,7 +76,7 @@ Size is decided once at intake; small work never pays the large-task tax.
 
 ## Merge policy
 
-Auto-merge is the default: a change merges itself once every required reviewer passes with no drift from spec. The human merge gate is rare — only for unresolved ambiguity or extreme risk. The owner always audits what landed via the dashboard.
+Auto-merge is the default: a change merges itself once every required reviewer passes with no drift from spec and the base is unchanged. The human merge gate is rare — only for unresolved ambiguity, extreme risk, or a base-moving change. The owner always audits what landed via the dashboard.
 
 ## Reuse (do not rebuild)
 

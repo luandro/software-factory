@@ -4,94 +4,65 @@
 <text x="780.0" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#111827">Software Factory — Detailed Architecture (v1)</text>
 <text x="780.0" y="82" text-anchor="middle" font-size="14" fill="#6b7280">Follow the numbered stages 1 to 10 top to bottom. Columns left→right: operator · control · broker · external.</text>
 <line x1="545" y1="252" x2="545" y2="310" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="276" font-size="10.5" fill="#9ca3af" text-anchor="middle">authorized issue</text>
 <line x1="545" y1="402" x2="545" y2="460" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="426" font-size="10.5" fill="#9ca3af" text-anchor="middle">spec</text>
 <line x1="545" y1="552" x2="545" y2="610" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="576" font-size="10.5" fill="#9ca3af" text-anchor="middle">selected route</text>
 <line x1="545" y1="702" x2="545" y2="760" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="726" font-size="10.5" fill="#9ca3af" text-anchor="middle">candidate commit</text>
-<line x1="545" y1="852" x2="545" y2="910" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="876" font-size="10.5" fill="#9ca3af" text-anchor="middle">checks pass</text>
+<line x1="710" y1="806" x2="750" y2="881" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="750" y1="881" x2="710" y2="956" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="545" y1="1002" x2="545" y2="1060" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="1026" font-size="10.5" fill="#9ca3af" text-anchor="middle">verdicts</text>
 <line x1="545" y1="1152" x2="545" y2="1210" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="1176" font-size="10.5" fill="#9ca3af" text-anchor="middle">authorize merge</text>
 <line x1="545" y1="1302" x2="545" y2="1360" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="1326" font-size="10.5" fill="#9ca3af" text-anchor="middle">confirmed landed</text>
 <line x1="545" y1="1452" x2="545" y2="1510" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="545" y="1476" font-size="10.5" fill="#9ca3af" text-anchor="middle">context + docs updated</text>
 <polyline points="380,1556 12,1556 12,206 380,206" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="16" y="881" font-size="10.5" fill="#9ca3af">route health + eval map</text>
+<line x1="180" y1="238" x2="180" y2="309" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="180" y1="373" x2="180" y2="608" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="1070" y1="206" x2="710" y2="206" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="890" y="201" font-size="10.5" fill="#9ca3af" text-anchor="middle">issues</text>
-<line x1="1070" y1="506" x2="710" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="890" y="501" font-size="10.5" fill="#9ca3af" text-anchor="middle">routes</text>
-<line x1="710" y1="506" x2="750" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="501" font-size="10.5" fill="#9ca3af" text-anchor="middle">reserve</text>
+<polyline points="710,356 718,356 718,206 710,206" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<line x1="710" y1="206" x2="750" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="710" y1="356" x2="750" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="710" y1="656" x2="750" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="710" y1="956" x2="750" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="710" y1="1406" x2="750" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="890" y1="538" x2="890" y2="624" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<line x1="750" y1="656" x2="710" y2="656" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="651" font-size="10.5" fill="#9ca3af" text-anchor="middle">run</text>
-<line x1="710" y1="206" x2="750" y2="956" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="576" font-size="10.5" fill="#9ca3af" text-anchor="middle">inference</text>
-<line x1="710" y1="656" x2="750" y2="956" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="801" font-size="10.5" fill="#9ca3af" text-anchor="middle">request</text>
-<line x1="710" y1="956" x2="750" y2="956" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="951" font-size="10.5" fill="#9ca3af" text-anchor="middle">review call</text>
+<line x1="890" y1="688" x2="890" y2="924" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="890" y1="988" x2="890" y2="1059" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="1030" y1="1091" x2="1070" y2="356" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="1050" y="718" font-size="10.5" fill="#9ca3af" text-anchor="middle">approved inference</text>
 <line x1="1030" y1="1091" x2="1070" y2="656" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="1050" y="868" font-size="10.5" fill="#9ca3af" text-anchor="middle">approved inference</text>
 <line x1="1030" y1="1091" x2="1070" y2="956" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="1050" y="1018" font-size="10.5" fill="#9ca3af" text-anchor="middle">review call</text>
 <line x1="380" y1="956" x2="330" y2="1166" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="355" y="1056" font-size="10.5" fill="#9ca3af" text-anchor="middle">unresolved · extreme · base-moving</text>
-<line x1="330" y1="1166" x2="380" y2="1256" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="355" y="1206" font-size="10.5" fill="#9ca3af" text-anchor="middle">approve</text>
-<line x1="710" y1="1256" x2="1070" y2="1331" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="890" y="1288" font-size="10.5" fill="#9ca3af" text-anchor="middle">merge</text>
-<line x1="1070" y1="1331" x2="710" y2="1256" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="890" y="1288" font-size="10.5" fill="#9ca3af" text-anchor="middle">outcome (uncertain → reconcile)</text>
+<line x1="380" y1="1113" x2="330" y2="1173" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<line x1="330" y1="1173" x2="380" y2="1113" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="330" y1="1166" x2="750" y2="1466" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<line x1="710" y1="1263" x2="1070" y2="1338" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="1070" y1="1338" x2="710" y2="1263" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<polyline points="710,1106 718,1106 718,506 710,506" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
 <line x1="710" y1="806" x2="750" y2="1346" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="1071" font-size="10.5" fill="#9ca3af" text-anchor="middle">repairable</text>
 <line x1="710" y1="956" x2="750" y2="1346" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="1146" font-size="10.5" fill="#9ca3af" text-anchor="middle">findings</text>
 <line x1="750" y1="1346" x2="710" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="921" font-size="10.5" fill="#9ca3af" text-anchor="middle">new candidate</text>
 <line x1="890" y1="1378" x2="890" y2="1434" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="890" y="1401" font-size="10.5" fill="#9ca3af" text-anchor="middle">repair spent</text>
 <line x1="710" y1="956" x2="750" y2="1466" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="730" y="1206" font-size="10.5" fill="#9ca3af" text-anchor="middle">cannot accept</text>
+<line x1="710" y1="806" x2="750" y2="1466" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
+<line x1="750" y1="1466" x2="710" y2="506" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="750" y1="1466" x2="330" y2="1016" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="540" y="1236" font-size="10.5" fill="#9ca3af" text-anchor="middle">waiting</text>
-<line x1="710" y1="1406" x2="1070" y2="1451" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="890" y="1424" font-size="10.5" fill="#9ca3af" text-anchor="middle">improve</text>
-<line x1="380" y1="1406" x2="330" y2="656" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="355" y="1026" font-size="10.5" fill="#9ca3af" text-anchor="middle">eval map</text>
-<line x1="1070" y1="1451" x2="710" y2="1556" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
-<text x="890" y="1498" font-size="10.5" fill="#9ca3af" text-anchor="middle">updated</text>
+<polyline points="710,1406 718,1406 718,206 710,206" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
 <line x1="330" y1="656" x2="380" y2="506" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="355" y="576" font-size="10.5" fill="#9ca3af" text-anchor="middle">headroom</text>
+<line x1="750" y1="506" x2="330" y2="656" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+<line x1="180" y1="704" x2="180" y2="774" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
 <line x1="330" y1="806" x2="380" y2="656" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="355" y="726" font-size="10.5" fill="#9ca3af" text-anchor="middle">drain first</text>
 <line x1="180" y1="704" x2="180" y2="977" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
 <line x1="380" y1="1556" x2="330" y2="1016" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="355" y="1281" font-size="10.5" fill="#9ca3af" text-anchor="middle">cost</text>
-<line x1="545" y1="1510" x2="545" y2="552" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arw)"/>
-<text x="545" y="1026" font-size="10.5" fill="#9ca3af" text-anchor="middle">route health</text>
 <rect x="380" y="160" width="330" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <circle cx="406" cy="190" r="15" fill="#a15c00"/>
 <text x="406" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">1</text>
 <text x="430" y="188" font-size="16" font-weight="700" fill="#172033">Intake</text>
 <text x="430" y="210" font-size="12" fill="#374151">clairic extracts fields; clef</text>
-<text x="430" y="227" font-size="12" fill="#374151">decides size, route, risk</text>
+<text x="430" y="227" font-size="12" fill="#374151">decides size, tier, risk</text>
 <rect x="380" y="310" width="330" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <circle cx="406" cy="340" r="15" fill="#a15c00"/>
 <text x="406" y="345" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">2</text>
 <text x="430" y="338" font-size="16" font-weight="700" fill="#172033">Spec creator</text>
-<text x="430" y="360" font-size="12" fill="#374151">drafts the spec using EGM; human</text>
-<text x="430" y="377" font-size="12" fill="#374151">approves</text>
+<text x="430" y="360" font-size="12" fill="#374151">drafts the spec using EGM (human</text>
+<text x="430" y="377" font-size="12" fill="#374151">gate for proposed specs)</text>
 <rect x="380" y="460" width="330" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <circle cx="406" cy="490" r="15" fill="#a15c00"/>
 <text x="406" y="495" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3</text>
@@ -130,8 +101,8 @@
 <circle cx="406" cy="1390" r="15" fill="#a15c00"/>
 <text x="406" y="1395" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">9</text>
 <text x="430" y="1388" font-size="16" font-weight="700" fill="#172033">Reflection</text>
-<text x="430" y="1410" font-size="12" fill="#374151">update AGENTS.md and skills;</text>
-<text x="430" y="1427" font-size="12" fill="#374151">improve docs; cleanup</text>
+<text x="430" y="1410" font-size="12" fill="#374151">propose context/doc updates;</text>
+<text x="430" y="1427" font-size="12" fill="#374151">cleanup</text>
 <rect x="380" y="1510" width="330" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <circle cx="406" cy="1540" r="15" fill="#a15c00"/>
 <text x="406" y="1545" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">10</text>
@@ -160,6 +131,8 @@
 <text x="764" y="502" font-size="16" font-weight="700" fill="#172033">Budget check + reservation</text>
 <rect x="750" y="624" width="280" height="64" rx="10" fill="#dcfce7" stroke="#13795b" stroke-width="2"/>
 <text x="764" y="652" font-size="16" font-weight="700" fill="#172033">Qualified harness adapters</text>
+<rect x="750" y="849" width="280" height="64" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
+<text x="764" y="877" font-size="16" font-weight="700" fill="#172033">Open pull request</text>
 <rect x="750" y="924" width="280" height="64" rx="10" fill="#dcfce7" stroke="#13795b" stroke-width="2"/>
 <text x="764" y="952" font-size="16" font-weight="700" fill="#172033">Inspected egress guard</text>
 <rect x="750" y="1059" width="280" height="64" rx="10" fill="#dcfce7" stroke="#13795b" stroke-width="2"/>
@@ -188,8 +161,50 @@
 <text x="1084" y="1024" font-size="12" fill="#4b5563">• OhMyBug</text>
 <rect x="1070" y="1299" width="450" height="64" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
 <text x="1084" y="1327" font-size="16" font-weight="700" fill="#172033">GitHub merge host</text>
-<rect x="1070" y="1419" width="450" height="64" rx="10" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
-<text x="1084" y="1447" font-size="16" font-weight="700" fill="#172033">AGENTS.md · skills · docs</text>
+<text x="553" y="276" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">authorized issue</text>
+<text x="553" y="426" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">spec</text>
+<text x="553" y="576" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">selected route</text>
+<text x="553" y="726" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">candidate commit</text>
+<text x="730" y="838" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">candidate</text>
+<text x="730" y="914" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">diff</text>
+<text x="553" y="1026" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">verdicts</text>
+<text x="553" y="1176" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">authorize merge</text>
+<text x="553" y="1326" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">confirmed landed</text>
+<text x="553" y="1476" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">outcome</text>
+<text x="16" y="881" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">route health + eval map</text>
+<text x="188" y="268" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">maintain</text>
+<text x="188" y="485" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">policy + enablement</text>
+<text x="890" y="201" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">issues</text>
+<text x="722" y="281" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">split into small issues</text>
+<text x="730" y="351" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reserve</text>
+<text x="730" y="426" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reserve</text>
+<text x="730" y="576" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reserve</text>
+<text x="730" y="726" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reserve</text>
+<text x="730" y="951" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reserve</text>
+<text x="1050" y="718" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">approved inference</text>
+<text x="1050" y="868" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">approved inference</text>
+<text x="1050" y="1018" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">review call</text>
+<text x="355" y="1056" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">unresolved · extreme</text>
+<text x="355" y="1138" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">base-moving</text>
+<text x="355" y="1138" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">approve</text>
+<text x="540" y="1311" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reject</text>
+<text x="890" y="1296" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">merge</text>
+<text x="890" y="1296" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">outcome (uncertain → reconcile)</text>
+<text x="722" y="806" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">base moved → rebase</text>
+<text x="730" y="1071" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">repairable</text>
+<text x="730" y="1146" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">findings</text>
+<text x="730" y="921" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">new candidate</text>
+<text x="898" y="1401" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">repair spent</text>
+<text x="730" y="1206" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">cannot accept</text>
+<text x="730" y="1131" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">non-repairable</text>
+<text x="730" y="981" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">qualified free</text>
+<text x="540" y="1236" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">waiting</text>
+<text x="722" y="806" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">context + doc proposals</text>
+<text x="355" y="576" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">headroom</text>
+<text x="540" y="576" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">reservation</text>
+<text x="188" y="734" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">attempts</text>
+<text x="355" y="726" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">drain first</text>
+<text x="355" y="1281" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">cost</text>
 <text x="40" y="1672" font-size="16" font-weight="700" fill="#111827">Legend</text>
 <rect x="40" y="1684" width="22" height="16" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
 <text x="70" y="1698" font-size="13" fill="#374151">Operator plane</text>

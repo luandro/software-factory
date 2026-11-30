@@ -94,7 +94,7 @@
       <section id="topology">
         <h2>2. Topology and trust zones</h2>
         <figure class="diagram">
-          <img src="diagrams/00-architecture-v2.svg" alt="Issues flow from people, Sentry, and maintenance through intake, clairic, clef, planner, router, sandbox, verifier, review, auto-merge, effects, and dashboard. A legend explains colors and operating rules.">
+          <img src="diagrams/00-architecture-v2.svg" alt="Issues flow from people, Sentry, and maintenance through intake, clairic, clef, spec creator, router, sandbox, verifier, review, auto-merge, effects, and dashboard. A legend explains colors and operating rules.">
           <figcaption>The v1 loop (high level). SQLite is the only mutable authority; external systems are reached through narrow adapters and durable intents.</figcaption>
         </figure>
         <figure class="diagram">
@@ -168,7 +168,7 @@
             <li><strong>Build:</strong> run the qualified adapter inside the sandbox on the chosen model.</li>
             <li><strong>Verify:</strong> run the repository's checks on the exact candidate in a separate verifier sandbox.</li>
             <li><strong>Review:</strong> start at the rung the risk requires — open-code-review, then sol, opus, fable, astra, OhMyBug — and advance until acceptance or escalation.</li>
-            <li><strong>Merge:</strong> auto-merge when every reviewer passes with no spec drift; the human gate is rare, only for unresolved ambiguity or extreme risk.</li>
+            <li><strong>Merge:</strong> auto-merge when every reviewer passes with no spec drift and the base is unchanged; the human gate is rare, only for unresolved ambiguity, extreme risk, or a base-moving change.</li>
             <li><strong>Effect:</strong> reconcile the GitHub merge and confirm what landed.</li>
             <li><strong>Reflection:</strong> update <code>AGENTS.md</code> and skills (context), improve documentation, and clean up worktrees and sandboxes.</li>
             <li><strong>Observe:</strong> publish cost and quality scorecards; feed route health and the eval map back into intake and router.</li>

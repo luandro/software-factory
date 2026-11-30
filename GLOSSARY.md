@@ -8,7 +8,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | Name | What it is | Where the factory uses it |
 |---|---|---|
 | **clairic** | Cloudflare System-One *extraction* model. Reads text or images and returns typed fields (text, number, date, list, estimate, forecast) with a confidence for each — no prose. | Intake: pulls severity, component, error class, and affected files out of a GitHub issue, Sentry event, or maintenance log. |
-| **clef** | Cloudflare 27B *decision* model. Answers typed questions — yes/no (`noul`), pick-one (`choice`), weighted rating (`score`) — with a probability for each option. | Intake: decides size (small/medium/large), route, and risk from clairic's fields. **Not a reviewer.** |
+| **clef** | Cloudflare 27B *decision* model. Answers typed questions — yes/no (`noul`), pick-one (`choice`), weighted rating (`score`) — with a probability for each option. | Intake: decides size (small/medium/large), tier, and risk from clairic's fields. **Not a reviewer.** |
 | **free routes** | Model routes published at zero price (OpenRouter `:free`, OpenCode Zen, Ollama, Token Harbor). | Build: the default place a small task starts. |
 | **sol** | `gpt-6.2-sol` via Codex — first senior reviewer. | Review ladder, rung 1. |
 | **opus** | Anthropic Opus — senior escalation reviewer. | Review ladder, rung 2. |
@@ -33,7 +33,7 @@ the spec or the diagram, it is defined here. No acronyms.
 
 | Module | Owns |
 |---|---|
-| **Intake** | Authorizes the exact issue revision; runs clairic + clef; sizes and routes. |
+| **Intake** | Authorizes the exact issue revision; runs clairic + clef; sizes and tiers. |
 | **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
 | **Router** | Picks the cheapest qualified model that clears the role's eval; escalates only if needed; waits if none qualify. |
 | **Sandbox** | Runs the build in isolation — worktree, throwaway home, time and memory caps, no host credentials. |

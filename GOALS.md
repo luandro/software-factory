@@ -41,8 +41,9 @@ higher goal wins. If a feature serves none of these, it does not ship.
     candidate **and** a reviewer at the right rung accepts the diff. Free/cheap routes must
     meet the floor; they never lower it.
 13. **Auto-merge by default; human merge only when extreme.** A change merges itself once
-    every required reviewer passes with no drift from spec. The owner is pulled in only for
-    unresolved ambiguity or extreme risk, and always audits what landed.
+    every required reviewer passes with no drift from spec and the base is unchanged. The owner
+    is pulled in only for unresolved ambiguity, extreme risk, or a base-moving change, and
+    always audits what landed.
 14. **Workers never touch the host.** A worker sees only its worktree, a throwaway HOME, time
     and memory caps — no `~/.ssh`, no cloud or subscription credentials.
 15. **Worker success is not acceptance.** The control plane runs the repo's checks on base and

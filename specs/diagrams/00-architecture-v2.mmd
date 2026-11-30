@@ -4,8 +4,8 @@ flowchart TB
   github --> intake["Intake"]
   intake -->|authorized issue revision| extract["clairic (extraction model)"]
   extract --> decide["clef (decision model)"]
-  decide -->|small / medium / large · route · risk| planner["Planner"]
-  planner -->|one small pull request| router["Router"]
+  decide -->|small / medium / large · tier · risk| spec["Spec creator (EGM)"]
+  spec -->|one small pull request| router["Router"]
   discovery["free-models and model-state"] -->|route discovery| router
   usage["codexbar (usage tracker)"] -->|available capacity| router
   router -->|cheapest qualified model first| sandbox["Sandbox builds the change"]
@@ -24,5 +24,5 @@ flowchart TB
   class human,merge person
   class extract,decide cheap
   class review senior
-  class intake,planner,router,sandbox,verifier,effects,dashboard control
+  class intake,spec,router,sandbox,verifier,effects,dashboard control
   class github,signals,discovery,usage tool
