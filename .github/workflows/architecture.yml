@@ -1,0 +1,28 @@
+name: Architecture sync
+
+on:
+  push:
+    paths:
+      - "architecture/**"
+      - "scripts/render_architecture.py"
+      - "spec.md"
+      - "GLOSSARY.md"
+      - "specs/**"
+  pull_request:
+    paths:
+      - "architecture/**"
+      - "scripts/render_architecture.py"
+      - "spec.md"
+      - "GLOSSARY.md"
+      - "specs/**"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify map and doc blocks are current
+        run: python3 scripts/render_architecture.py --check

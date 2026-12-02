@@ -30,23 +30,24 @@ Full list and extracted goals in [GOALS.md](GOALS.md).
 
 ## The loop (v1)
 
+<!-- BEGIN GENERATED:loop -->
 ```text
 people / Sentry / maintenance crons
-  -> intake: authorize exact issue revision
-  -> clairic extracts fields, clef decides size / tier / risk
-  -> spec creator (EGM): the specification
-  -> router: cheapest qualified model (escalate only if needed, wait if none)
-  -> sandbox builds the change
-  -> verifier runs the repository's checks on the exact candidate
-  -> review: open-code-review -> sol -> opus -> fable -> astra -> OhMyBug (by risk)
-  -> auto-merge when every reviewer passes, no drift, base unchanged
-  -> effects reconcile the GitHub merge
-  -> reflection: update AGENTS.md and skills (context), improve docs, cleanup
-  -> observe feeds route health and the eval map back into intake and router
-  -> dashboard shows what is waiting, owner, and cost per accepted change
+  -> 1 Intake: clairic extracts fields; clef decides size, tier, risk
+  -> 2 Spec creator: drafts the spec using EGM (human gate for proposed specs)
+  -> 3 Router: cheapest qualified model; escalate only if needed
+  -> 4 Sandbox build: isolated worker; no host credentials
+  -> 5 Verifier: repository checks on the exact candidate (base + candidate)
+  -> 6 Independent review: escalation ladder, by risk
+  -> 7 Auto-merge: reviewers pass, no drift, base unchanged
+  -> 8 Effects: reconcile the GitHub merge
+  -> 9 Reflection: propose context/doc updates; cleanup
+  -> 10 Observe: cost + quality scorecard feeds the eval map
+  -> dashboard: waiting, owner, next action, cost per accepted change
 
 SQLite authority anchors every transition, intent, reservation, event, and recovery path.
 ```
+<!-- END GENERATED:loop -->
 
 ## Tiered flows
 
@@ -72,7 +73,9 @@ Size is decided once at intake; small work never pays the large-task tax.
 
 ## Review ladder
 
-`open-code-review` (automated first pass) → `sol` → `opus` → `fable` → `astra` → `OhMyBug` (specialist). Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
+<!-- BEGIN GENERATED:ladder -->
+`open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra` → `OhMyBug`. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
+<!-- END GENERATED:ladder -->
 
 ## Merge policy
 

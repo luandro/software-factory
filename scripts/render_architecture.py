@@ -201,21 +201,75 @@ def render(m):
 
 
 BOXES = {}
+COLS = {}
+
+
+def gen_loop(m):
+    stages = sorted((n for n in m["nodes"] if n.get("number")), key=lambda n: n["number"])
+    lines = ["people / Sentry / maintenance crons"]
+    for s in stages:
+        lines.append(f"  -> {s['number']} {s['label']}: {s['sub']}")
+    if m.get("feedback"):
+        lines.append(f"  -> feedback: Observe -> {m['feedback']} -> Intake")
+    lines.append("  -> dashboard: waiting, owner, next action, cost per accepted change")
+    lines.append("")
+    lines.append("SQLite authority anchors every transition, intent, reservation, event, and recovery path.")
+    return "```text\n" + "\n".join(lines) + "\n```"
+
+
+def gen_ladder(m):
+    rev = next(n for n in m["nodes"] if n["id"] == "reviewers")
+    items = rev["items"]
+    chain = f"`{items[0]}` (automated first pass) " + " → ".join(f"`{i}`" for i in items[1:])
+    return (chain + ". Review starts at the rung the risk requires and advances when a "
+            "reviewer cannot establish acceptance. A change that drifts from spec resets "
+            "checks and review on the new commit.")
+
+
+def apply_blocks(text, blocks):
+    import re
+    for name, content in blocks.items():
+        pat = re.compile(rf"(<!-- BEGIN GENERATED:{name} -->)(.*?)(<!-- END GENERATED:{name} -->)", re.S)
+        text = pat.sub(lambda mo: mo.group(1) + "\n" + content + "\n" + mo.group(3), text)
+    return text
+
+
+def render_docs(m):
+    blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
+    out = {}
+    for p in [ROOT / "spec.md", ROOT / "GLOSSARY.md", ROOT / "specs" / "00-architecture.html"]:
+        if not p.exists():
+            continue
+        t = p.read_text()
+        if "BEGIN GENERATED:" not in t:
+            continue
+        out[p] = apply_blocks(t, blocks)
+    return out
 
 
 def main():
     check = "--check" in sys.argv
     m = json.loads(MODEL.read_text())
     svg = render(m)
+    docs = render_docs(m)
     if check:
+        stale = False
         if not OUT.exists() or OUT.read_text() != svg:
-            print(f"STALE: {OUT.relative_to(ROOT)} is out of date; run render_architecture.py")
+            print(f"STALE: {OUT.relative_to(ROOT)}")
+            stale = True
+        for path, text in docs.items():
+            if not path.exists() or path.read_text() != text:
+                print(f"STALE: {path.relative_to(ROOT)}")
+                stale = True
+        if stale:
             sys.exit(1)
-        print(f"OK: {OUT.relative_to(ROOT)} is current")
+        print("OK: map and doc blocks are current")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(svg)
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    for path, text in docs.items():
+        path.write_text(text)
+    print(f"wrote {OUT.relative_to(ROOT)} and {len(docs)} doc block file(s)")
 
 
 if __name__ == "__main__":
