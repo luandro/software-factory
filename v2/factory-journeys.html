@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Factory issue journeys</title>
+<meta name="claude:search" content="An animated route map of an autonomous software factory. Three sample issues travel through triage, classifier, spec, planner, build, review, merge and watch. The route splits into parallel lanes for build and review and converges at merge. One task gets stuck and the Maestro watchdog climbs its recovery ladder. A card at each stop explains the router's decision with the matching rule; tapping any station, router diamond or service opens a full explainer. Mobile-first: vertical map with a bottom sheet on phones, horizontal map on laptops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an explainer a team studies to agree or disagree with a design
+   IDEA a transit route map of the factory: stations, router diamonds, lanes that split and rejoin
+   PICTURE the route with travelling tokens, a stuck lane with Maestro pinned to it, the decision card
+   COLOUR land ground, sea field, ink, router magenta, amber for stuck and Maestro, one colour per issue
+   TYPE Overpass 800 display + Overpass text
+   LAYOUT phone: vertical map, bottom sheet holds controls and card; laptop: horizontal map, card anchored under the stop */
+:root{color-scheme:light dark;--land:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--card:light-dark(#ffffff,#112630);--ink:light-dark(#13242e,#e6f0f2);--muted:light-dark(#4b5d66,#9fb4bc);--line:light-dark(#13242e22,#e6f0f224);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5fb0);--amber:light-dark(#e08600,#ffb340);--i1:light-dark(#e2452e,#ff7a63);--i2:light-dark(#9a6a00,#e0b040);--i3:light-dark(#1f6f8b,#5cc0de)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding-block:clamp(16px,3vw,36px);padding-inline:max(3vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head h1{font-size:clamp(28px,4vw,44px)}
+.head p{margin:6px 0 0;max-width:64ch;color:var(--muted)}
+.pick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(3vw,14px)) 0;padding:2px max(3vw,14px)}
+.pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;display:flex;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;min-height:44px}
+.pick button[aria-pressed=true]{border-color:var(--ink)}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.pick b{font-size:15px;line-height:1.15;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:10px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.k-c{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.k-d{width:10px;height:10px;background:var(--mag);transform:rotate(45deg)}
+.k-t{width:14px;height:14px;border-radius:50%;background:var(--i3);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center}
+.k-s{width:14px;height:14px;border-radius:50%;border:3px solid var(--amber)}
+.k-m{padding:0 7px;border-radius:9px;background:var(--amber);color:#13242e;font-weight:800;font-size:11px}
+@media(min-width:860px){.pick{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}.headrow{display:flex;gap:24px;align-items:end;justify-content:space-between}}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap head">
+<div class="headrow"><div><h1>Three issues, one factory</h1>
+<p>Follow an issue down the line. Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond or service to see exactly how it decides.</p></div>
+<div class="pick" id="pick" aria-label="Choose an issue"></div></div>
+<div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div>
+</div></header>
+
+<style>
+.stage{padding-top:12px}
+.sea{background:var(--sea);border-radius:20px;padding:6px}
+.fig{position:relative;width:100%;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-family:Overpass,system-ui,sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
+[data-x]{cursor:pointer}
+[data-x]:hover circle,[data-x]:hover rect{stroke-width:3.5}
+.gate.on{animation:pulse 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.55)}}
+.ring{animation:ring 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{50%{transform:scale(1.3);opacity:.35}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{min-width:44px;height:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);padding:0 10px;font-weight:600}
+.ctl .play{background:var(--ink);color:var(--land);min-width:76px}
+.ctl input{flex:1 1 100%;accent-color:var(--mag);height:28px;margin:0}
+.count{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto}
+/* card */
+.call{background:var(--card)}
+.ck{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.ck i{width:11px;height:11px;flex:none}
+.dec{font-size:19px;font-weight:800;line-height:1.22;margin:4px 0 6px}
+.why{margin:0 0 6px;font-size:15px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-top:10px;letter-spacing:.02em}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;font-size:14px;background:color-mix(in srgb,var(--mag) 12%,transparent);border-left:4px solid var(--mag);padding:6px 8px;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.chips span{background:var(--sea);border-radius:7px;padding:2px 8px;font-size:13px}
+.chips button{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:2px 10px;font-size:13px;min-height:32px}
+.who{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.who span{border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.who .hu{background:var(--ink);color:var(--land)}
+.msg{margin:10px 0 4px;border-radius:12px;background:var(--sea);padding:10px 12px;font-size:14px}
+.msg p{margin:4px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts span{border:1.5px solid var(--ink);border-radius:8px;padding:2px 9px;background:var(--card)}
+.opts .yes{background:var(--ink);color:var(--land)}
+.lanes{list-style:none;margin:4px 0;padding:0;font-size:14px}
+.lanes li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.lanes i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:800}
+.lanes .stuck{color:var(--amber);font-weight:600}
+.ladder{list-style:none;margin:4px 0;padding:0;font-size:14px;border-left:3px solid var(--amber)}
+.ladder li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:4px;padding:3px 8px;color:var(--muted)}
+.ladder li b{color:var(--ink);font-weight:600}
+.ladder .now{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--ink)}
+.ladder .now b{font-weight:800}
+.ladder .fail b,.ladder .skip b{text-decoration:line-through;text-decoration-thickness:1px}
+.how{margin-top:10px;border:0;background:var(--ink);color:var(--land);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+/* phone: bottom sheet */
+.stage{padding-bottom:calc(46dvh + 16px)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:680px;margin:0 auto;background:var(--card);border:2px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0d1c2433;transition:transform .3s;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.off{transform:translateY(105%)}
+.grab{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;border:0;background:none;padding:8px 14px 2px;min-height:30px}
+.grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line)}
+.mini{display:none;font-weight:800;font-size:15px;line-height:1.25;text-align:left;width:100%}
+.sheet.min .mini{display:block}
+.shead{padding:2px 14px 8px;border-bottom:1px solid var(--line)}
+.sbody{max-height:calc(46dvh - 118px);overflow:auto;padding:4px 16px 16px;overscroll-behavior:contain}
+.sheet.min .sbody{display:none}
+.bar{display:none}
+@media(min-width:860px){
+ .stage{padding-bottom:0}
+ .sheet{display:none}
+ .bar{display:block;padding:8px 8px 4px}
+ .ctl input{flex:1 1 160px}
+ .count{margin-left:0}
+ .call{position:relative;width:min(640px,100%);margin-top:16px;border:2px solid var(--ink);border-radius:14px;padding:14px 18px;box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 18%,transparent);transition:margin-left .35s}
+ .tip{position:absolute;top:-9px;width:16px;height:16px;background:var(--card);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg);transition:left .35s}
+}
+</style>
+<main class="band stage" id="stage"><div class="wrap" id="swrap">
+<div class="sea"><div class="bar" id="bar"></div><div class="fig" id="fig"><svg id="map" role="img" aria-label="Route map of the factory"></svg></div></div>
+</div></main>
+<div class="sheet" id="sheet" aria-label="Step details">
+<button class="grab" id="grab" aria-expanded="true" aria-label="Show or hide step details"><span class="mini" id="mini"></span></button>
+<div class="shead" id="shead"></div>
+<div class="sbody" id="sbody"></div>
+</div>
+
+<style>
+.low{background:var(--sea)}
+.low h2,.ref h2{font-size:clamp(22px,3vw,32px);margin-bottom:8px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
+@media(min-width:1000px){.g3{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr)}}
+ol.log{list-style:none;margin:0;padding:0;counter-reset:s}
+.log li{counter-increment:s}
+.log button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:7px 4px;display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;font-size:14px;min-height:44px}
+.log button::before{content:counter(s);color:var(--muted);font-variant-numeric:tabular-nums}
+.log .now button{background:var(--card);font-weight:600;border-radius:8px}
+.log em{font-style:normal;color:var(--mag);font-weight:600}
+.log .mae{color:var(--amber);font-weight:800}
+.meter{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.mbar{height:12px;background:var(--card);border-radius:6px;overflow:hidden}
+.mbar div{height:100%;transition:width .4s}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;font-size:14px}
+.rep th,.rep td{padding:8px 9px;text-align:left;border-top:1px solid var(--line)}
+.rep th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}
+.rep td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+<section class="band low"><div class="wrap g3">
+<div><h2>Every step of this issue</h2><ol class="log" id="log"></ol></div>
+<div><h2>Where the effort went</h2><div id="meters"></div><p class="note">Running count up to the current step.</p></div>
+<div><h2>All three, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Sample issues. Names, numbers, thresholds and timings are illustrative, chosen to show how the rules behave.</p></div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{font-size:18px;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.card h3 i,.dlg h2 i{width:12px;height:12px;background:var(--mag);transform:rotate(45deg);flex:none}
+table.rules{width:100%;border-collapse:collapse;font-size:14px}
+.rules td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rules td:first-child{white-space:nowrap;font-weight:600;width:3em}
+.rules td:nth-child(3){color:var(--muted)}
+.rules tr.hit td{background:color-mix(in srgb,var(--mag) 14%,transparent);color:var(--ink)}
+.dlg{width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border:2px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:0;background:var(--card);color:var(--ink)}
+.dlg::backdrop{background:#0d1c24aa}
+.dlg .in{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.dlg h2{font-size:26px;display:flex;gap:10px;align-items:center}
+.dlg .role{font-size:17px;margin:8px 0 4px}
+.dlg h4{margin:16px 0 4px;font-size:14px;color:var(--muted);font-weight:600}
+.dlg p,.dlg ul{margin:0}
+.dlg ul{padding-left:20px}
+.dlg .dial{background:var(--sea);border-radius:10px;padding:8px 12px;margin-top:6px}
+.x{float:right;border:1.5px solid var(--ink);background:var(--card);border-radius:10px;min-width:44px;height:44px;font-weight:800;margin-left:8px}
+@media(min-width:700px){.dlg{width:min(680px,calc(100% - 24px));max-height:calc(100dvh - 48px);margin:auto;border-bottom:2px solid var(--ink);border-radius:18px}.dlg .in{padding:20px 22px}}
+</style>
+<section class="band ref"><div class="wrap">
+<h2>Every router's rule table</h2>
+<p class="note" style="font-size:15px;max-width:72ch">Routers are rules, not models. Each reads facts from the ledger and walks its table top to bottom; the first matching row decides. A model is used only to gather a fact the rules need, and no model can lower a requirement. All tables live in one policy file you can edit.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+<dialog class="dlg" id="dlg"><div class="in" id="dlgin"></div></dialog>
+
+<script>
+{
+const TIER={det:'Rules or script',free:'Free model',cheap:'Cheap model',mid:'Mid model',front:'Frontier model',human:'You'};
+const ST=[['src','Sources','Sources'],['triage','Triage','Triage',1],['pool','Issue pool','Pool'],['classify','Classifier','Classify',1],['spec','Spec','Spec',1],['plan','Planner','Plan',1],['build','Build','Build',1],['review','Review','Review',1],['merge','Merge','Merge',1],['watch','Watch','Watch',1],['done','Done','Done']];
+const LANE_ST=new Set(['build','review']);
+const SVC=[['ledger','Ledger','Ledger'],['policy','Policy file','Policy'],['models','Provider cron','Models'],['maestro','Maestro','Maestro'],['human','You','You']];
+const LAD=[['Retry','same model, from the last checkpoint'],['Reroute','equivalent model, only for provider faults'],['Diagnose','a cheap read-only agent finds the cause'],['Change approach','different method or a stronger model'],['Re-plan','split or reorder the task'],['Call you','with what was tried and your options']];
+const T={
+triage:['Triage',[['TR0','Issue written by a person','Skip triage'],['TR1','Duplicate of an open incident','Link to it and close'],['TR2','No code involved (outage, config, noise)','Write a note, no issue'],['TR3','Code cause found, or evidence attached','Create issue with findings'],['TR4','Still unclear after investigating','Issue marked needs evidence'],['TR5','Maintenance finding with no evidence, or weekly cap reached','Drop and log']]],
+classify:['Classifier',[['C1','Breach or leaked secret','Security incident, highest priority (P0), page you'],['C2','Sentry: 100+ users affected per hour','High priority (P1), backed by evidence'],['C3','Stack trace or broken behaviour','Type: bug'],['C4','Found by the maintenance cron','Type: maintenance, low priority (P3)'],['C5','A person asks for new behaviour','Type: feature, normal priority (P2)'],['C6','No rule matches','Cheap model proposes; rule minimums still apply']]],
+spec:['Spec',[['S1','A product decision is open','Ask you'],['S2','Behaviour unclear in the code','Read code and docs first'],['S3','Preferences missing, code cannot answer','Grill: ask only those questions'],['S4','Reversible design, some uncertainty','EGM Lite: one fresh critic'],['S5','High risk or irreversible','Full EGM and your sign-off'],['S6','Acceptance cannot be tested yet','Design the tests first'],['S7','Everything is clear','Write the spec directly']]],
+plan:['Planner',[['P1','Fits one small, testable PR','One task, one lane'],['P2','Several parts in different files','Split into parallel lanes'],['P3','Parts share files or a contract','Run them in order'],['P4','Cannot ship in pieces','Feature branch plus a final combined check']]],
+build:['Build',[['B1','Mechanical change','Script, no model'],['B2','P0 or P1 backed by evidence','Frontier first, from a capped reserve'],['B3','Strong tests exist','Cheapest qualified model first'],['B4','Weak tests or risky area','Frontier first'],['B5','Same check fails twice','Move up one rung'],['B6','Provider down or rate-limited','Maestro: equivalent model, or wait']]],
+gates:['Build checks',[['G1','Bug test fails before the fix, passes after','Required for bugs'],['G2','Full suite passes, no tests removed or weakened','Required'],['G3','Scope judge: diff matches the spec','Veto if not'],['G4','At most 2 CI rounds','Then Maestro takes over']]],
+review:['Review',[['R1','Any code change','One independent reviewer'],['R2','Protected area (auth, payments, data)','Add a security specialist'],['R3','UI change','Short QA checklist for you'],['R4','Credible finding','Back to build to repair, then review again'],['R5','Bot or CI comment','Fix automatically']]],
+merge:['Merge',[['M1','Type on autopilot, nothing protected, diff up to 150 lines','Merge with no human'],['M2','Protected area touched','Your approval'],['M3','Type set to manual (feature, security)','Your approval'],['M4','Main moved since the checks','Update, re-test, then merge']]],
+watch:['Watch',[['W1','No new errors for 24 hours','Close the issue'],['W2','New error linked to this PR','Open a revert PR and tell you']]]};
+const EX={
+src:['Sources','Where work comes from. Everything is recorded in the ledger before any work starts.',['Issues written by people on GitHub','Sentry and monitoring alerts','The maintenance cron: weekly scans for duplication, dependencies, security and performance','Security alerts'],null,'Rules only: tag the item with its source.','Never. People simply file issues.','Start work directly, skipping the ledger.','One front door means one place to count, deduplicate and audit all work.','Which sources are connected, per repository.'],
+triage:['Triage router','Filters machine-made noise before it becomes work. Issues written by people skip it.',['The alert or finding, with its evidence','Recent releases and the files they changed','Open incidents and issues, to catch duplicates'],['triage'],'Rules first. When rules cannot decide, a cheap read-only agent investigates: it can read code and logs but cannot change anything.','Never directly. If it stays unclear, the issue is created and marked "needs evidence".','Create a code issue without evidence, or drop an issue a person wrote.','Most alerts need no code change, so investigating first keeps noise out of the expensive loops.','Duplicate window, evidence rules, maintenance weekly cap.'],
+pool:['Issue pool','The queue of real work, ordered by priority. Waiting work slowly moves up so nothing waits forever.',['Priority','How long each item has waited','Free lanes'],null,'Rules only.','Never.','Start an issue when no lane is free.','One ordered queue makes "what runs next" predictable and easy to audit.','Aging speed, number of parallel lanes.'],
+classify:['Classifier router','Decides what kind of work this is (type) and how urgent it is (priority). Type sets how much automation is allowed; priority sets when it runs and how much it may spend.',['Source and labels','Stack traces','Sentry counts: users affected per hour','Paths touched by the suspected cause'],['classify'],'Rules first. A cheap model only proposes when no rule matches, and rule minimums always win. A model-guessed priority never unlocks frontier capacity.','Only if you add a label, which overrides the classifier.','Lower a priority set by a rule.','Keeping type and priority separate, and evidence-based, stops a cheap model from quietly spending the frontier budget.','Thresholds, type rules, which types run on autopilot.'],
+spec:['Spec router','Turns a request into an agreed, testable spec while asking you as little as possible. It picks one activity at a time, in a fixed order: your decisions, reading the code, asking you, design, critique, test design, then writing the spec.',['The issue','The code and docs','Past decisions you made','How risky and reversible the change is'],['spec'],'A cheap read-only agent reads the code first. A mid model interviews and drafts. For risky designs a frontier model critiques in a fresh session that never saw the conversation (the Elephant-Goldfish method), so it reads the draft cold.','Only for decisions that are yours: preferences, trade-offs, and approving specs for features. Questions come batched in one message, each with a recommendation, and are never repeated.','Guess a product decision, or start building a feature before its spec is approved.','Rework is the most expensive failure. Cheap questions to the code come first, a few questions to you next, and a cold critique only when the risk justifies its cost.','Which types need spec approval; when to use EGM Lite or full EGM.'],
+plan:['Planner router','Splits work into the smallest testable tasks. This is where the route splits into lanes: one lane per task, each working in its own copy of the code. Every task declares the files it will touch.',['The approved spec','Which files and contracts each part touches','How many lanes are free'],['plan'],'Rules for one-task work. A frontier model plans multi-part work, because a bad plan wastes everything after it.','Never, unless the plan would change the spec.','Run two tasks that touch the same files at the same time. Those wait for each other.','Small PRs are easier to verify and review. Declaring files up front is what makes parallel lanes safe.','Largest allowed task, number of parallel lanes.'],
+build:['Build router and checks','Picks who writes the code in each lane, then proves the change works before anyone reviews it. Lanes run side by side and never see each other\'s unfinished work.',['Priority and whether it rests on evidence','How strong the tests are','How risky the touched area is','Which models are qualified and available right now'],['build','gates'],'The cheapest qualified model goes first when tests are strong, because tests catch a weak attempt and it only costs a retry. Urgent or risky work goes straight to a frontier model. After two real failures it moves up one rung. Outages and stuck tasks go to Maestro.','Never during build.','Skip, delete or weaken a test, or let the builder judge its own work.','The scope judge stops agents from changing things nobody asked for, which is the most common real-world failure.','Ladder per task type, frontier reserve share, CI round limit.'],
+review:['Review router','Gets the right independent eyes on each lane\'s change, and resolves findings with evidence. A credible finding sends that lane back to Build.',['Areas the change touches','Whether it changes the UI','Earlier findings'],['review'],'Reviewers run in fresh read-only sessions and see the spec, diff and test results, never the builder\'s reasoning. Specialists, such as security, are added by area. Bot and CI comments are fixed automatically.','For a short QA checklist on UI changes, or to settle a dispute that evidence cannot.','Approve by majority vote, keep asking reviewers until one says yes, or count "no comments" as a pass.','AI reviewers miss many issues, so review adds coverage on top of tests; it does not replace them. Disputes are settled with a failing test, not seniority.','Which areas need specialists; repair limit.'],
+merge:['Merge router','Where the lanes converge. The merge queue lands one PR at a time, each re-tested on the newest main, so the parts are proven together and not only separately.',['Issue type and its automation setting','Protected areas touched','Diff size','Whether main has moved'],['merge'],'Rules only.','When the policy file says so: protected areas, manual types such as features and security, or changes over the size limit. One message covers all lanes of an issue.','Merge on autopilot when a protected area is touched, or merge anything not re-tested on the latest main.','Autopilot is earned per type and per repository, and dialled up or down with one line.','manual, shadow or autopilot per type and repository; diff limit; protected paths.'],
+watch:['Watch router','Watches production for 24 hours after each merge.',['Sentry and CI','Which PR each new error links to'],['watch'],'Rules only.','Only when a regression appears, with the revert already prepared.','Close an issue that caused new errors.','This safety net is what makes autopilot merges acceptable, and its results teach the router which routes produce bugs.','Watch window; automatic revert on or off.'],
+done:['Done','The issue is closed, and its full record stays in the ledger: rules matched, models used, cost, your time and outcome.',['The finished record'],null,'Rules only.','Never.','Forget anything: every closed issue feeds the routing statistics.','Measured outcomes are how cheap routes earn trust.','Retention.'],
+ledger:['Ledger','The single source of truth: every decision, matched rule, model, cost and approval, in order.',['Every event from every loop'],null,'A local database. GitHub labels and the Kanban board are views written from it; your edits there are read back as inputs.','Your answers are stored once and never asked again.','Be edited by a worker. It only grows.','When labels, boards and files disagree, the ledger wins, so Maestro always knows the real state.','Retention period.'],
+policy:['Policy file','All the dials in one reviewed file: automation per type and repository, priority rules, frontier reserve, budgets, attempt and stuck limits, and message templates.',['Your settings'],null,'You change it through a reviewed pull request. The factory may propose changes from its statistics but never applies them itself.','You own it.','Change itself.','Making the factory more or less autonomous is a one-line, reversible change.','This is the dial.'],
+models:['Provider cron','Knows which models can do which job right now.',['Provider health and quotas','New free models','Shadow tests on a sample of real tasks'],null,'Each model climbs per role: discovered, smoke-tested, canary, production. Promotion is automatic only where tests catch mistakes (builder, investigator). You approve reviewers, critics and planners.','To approve a model for a role where mistakes could slip through.','Send private code or security work to unvetted free providers.','Free models change weekly, and testing them on real work is the only reliable way to use them safely.','Promotion rules per role; data rules per provider.'],
+maestro:['Maestro','The watchdog that keeps every lane moving, and the only part allowed to unstick work. A task is stuck when the ledger shows no progress for longer than the limit for its priority, or when a provider fails.',['Every task\'s last event and how long ago it was','Failure reasons','Attempts used so far'],null,'Rules, on a fixed ladder, cheapest rung first. Every rung resumes from the task\'s last checkpoint, so work is never lost.','At the last rung, with a summary of what was tried and your options.','Skip checks, merge, delete work, lower a priority or edit the policy file.','Autonomy fails quietly when work gets stuck. One watcher with a fixed ladder is simpler and safer than clever recovery inside every loop.','Stuck limits and attempts per priority.'],
+human:['You','Owner of intent, trade-offs and risky approvals; the scarcest resource in the factory.',['One self-contained message per item, in plain language, with a recommendation first'],null,'Chat for quick answers, GitHub as the permanent record. Urgent items notify at once; the rest arrive in a daily digest.','Product decisions, feature spec approval, merges in protected areas, UI QA, and anything Maestro cannot unstick.','Ask you the same question twice, or ask something the code can answer.','Every call must be necessary and quick to answer.','Which approvals you require, quiet hours, which low-stakes questions may default after a deadline.']};
+const ISS=[
+{c:'--i1',title:'Login failures spike',src:'Sentry',out:'Merged with your approval',steps:[
+{at:'src',sig:['Sentry','140 failed logins in 1 hour','Started after yesterday\'s release'],d:'Open a work item and send it to triage',why:'Alerts made by machines always go through triage first, because most alerts need no code change.',who:['det']},
+{at:'triage',g:1,t:'triage',m:['TR3'],sig:['Stack trace ends in src/auth/session.ts','That file changed yesterday','No open incident matches'],d:'Real code bug: create an issue with the investigation attached',why:'A cheap read-only agent traced the error to code changed yesterday, and the duplicate check found nothing.',who:['det','cheap']},
+{at:'pool',sig:['2 items ahead, both lower priority'],d:'Jumps the queue',why:'Higher priority goes first; the two lower items keep their place.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C2','C3'],sig:['Stack trace present','140 users per hour','Threshold: 100 per hour'],d:'Bug, high priority (P1: users are affected now)',why:'Both facts come from rules, so no model was needed. Because the priority rests on evidence, this task may use frontier models directly.',who:['det'],lit:['policy']},
+{at:'spec',g:1,t:'spec',m:['S7'],sig:['A failing test reproduces the bug','Expected behaviour is obvious','No product decision open'],d:'Write the spec directly: no interview, no critique',why:'Nothing about intent is unclear, so asking you would only cost your time. The failing test becomes the acceptance check.',who:['cheap','mid']},
+{at:'plan',g:1,t:'plan',m:['P1'],sig:['One file and its test'],d:'One task, so one lane',why:'Splitting a one-file fix would only add hand-offs. The other lanes stay free for other issues.',who:['det']},
+{at:'build',g:1,t:'build',m:['B2'],sig:['Priority P1, backed by Sentry evidence','Frontier reserve: 12% of the 30% cap used'],d:'A frontier model builds directly, skipping the cheap attempt',why:'For urgent work the policy trades money for speed, from a capped reserve so a flood of alerts cannot drain frontier capacity.',who:['front'],lit:['models','policy']},
+{at:'build',t:'gates',m:['G1','G2','G3','G4'],sig:['Test failed before the fix, passes after','1,284 tests pass, none removed','Scope judge: diff matches spec','CI rounds: 1 of 2'],d:'The fix passes every check',why:'Checkpoints were saved after each step, so a crash here would have resumed, not restarted.',who:['det','cheap']},
+{at:'review',g:1,t:'review',m:['R1','R2'],sig:['Changed file is in src/auth (protected)','No UI change'],d:'A general reviewer plus a security specialist, each in a fresh session',why:'Login code is protected, so one general review is not enough. Reviewers see the spec, diff and test results, never the builder\'s reasoning.',who:['mid','front']},
+{at:'merge',g:1,t:'merge',m:['M2','M4'],sig:['Bugs are on autopilot','But a protected area was touched','Main moved 2 commits'],d:'Ask you to approve, then update, re-test and merge',why:'Autopilot never merges protected code. This is the only time you are called for this issue.',who:['human','det'],lit:['human','policy'],hm:['Approval needed','Urgent: some users cannot log in. Sentry shows 140 failed logins in the last hour, starting after yesterday\'s update to the session code. The factory reproduced and fixed the bug, and two independent reviews found no problems. Because the fix touches login code, it needs your approval.',['Approve merge','Show the change','Hold']]},
+{at:'watch',g:1,t:'watch',m:['W1'],sig:['Failed logins normal within 10 minutes','No new errors linked to this PR in 24 hours'],d:'Close the issue and the Sentry incident',why:'Had errors come back, a revert PR would have opened and you would have been told at once.',who:['det']},
+{at:'done',sig:['Alert to merge: 41 minutes','Your time: about 1 minute'],d:'Issue closed',why:'One human touch, exactly where the policy required it.',who:[]}]},
+{c:'--i2',title:'Three copies of one helper',src:'Maintenance cron',out:'Merged on autopilot',steps:[
+{at:'src',sig:['Weekly scan','3 date-format helpers, 94% alike','File paths and diff attached'],d:'Open a work item and send it to triage',why:'Maintenance findings must carry evidence and are capped per week, so they never flood the queue.',who:['det','free']},
+{at:'triage',g:1,t:'triage',m:['TR3'],sig:['Evidence attached','Weekly cap: 4 of 10 used','No open issue covers it'],d:'Accept: create an issue',why:'The finding has proof and room in this week\'s cap. Without proof it would have been dropped (TR5).',who:['det']},
+{at:'pool',sig:['Lowest priority in the queue'],d:'Waits for a free lane',why:'Low-priority work runs when capacity is spare, and slowly moves up if it waits long.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C4'],sig:['Source: maintenance cron'],d:'Maintenance, low priority (P3)',why:'Maintenance is on autopilot in the policy file, so if every check passes nobody will be asked anything.',who:['det'],lit:['policy']},
+{at:'spec',g:1,t:'spec',m:['S6','S7'],sig:['Tests cover 2 of the 3 callers','Behaviour must stay exactly the same'],d:'First add tests that lock in today\'s behaviour, then write the spec directly',why:'A cleanup is only safe if tests prove nothing changed. A separate session writes them, so the builder cannot grade its own work.',who:['free','det']},
+{at:'plan',g:1,t:'plan',m:['P1'],sig:['3 files, one small change'],d:'One task, so one lane',why:'All three copies are replaced together in one reviewable PR.',who:['det']},
+{at:'build',g:1,t:'build',m:['B3'],sig:['Low priority','Strong tests now exist','A free model is qualified as builder'],d:'A free model tries first; frontier only after two real failures',why:'With strong tests a weak attempt only costs a retry, so the cheapest qualified model goes first.',who:['free'],lit:['models']},
+{at:'build',t:'gates',m:['G3'],sig:['Diff also renames variables in src/utils/strings.ts','That file is not in the spec'],d:'Scope judge vetoes: undo the unrelated edit',why:'Agents like to tidy things nobody asked for. The judge catches it before a reviewer spends any time.',who:['cheap']},
+{at:'build',t:'gates',m:['G2','G3','G4'],sig:['Locked-in tests pass before and after','Full suite passes, none removed','Scope judge: now matches','CI rounds: 1 of 2'],d:'The change passes every check',why:'The free model fixed its own overreach on the first retry, so nothing moved up a rung.',who:['free','det']},
+{at:'review',g:1,t:'review',m:['R1','R5'],sig:['Nothing protected','No UI change','Lint bot: unused import'],d:'One general review; the bot comment is fixed automatically',why:'Mechanical comments from bots and CI are fixed without asking anyone, then the reviewer confirms.',who:['mid','free']},
+{at:'merge',g:1,t:'merge',m:['M1','M4'],sig:['Maintenance is on autopilot','Nothing protected','Diff: 64 lines, limit 150'],d:'Merge on autopilot after re-testing on the newest main',why:'Every condition in the policy file holds, so no human is needed.',who:['det'],lit:['policy']},
+{at:'watch',g:1,t:'watch',m:['W1'],sig:['CI and Sentry quiet for 24 hours'],d:'Close the issue',why:'The post-merge watch is the safety net for autopilot merges.',who:['det']},
+{at:'done',sig:['Models used: free and mid only','Your time: none'],d:'Issue closed',why:'This is the work the factory should do entirely on its own.',who:[]}]},
+{c:'--i3',title:'Export the map as a PDF',src:'Product manager',out:'Shipped after 4 short messages',steps:[
+{at:'src',sig:['Product manager','"Let people export the current map as a PDF to bring to community meetings."'],d:'Open a work item',why:'A person already decided this is real work.',who:['det']},
+{at:'triage',g:1,t:'triage',m:['TR0'],sig:['Written by a person'],d:'Skip triage',why:'Triage filters machine noise; a human request is not noise.',who:['det']},
+{at:'pool',sig:['Normal priority, 1 item ahead'],d:'Next in line',why:'The queue is ordered by priority, then by age.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C5'],sig:['Asks for new behaviour'],d:'Feature, normal priority (P2)',why:'Features are manual in the policy file, so you will approve the spec and the merge.',who:['det'],lit:['policy']},
+{at:'spec',g:1,t:'spec',m:['S2'],sig:['PNG export exists in src/export/png.ts','The app works offline (service worker found)','Page size and legend: not decidable from code'],d:'Read the code first, then ask only what it cannot answer',why:'Of five open questions, three were answered from the repository. Two are your call.',who:['cheap']},
+{at:'spec',t:'spec',m:['S3'],sig:['2 questions left, both preferences'],d:'Ask you both questions in one message',why:'Questions are batched, come with a recommendation, and are never asked twice.',who:['mid','human'],lit:['human'],hm:['Two quick questions','New feature: export the map as a PDF, for community meetings. Two choices only you can make. 1) Page size: A4, Letter, or both? Recommended: both. 2) Put the map legend on the page? Recommended: yes.',['Both sizes, with legend','Change answers']]},
+{at:'spec',t:'spec',m:['S4'],sig:['Reversible design','Open choice: which PDF library'],d:'A fresh frontier session critiques the draft (EGM Lite)',why:'The critic never saw the conversation, so it reads the draft cold. It found the export must work offline, proven by the repo, so that was added without asking you.',who:['front']},
+{at:'spec',t:'spec',m:['S6','S7'],sig:['4 acceptance tests designed','All decisions recorded'],d:'Spec ready: ask you to approve it',why:'Features need your sign-off before any code exists, so nothing is built on a guess.',who:['mid','human'],lit:['human'],hm:['Spec ready','The PDF export spec is ready: both page sizes, legend included, works offline. Four acceptance tests are defined. Approve it so building can start?',['Approve spec','Read the spec']]},
+{at:'plan',g:1,t:'plan',m:['P2','P3'],sig:['A: PDF renderer, src/export/pdf.ts','B: Export button, src/ui/ExportMenu.tsx','C: Offline fonts and tiles, also src/export/'],d:'Three tasks, so the route splits into three lanes',why:'A and B touch different files, so they can run side by side. C shares files with A, so C must wait until A\'s code is done, or the two would collide.',who:['front']},
+{at:'build',g:1,t:'build',m:['B3'],f:'A',ln:{A:['build','run','building, free model'],B:['build','run','building, free model'],C:['plan','wait','waiting for A: shares src/export/']},sig:['Strong acceptance tests from the spec','A free builder is qualified','C shares files with A'],d:'Lanes A and B start on free models; C waits',why:'Strong tests exist, so the cheapest qualified model goes first in each lane. Each lane works in its own copy of the code, so lanes never see each other\'s unfinished work.',who:['free'],lit:['models']},
+{at:'build',t:'build',m:['B5'],f:'B',ln:{A:['build','done','passed every check'],B:['build','run','moved up to a frontier model'],C:['build','run','started, now that A is done']},sig:['Lane A: free model passed every check','Lane B: free model failed the layout test twice','Real failures, not outages'],d:'Lane B moves up to a frontier model; lane C starts',why:'Two genuine failures on the same check mean the task is too hard for that model, so it moves up one rung. An outage would not count: that goes to Maestro.',who:['free','front']},
+{at:'build',t:'build',m:['B6'],ln:{A:['build','done','passed, queued for review'],B:['build','run','building, frontier model'],C:['build','stuck','provider rate limit (429)']},mae:{l:'C',r:[['skip','a rate limit lasts about an hour'],['now','equivalent free model, same checkpoint']]},sig:['Lane C: provider returned 429 (rate limit)','Last checkpoint: fonts bundled, 6 minutes ago'],d:'Lane C hits a rate limit: Maestro reroutes it',why:'A rate limit says nothing about the task, so Maestro skips the retry and moves lane C to an equivalent free model, not a stronger one. Resuming from the checkpoint keeps 6 minutes of work.',who:['det','free'],lit:['maestro','models']},
+{at:'build',ln:{A:['review','run','in review'],B:['build','stuck','no progress for 30 minutes'],C:['build','run','building on the new model']},mae:{l:'B',r:[['now','same model, from the last checkpoint']]},sig:['Lane B: no new event for 30 minutes','CI hangs while starting the browser tests','Stuck limit for normal priority: 30 minutes'],d:'Lane B is stuck: Maestro steps in and retries',why:'Stuck work never waits silently. Maestro watches the ledger, sees no progress past the limit for this priority, and starts with the cheapest rung.',who:['det'],lit:['maestro']},
+{at:'build',ln:{A:['review','run','in review'],B:['build','stuck','retry hung again: diagnosing'],C:['build','run','building on the new model']},mae:{l:'B',r:[['fail','hung again'],['skip','not a model problem'],['now','read-only agent reads the CI logs']]},sig:['Same hang on main: not caused by this change','Cause: a dependency update removed the headless browser from the CI image','Fix: rebuild the CI image, resume lane B from its checkpoint'],d:'Retry hung again, so Maestro diagnoses: the CI image is broken, not the code',why:'Another model would not help when the environment is broken. Diagnosing first saved a wasted frontier attempt, and the rebuilt image fixes it for every lane. Had this failed too: change approach, re-plan, then a message to you saying what was tried.',who:['cheap','det'],lit:['maestro']},
+{at:'review',g:1,t:'review',m:['R1','R3','R4'],f:'A',ln:{A:['build','repair','sent back: legend cut off'],B:['review','run','resumed, passed, in review'],C:['review','run','in review']},sig:['Reviewer on lane A: legend cut off on Letter pages','Finding reproduced by a failing test','Lane B changes the UI'],d:'Lane A goes back to Build to fix the legend; you get a short QA check',why:'A finding backed by a failing test is credible, so it is repaired, not debated. UI changes always get a quick human look.',who:['mid','human'],lit:['human'],hm:['QA check, about 4 minutes','Please try the new PDF export: 1) Export in A4. 2) Export in Letter. 3) Check the legend is visible. 4) Turn off wifi and export again. 5) Open the PDF on your phone.',['All good','Report a problem']]},
+{at:'build',t:'build',m:['B3'],f:'A',ln:{A:['review','run','repaired, back in review'],B:['review','done','approved'],C:['review','done','approved']},sig:['Repair starts from the reviewed code','The finding is attached as input'],d:'The free model fixes the legend; all checks pass',why:'Repairs continue from the current code instead of starting over.',who:['free','det']},
+{at:'review',g:1,t:'review',m:['R1'],f:'A',ln:{A:['review','done','approved'],B:['review','done','approved'],C:['review','done','approved']},sig:['New code, so the earlier review no longer counts','Reviewer gets the earlier finding to confirm the fix'],d:'Fresh review of lane A: clean. All three lanes approved',why:'Any change to the code invalidates earlier approvals, so nothing slips in after review.',who:['mid']},
+{at:'merge',g:1,t:'merge',m:['M3','M4'],q:['A','B','C'],ln:{A:['merge','done','merged 1st'],B:['merge','done','merged 2nd'],C:['merge','done','merged 3rd']},sig:['Features are manual','3 small PRs, one per lane'],d:'Lanes converge: you approve once, then the PRs land one at a time',why:'Each PR is re-tested on the newest main before it lands, so the three parts are proven together, not just separately. The user guide is updated in the same PRs.',who:['human','det'],lit:['human','policy'],hm:['Ready to ship','PDF export is ready as 3 small changes: the renderer, the button, and offline support. Tests pass, reviews are clean and your QA check passed. Features need your approval to merge.',['Merge all three','Show the changes']]},
+{at:'watch',g:1,t:'watch',m:['W1'],sig:['No new errors for 24 hours'],d:'Close the issue',why:'The same safety net as every other merge.',who:['det']},
+{at:'done',sig:['Your time: about 10 minutes over 4 messages','Frontier calls: 3','Maestro rescues: 2'],d:'Feature shipped',why:'You decided intent and checked the result; agents did the rest, and Maestro kept the lanes moving.',who:[]}]}];
+
+const $=id=>document.getElementById(id),V=n=>`var(${n})`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,mq=matchMedia('(min-width:860px)');
+const NAME=Object.fromEntries(ST.map(s=>[s[0],s[1]]));
+const LI={A:0,B:1,C:2,M:1},KEYS=['M','A','B','C'];
+let iss=0,step=0,playing=!reduce,speed=1,timer=null,anim=0,G=null,mode='M',wasPlaying=false,userTs=0;
+const tok={M:{i:0},A:{i:0},B:{i:0},C:{i:0}};let tmax=[0,0,0];
+const fig=$('fig'),svg=$('map'),dlg=$('dlg'),sheet=$('sheet'),stage=$('stage');
+const ctl=document.createElement('div');ctl.className='ctl';ctl.id='ctl';
+ctl.innerHTML='<button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Pause</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step">';
+const call=document.createElement('div');call.className='call';call.id='call';call.setAttribute('aria-live','polite');
+
+function route(v){
+  const p=[];const add=(u,w,k)=>p.push([u,w,k]);
+  for(let i=0;i<=5;i++){if(ST[i][3])add(i-.5,0,'g:'+ST[i][0]);add(i,0,'s:'+ST[i][0])}
+  add(5.2,0,'split');add(5.58,v);add(5.8,v,'g:build');add(6,v,'s:build');add(6.5,v,'g:review');add(7,v,'s:review');add(7.2,v);add(7.5,0,'join');add(7.75,0,'g:merge');add(8,0,'s:merge');add(8.5,0,'g:watch');add(9,0,'s:watch');add(10,0,'s:done');
+  return p;
+}
+function geo(){
+  const W=fig.clientWidth,hz=mq.matches;let unit,gap,r,xy,H,cy=0,cx=0,svcY=0;
+  if(hz){const pad=46;unit=(W-2*pad)/10;r=unit>=110?19:16;gap=Math.min(60,unit*.56);cy=gap+r+44;svcY=cy+gap+r+52;H=svcY+28;xy=(u,v)=>[pad+u*unit,cy+v]}
+  else{unit=W>=600?92:84;r=15;gap=W>=600?96:Math.max(52,Math.min(76,(W-210)/2.4));cx=20+gap+r;H=34+10*unit+36;xy=(u,v)=>[cx+v,34+u*unit]}
+  const P=[0,1,2].map(l=>route((l-1)*gap).map(([u,v,k])=>[...xy(u,v),k]));
+  const K={};P[1].forEach((p,i)=>{if(p[2])K[p[2]]=i});
+  const sx=SVC.map((_,k)=>12+(W-24)*(k+.5)/SVC.length);
+  return {W,H,hz,unit,gap,r,cx,cy,svcY,P,K,sx,short:hz&&unit<108};
+}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function usedLanes(){return ISS[iss].steps.some(s=>s.ln)}
+function draw(){
+  if(!fig.clientWidth)return;G=geo();
+  fig.style.height=G.H+'px';svg.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);
+  const I=ISS[iss],S=I.steps,s=S[step],col=V(I.c),ink=V('--ink'),mag=V('--mag'),card=V('--card'),muted=V('--muted'),sea=V('--sea'),used=usedLanes(),ks=G.K.split,kc=G.K.join;
+  let h=`<polyline points="${pts(G.P[1])}" fill="none" stroke="${ink}" stroke-opacity=".2" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for(const l of [0,2])h+=`<polyline points="${pts(G.P[l].slice(ks,kc+1))}" fill="none" stroke="${ink}" stroke-opacity="${used?.2:.13}" stroke-width="${used?11:7}" stroke-linejoin="round" stroke-linecap="round"${used?'':' stroke-dasharray="1 12"'}/>`;
+  for(const l of [0,1,2])h+=`<polyline id="tr${l}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const here=new Set(Object.entries(targets(s)).map(([k,i])=>LI[k]+':'+i));
+  const d=G.hz?11:9;
+  Object.entries(G.K).forEach(([k,i])=>{if(!k.startsWith('g:'))return;const id=k.slice(2),lanes=LANE_ST.has(id)?[0,1,2]:[1];
+    lanes.forEach(l=>{const [x,y]=G.P[l][i],faint=l!==1&&!used;h+=`<polygon class="gate" data-x="${id}" data-g="${id}" tabindex="${l===1?0:-1}" role="button" aria-label="How the ${NAME[id]} router decides" points="${x},${y-d} ${x+d},${y} ${x},${y+d} ${x-d},${y}" fill="${mag}" fill-opacity="${faint?.35:1}" stroke="${sea}" stroke-width="2.5"/>`})});
+  ST.forEach(([id,l,sh])=>{const i=G.K['s:'+id],lanes=LANE_ST.has(id)?[0,1,2]:[1];
+    lanes.forEach(ln=>{const [x,y]=G.P[ln][i],on=tmax[ln]>=i,now=here.has(ln+':'+i),faint=ln!==1&&!used,rr=lanes.length>1?G.r-3:G.r;
+      h+=`<g data-x="${id}" tabindex="${ln===1?0:-1}" role="button" aria-label="How ${l} works"><circle cx="${x}" cy="${y}" r="${rr}" fill="${card}" stroke="${on?col:ink}" stroke-opacity="${faint?.35:1}" stroke-width="${now?4.5:on?3.5:2}"/></g>`});
+    const lane=LANE_ST.has(id),[x0,y0]=G.P[lane?(G.hz?0:2):1][i],vis=S.slice(0,step+1).some(q=>q.at===id||(q.ln&&Object.values(q.ln).some(v=>v[0]===id))),txt=G.short?sh:l,fw=s.at===id?800:600,fill=vis?ink:muted;
+    h+=G.hz?`<text data-x="${id}" x="${x0}" y="${y0-(lane?G.r-3:G.r)-11}" text-anchor="middle" font-size="15" font-weight="${fw}" fill="${fill}">${txt}</text>`
+           :`<text data-x="${id}" x="${x0+(lane?G.r-3:G.r)+10}" y="${y0+5}" font-size="15" font-weight="${fw}" fill="${fill}">${txt}</text>`});
+  if(used&&!G.hz){['A','B','C'].forEach((k,l)=>{const [x,y]=G.P[l][G.K['g:build']];h+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="12" font-weight="800" fill="${muted}">${k}</text>`})}
+  h+='<g id="links"></g>';
+  if(G.hz)SVC.forEach(([id,l],k)=>{const x=G.sx[k],w=Math.min(132,(G.W-24)/SVC.length-10);
+    h+=`<g data-x="${id}" tabindex="0" role="button" aria-label="How ${l} works"><rect data-s="${id}" x="${x-w/2}" y="${G.svcY-15}" width="${w}" height="30" rx="15" fill="${card}" stroke="${ink}" stroke-width="1.5"/><text data-t="${id}" x="${x}" y="${G.svcY+5}" text-anchor="middle" font-size="13" font-weight="600" fill="${ink}" style="stroke:none">${l}</text></g>`});
+  KEYS.forEach(k=>h+=`<g id="t-${k}" style="pointer-events:none" display="none"></g>`);
+  svg.innerHTML=h;decorate();placeAll();
+}
+function targets(s){const t={};if(s.ln)Object.entries(s.ln).forEach(([k,v])=>t[k]=G.K['s:'+v[0]]);else t.M=G.K['s:'+s.at];return t}
+function decorate(){
+  const I=ISS[iss],s=I.steps[step],col=V(I.c),ink=V('--ink'),card=V('--card'),amb=V('--amber');
+  svg.querySelectorAll('.gate').forEach(g=>g.classList.toggle('on',!!s.g&&g.dataset.g===s.at));
+  const lit=new Set(['ledger',...(s.lit||[])]);
+  svg.querySelectorAll('[data-s]').forEach(r=>r.setAttribute('fill',lit.has(r.dataset.s)?(r.dataset.s==='maestro'?amb:ink):card));
+  svg.querySelectorAll('[data-t]').forEach(t=>t.setAttribute('fill',lit.has(t.dataset.t)?(t.dataset.t==='maestro'?'#13242e':card):ink));
+  KEYS.forEach(k=>{const g=$('t-'+k);if(!g)return;const show=s.ln?!!s.ln[k]:k==='M';g.setAttribute('display',show?'inline':'none');if(!show)return;
+    const st=k==='M'?'run':s.ln[k][1],R=k==='M'?(G.hz?14:13):(G.hz?11.5:10.5),hollow=st==='wait'||st==='repair';
+    let h='';if(st==='stuck')h+=`<circle class="ring" r="${R+6}" fill="none" stroke="${amb}" stroke-width="3"/>`;
+    h+=`<circle r="${R}" fill="${hollow?card:col}" stroke="${st==='wait'?V('--muted'):st==='repair'?V('--mag'):st==='stuck'?amb:card}" stroke-width="${hollow||st==='stuck'?3:2.5}"/>`;
+    h+=`<text y="${k==='M'?5:4.5}" text-anchor="middle" font-size="${k==='M'?14:12}" font-weight="800" fill="${hollow?ink:'#fff'}" style="stroke:none">${k==='M'?iss+1:k}</text>`;
+    if(st==='done'&&k!=='M')h+=`<circle cx="${R*.8}" cy="${-R*.8}" r="5" fill="${card}" stroke="${col}" stroke-width="2"/>`;
+    if(s.mae&&s.mae.l===k)h+=`<g transform="translate(0 ${R+7})"><rect x="-37" y="0" width="74" height="22" rx="11" fill="${amb}" stroke="${card}" stroke-width="2"/><text y="15.5" text-anchor="middle" font-size="12" font-weight="800" fill="#13242e" style="stroke:none">Maestro</text></g>`;
+    g.innerHTML=h});
+}
+function focusKey(s){return s.mae?s.mae.l:s.ln?(s.f||'B'):'M'}
+function setTok(k,x,y){const g=$('t-'+k);if(!g)return;g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  const s=ISS[iss].steps[step];if(G.hz&&k===focusKey(s))$('links').innerHTML=(s.lit||[]).map(id=>{const j=SVC.findIndex(v=>v[0]===id);return `<line x1="${x}" y1="${y}" x2="${G.sx[j]}" y2="${G.svcY-15}" stroke="${id==='maestro'?V('--amber'):V('--ink')}" stroke-width="${id==='maestro'?2.5:1.5}" stroke-dasharray="4 4" stroke-opacity=".6"/>`}).join('')}
+function trails(){for(const l of [0,1,2]){const t=$('tr'+l);if(t)t.setAttribute('points',pts(G.P[l].slice(0,tmax[l]+1)))}}
+function placeAll(){if(!G)return;const s=ISS[iss].steps[step];KEYS.forEach(k=>{if(s.ln?s.ln[k]:k==='M'){const p=G.P[LI[k]][tok[k].i];setTok(k,p[0],p[1])}});trails()}
+function computeMax(upto){tmax=[0,0,0];const S=ISS[iss].steps;for(let j=0;j<=upto;j++){const t=targets(S[j]);Object.entries(t).forEach(([k,i])=>{tmax[LI[k]]=Math.max(tmax[LI[k]],i)})}
+  if(tmax[0]||tmax[2])tmax[1]=Math.max(tmax[1],G.K.split)}
+function animate(done){
+  cancelAnimationFrame(anim);const s=ISS[iss].steps[step],tg=targets(s),mv=[];
+  Object.entries(tg).forEach(([k,to])=>{const from=tok[k].i,P=G.P[LI[k]];if(reduce||from===to){tok[k].i=to;return}
+    let seq=P.slice(Math.min(from,to),Math.max(from,to)+1);if(from>to)seq=seq.slice().reverse();
+    const d=[0];for(let j=1;j<seq.length;j++)d.push(d[j-1]+Math.hypot(seq[j][0]-seq[j-1][0],seq[j][1]-seq[j-1][1]));
+    const tot=d[d.length-1];mv.push({k,to,seq,d,tot,dur:Math.min(2200,450+tot*1.5)/speed,delay:(s.q?s.q.indexOf(k)*650:0)/speed})});
+  placeAll();if(!mv.length){done&&done();return}
+  const t0=performance.now();
+  const f=now=>{let all=true;for(const m of mv){let t=(now-t0-m.delay)/m.dur;if(t<1)all=false;if(t<0)continue;t=Math.min(1,t);const e=t<.5?2*t*t:1-(-2*t+2)**2/2,at=e*m.tot;let j=1;while(j<m.d.length-1&&m.d[j]<at)j++;
+      const r=(at-m.d[j-1])/((m.d[j]-m.d[j-1])||1);setTok(m.k,m.seq[j-1][0]+(m.seq[j][0]-m.seq[j-1][0])*r,m.seq[j-1][1]+(m.seq[j][1]-m.seq[j-1][1])*r);if(t>=1)tok[m.k].i=m.to}
+    if(!all)anim=requestAnimationFrame(f);else{placeAll();done&&done()}};
+  anim=requestAnimationFrame(f);
+}
+const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function callHtml(){
+  const I=ISS[iss],s=I.steps[step],kind=s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
+  let h=`<div class="tip" id="tip"></div><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div><p class="why">${s.why}</p>`;
+  if(s.mae)h+=`<div class="lbl">Maestro's ladder: cheapest rung first, always resuming from the checkpoint</div><ol class="ladder">${LAD.map((r,j)=>{const st=s.mae.r[j];const c=st?st[0]:'next',ic={fail:'✕',skip:'–',now:'▶',done:'✓',next:''}[c];return `<li class="${c}"><span>${ic}</span><span><b>${r[0]}</b>: ${st&&st[1]?st[1]:r[1]}${c==='skip'?' (skipped)':c==='fail'?' (failed)':''}</span></li>`}).join('')}</ol>`;
+  if(s.t)h+=`<div class="lbl">Rule that matched</div>`+T[s.t][1].filter(r=>s.m.includes(r[0])).map(r=>`<div class="rule"><b>${r[0]}</b><span>If ${lc(r[1])} → ${lc(r[2])}</span></div>`).join('');
+  if(s.ln)h+=`<div class="lbl">Lanes right now</div><ul class="lanes">${Object.entries(s.ln).map(([k,v])=>{const hol=v[1]==='wait'||v[1]==='repair';return `<li class="${v[1]==='stuck'?'stuck':''}"><i style="background:${hol?V('--card'):V(I.c)};color:${hol?V('--ink'):'#fff'};border:2px solid ${v[1]==='stuck'?V('--amber'):v[1]==='repair'?V('--mag'):hol?V('--muted'):V(I.c)}">${k}</i><span><b>${NAME[v[0]]}</b>: ${v[2]}</span></li>`}).join('')}</ul>`;
+  h+=`<div class="lbl">Facts it read</div><div class="chips">${s.sig.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  if(s.who.length)h+=`<div class="lbl">Who did the work</div><div class="who">${s.who.map(w=>`<span class="${w==='human'?'hu':''}">${TIER[w]}</span>`).join('')}</div>`;
+  if(s.hm)h+=`<div class="msg"><b>Message to you: ${s.hm[0]}</b><p>${s.hm[1]}</p><div class="opts">${s.hm[2].map((o,k)=>`<span class="${k?'':'yes'}">${o}</span>`).join('')}</div></div>`;
+  const svc=['ledger',...(s.lit||[])];if(!G||!G.hz)h+=`<div class="lbl">Services involved (tap to learn more)</div><div class="chips">${svc.map(id=>`<button data-open="${id}">${SVC.find(v=>v[0]===id)[1]}</button>`).join('')}</div>`;
+  const ex=s.mae?'maestro':s.at;h+=`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
+  return h;
+}
+function placeCall(){
+  if(!G||!G.hz)return;const s=ISS[iss].steps[step],k=focusKey(s),i=targets(s)[k],x=G.P[LI[k]][i][0];
+  const off=fig.getBoundingClientRect().left-$('swrap').getBoundingClientRect().left,w=call.offsetWidth,W=$('swrap').clientWidth,left=Math.max(0,Math.min(W-w,off+x-w/2));
+  call.style.marginLeft=left+'px';const tip=$('tip');if(tip)tip.style.left=Math.max(14,Math.min(w-30,off+x-left-8))+'px';
+}
+function follow(force){
+  if(!G||G.hz||sheet.classList.contains('off'))return;if(!force&&Date.now()-userTs<4000)return;
+  const s=ISS[iss].steps[step],k=focusKey(s),y=G.P[LI[k]][targets(s)[k]][1]+fig.getBoundingClientRect().top,visH=innerHeight-sheet.offsetHeight;
+  if(y<90||y>visH-60)scrollTo({top:scrollY+y-visH*.45,behavior:reduce?'auto':'smooth'});
+}
+function tally(S,upto){const c={det:0,free:0,cheap:0,mid:0,front:0,human:0,mae:0};S.slice(0,upto+1).forEach(s=>{s.who.forEach(w=>c[w]++);if(s.mae)c.mae++});c.human=S.slice(0,upto+1).filter(s=>s.hm).length;return c}
+function lower(){
+  const I=ISS[iss];
+  $('log').innerHTML=I.steps.map((s,k)=>`<li class="${k===step?'now':''}"><button data-k="${k}"><span>${s.mae?'<span class="mae">Maestro </span>':s.g?'<em>◆ </em>':''}<b>${NAME[s.at]}</b>: ${s.d}</span></button></li>`).join('');
+  const c=tally(I.steps,step),rows=[['Rules or script','det','--ink'],['Free model','free','--i3'],['Cheap model','cheap','--i3'],['Mid model','mid','--brown'],['Frontier model','front','--mag'],['Maestro rescues','mae','--amber'],['Messages to you','human','--i1']],mx=Math.max(4,...Object.values(c));
+  $('meters').innerHTML=rows.map(([l,k,v])=>`<div class="meter"><span>${l}</span><div class="mbar"><div style="width:${c[k]/mx*100}%;background:${V(v)}"></div></div><b>${c[k]}</b></div>`).join('');
+}
+function report(){
+  $('rep').innerHTML='<tr><th>Issue</th><th>Steps</th><th>Lanes</th><th>Messages to you</th><th>Maestro</th><th>Frontier</th><th>Outcome</th></tr>'+ISS.map((I,k)=>{const c=tally(I.steps,I.steps.length-1),L=I.steps.some(s=>s.ln)?3:1;return `<tr><td><b style="color:${V(I.c)}">${k+1}</b> ${I.title}</td><td class="n">${I.steps.length}</td><td class="n">${L}</td><td class="n">${c.human}</td><td class="n">${c.mae}</td><td class="n">${c.front}</td><td>${I.out}</td></tr>`}).join('');
+}
+function table(tk,m){return `<table class="rules">${T[tk][1].map(r=>`<tr class="${m&&m.includes(r[0])?'hit':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`}
+function cards(){$('cards').innerHTML=Object.keys(T).map(k=>`<div class="card"><h3><i></i>${T[k][0]}</h3><div class="scroll">${table(k)}</div></div>`).join('')}
+function openEx(k){
+  const e=EX[k];if(!e)return;const s=ISS[iss].steps[step],m=s.at===k?s.m:null;
+  let h=`<button class="x" id="xb" aria-label="Close">✕</button><h2>${e[3]?'<i></i>':''}${e[0]}</h2><p class="role">${e[1]}</p><h4>What it reads</h4><ul>${e[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(e[3])h+=`<h4>How it decides: top to bottom, first matching row wins${m?' (rows lit for the current step)':''}</h4>${e[3].map(tk=>`<div class="scroll">${table(tk,m)}</div>`).join('')}`;
+  if(k==='maestro')h+=`<h4>The ladder</h4><ol class="ladder">${LAD.map((r,j)=>`<li><span>${j+1}</span><span><b>${r[0]}</b>: ${r[1]}</span></li>`).join('')}</ol>`;
+  h+=`<h4>Who does the work</h4><p>${e[4]}</p><h4>When it calls you</h4><p>${e[5]}</p><h4>What it can never do</h4><p>${e[6]}</p><h4>Why this design</h4><p>${e[7]}</p><h4>If you disagree, change this in the policy file</h4><p class="dial">${e[8]}</p>`;
+  $('dlgin').innerHTML=h;wasPlaying=playing;setPlay(false);
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  $('xb').onclick=closeEx;$('xb').focus();
+}
+function closeEx(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');resume()}}
+function resume(){if(wasPlaying){wasPlaying=false;setPlay(true)}}
+dlg.addEventListener('close',resume);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeEx()});
+function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b>${I.title}</b></button>`).join('')}
+function hold(){const s=ISS[iss].steps[step];return (4800+(s.hm?4000:0)+(s.mae?2500:0)+(s.ln?1500:0)+s.why.length*15)/speed}
+function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(advance,hold())}
+function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';schedule()}
+function advance(){const S=ISS[iss].steps;if(step<S.length-1)go(step+1);else if(iss<ISS.length-1)setIssue(iss+1);else{playing=false;$('play').textContent='Replay'}}
+function render(){const S=ISS[iss].steps;call.innerHTML=callHtml();$('mini').textContent=S[step].d;$('count').textContent=`Step ${step+1} of ${S.length}`;$('scrub').max=S.length-1;$('scrub').value=step;lower()}
+function go(i,manual){
+  clearTimeout(timer);if(manual&&playing)setPlay(false);
+  step=i;const s=ISS[iss].steps[i];
+  if(s.ln&&mode==='M'){['A','B','C'].forEach(k=>tok[k].i=Math.min(tok.M.i,G?G.K.split:0));mode='L'}
+  else if(!s.ln&&mode==='L'){tok.M.i=tok.B.i;mode='M'}
+  render();if(G)computeMax(i);draw();placeCall();follow(manual);animate(schedule);
+}
+function setIssue(k){cancelAnimationFrame(anim);iss=k;step=0;mode='M';KEYS.forEach(q=>tok[q].i=0);tmax=[0,0,0];pick();render();draw();placeCall();follow(true);schedule()}
+function layout(){if(mq.matches){$('bar').append(ctl);$('swrap').append(call)}else{$('shead').append(ctl);$('sbody').append(call)}render();draw();placeCall()}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setIssue(+b.dataset.i);if(!mq.matches)fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});
+$('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.k,true);(mq.matches?fig:fig).scrollIntoView({behavior:reduce?'auto':'smooth',block:mq.matches?'center':'start'})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openEx(b.dataset.open)});
+svg.addEventListener('click',e=>{const g=e.target.closest('[data-x]');if(g)openEx(g.dataset.x)});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
+ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='next'&&step<ISS[iss].steps.length-1)go(step+1,true);
+  if(b.id==='prev'&&step>0)go(step-1,true);
+  if(b.id==='play'){if(b.textContent==='Replay'){setIssue(0);setPlay(true)}else setPlay(!playing)}
+  if(b.id==='spd'){speed=speed===1?2:speed===2?.5:1;b.textContent=(speed===.5?'½':speed)+'×';schedule()}});
+ctl.addEventListener('input',e=>{if(e.target.id==='scrub')go(+e.target.value,true)});
+$('grab').onclick=()=>{const m=sheet.classList.toggle('min');$('grab').setAttribute('aria-expanded',!m)};
+document.addEventListener('keydown',e=>{if(dlg.open||e.target.closest('input,[data-x]'))return;if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}});
+['wheel','touchmove'].forEach(t=>addEventListener(t,()=>userTs=Date.now(),{passive:true}));
+new IntersectionObserver(es=>es.forEach(en=>sheet.classList.toggle('off',!en.isIntersecting)),{rootMargin:'0px 0px -35% 0px'}).observe(fig);
+let rw=0;new ResizeObserver(()=>{if(fig.clientWidth!==rw){rw=fig.clientWidth;draw();placeCall()}}).observe(fig);
+mq.addEventListener('change',layout);
+pick();report();cards();layout();setPlay(playing);
+}
+</script>
+</body>
+</html>

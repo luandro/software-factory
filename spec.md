@@ -1,6 +1,6 @@
 # Software Factory — General Specification
 
-- **Status:** v1 architecture; module files retained as detailed / deferred reference
+- **Status:** v1 architecture; module files retained as detailed / deferred reference. **v2 work (owner decisions of 7–10 Dec 2026) is in [v2/](v2/README.md); see [v2/RECONCILE.md](v2/RECONCILE.md) for the differences to settle.**
 - **Date:** 2026-11-30
 - **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; local UI; incremental replacement of `transistir/skills`
 - **Executable module:** `~/Dev/AI/harness-manager` (planned; not implemented)
