@@ -2,7 +2,7 @@
 
 This repository's `spec.md`, `GOALS.md`, `GLOSSARY.md` and `specs/*.html` are **v1** (2 December 2026). The **v2** specification is the [Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW) doc: an Overview plus 19 part specs, written 7–10 December 2026 after an independent architecture review and a full set of owner decisions.
 
-Both describe the same factory and share most principles. They differ in the places below. The development-planning session must settle each row, then make one spec authoritative. Until then, **v2 decisions win where they were explicitly taken by the owner**; v1 remains the reference for the reuse modules and the detailed module contracts.
+Both describe the same factory and share most principles. They differ in the places below. **Status: resolved on 10 December 2026.** Every row below was settled by the owner, and the result is the authoritative v3 [`spec.md`](../spec.md). This file stays as the record of why.
 
 ## Shared ground (no conflict)
 
@@ -35,11 +35,11 @@ Both describe the same factory and share most principles. They differ in the pla
 | 14 | Messaging | Dashboard and human queue | Swappable channel adapters (Telegram first), per-person routing, roles, one daily digest | v2 adds; v1's human-queue screen stays. |
 | 15 | Visualizations | Generated architecture map (`architecture/model.json`) plus dashboard | Static Kanban and a zoomable, animated factory map from ledger state files | Keep v1's model-driven generator idea for the map's structure. |
 
-## After reconciliation
+## Result
 
-1. One authoritative `spec.md` (v2 content, with v1's reuse and reflection kept), plus regenerated `architecture/model.json` and diagrams.
-2. The v1 HTML module specs either updated or marked historical.
-3. `GOALS.md` and `GLOSSARY.md` updated with v2 terms: type, priority, lane, router, Maestro, plan window, data class.
+1. `spec.md` is v3 and authoritative; `architecture/model.json` and the generated map are updated.
+2. The v1 HTML module specs remain the detailed contracts where `spec.md` maps them; where they conflict, `spec.md` wins.
+3. `GOALS.md` and `GLOSSARY.md` carry the v3 terms and goals.
 
 ## Decisions taken (10 December 2026)
 
@@ -53,5 +53,5 @@ The merged result will be **v3**: v1 (`spec.md`) + v2 (Software Factory Specs) +
 | 8 | Post-merge | Keep v1's reflection step alongside v2's 24-hour watch |
 | 10 | Control plane | Rust-first, as v1 planned (`harness-manager`); Python prototypes are reference |
 | 15 | Visualizations | Factory map structure generated from `architecture/model.json` |
-| 1 | Classification | **Open**, pending a comparison of the versions |
-| 11 | Safety protocol depth | **Open**, pending options framed around a quick development loop |
+| 1 | Classification | Hybrid: clairic and clef gather facts and answer narrow questions; written rules decide type, priority and size; low confidence moves work up, never down |
+| 11 | Safety protocol depth | Staged with releases: worker isolation at the first launch, factory fork and effect log at the first push, recheck before effects when merges automate, fences with parallel lanes, outbox only if a failure shows the need |

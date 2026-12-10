@@ -20,7 +20,8 @@ Date of handoff: 10 December 2026. Owner: Luandro (GitHub `luandro`).
 
 | # | Source | Where | Status |
 | --- | --- | --- | --- |
-| 1 | **Software Factory Specs** (Overview + 19 part specs, each ending in Decisions) | https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW (Claude doc; read with docs tools, or export all tabs to Markdown from its ⋯ menu) | **Current. Wins on any conflict.** |
+| 0 | **`spec.md` (v3)** in `luandro/software-factory`: the authoritative general spec merging v1, v2 and the routing line | repository root | **Authoritative** |
+| 1 | **Software Factory Specs** (Overview + 19 part specs, each ending in Decisions) | https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW (Claude doc; read with docs tools, or export all tabs to Markdown from its ⋯ menu) | Current: detailed part specs. `spec.md` wins where they differ |
 | 2 | This handoff (decisions summary, plan requirements) | this file | Current |
 | 2a | **v1 spec in this repository** (`spec.md`, `GOALS.md`, `GLOSSARY.md`, `specs/*.html`, `architecture/model.json`) and **`v2/RECONCILE.md`** | `luandro/software-factory` | v1 is the reference for reuse modules (clef, clairic, free-models, model-state, codexbar, open-code-review, OhMyBug) and module contracts; RECONCILE lists the 15 differences the plan must settle |
 | 3 | **Factory issue journeys**: animated walk-through of 3 issues through every router, lanes splitting and rejoining, Maestro recovery | https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW (copy: `factory-journeys.html`) | Current; illustrative numbers |
@@ -98,6 +99,8 @@ The factory runs on **Hermes** (the owner's agent, reachable on Telegram, with a
 | Config | Policy and repository profiles in the factory repo, YAML validated by JSON Schema |
 | Retention | Events forever; model transcripts 90 days |
 | Visualizations | Static Kanban + zoomable animated factory map (factory → station → issue replay), both reading exported state files, served privately from the factory host |
+| v3 reconciliation (10 Dec) | Rust-first control plane (`harness-manager`), Python prototypes as reference; hybrid classification (clairic/clef gather facts, rules decide); review rules draw reviewers from the ladder open-code-review → sol → opus → fable → astra → OhMyBug; up to 3 repairs then Maestro; v1 reflection step kept; factory map generated from `architecture/model.json`; safety staged with releases (see `spec.md`) |
+| Development loop | Walking skeleton first on guia-la, then short releases that each thicken one stage; every release spec → build → QA → release with a testable changelog |
 | Earlier grill decisions | Ledger is the only truth; policy file dials manual/shadow/autopilot per type and repo; small PRs straight to main, merged one at a time; security split three ways; Maestro rule-based ladder with graceful resume; checkpoints pushed as WIP branches to the factory fork; model promotion discovered → smoke → canary → production, automatic only for gate-protected roles; always give humans context, never bare jargon |
 
 ---
@@ -119,7 +122,7 @@ Gate numbers are proposals; the plan may refine them with reasons.
 
 ## 7. What the planning session must produce
 
-0. **Reconciliation:** settle every row of `v2/RECONCILE.md` (one question at a time where the owner must decide), then name one authoritative spec.
+0. **Start from v3:** reconciliation is done (`v2/RECONCILE.md`); `spec.md` is authoritative.
 1. **Reuse map:** for each of the 19 parts, what exists in the repos (file, function), and whether to reuse, adapt or replace it.
 2. **Work breakdown by milestone:** epics per part, then issues small enough to be one PR each. Every issue lists its spec tab, its acceptance fixtures (ids such as `BU3`, `MA1`) as definition of done, its dependencies and its declared files.
 3. **The delivery loop for building the factory itself:**

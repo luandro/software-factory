@@ -1,5 +1,5 @@
 {
-  "title": "Software Factory — Detailed Architecture (v1)",
+  "title": "Software Factory — Detailed Architecture (v3)",
   "columns": {
     "left":    { "x": 30,   "w": 300 },
     "spine":   { "x": 380,  "w": 330 },
@@ -14,35 +14,35 @@
     "external":  { "label": "External authorities", "fill": "#eef1f5", "stroke": "#5d6875" }
   },
   "nodes": [
-    { "id": "intake",     "col": "spine", "row": 0, "zone": "control",   "number": 1, "label": "Intake",             "sub": "clairic extracts fields; clef decides size, tier, risk" },
-    { "id": "spec",       "col": "spine", "row": 1, "zone": "control",   "number": 2, "label": "Spec creator",       "sub": "drafts the spec using EGM (human gate for proposed specs)" },
-    { "id": "route",      "col": "spine", "row": 2, "zone": "control",   "number": 3, "label": "Router",             "sub": "cheapest qualified model; escalate only if needed" },
-    { "id": "build",      "col": "spine", "row": 3, "zone": "untrusted", "number": 4, "label": "Sandbox build",      "sub": "isolated worker; no host credentials" },
-    { "id": "verify",     "col": "spine", "row": 4, "zone": "untrusted", "number": 5, "label": "Verifier",           "sub": "repository checks on the exact candidate (base + candidate)" },
-    { "id": "review",     "col": "spine", "row": 5, "zone": "control",   "number": 6, "label": "Independent review", "sub": "escalation ladder, by risk" },
-    { "id": "merge",      "col": "spine", "row": 6, "zone": "control",   "number": 7, "label": "Auto-merge",         "sub": "reviewers pass, no drift, base unchanged" },
-    { "id": "effect",     "col": "spine", "row": 7, "zone": "control",   "number": 8, "label": "Effects",            "sub": "reconcile the GitHub merge" },
+    { "id": "intake",     "col": "spine", "row": 0, "zone": "control",   "number": 1, "label": "Intake and triage",  "sub": "clairic/clef gather facts; rules set type + priority" },
+    { "id": "spec",       "col": "spine", "row": 1, "zone": "control",   "number": 2, "label": "Spec creator (EGM)", "sub": "reads code first; asks only what code cannot answer" },
+    { "id": "route",      "col": "spine", "row": 2, "zone": "control",   "number": 3, "label": "Planner and router", "sub": "one lane per task; cheapest qualified model" },
+    { "id": "build",      "col": "spine", "row": 3, "zone": "untrusted", "number": 4, "label": "Sandbox build (per lane)", "sub": "isolated worker; checkpoints to factory fork" },
+    { "id": "verify",     "col": "spine", "row": 4, "zone": "untrusted", "number": 5, "label": "Verifier",           "sub": "pinned checks on exact candidate; scope judge" },
+    { "id": "review",     "col": "spine", "row": 5, "zone": "control",   "number": 6, "label": "Independent review", "sub": "rules pick required reviewers from the ladder" },
+    { "id": "merge",      "col": "spine", "row": 6, "zone": "control",   "number": 7, "label": "Merge queue",        "sub": "autopilot per type after shadow; owner for protected" },
+    { "id": "effect",     "col": "spine", "row": 7, "zone": "control",   "number": 8, "label": "Effects and watch",  "sub": "reconcile merge; 24 h watch; revert on regression" },
     { "id": "reflection", "col": "spine", "row": 8, "zone": "control",   "number": 9, "label": "Reflection",         "sub": "propose context/doc updates; cleanup" },
-    { "id": "observe",    "col": "spine", "row": 9, "zone": "control",   "number": 10, "label": "Observe",           "sub": "cost + quality scorecard feeds the eval map" },
+    { "id": "observe",    "col": "spine", "row": 9, "zone": "control",   "number": 10, "label": "Observe",           "sub": "scorecard feeds eval map and shadow evaluation" },
 
     { "id": "people",    "col": "left", "row": 0,   "zone": "operator", "label": "Owners and maintainers" },
     { "id": "setup",     "col": "left", "row": 0.9, "zone": "operator", "label": "Setup and policy review" },
-    { "id": "data",      "col": "left", "row": 3.0, "zone": "control",  "label": "SQLite authority · ~/.software-factory", "items": ["attempt before launch", "effect intents", "eval map"] },
+    { "id": "data",      "col": "left", "row": 3.0, "zone": "control",  "label": "SQLite ledger · ~/.software-factory", "items": ["attempt before launch", "effect intents", "state files for views"] },
     { "id": "recovery",  "col": "left", "row": 4.0, "zone": "control",  "label": "Restart recovery", "sub": "drain or quarantine old process" },
-    { "id": "dashboard", "col": "left", "row": 5.4, "zone": "operator", "label": "Dashboard", "items": ["waiting · owner · next action", "parked and unresolved work"] },
-    { "id": "human",     "col": "left", "row": 6.4, "zone": "operator", "label": "Rare human merge gate" },
+    { "id": "dashboard", "col": "left", "row": 5.4, "zone": "operator", "label": "Kanban + factory map", "items": ["waiting on you · stuck", "zoom: factory → station → issue"] },
+    { "id": "human",     "col": "left", "row": 6.4, "zone": "operator", "label": "Owner gates (rare)" },
 
-    { "id": "budget",   "col": "broker", "row": 2,   "zone": "broker",  "label": "Budget check + reservation" },
+    { "id": "budget",   "col": "broker", "row": 2,   "zone": "broker",  "label": "Plan quota: reserve + soak" },
     { "id": "adapters", "col": "broker", "row": 3,   "zone": "broker",  "label": "Qualified harness adapters" },
     { "id": "pr",       "col": "broker", "row": 4.5, "zone": "control", "label": "Open pull request" },
     { "id": "guard",    "col": "broker", "row": 5,   "zone": "broker",  "label": "Inspected egress guard" },
     { "id": "creds",    "col": "broker", "row": 5.9, "zone": "broker",  "label": "Scoped credential broker" },
-    { "id": "repair",   "col": "broker", "row": 7.6, "zone": "control", "label": "One repair pass", "sub": "same criteria, new candidate" },
-    { "id": "park",     "col": "broker", "row": 8.4, "zone": "control", "label": "Park", "sub": "wait for a qualified model" },
+    { "id": "repair",   "col": "broker", "row": 7.6, "zone": "control", "label": "Up to 3 repairs", "sub": "same criteria, new candidate" },
+    { "id": "park",     "col": "broker", "row": 8.4, "zone": "control", "label": "Maestro", "sub": "recovery ladder from checkpoint" },
 
     { "id": "sources",    "col": "external", "row": 0,   "zone": "external", "label": "GitHub · Sentry · maintenance crons" },
     { "id": "models",     "col": "external", "row": 1,   "zone": "external", "label": "clairic · clef (intake models)" },
-    { "id": "discovery",  "col": "external", "row": 2,   "zone": "external", "label": "free-models · model-state · codexbar" },
+    { "id": "discovery",  "col": "external", "row": 2,   "zone": "external", "label": "free-models · model-state · CodexBar" },
     { "id": "freeroutes", "col": "external", "row": 3,   "zone": "external", "label": "free routes (build targets)" },
     { "id": "reviewers",  "col": "external", "row": 5,   "zone": "external", "label": "Review services", "items": ["open-code-review", "sol", "opus", "fable", "astra", "OhMyBug"] },
     { "id": "github",     "col": "external", "row": 7.5, "zone": "external", "label": "GitHub merge host" }
@@ -78,10 +78,10 @@
     { "from": "creds",    "to": "freeroutes", "label": "approved inference" },
     { "from": "creds",    "to": "reviewers",  "label": "review call" },
 
-    { "from": "review", "to": "human",  "label": "unresolved · extreme", "dashed": true },
-    { "from": "merge",  "to": "human",  "label": "base-moving", "dashed": true },
+    { "from": "review", "to": "human",  "label": "QA · disputes", "dashed": true },
+    { "from": "merge",  "to": "human",  "label": "protected · manual type", "dashed": true },
     { "from": "human",  "to": "merge",  "label": "approve" },
-    { "from": "human",  "to": "park",   "label": "reject", "dashed": true },
+    { "from": "human",  "to": "park",   "label": "hold", "dashed": true },
 
     { "from": "effect", "to": "github", "label": "merge" },
     { "from": "github", "to": "effect", "label": "outcome (uncertain → reconcile)", "dashed": true },
@@ -93,8 +93,8 @@
     { "from": "repair", "to": "park",   "label": "repair spent" },
     { "from": "review", "to": "park",   "label": "cannot accept", "route": "side" },
     { "from": "verify", "to": "park",   "label": "non-repairable", "route": "side" },
-    { "from": "park",   "to": "route",  "label": "qualified free", "route": "side" },
-    { "from": "park",   "to": "dashboard", "label": "waiting", "dashed": true },
+    { "from": "park",   "to": "route",  "label": "recovered", "route": "side" },
+    { "from": "park",   "to": "dashboard", "dashed": true },
 
     { "from": "reflection", "to": "intake", "label": "context + doc proposals", "dashed": true, "route": "side" },
 
@@ -106,9 +106,9 @@
     { "from": "observe",  "to": "dashboard", "label": "cost", "dashed": true }
   ],
   "rules": [
-    "Cheapest first, escalate only if needed; never downgrade — wait for a qualified model.",
-    "Auto-merge by default; the human gate is rare (unresolved, extreme, or base-moving).",
+    "Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.",
+    "Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas need the owner.",
     "Evidence binds to the exact commit; any change resets checks and review.",
-    "One repair pass, then escalate or park. Cost per accepted change is the metric."
+    "Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro."
   ]
 }
