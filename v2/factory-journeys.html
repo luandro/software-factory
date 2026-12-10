@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Factory issue journeys</title>
-<meta name="claude:search" content="Full-screen, mobile-first animated route map of an autonomous software factory (v3). Four stories travel through onboarding, triage, classifier, spec, planner, parallel build and review lanes, merge queue, watch and reflection; at every station the map zooms in to show each internal step. Floating story picker, controls, decision card and a drawer with steps, effort, comparison and rule tables. Maestro rescues stuck lanes.">
+<meta name="claude:search" content="Full-screen, mobile-first animated route map of an autonomous software factory (v3). Five stories travel through onboarding, triage, classifier, spec, planner, parallel build and review lanes, merge queue, watch and reflection; at every station the map zooms in to show each internal step. Floating story picker, controls, decision card and a drawer with steps, effort, comparison and rule tables. Maestro rescues stuck lanes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
    COLOUR land ground, sea field, ink, router magenta, amber for stuck and Maestro, one colour per issue
    TYPE Overpass 800 display + Overpass text
    LAYOUT full screen, no page scroll: the map fills the viewport (vertical on phones, horizontal on laptops); picker, controls, card, zoom and drawer float over it */
-:root{color-scheme:light dark;--land:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--card:light-dark(#ffffff,#112630);--ink:light-dark(#13242e,#e6f0f2);--muted:light-dark(#4b5d66,#9fb4bc);--line:light-dark(#13242e22,#e6f0f224);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5fb0);--amber:light-dark(#e08600,#ffb340);--i1:light-dark(#e2452e,#ff7a63);--i2:light-dark(#9a6a00,#e0b040);--i3:light-dark(#1f6f8b,#5cc0de);--i4:light-dark(#2e7d32,#7fd483)}
+:root{color-scheme:light dark;--land:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--card:light-dark(#ffffff,#112630);--ink:light-dark(#13242e,#e6f0f2);--muted:light-dark(#4b5d66,#9fb4bc);--line:light-dark(#13242e22,#e6f0f224);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5fb0);--amber:light-dark(#e08600,#ffb340);--i1:light-dark(#e2452e,#ff7a63);--i2:light-dark(#9a6a00,#e0b040);--i3:light-dark(#1f6f8b,#5cc0de);--i4:light-dark(#2e7d32,#7fd483);--i5:light-dark(#5b4fcf,#a99cf5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -196,16 +196,16 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}
 }
 </style>
 <div class="fig" id="fig"><div class="cam" id="cam"><svg id="map" role="img" aria-label="Route map of the factory"></svg></div><div class="zin float" id="zin" role="button" tabindex="-1" aria-live="polite"></div></div>
-<header class="top float" id="top"><div class="brand"><b>Four stories, one factory</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
+<header class="top float" id="top"><div class="brand"><b>Five stories, one factory</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
 <div class="ctl float" id="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Pause</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step"></div>
 <div class="call float" id="call" aria-live="polite"></div>
 <aside class="drawer float" id="drawer" aria-label="More about this story">
 <div class="dtabs" role="tablist"><button role="tab" data-p="about" aria-selected="true">About</button><button role="tab" data-p="steps" aria-selected="false">Steps</button><button role="tab" data-p="effort" aria-selected="false">Effort</button><button role="tab" data-p="compare" aria-selected="false">Compare</button><button role="tab" data-p="rules" aria-selected="false">Rules</button><button class="x" id="dclose" aria-label="Close">✕</button></div>
 <div class="dpanes">
-<section class="dpane on" data-p="about"><h2>Four stories, one factory</h2><p>Follow a story down the line. At each station the map zooms in to show what happens inside. Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond, service or zoomed step to see exactly how it decides.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
+<section class="dpane on" data-p="about"><h2>Five stories, one factory</h2><p>Follow a story down the line. At each station the map zooms in to show what happens inside. Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond, service or zoomed step to see exactly how it decides.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
 <section class="dpane" data-p="steps"><h2>Every step of this story</h2><ol class="log" id="log"></ol></section>
 <section class="dpane" data-p="effort"><h2>Where the effort went</h2><div id="meters"></div><p class="note">Running count up to the current step.</p></section>
-<section class="dpane" data-p="compare"><h2>All four, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
+<section class="dpane" data-p="compare"><h2>All five, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
 <section class="dpane" data-p="rules"><h2>Every router's rule table</h2><p class="note">Routers are rules, not models: top to bottom, first matching row wins. All tables live in one policy file.</p><div class="cards" id="cards"></div></section>
 </div></aside>
 <dialog class="dlg" id="dlg"><div class="in" id="dlgin"></div></dialog>
@@ -265,7 +265,21 @@ merge:[['elig','Obligations met'],['level','Automation level'],['owner','Owner a
 watch:[['deploy','Deploy seen'],['link','Link new errors'],['revert','Revert if linked'],['close','Close']],
 reflect:[['docs','Docs and context PR'],['notes','Release notes'],['advice','File advice'],['clean','Clean up']],
 done:[['record','Record outcome'],['score','Update scorecard']],
+export:[['event','Ledger event'],['snap','Consistent snapshot'],['files','Write issues, lanes, stats, events'],['labels','Rewrite labels and lane plan'],['views','Kanban and map refresh']],
+maint:[['scan','Weekly scans'],['evidence','Attach evidence'],['cap','Cap: 10 findings, 2 ideas'],['drift','Profile drift check'],['intake','Send to intake']],
+quota:[['run','Run CodexBar CLI'],['parse','Read every plan window'],['math','Reserve 30%, soak after 80%'],['write','Write quota.json'],['use','Pool and routers read it']],
+policy:[['pr','Policy PR merged'],['schema','Check JSON Schema'],['fixtures','Run router fixtures'],['load','Load new version'],['announce','Announce in digest']],
+discover:[['fetch','free-models fetches free feeds'],['bench','Join benchmarks'],['short','Shortlist strong routes'],['write','Write free_models.json'],['new','New model: discovered'],['smoke','Smoke suite in sandbox']],
+modelstate:[['harness','Probe harness × model'],['elig','Role eligibility'],['fresh','Freshness stamp'],['write','Write model_state.json']],
+roster:[['inputs','Read quota, free models, model-state, evals'],['data','Apply data rules'],['stage','Apply promotion stages'],['order','Order each role\'s ladder'],['write','Write roster.json'],['use','Routers pick from it']],
+images:[['trigger','Nightly or lockfile change'],['build','Build warm image'],['test','Run tests on main'],['swap','New lanes use it']],
+maestroscan:[['scan','Read last event per task'],['limits','Compare with stuck limits'],['faults','Provider and CI faults'],['act','Climb the ladder']],
+watchpoll:[['sentry','Poll Sentry'],['deploys','Read deploy events'],['link','Link errors to PRs'],['flag','Flag regressions']],
+evals:[['sample','Pick completed tasks'],['replay','Replay on candidates'],['judge','Same pinned checks'],['map','Update eval map'],['promote','Promote or demote'],['ask','Ask you for unchecked roles']],
+digest:[['collect','Collect non-urgent asks'],['batch','Batch per person'],['send','Send at 09:00'],['backup','Nightly offsite backup']],
 maestro:[['r1','Retry'],['r2','Reroute'],['r3','Diagnose'],['r4','Change approach'],['r5','Re-plan'],['r6','Call you']]};
+const LOOPN={export:'Ledger export',maint:'Maintenance cron',quota:'Quota loop',policy:'Policy reload',discover:'Free-model discovery',modelstate:'model-state',roster:'Roster builder',images:'Warm images',maestroscan:'Maestro scan',watchpoll:'Watch poll',evals:'Shadow evaluation',digest:'Digest and backup'};
+const LOOPEX={export:'ledger',maint:'src',quota:'models',policy:'policy',discover:'models',modelstate:'models',roster:'models',images:'build',maestroscan:'maestro',watchpoll:'watch',evals:'models',digest:'human'};
 // Sub-steps lit by each step, per story ('!' marks a failed check). Maestro steps use their ladder.
 const Z=[
 ['recv norm dedupe sens ledger','who dup noise inv verdict','order quota claim lane','clairic type prio oblig','ground tests write approve','tasks files record','pick sandbox code ckpt','verify scope push','pick fresh find ok','elig level owner queue retest landed','deploy link close','docs clean','record score'],
@@ -344,7 +358,20 @@ const ISS=[
 {at:'merge',g:1,t:'merge',m:['M3','M4'],z:'elig owner queue retest landed',sig:['21 of 23 issues merged; 2 moved past the MVP','All 14 end-to-end tests pass on main','Shadow agreement with you: 92%'],d:'Release v1.0, the MVP: you approve, the merge queue lands it',why:'The release changelog lists what changed, a step-by-step test script with expected results, the risk and how to roll back.',who:['human','det'],lit:['human','policy'],hm:['Release the MVP (v1.0)','The MVP is ready: read-only offline maps, point editing, share links, Portuguese. The changelog includes a 12-minute test script. Approve the release?',['Release v1.0','Open the changelog']]},
 {at:'watch',g:1,t:'watch',m:['W1'],z:'deploy link close',sig:['No new errors for 24 hours after deploy'],d:'The MVP is stable in production',why:'The same safety net as every merge.',who:['det']},
 {at:'reflect',z:'docs notes advice clean',sig:['User guide, README and agent context updated','7 advice items filed as P3 issues'],d:'Docs, release notes and context brought up to date; lanes cleaned',why:'The next milestone starts from the truth.',who:['cheap','det']},
-{at:'done',z:'record score',sig:['5 weeks from onboarding to MVP','23 issues: 21 shipped, 2 moved','Your time: about 2 hours','Maestro rescues: 4','Shadow agreement: 92%'],d:'MVP shipped; maintenance types can now go on autopilot',why:'You decided intent, scope and releases; the factory did the rest and earned trust with evidence.',who:[]}]}];
+{at:'done',z:'record score',sig:['5 weeks from onboarding to MVP','23 issues: 21 shipped, 2 moved','Your time: about 2 hours','Maestro rescues: 4','Shadow agreement: 92%'],d:'MVP shipped; maintenance types can now go on autopilot',why:'You decided intent, scope and releases; the factory did the rest and earned trust with evidence.',who:[]}]},
+{c:'--i5',title:'Background loops: keeping state fresh',src:'Schedules',out:'12 loops keep every state file current',steps:[
+{at:'src',zk:'export',z:'event snap files labels views',sig:['Runs on every ledger change','Writes state/issues.json, lanes.json, stats.json, events','Read by the Kanban, the factory map and the digest'],d:'Ledger export: every change refreshes the state files',why:'The ledger is the only truth. The state files are read-only copies for views and loops, each written to a temporary file and then renamed, so nothing ever reads half-written state.',who:['det'],lit:['ledger']},
+{at:'src',zk:'maint',z:'scan evidence cap drift intake',sig:['Weekly, paid from soak quota','Duplication, dependencies, security, performance','Also checks repository profiles for drift'],d:'Maintenance cron: weekly scans feed capped findings into intake',why:'Findings need evidence and are capped at 10 findings and 2 ideas a week per repository, so they never flood the queue.',who:['det','free'],lit:['models']},
+{at:'pool',zk:'quota',z:'run parse math write use',sig:['Every 5 minutes','CodexBar CLI: Anthropic, OpenAI and z.ai plan windows','Writes state/quota.json'],d:'Quota loop: CodexBar reads what is left in every plan window',why:'Spend is plans, not money. Knowing each window lets the pool open lanes, keep 30% for urgent work, and soak the rest before it expires.',who:['det'],lit:['models']},
+{at:'classify',zk:'policy',z:'pr schema fixtures load announce',sig:['On every merged policy PR','YAML checked against JSON Schema','Every router row has a fixture'],d:'Policy reload: a policy change goes live only if it passes',why:'Routers read one policy version at a time. A version that fails its schema or fixtures is refused, and the old one stays.',who:['det'],lit:['policy','human']},
+{at:'build',zk:'discover',z:'fetch bench short write new smoke',sig:['Daily','free-models: free feeds, Artificial Analysis, models.dev','Writes free_models.json'],d:'Free-model discovery: new free routes enter as discovered',why:'Free models change weekly. A new one does no real work until it passes a smoke suite in a sandbox and then shadow tests.',who:['det','free'],lit:['models']},
+{at:'build',zk:'modelstate',z:'harness elig fresh write',sig:['Twice a day','Which harness can run which model, for which role','Writes model_state.json'],d:'model-state: which harness can run which model, and how fresh that is',why:'A model is only usable through a harness that works with it and sends its calls through the credential broker.',who:['det'],lit:['models']},
+{at:'build',zk:'roster',z:'inputs data stage order write use',sig:['Every 15 minutes, and whenever an input changes','Inputs: quota.json, free_models.json, model_state.json, the eval map, data rules','Writes roster.json'],d:'Roster builder: one ready ladder per role for the routers',why:'Routers never work out availability themselves. roster.json already holds only qualified, allowed and available models, cheapest first, with their headroom.',who:['det'],lit:['models','policy']},
+{at:'build',zk:'images',z:'trigger build test swap',sig:['Nightly, and when a lockfile changes','Tests run on main before new lanes use it'],d:'Warm images rebuilt so every lane starts fast',why:'A broken image would stall every lane, so it is tested on main first. Maestro can trigger a rebuild too.',who:['det'],lit:['maestro']},
+{at:'build',zk:'maestroscan',z:'scan limits faults act',sig:['Every minute','Stuck limits: P0 10 min, P1 15, P2 30, P3 2 h'],d:'Maestro scan: stuck work is found within a minute',why:'Nothing waits silently. The scan reads each task\'s last event and starts the cheapest useful rung.',who:['det'],lit:['maestro','ledger']},
+{at:'watch',zk:'watchpoll',z:'sentry deploys link flag',sig:['Every 5 minutes while a watch window is open','Reads Sentry and deploy events'],d:'Watch poll: new errors are linked to the PRs that caused them',why:'Linking by release and changed files lets a regression be reverted within the hour.',who:['det']},
+{at:'done',zk:'evals',z:'sample replay judge map promote ask',sig:['In soak time near each window\'s end','Up to 5% of completed tasks','Updates the eval map the roster reads'],d:'Shadow evaluation: models earn or lose roles on real work',why:'Promotion is automatic only where tests catch mistakes; reviewers, critics and planners need your approval.',who:['free','cheap','det'],lit:['models','human']},
+{at:'done',zk:'digest',z:'collect batch send backup',sig:['Daily at 09:00 local; urgent items never wait','Nightly offsite backup of the ledger'],d:'Daily digest and nightly backup close the day',why:'Everything non-urgent arrives in one message per person, and the backup keeps the ledger recoverable.',who:['det'],lit:['human','ledger']}]}];
 
 const $=id=>document.getElementById(id),V=n=>`var(${n})`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,mq=matchMedia('(min-width:860px)');
@@ -436,7 +463,7 @@ function animate(done){
 }
 const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
 function callHtml(){
-  const I=ISS[iss],s=I.steps[step],kind=s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
+  const I=ISS[iss],s=I.steps[step],kind=s.zk?`Background loop · ${LOOPN[s.zk]}`:s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
   let h=`<div class="tip" id="tip"></div><div class="inner"><div class="cardhead" id="chead" role="button" tabindex="0" aria-label="Show or hide details"><span class="chev" aria-hidden="true"></span><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div></div><div class="body"><p class="why">${s.why}</p>`;
   if(s.mae)h+=`<div class="lbl">Maestro's ladder: cheapest rung first, always resuming from the checkpoint</div><ol class="ladder">${LAD.map((r,j)=>{const st=s.mae.r[j];const c=st?st[0]:'next',ic={fail:'✕',skip:'–',now:'▶',done:'✓',next:''}[c];return `<li class="${c}"><span>${ic}</span><span><b>${r[0]}</b>: ${st&&st[1]?st[1]:r[1]}${c==='skip'?' (skipped)':c==='fail'?' (failed)':''}</span></li>`}).join('')}</ol>`;
   if(s.t)h+=`<div class="lbl">Rule that matched</div>`+T[s.t][1].filter(r=>s.m.includes(r[0])).map(r=>`<div class="rule"><b>${r[0]}</b><span>If ${lc(r[1])} → ${lc(r[2])}</span></div>`).join('');
@@ -445,7 +472,7 @@ function callHtml(){
   if(s.who.length)h+=`<div class="lbl">Who did the work</div><div class="who">${s.who.map(w=>`<span class="${w==='human'?'hu':''}">${TIER[w]}</span>`).join('')}</div>`;
   if(s.hm)h+=`<div class="msg"><b>Message to you: ${s.hm[0]}</b><p>${s.hm[1]}</p><div class="opts">${s.hm[2].map((o,k)=>`<span class="${k?'':'yes'}">${o}</span>`).join('')}</div></div>`;
   const svc=['ledger',...(s.lit||[])];if(!G||!G.hz)h+=`<div class="lbl">Services involved (tap to learn more)</div><div class="chips">${svc.map(id=>`<button data-open="${id}">${SVC.find(v=>v[0]===id)[1]}</button>`).join('')}</div>`;
-  const ex=s.mae?'maestro':s.at;h+=`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
+  const ex=s.mae?'maestro':s.zk?LOOPEX[s.zk]:s.at;h+=s.zk?`<button class="how" data-open="${ex}">Open: ${EX[ex][0]}</button>`:`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
   return h+'</div></div>';
 }
 function placeCall(){
@@ -491,7 +518,7 @@ function closeEx(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');res
 function resume(){if(wasPlaying){wasPlaying=false;setPlay(true)}}
 dlg.addEventListener('close',resume);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeEx()});
-function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b class="lt">${I.title}</b><b class="st">${['Login spike','Helper cleanup','PDF export','App to MVP'][k]||I.title}</b></button>`).join('')}
+function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b class="lt">${I.title}</b><b class="st">${['Login spike','Helper cleanup','PDF export','App to MVP','State loops'][k]||I.title}</b></button>`).join('')}
 function hold(){const s=ISS[iss].steps[step],zn=s.mae?s.mae.r.length:zlist(s,step).length;return (4800+(s.hm?4000:0)+(s.mae?2500:0)+(s.ln?1500:0)+s.why.length*15+(zn?1200+zn*700:0))/speed}
 function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(advance,hold())}
 function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';schedule()}
@@ -500,15 +527,15 @@ function render(){const S=ISS[iss].steps;call.innerHTML=callHtml();call.classLis
 function zlist(s,k){if(s.mae)return null;const raw=s.z!=null?s.z:((Z[iss]||[])[k]||'');return raw.split(' ').filter(Boolean)}
 function zoomOut(cb){zt.forEach(clearTimeout);zt=[];if(!zoomed){cb();return}zoomed=false;fig.classList.remove('zoomed');if(reduce)cb();else setTimeout(cb,420)}
 function zoomIn(){
-  const s=ISS[iss].steps[step],key=s.mae?'maestro':s.at,nodes=SUB[key],zl=zlist(s,step);
+  const s=ISS[iss].steps[step],key=s.mae?'maestro':(s.zk||s.at),nodes=SUB[key],zl=zlist(s,step),nm=LOOPN[key]||NAME[key];
   if(!G||!nodes||(!s.mae&&!zl.length))return;
   const k=focusKey(s),p=G.P[LI[k]][targets(s)[k]],zin=$('zin');
   $('map').style.transformOrigin=`${p[0]}px ${p[1]}px`;$('map').style.transform=`scale(${G.hz?2.6:1.8})`;
   const st=s.mae?Object.fromEntries(s.mae.r.map((r,j)=>['r'+(j+1),r[0]])):{};
   const box=(id,l,cls)=>`<div class="${cls}" data-z="${id}">${l}</div>`;
   zin.style.setProperty('--zc',V(ISSUES_C()));
-  zin.innerHTML=`<div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+NAME[key]}</b><span>Factory › ${s.mae?'Build › Maestro':NAME[key]}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn${st[id]==='skip'?' skip':''}" data-z="${id}">${l}${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zhint">Tap for how ${s.mae?'Maestro':NAME[key]} works, step by step</div>`;
-  zin.dataset.x=key;
+  zin.innerHTML=`<div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+nm}</b><span>Factory › ${s.mae?'Build › Maestro':s.zk?NAME[s.at]+' › '+nm:nm}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn${st[id]==='skip'?' skip':''}" data-z="${id}">${l}${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zhint">Tap for how ${s.mae?'Maestro':nm} works, step by step</div>`;
+  zin.dataset.x=LOOPEX[key]||key;
   {const tH=topb.offsetHeight+(G.hz?24:14),bot=G.hz?innerHeight-ctl.offsetHeight-28:innerHeight-ctl.offsetHeight-call.offsetHeight-28;zin.style.maxHeight=Math.max(150,bot-tH)+'px';const h=Math.min(zin.offsetHeight||300,bot-tH),py=p[1]+(G.pan||0);zin.style.top=Math.max(tH,Math.min(bot-h,py-h/2))+'px'}
   fig.classList.add('zoomed');zoomed=true;
   const order=s.mae?s.mae.r.map((r,j)=>['r'+(j+1),r[0]]):zl.map(t=>t[0]==='!'?[t.slice(1),'fail']:[t,'ok']);
