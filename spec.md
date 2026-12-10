@@ -7,7 +7,7 @@
 - **Index/contract hub:** `~/Dev/AI/software-factory` (this repository)
 - **Shared state:** `~/.software-factory`
 - **Pilot repository:** `luandro/guia-la` (public, reports deploy events)
-- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-v3.svg](specs/diagrams/00-architecture-v3.svg) (source [.mmd](specs/diagrams/00-architecture-v3.mmd)) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [Factory issue journeys](https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW) (copy: [v2/factory-journeys.html](v2/factory-journeys.html)); deeper diagrams branch from its parts · **Planning handoff:** [v2/00-START-HERE.md](v2/00-START-HERE.md)
+- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-v3.svg](specs/diagrams/00-architecture-v3.svg) (source [.mmd](specs/diagrams/00-architecture-v3.mmd)) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [Factory issue journeys](https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW) (repository copy and main view: [index.html](index.html); the spec index is [specs.html](specs.html)); deeper diagrams branch from its parts · **Planning handoff:** [v2/00-START-HERE.md](v2/00-START-HERE.md)
 
 ## Purpose
 

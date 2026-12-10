@@ -184,4 +184,4 @@ Written for a person who did not follow development. One entry per change; plain
 
 ## 10. Files in this folder
 
-In `v2/`: `00-START-HERE.md` (this file) · `RECONCILE.md` · `README.md` · `factory-journeys.html` · `reference/` (`SPEC-v3.2.md`, `ROUTING-SPEC.md`, `HANDOFF-M0-M1.md`, `REVIEW-v3.1.md`, `CHANGELOG-v3.2.md`, `architecture-review.md`, `SPEC-v3.md`, `CHANGELOG-v3.md`). Paths in section 2 to the reference files live in `v2/reference/`.
+In `v2/`: `00-START-HERE.md` (this file) · `RECONCILE.md` · `README.md` · `factory-journeys.html` (redirects to the main view, `../index.html`) · `reference/` (`SPEC-v3.2.md`, `ROUTING-SPEC.md`, `HANDOFF-M0-M1.md`, `REVIEW-v3.1.md`, `CHANGELOG-v3.2.md`, `architecture-review.md`, `SPEC-v3.md`, `CHANGELOG-v3.md`). Paths in section 2 to the reference files live in `v2/reference/`.

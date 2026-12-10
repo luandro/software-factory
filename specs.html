@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software Factory — Specifications</title>
+  <link rel="stylesheet" href="specs/assets/spec.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Specification navigation">
+    <p><a href="spec.md">← General specification</a></p>
+    <h2>Modules</h2>
+    <ol>
+      <li><a href="specs/00-architecture.html">Architecture</a></li>
+      <li><a href="specs/01-contracts-state.html">Contracts and state</a></li>
+      <li><a href="specs/02-registry-discovery.html">Registry and discovery</a></li>
+      <li><a href="specs/03-observations.html">Observations</a></li>
+      <li><a href="specs/04-quota.html">Quota and budget</a></li>
+      <li><a href="specs/05-intake-egm.html">Intake and EGM</a></li>
+      <li><a href="specs/06-planning-scheduling.html">Planning and scheduling</a></li>
+      <li><a href="specs/07-roles-routing.html">Roles and routing</a></li>
+      <li><a href="specs/08-adapters.html">Harness adapters</a></li>
+      <li><a href="specs/09-sandbox-egress.html">Sandbox and egress</a></li>
+      <li><a href="specs/10-execution-evidence.html">Execution and evidence</a></li>
+      <li><a href="specs/11-effects.html">Merge and deploy effects</a></li>
+      <li><a href="specs/12-interface-operations.html">Interface and operations</a></li>
+      <li><a href="specs/13-migration-assurance.html">Migration and assurance</a></li>
+    </ol>
+    <p class="meta">Status: v3, owner decisions settled<br>Updated: 2026-12-10</p>
+  </aside>
+  <main id="main">
+    <div class="page">
+      <header class="page-header">
+        <div class="eyebrow">Specification set</div>
+        <h1>Software Factory</h1>
+        <p class="lede">A single-host, Rust-first control plane that turns authorized GitHub issues into verified changes through deterministic scheduling, qualified harnesses, isolated execution, and destination-bound effects.</p>
+        <div class="badges">
+          <span class="badge">Single Linux host</span>
+          <span class="badge">Rust-first control plane</span>
+          <span class="badge">14 modules</span>
+          <span class="badge">v3 architecture</span>
+        </div>
+      </header>
+
+      <section id="start">
+        <h2>Start here</h2>
+        <div class="callout">
+          <p><strong>New to the spec?</strong> Read the <a href="spec.md">general specification (v3)</a>, which merges v1 and the v2 work (<a href="v2/README.md">v2/</a>, <a href="v2/RECONCILE.md">reconciliation</a>, <a href="index.html">factory journeys, the main view</a>), for the architecture summary, global invariants, and reading map, then work through the modules below in order. The module specs are v1 detailed contracts; where they conflict with spec.md, spec.md wins; <a href="GOALS.md">GOALS.md</a> and <a href="GLOSSARY.md">GLOSSARY.md</a> are the one-page intent and names.</p>
+        </div>
+      </section>
+
+      <section id="modules">
+        <h2>Modules</h2>
+        <div class="grid-2">
+          <div class="card"><h3><a href="specs/00-architecture.html">00 · Architecture</a></h3><p>Topology, trust zones, module ownership, global invariants, and the execution model.</p></div>
+          <div class="card"><h3><a href="specs/01-contracts-state.html">01 · Contracts and state</a></h3><p>SQLite as the sole mutable authority; JSON snapshots and UI events as projections.</p></div>
+          <div class="card"><h3><a href="specs/02-registry-discovery.html">02 · Registry and discovery</a></h3><p>Harness, account, route, and repository discovery with explicit setup review.</p></div>
+          <div class="card"><h3><a href="specs/03-observations.html">03 · Observations</a></h3><p>Model route and subscription-capacity observation feeding capability-first routing.</p></div>
+          <div class="card"><h3><a href="specs/04-quota.html">04 · Quota and budget</a></h3><p>Leases, budgets, and quota accounting across lanes and roles.</p></div>
+          <div class="card"><h3><a href="specs/05-intake-egm.html">05 · Intake and EGM</a></h3><p>Exact-revision admission, allowlisted repositories, and explicit checkpoints.</p></div>
+          <div class="card"><h3><a href="specs/06-planning-scheduling.html">06 · Planning and scheduling</a></h3><p>Planner-proposed lane DAGs validated by deterministic claims and leases.</p></div>
+          <div class="card"><h3><a href="specs/07-roles-routing.html">07 · Roles and routing</a></h3><p>Model classification into factory roles; capability-first route selection.</p></div>
+          <div class="card"><h3><a href="specs/08-adapters.html">08 · Harness adapters</a></h3><p>Qualified adapters for each coding harness, run inside worker sandboxes.</p></div>
+          <div class="card"><h3><a href="specs/09-sandbox-egress.html">09 · Sandbox and egress</a></h3><p>Enforceable isolation for untrusted workers and verifiers with broker-only egress.</p></div>
+          <div class="card"><h3><a href="specs/10-execution-evidence.html">10 · Execution and evidence</a></h3><p>Exact verified results carried as evidence through the pipeline.</p></div>
+          <div class="card"><h3><a href="specs/11-effects.html">11 · Merge and deploy effects</a></h3><p>Human-only merge for MVP; destination-bound effects with reconciliation later.</p></div>
+          <div class="card"><h3><a href="specs/12-interface-operations.html">12 · Interface and operations</a></h3><p>Loopback-by-default dashboard; public exposure requires TLS and strong auth.</p></div>
+          <div class="card"><h3><a href="specs/13-migration-assurance.html">13 · Migration and assurance</a></h3><p>Capability-by-capability migration with one active writer and tested rollback.</p></div>
+        </div>
+      </section>
+
+      <nav class="page-nav" aria-label="Page navigation"><a href="specs/00-architecture.html">Start with Module 00 →</a><span></span></nav>
+      <footer>Software Factory specification set · Draft for owner review · Updated 2026-11-27</footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>
