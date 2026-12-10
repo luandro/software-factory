@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Factory issue journeys</title>
-<meta name="claude:search" content="Full-screen, mobile-first animated route map of an autonomous software factory (v3). Five stories travel through onboarding, triage, classifier, spec, planner, parallel build and review lanes, merge queue, watch and reflection; at every station the map zooms in to show each internal step. Floating story picker, controls, decision card and a drawer with steps, effort, comparison and rule tables. Maestro rescues stuck lanes.">
+<meta name="claude:search" content="Full-screen, mobile-first animated route map of an autonomous software factory (v3). A guided tour and five stories travel through onboarding, triage, classifier, spec, planner, parallel build and review lanes, merge queue, watch and reflection; at every station the map zooms in to show each internal step. Floating story picker, controls, decision card and a drawer with steps, effort, comparison and rule tables. Maestro rescues stuck lanes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -117,7 +117,37 @@ svg text{font-family:Overpass,system-ui,sans-serif;paint-order:stroke;stroke:var
 .zn.on,.za.on{border-color:var(--zc);border-style:solid;background:color-mix(in srgb,var(--zc) 16%,var(--card));color:var(--ink);transform:translateY(-2px)}
 .zn.done,.za.done{border-color:var(--zc);border-style:solid;color:var(--ink)}
 .zn.fail,.za.fail{border-color:var(--amber);border-style:solid;background:color-mix(in srgb,var(--amber) 20%,var(--card));color:var(--ink)}
-.zn.skip{text-decoration:line-through;opacity:.6}
+.zn>span,.za>span{display:block}
+.zn>small,.za>small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.25}
+.zn>small:empty,.za>small:empty{display:none}
+.zn.prev,.za.prev{border-color:color-mix(in srgb,var(--zc) 45%,var(--line));border-style:solid;color:var(--ink);opacity:.8}
+.zn.prev>span::before,.za.prev>span::before{content:"✓ ";color:var(--zc)}
+.zn.later,.za.later{border-style:dashed;opacity:.75}
+.zn.skip,.za.skip{border-style:dashed;opacity:.6}
+.zn.skip>span,.za.skip>span{text-decoration:line-through;text-decoration-thickness:1px}
+.zn.fail>small,.za.fail>small{color:var(--ink)}
+.zbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px}
+.zbar .rr{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:4px 14px;min-height:38px;font-weight:700;font-size:13px}
+#zsum{font-size:12.5px;font-weight:700;color:var(--ink)}
+.zleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);font-weight:600;margin-top:8px}
+.zleg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--line);margin-right:4px;vertical-align:-1px;background:var(--card)}
+.zleg .l-on{background:var(--zc);border-color:var(--zc)}.zleg .l-done{border-color:var(--zc)}.zleg .l-prev{background:color-mix(in srgb,var(--zc) 30%,var(--card));border-color:color-mix(in srgb,var(--zc) 45%,var(--line))}.zleg .l-later{border-style:dashed;border-color:var(--muted)}.zleg .l-skip{border-style:dashed;opacity:.5;border-color:var(--muted)}.zleg .l-fail{background:var(--amber);border-color:var(--amber)}
+.ins .dots i.prev{background:color-mix(in srgb,var(--zc) 30%,var(--card));border-color:color-mix(in srgb,var(--zc) 45%,var(--line))}
+.ins .dots i.later{border-style:dashed}
+.teach{border-left:3px solid var(--zc,var(--ink));padding:3px 0 3px 10px;margin:6px 0 4px;font-size:13px;line-height:1.4}
+.teach b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.navz button[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
+.navz button[data-nz=auto]{font-size:16px}
+.lg .lpulse{transform-box:fill-box;transform-origin:center}
+.lg.fire .lpulse{animation:lfire .7s ease-out}
+@keyframes lfire{0%{transform:scale(1)}35%{transform:scale(2.2)}100%{transform:scale(1)}}
+.lff.fl{animation:lff 1.1s ease-out}
+@keyframes lff{0%{opacity:.55}100%{opacity:0}}
+text.fl{animation:tfl 1.2s ease-out}
+@keyframes tfl{0%,50%{fill:var(--lc)}}
+.lrowg{cursor:pointer}
+.lrowg:hover .lrow:not(.on){fill-opacity:.07}
+@media(prefers-reduced-motion:reduce){.lg.fire .lpulse,.lff.fl,text.fl{animation:none}}
 .zhint{font-size:12px;color:var(--muted);margin-top:8px}
 /* inside strip in the card */
 .ins{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 4px;font-size:12px;color:var(--muted);font-weight:600}
@@ -218,17 +248,17 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}
 }
 </style>
 <div class="fig" id="fig"><div class="cam" id="cam"><svg id="map" role="img" aria-label="Route map of the factory"></svg></div><div class="zin float" id="zin" role="button" tabindex="-1" aria-live="polite"></div></div>
-<header class="top float" id="top"><div class="brand"><b>Five stories, one factory</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
+<header class="top float" id="top"><div class="brand"><b>One factory, six chapters</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
 <div class="ctl float" id="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Pause</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step"></div>
-<div class="navz float" id="navz" aria-label="Map zoom"><button data-nz="in" aria-label="Zoom in">+</button><button data-nz="out" aria-label="Zoom out">−</button><button data-nz="fit" aria-label="Show the whole map">Fit</button></div>
+<div class="navz float" id="navz" aria-label="Map zoom"><button data-nz="in" aria-label="Zoom in">+</button><button data-nz="out" aria-label="Zoom out">−</button><button data-nz="fit" aria-label="Show the whole map">Fit</button><button data-nz="auto" aria-pressed="true" aria-label="Zoom into each station automatically" title="Auto-zoom into each station">⤢</button></div>
 <div class="call float" id="call" aria-live="polite"></div>
 <aside class="drawer float" id="drawer" aria-label="More about this story">
 <div class="dtabs" role="tablist"><button role="tab" data-p="about" aria-selected="true">About</button><button role="tab" data-p="steps" aria-selected="false">Steps</button><button role="tab" data-p="effort" aria-selected="false">Effort</button><button role="tab" data-p="compare" aria-selected="false">Compare</button><button role="tab" data-p="rules" aria-selected="false">Rules</button><button class="x" id="dclose" aria-label="Close">✕</button></div>
 <div class="dpanes">
-<section class="dpane on" data-p="about"><h2>Five stories, one factory</h2><p>Follow a story down the line. The card shows the steps inside the current station as they happen; tap ⤢ Inside to zoom into them. Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond or service to see exactly how it decides.</p><p><b>Explore freely:</b> pinch, scroll or use + and − to zoom the map, drag to move around, and Fit to see the whole factory again. While you are zoomed in, the view follows the story so you always know where it is.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
+<section class="dpane on" data-p="about"><h2>One factory, six chapters</h2><p>Start with the tour: it visits every station and zooms in to show each step inside. Then five stories show how the rules send different work down different paths, and the last one shows the loops that run in the background and keep the factory's state files fresh.</p><p><b>Inside each station:</b> the camera zooms in, runs the steps, then zooms back out so you always see where the work is. A step is lit when it runs, ticked when it ran in an earlier step, dashed when it comes later, and crossed out when it is skipped, with the reason written under it. Use ↻ Re-run to watch it again, or the ⤢ button at the right to turn auto-zoom off.</p><p> Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond or service to see exactly how it decides.</p><p><b>Explore freely:</b> pinch, scroll or use + and − to zoom the map, drag to move around, and Fit to see the whole factory again. While you are zoomed in, the view follows the story so you always know where it is.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
 <section class="dpane" data-p="steps"><h2>Every step of this story</h2><ol class="log" id="log"></ol></section>
 <section class="dpane" data-p="effort"><h2>Where the effort went</h2><div id="meters"></div><p class="note">Running count up to the current step.</p></section>
-<section class="dpane" data-p="compare"><h2>All five, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
+<section class="dpane" data-p="compare"><h2>The five stories, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
 <section class="dpane" data-p="rules"><h2>Every router's rule table</h2><p class="note">Routers are rules, not models: top to bottom, first matching row wins. All tables live in one policy file.</p><div class="cards" id="cards"></div></section>
 </div></aside>
 <dialog class="dlg" id="dlg"><div class="in" id="dlgin"></div></dialog>
@@ -292,17 +322,30 @@ export:[['event','Ledger event'],['snap','Consistent snapshot'],['files','Write 
 maint:[['scan','Weekly scans'],['evidence','Attach evidence'],['cap','Cap: 10 findings, 2 ideas'],['drift','Profile drift check'],['intake','Send to intake']],
 quota:[['run','Run CodexBar CLI'],['parse','Read every plan window'],['math','Reserve 30%, soak after 80%'],['write','Write quota.json'],['use','Pool and routers read it']],
 policy:[['pr','Policy PR merged'],['schema','Check JSON Schema'],['fixtures','Run router fixtures'],['load','Load new version'],['announce','Announce in digest']],
-discover:[['fetch','free-models fetches free feeds'],['bench','Join benchmarks'],['short','Shortlist strong routes'],['write','Write free_models.json'],['new','New model: discovered'],['smoke','Smoke suite in sandbox']],
+fmrefresh:[['fetch','Read OpenRouter, OpenCode and Kilo catalogues'],['zero','Strict zero-price check'],['bench','Join Artificial Analysis, StealthMark, models.dev'],['floor','Quality floor and agent-ready check'],['write','Write free_models.json atomically']],
+fmprobe:[['age','Catalogue under 6 hours old?'],['pick','Zero-priced routes only'],['call','One-token call per route'],['state','Mark up, down or unknown'],['write','Write free_models_junior.json']],
 modelstate:[['harness','Probe harness × model'],['elig','Role eligibility'],['fresh','Freshness stamp'],['write','Write model_state.json']],
-roster:[['inputs','Read quota, free models, model-state, evals'],['data','Apply data rules'],['stage','Apply promotion stages'],['order','Order each role\'s ladder'],['write','Write roster.json'],['use','Routers pick from it']],
+roster:[['inputs','Read quota, free models, probe, model-state, evals'],['data','Apply data rules'],['stage','Apply promotion stages'],['order','Order each role\'s ladder'],['write','Write roster.json'],['use','Routers pick from it']],
 images:[['trigger','Nightly or lockfile change'],['build','Build warm image'],['test','Run tests on main'],['swap','New lanes use it']],
 maestroscan:[['scan','Read last event per task'],['limits','Compare with stuck limits'],['faults','Provider and CI faults'],['act','Climb the ladder']],
 watchpoll:[['sentry','Poll Sentry'],['deploys','Read deploy events'],['link','Link errors to PRs'],['flag','Flag regressions']],
 evals:[['sample','Pick completed tasks'],['replay','Replay on candidates'],['judge','Same pinned checks'],['map','Update eval map'],['promote','Promote or demote'],['ask','Ask you for unchecked roles']],
 digest:[['collect','Collect non-urgent asks'],['batch','Batch per person'],['send','Send at 09:00'],['backup','Nightly offsite backup']],
 maestro:[['r1','Retry'],['r2','Reroute'],['r3','Diagnose'],['r4','Change approach'],['r5','Re-plan'],['r6','Call you']]};
-const LOOPN={export:'Ledger export',maint:'Maintenance cron',quota:'Quota loop',policy:'Policy reload',discover:'Free-model discovery',modelstate:'model-state',roster:'Roster builder',images:'Warm images',maestroscan:'Maestro scan',watchpoll:'Watch poll',evals:'Shadow evaluation',digest:'Digest and backup'};
-const LOOPEX={export:'ledger',maint:'src',quota:'models',policy:'policy',discover:'models',modelstate:'models',roster:'models',images:'build',maestroscan:'maestro',watchpoll:'watch',evals:'models',digest:'human'};
+const LOOPN={export:'Ledger export',maint:'Maintenance cron',quota:'CodexBar quota',policy:'Policy reload',fmrefresh:'free-models refresh',fmprobe:'free-models probe',modelstate:'model-state',roster:'Roster builder',images:'Warm images',maestroscan:'Maestro scan',watchpoll:'Watch poll',evals:'Shadow evaluation',digest:'Digest and backup'};
+const LOOPEX={export:'ledger',maint:'src',quota:'models',policy:'policy',fmrefresh:'models',fmprobe:'models',modelstate:'models',roster:'models',images:'build',maestroscan:'maestro',watchpoll:'watch',evals:'models',digest:'human'};
+// When an optional inside step runs (shown under it when it is skipped). Steps not listed always run.
+const WHEN={
+src:{sens:'when the source can carry private data, such as security reports'},
+triage:{noise:'for machine alerts, checked against the known-noise list',inv:'when the cause is not obvious from the report'},
+pool:{age:'when work has waited past its aging limit'},
+classify:{clairic:'when there is machine evidence: logs, alerts, stack traces',clef:'when the issue is prose and facts must be read from the code',oblig:'when the type or files carry obligations, such as security or a public API'},
+spec:{grill:'when intent or scope is unclear',critique:'for large or risky features'},
+plan:{overlap:'when there is more than one task',order:'when there is more than one task'},
+review:{cred:'when a reviewer reports a finding',repair:'when a finding is credible and blocking',advice:'when a finding is credible but not blocking',bots:'when bots commented on the pull request',qa:'for changes people will see or use'},
+merge:{owner:'while this type of work is not yet on autopilot'},
+watch:{revert:'when a new error is linked to this change'},
+reflect:{notes:'when a release is cut',advice:'when review left advice'}};
 // Sub-steps lit by each step, per story ('!' marks a failed check). Maestro steps use their ladder.
 const Z=[
 ['recv norm dedupe sens ledger','who dup noise inv verdict','order quota claim lane','clairic type prio oblig','ground tests write approve','tasks files record','pick sandbox code ckpt','verify scope push','pick fresh find ok','elig level owner queue retest landed','deploy link close','docs clean','record score'],
@@ -382,20 +425,33 @@ const ISS=[
 {at:'watch',g:1,t:'watch',m:['W1'],z:'deploy link close',sig:['No new errors for 24 hours after deploy'],d:'The MVP is stable in production',why:'The same safety net as every merge.',who:['det']},
 {at:'reflect',z:'docs notes advice clean',sig:['User guide, README and agent context updated','7 advice items filed as P3 issues'],d:'Docs, release notes and context brought up to date; lanes cleaned',why:'The next milestone starts from the truth.',who:['cheap','det']},
 {at:'done',z:'record score',sig:['5 weeks from onboarding to MVP','23 issues: 21 shipped, 2 moved','Your time: about 2 hours','Maestro rescues: 4','Shadow agreement: 92%'],d:'MVP shipped; maintenance types can now go on autopilot',why:'You decided intent, scope and releases; the factory did the rest and earned trust with evidence.',who:[]}]},
-{c:'--i5',title:'Background loops: keeping state fresh',src:'Schedules',out:'12 loops keep every state file current',steps:[
-{at:'src',zk:'export',z:'event snap files labels views',sig:['Runs on every ledger change','Writes state/issues.json, lanes.json, stats.json, events','Read by the Kanban, the factory map and the digest'],d:'Ledger export: every change refreshes the state files',why:'The ledger is the only truth. The state files are read-only copies for views and loops, each written to a temporary file and then renamed, so nothing ever reads half-written state.',who:['det'],lit:['ledger']},
-{at:'src',zk:'maint',z:'scan evidence cap drift intake',sig:['Weekly, paid from soak quota','Duplication, dependencies, security, performance','Also checks repository profiles for drift'],d:'Maintenance cron: weekly scans feed capped findings into intake',why:'Findings need evidence and are capped at 10 findings and 2 ideas a week per repository, so they never flood the queue.',who:['det','free'],lit:['models']},
-{at:'pool',zk:'quota',z:'run parse math write use',sig:['Every 5 minutes','CodexBar CLI: Anthropic, OpenAI and z.ai plan windows','Writes state/quota.json'],d:'Quota loop: CodexBar reads what is left in every plan window',why:'Spend is plans, not money. Knowing each window lets the pool open lanes, keep 30% for urgent work, and soak the rest before it expires.',who:['det'],lit:['models']},
-{at:'classify',zk:'policy',z:'pr schema fixtures load announce',sig:['On every merged policy PR','YAML checked against JSON Schema','Every router row has a fixture'],d:'Policy reload: a policy change goes live only if it passes',why:'Routers read one policy version at a time. A version that fails its schema or fixtures is refused, and the old one stays.',who:['det'],lit:['policy','human']},
-{at:'build',zk:'discover',z:'fetch bench short write new smoke',sig:['Daily','free-models: free feeds, Artificial Analysis, models.dev','Writes free_models.json'],d:'Free-model discovery: new free routes enter as discovered',why:'Free models change weekly. A new one does no real work until it passes a smoke suite in a sandbox and then shadow tests.',who:['det','free'],lit:['models']},
-{at:'build',zk:'modelstate',z:'harness elig fresh write',sig:['Twice a day','Which harness can run which model, for which role','Writes model_state.json'],d:'model-state: which harness can run which model, and how fresh that is',why:'A model is only usable through a harness that works with it and sends its calls through the credential broker.',who:['det'],lit:['models']},
-{at:'build',zk:'roster',z:'inputs data stage order write use',sig:['Every 15 minutes, and whenever an input changes','Inputs: quota.json, free_models.json, model_state.json, the eval map, data rules','Writes roster.json'],d:'Roster builder: one ready ladder per role for the routers',why:'Routers never work out availability themselves. roster.json already holds only qualified, allowed and available models, cheapest first, with their headroom.',who:['det'],lit:['models','policy']},
-{at:'build',zk:'images',z:'trigger build test swap',sig:['Nightly, and when a lockfile changes','Tests run on main before new lanes use it'],d:'Warm images rebuilt so every lane starts fast',why:'A broken image would stall every lane, so it is tested on main first. Maestro can trigger a rebuild too.',who:['det'],lit:['maestro']},
-{at:'build',zk:'maestroscan',z:'scan limits faults act',sig:['Every minute','Stuck limits: P0 10 min, P1 15, P2 30, P3 2 h'],d:'Maestro scan: stuck work is found within a minute',why:'Nothing waits silently. The scan reads each task\'s last event and starts the cheapest useful rung.',who:['det'],lit:['maestro','ledger']},
-{at:'watch',zk:'watchpoll',z:'sentry deploys link flag',sig:['Every 5 minutes while a watch window is open','Reads Sentry and deploy events'],d:'Watch poll: new errors are linked to the PRs that caused them',why:'Linking by release and changed files lets a regression be reverted within the hour.',who:['det']},
-{at:'done',zk:'evals',z:'sample replay judge map promote ask',sig:['In soak time near each window\'s end','Up to 5% of completed tasks','Updates the eval map the roster reads'],d:'Shadow evaluation: models earn or lose roles on real work',why:'Promotion is automatic only where tests catch mistakes; reviewers, critics and planners need your approval.',who:['free','cheap','det'],lit:['models','human']},
-{at:'done',zk:'digest',z:'collect batch send backup',sig:['Daily at 09:00 local; urgent items never wait','Nightly offsite backup of the ledger'],d:'Daily digest and nightly backup close the day',why:'Everything non-urgent arrives in one message per person, and the backup keeps the ledger recoverable.',who:['det'],lit:['human','ledger']}]}];
+{c:'--i5',loops:1,title:'Background loops: state that feeds the factory',src:'Clocks',out:'13 loops keep 12 state files fresh',steps:[
+{at:'pool',open:'models',kind:'Background loops · always running',sig:['Clock here: 1 second = 1 minute in the factory','Each ring fills until its loop runs again','Each file shows when it was last written'],d:'Beside the factory, loops run on their own clocks',why:'Stations never ask a provider or a service what is available in the middle of a task. They read state files, and these loops keep the files fresh. Watch a ring fill, the loop fire, its file flash, and the readers light up.',who:[]},
+{at:'pool',zk:'quota',sig:['Every 5 minutes','CodexBar CLI: Anthropic, OpenAI and z.ai plan windows','Writes quota.json: used, left and reset time per window'],d:'Quota: CodexBar reads what is left in every plan window',why:'Spend is plans, not money. Knowing each window lets the pool open lanes, keep 30% for urgent evidence-based work, and soak the rest before the window resets.',who:['det'],lit:['models']},
+{at:'build',zk:'fmrefresh',sig:['Every 4 hours (free-model-check refresh timer)','A route counts only if the provider prices every billable field at 0','Intelligence floor 25; tool calling and context checked'],d:'free-models refresh: which routes are truly free, and good enough',why:'Free lists go stale and some "free" routes still bill. free-model-check keeps only routes priced at zero for everything and ranks them by benchmarks. A failed refresh keeps the previous catalogue.',who:['det'],lit:['models']},
+{at:'build',zk:'fmprobe',sig:['Every 30 minutes','OpenRouter with its key, Kilo anonymously, OpenCode through its CLI','Each route: up, down, or unknown (rate-limited or timed out)'],d:'free-models probe: which free routes answer right now',why:'A free model listed this morning may be down now. Only routes that answered are selectable, so a lane never starts on a dead route. The probe refuses a catalogue older than 6 hours, which is why the refresh runs every 4.',who:['det'],lit:['models']},
+{at:'build',zk:'modelstate',sig:['Twice a day','Which harness can run which model, for which role','Writes model_state.json'],d:'model-state: which harness can run which model, and how fresh that is',why:'A model is only usable through a harness that works with it and sends its calls through the credential broker.',who:['det'],lit:['models']},
+{at:'done',zk:'evals',sig:['In soak time near each window\'s end','Up to 5% of completed tasks, replayed on candidate models','Updates the eval map the roster reads'],d:'Shadow evaluation: models earn or lose roles on real work',why:'Promotion is automatic only where tests catch mistakes; reviewers, critics and planners need your approval.',who:['free','cheap','det'],lit:['models','human']},
+{at:'build',zk:'roster',sig:['Every 15 minutes, and whenever one of its input files changes','Reads quota.json, free_models.json, free_models_junior.json, model_state.json, the eval map and the data rules','Writes roster.json: for each role, a ladder of ready models'],d:'Roster builder: one ready ladder per role, built from the files above',why:'This is where the senses meet. Each time an input file changes, the roster rebuilds: only qualified, allowed and available models, cheapest first, with their headroom. Routers, the pool and Maestro pick from it.',who:['det'],lit:['models','policy']},
+{at:'build',zk:'maestroscan',sig:['Every minute','Stuck limits: P0 10 min, P1 15, P2 30, P3 2 h (P0 means production is down; P3 is low priority)','Writes rescue events to the ledger'],d:'Maestro scan: stuck work is found within a minute',why:'Nothing waits silently. The scan reads each task\'s last event and starts the cheapest useful rung of its ladder. Most minutes it finds nothing, so its file rarely changes.',who:['det'],lit:['maestro','ledger']},
+{at:'watch',zk:'watchpoll',sig:['Every 5 minutes while a watch window is open','Reads Sentry and deploy events','Writes error links for the watch router'],d:'Watch poll: new errors are linked to the changes that caused them',why:'Linking by release and changed files lets a regression be reverted within the hour.',who:['det']},
+{at:'src',zk:'maint',sig:['Weekly, paid from soak quota','Duplication, dependencies, security, performance, profile drift','At most 10 findings and 2 ideas a week per repository'],d:'Maintenance: weekly scans feed capped findings into intake',why:'Findings need evidence and are capped, so they never flood the queue. They run on quota that would otherwise expire unused.',who:['det','free'],lit:['models']},
+{at:'build',zk:'images',sig:['Nightly, and when a lockfile changes','Tests run on main before new lanes use it'],d:'Warm images: every lane starts from a fresh, tested image',why:'A broken image would stall every lane, so it is tested on main first. Maestro can trigger a rebuild too.',who:['det'],lit:['maestro']},
+{at:'classify',zk:'policy',sig:['On every merged policy pull request','YAML checked against JSON Schema','Every router row has a fixture'],d:'Policy reload: a rule change goes live only if it passes',why:'Routers read one policy version at a time. A version that fails its schema or fixtures is refused, and the old one stays.',who:['det'],lit:['policy','human']},
+{at:'src',zk:'export',sig:['On every ledger change','Writes state/issues.json, lanes.json, stats.json and events','Read by the Kanban, the factory map and the digest'],d:'Ledger export: every change refreshes the files the views read',why:'The ledger is the only truth. The state files are read-only copies, each written to a temporary file and then renamed, so nothing ever reads half-written state.',who:['det'],lit:['ledger']},
+{at:'done',zk:'digest',sig:['Daily at 09:00 local; urgent items never wait','Nightly offsite backup of the ledger'],d:'Digest and backup: one message a day, and a safe copy',why:'Everything non-urgent arrives in one message per person, and the backup keeps the ledger recoverable.',who:['det'],lit:['human','ledger']},
+{at:'pool',open:'models',kind:'Background loops · how it fits together',sig:['Senses → roster → routers and pool','Watchers → ledger → Maestro and you','Every file shows its age'],d:'The factory reads files; the loops keep them true',why:'When a station decides, it reads the roster, the quota and the policy as they are at that moment. If a loop stops, its file stops changing and its age keeps growing, so you can see on this board which part of the factory\'s knowledge is going stale.',who:[]}]}];
 
+const TEACH=[
+['An urgent bug with hard evidence moves fast. The rules skip the interview, a frontier model builds from the urgent reserve, and you approve the merge.','Evidence decides the path: with a failing test and users affected, the factory skips the steps a vaguer issue would need.'],
+['A small cleanup the factory found itself. Cheap models do the work, a check fails and gets repaired, and the merge lands on autopilot.','Routine, well-tested work never needs you: this type earned autopilot in shadow mode, and the checks catch mistakes.'],
+['A feature from a product manager. Intent is unclear, so the factory asks short questions, splits the work into three lanes, and Maestro rescues a stuck lane.','You are asked only about intent and taste; everything else is decided by rules, checks and the ladder of fixes.'],
+['A whole application, from onboarding a new repository to its first release. Each step stands for many issues riding the same line.','Over weeks you decide intent, scope and releases; the factory earns autopilot for more types as evidence builds up.'],
+['Loops that never stop. They run beside the factory on their own clocks, and each keeps a state file fresh. The factory only reads those files, so it always knows what is available now.','The factory never asks a provider what is available mid-task. Loops keep the files current, and the roster turns them into one ready ladder per role.']];
+const SHORT=['Login spike','Helper cleanup','PDF export','App to MVP','State loops'];
+ISS.forEach((I,k)=>{I.zz=Z[k];I.teach=TEACH[k];I.short=SHORT[k]});
+ISS.unshift({c:'--brown',tour:1,short:'Tour',title:'Tour: every station, step by step',src:'You',out:'Every station visited',teach:['Start here. The camera visits each station in order, zooms in and runs every step inside it. Tap any step or station to see exactly how it decides.','Every issue rides this same line. The next stories show how the rules send each one down a different path through it.'],
+ steps:ST.map(([id])=>({at:id,tour:1,z:SUB[id].map(n=>n[0]).join(' '),d:EX[id][1],why:EX[id][7],sig:EX[id][2],who:[]}))});
 const $=id=>document.getElementById(id),V=n=>`var(${n})`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,mq=matchMedia('(min-width:860px)');
 const NAME=Object.fromEntries(ST.map(s=>[s[0],s[1]]));
@@ -422,10 +478,82 @@ function geo(){
   const sx=SVC.map((_,k)=>12+(W-24)*(k+.5)/SVC.length);
   return {W,H,hz,unit,gap,r,cx,cy,svcY,P,K,sx,fs,pan:0,short:hz&&unit<108};
 }
+// ---- background loop board ----
+// [key, name, short, cadence, period in minutes (0 = on event), file, readers, short readers, band, feeds the roster]
+const LOOPS=[
+['quota','CodexBar quota','Quota','every 5 min',5,'quota.json','Roster builder, Pool','Roster, Pool',0,1],
+['fmrefresh','free-models refresh','Free refresh','every 4 h',240,'free_models.json','Free probe, Roster builder','Probe, Roster',0,1],
+['fmprobe','free-models probe','Free probe','every 30 min',30,'free_models_junior.json','Roster builder','Roster',0,1],
+['modelstate','model-state','Model state','twice a day',720,'model_state.json','Roster builder','Roster',0,1],
+['evals','Shadow evals','Shadow evals','in soak time',360,'eval map','Roster builder','Roster',0,1],
+['roster','Roster builder','Roster','15 min, on change',15,'roster.json','Routers, Pool, Maestro','Routers, Pool',1,0],
+['maestroscan','Maestro scan','Maestro','every minute',1,'rescue events','Ledger, Maestro ladder','Ledger',2,0],
+['watchpoll','Watch poll','Watch poll','every 5 min',5,'error links','Watch router','Watch',2,0],
+['maint','Maintenance','Maintenance','weekly',10080,'findings','Intake','Intake',3,0],
+['images','Warm images','Images','nightly',1440,'warm images','Build lanes','Lanes',3,0],
+['policy','Policy reload','Policy','on merged PR',0,'policy version','Every router','Routers',3,0],
+['export','Ledger export','Export','on every change',0,'state/*.json','Kanban, map, digest','Views',4,0],
+['digest','Digest and backup','Digest','daily 09:00',1440,'digest, backup','You and your team','You',4,0]];
+const BANDS=['Senses: what can do work right now','Roster: one ready ladder per role','Watchers: keep work moving','Upkeep: keep the factory healthy','Reporting: keep people informed'];
+const LS={t:9*60+41,last:{},wrote:{},raf:0,prev:0,paint:0,pulses:[],nextEx:0};
+LOOPS.forEach((l,i)=>{const f=((i*.61)%1)*.85+.05,ago=l[4]>0?l[4]*f:60*24*(1+i%3);LS.last[l[0]]=LS.t-ago;LS.wrote[l[0]]=LS.t-ago});LS.nextEx=LS.t+1.5;
+const clk=t=>{const d=Math.floor(t/1440),m=Math.floor(t%1440);return `Day ${d+1} · ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+const ago=m=>m<1?'written just now':m<60?`written ${Math.floor(m)} min ago`:m<1440?`written ${Math.floor(m/60)} h ago`:`written ${Math.floor(m/1440)} d ago`;
+function drawLoops(){
+  const W=fig.clientWidth,H=fig.clientHeight,hz=mq.matches,I=ISS[iss],s=I.steps[step],col=V(I.c),ink=V('--ink'),muted=V('--muted'),card=V('--card'),line=V('--line');
+  const cw=hz?Math.min(440,W-32):0,x0=hz?44:14,x1=hz?Math.max(360,W-cw-120):W-62,wide=x1-x0>560;
+  const yT=topb.offsetHeight+(hz?16:8),yB=H-ctl.offsetHeight-(hz?20:Math.min(call.offsetHeight||130,150)+14);
+  const hdr=hz?44:36,bh=hz?22:17,n=LOOPS.length,nb=BANDS.length,rh=Math.max(hz?34:31,Math.min(hz?58:46,(yB-yT-hdr-nb*bh)/n));
+  const R=Math.min(hz?13:11,rh*.32),fs=hz?13.5:12,fs2=hz?11.5:10.5;
+  const fx=x0+(x1-x0)*(hz?(wide?.34:.38):.36),rx=hz?x0+(x1-x0)*(wide?.71:.77):x1,pw=hz?rx-fx-34:x1-fx;
+  const fMax=Math.max(...LOOPS.map(l=>l[5].length)),ffs=Math.min(hz?12.5:11,(pw-14)/(fMax*.62));
+  let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${muted}"/></marker></defs>`;
+  h+=`<text id="lclock" x="${x0}" y="${yT+15}" font-size="${hz?16:13.5}" font-weight="800" fill="${ink}"></text><text x="${x0+(hz?150:118)}" y="${yT+15}" font-size="${fs2}" fill="${muted}" font-weight="600">1 second here = 1 minute in the factory</text>`;
+  (hz?[['Loop · how often',x0],['State file it writes',fx],['Read by',rx]]:[['Loop · how often',x0],['State file · read by',fx]]).forEach(([t,x])=>h+=`<text x="${x}" y="${yT+hdr-6}" font-size="${fs2}" fill="${muted}" font-weight="700">${t}</text>`);
+  const G2={loops:true,hz,W,H,L:{},R:{},svcY:0};let y=yT+hdr,band=-1;
+  LOOPS.forEach(l=>{const [k,nm,sh,cad,per,file,rd,rds,b]=l;
+    if(b!==band){band=b;h+=`<text x="${x0}" y="${y+bh-5}" font-size="${fs2-.5}" font-weight="800" fill="${muted}" letter-spacing=".05em">${BANDS[b].toUpperCase()}</text>`;y+=bh}
+    const cy=y+rh/2,cx=x0+R+2,on=s.zk===k,ph=Math.min(rh-5,ffs+fs2+11),py=cy-ph/2;
+    h+=`<g class="lrowg" data-lk="${k}" role="button" tabindex="0" aria-label="${nm}, ${cad}, writes ${file}, read by ${rd}">`;
+    h+=`<rect class="lrow${on?' on':''}" x="${x0-8}" y="${y+1}" width="${x1-x0+16}" height="${rh-2}" rx="10" fill="${col}" fill-opacity="${on?.14:0}"${on?` stroke="${col}" stroke-width="1.5"`:''}/>`;
+    h+=`<g id="lg-${k}" class="lg"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${card}" stroke="${ink}" stroke-opacity=".18" stroke-width="3"/><circle id="lp-${k}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="0 999" transform="rotate(-90 ${cx} ${cy})"/><circle class="lpulse" cx="${cx}" cy="${cy}" r="${(R*.42).toFixed(1)}" fill="${col}"/></g>`;
+    h+=`<text x="${cx+R+8}" y="${cy-2}" font-size="${fs}" font-weight="${on?800:700}" fill="${ink}">${wide?nm:sh}</text><text x="${cx+R+8}" y="${cy+fs2+1}" font-size="${fs2}" fill="${muted}" font-weight="600">${cad}</text>`;
+    h+=`<rect x="${fx}" y="${py}" width="${pw}" height="${ph}" rx="7" fill="${card}" stroke="${ink}" stroke-opacity=".35" stroke-width="1.3"/><rect id="lff-${k}" class="lff" x="${fx}" y="${py}" width="${pw}" height="${ph}" rx="7" fill="${col}" opacity="0"/>`;
+    h+=`<text x="${fx+7}" y="${py+ffs+3}" font-size="${ffs.toFixed(1)}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700" fill="${ink}" style="stroke:none">${file}</text><text id="la-${k}" x="${fx+7}" y="${py+ph-5}" font-size="${fs2-.5}" fill="${muted}" font-weight="600" style="stroke:none"></text>`;
+    h+=hz?`<line x1="${fx+pw+4}" y1="${cy}" x2="${rx-6}" y2="${cy}" stroke="${muted}" stroke-width="1.5" marker-end="url(#ah)"/><text id="lrd-${k}" x="${rx}" y="${cy+4}" font-size="${fs2+1}" font-weight="700" fill="${ink}">${wide?rd:rds}</text></g>`
+      :`<text id="lrd-${k}" x="${fx+pw-7}" y="${py+ph-5}" text-anchor="end" font-size="${fs2-.5}" font-weight="700" fill="${ink}" style="stroke:none">→ ${rds}</text></g>`;
+    G2.L[k]=[(x0+x1)/2,cy];G2.R[k]={cx,cy,fx,fx1:hz?fx+pw:fx+pw-60,rx:hz?rx:fx+pw-60};y+=rh});
+  h+='<g id="pulses"></g>';
+  G=G2;LS.pulses=[];svg.style.setProperty('--lc',col);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;paintLoops();
+  if(!LS.raf){LS.prev=0;LS.raf=requestAnimationFrame(loopTick)}
+}
+function paintLoops(){const t=LS.t,c=$('lclock');if(!c||!G||!G.loops)return;c.textContent=clk(t);
+  LOOPS.forEach(l=>{const k=l[0],p=l[4],pc=$('lp-'+k);
+    if(pc){const C=2*Math.PI*(+pc.getAttribute('r')),f=p>0?Math.min(1,(t-LS.last[k])/p):0;pc.setAttribute('stroke-dasharray',`${(f*C).toFixed(1)} ${C.toFixed(1)}`)}
+    const a=$('la-'+k);if(a)a.textContent=G.hz?ago(t-LS.wrote[k]):ago(t-LS.wrote[k]).replace('written ','')})}
+function flash(id){const el=$(id);if(!el)return;el.classList.remove('fl');void el.getBoundingClientRect();el.classList.add('fl')}
+function pulse(x0,y0,x1,y1,cb){const g=$('pulses');if(reduce||!g||document.hidden){cb();return}
+  const el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('r',G.hz?5:4);el.setAttribute('fill',V(ISS[iss].c));el.setAttribute('cx',x0);el.setAttribute('cy',y0);g.appendChild(el);
+  LS.pulses.push({el,x0,y0,x1,y1,t0:performance.now(),dur:650/speed,cb})}
+function fireLoop(k,auto){if(!G||!G.loops||!G.R[k])return;LS.last[k]=LS.t;const R=G.R[k],g=$('lg-'+k);
+  if(g){g.classList.remove('fire');void g.getBoundingClientRect();g.classList.add('fire')}
+  if(auto&&((k==='maestroscan'&&Math.random()>.15)||(k==='watchpoll'&&Math.random()>.35)))return;
+  const l=LOOPS.find(x=>x[0]===k);
+  pulse(R.cx+8,R.cy,R.fx,R.cy,()=>{LS.wrote[k]=LS.t;flash('lff-'+k);paintLoops();
+    pulse(R.fx1,R.cy,R.rx,R.cy,()=>{flash('lrd-'+k);if(l[9]&&LS.t-LS.last.roster>.5)setTimeout(()=>fireLoop('roster',1),350/speed)})})}
+function loopTick(now){
+  if(!ISS[iss].loops||!G||!G.loops){LS.raf=0;LS.pulses.forEach(p=>p.el.remove());LS.pulses=[];return}
+  const dt=LS.prev?Math.min(120,now-LS.prev):0;LS.prev=now;LS.t+=dt/1000*speed;
+  LOOPS.forEach(l=>{const k=l[0],p=l[4];if(p>0&&LS.t-LS.last[k]>=p)fireLoop(k,1)});
+  if(LS.t>=LS.nextEx){LS.nextEx=LS.t+2+Math.random()*5;fireLoop('export',1)}
+  if(now-LS.paint>200){LS.paint=now;paintLoops()}
+  LS.pulses=LS.pulses.filter(p=>{const t=Math.min(1,(now-p.t0)/p.dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2;p.el.setAttribute('cx',(p.x0+(p.x1-p.x0)*e).toFixed(1));p.el.setAttribute('cy',(p.y0+(p.y1-p.y0)*e).toFixed(1));if(t>=1){p.el.remove();p.cb();return false}return true});
+  LS.raf=requestAnimationFrame(loopTick);
+}
 const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 function usedLanes(){return ISS[iss].steps.some(s=>s.ln)}
 function draw(){
-  if(!fig.clientWidth)return;G=geo();G.start=G.K['s:'+ISS[iss].steps[0].at];
+  if(!fig.clientWidth)return;if(ISS[iss].loops){drawLoops();return}G=geo();G.start=G.K['s:'+ISS[iss].steps[0].at];
   svg.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);
   const I=ISS[iss],S=I.steps,s=S[step],col=V(I.c),ink=V('--ink'),mag=V('--mag'),card=V('--card'),muted=V('--muted'),sea=V('--sea'),used=usedLanes(),ks=G.K.split,kc=G.K.join;
   let h=`<polyline points="${pts(G.P[1])}" fill="none" stroke="${ink}" stroke-opacity=".2" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -468,15 +596,15 @@ function focusKey(s){return s.mae?s.mae.l:s.ln?(s.f||'B'):'M'}
 function setTok(k,x,y){const g=$('t-'+k);if(!g)return;g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
   const s=ISS[iss].steps[step];if(G.hz&&k===focusKey(s))$('links').innerHTML=(s.lit||[]).map(id=>{const j=SVC.findIndex(v=>v[0]===id);return `<line x1="${x}" y1="${y}" x2="${G.sx[j]}" y2="${G.svcY-15}" stroke="${id==='maestro'?V('--amber'):V('--ink')}" stroke-width="${id==='maestro'?2.5:1.5}" stroke-dasharray="4 4" stroke-opacity=".6"/>`}).join('')}
 function trails(){const a=G.start||0;for(const l of [0,1,2]){const t=$('tr'+l);if(t)t.setAttribute('points',pts(G.P[l].slice(a,Math.max(a,tmax[l])+1)))}}
-function placeAll(){if(!G)return;const s=ISS[iss].steps[step];KEYS.forEach(k=>{if(s.ln?s.ln[k]:k==='M'){const p=G.P[LI[k]][tok[k].i];setTok(k,p[0],p[1])}});trails()}
-function computeMax(upto){const a=G?G.start:0;tmax=[a,a,a];const S=ISS[iss].steps;for(let j=0;j<=upto;j++){const t=targets(S[j]);Object.entries(t).forEach(([k,i])=>{tmax[LI[k]]=Math.max(tmax[LI[k]],i)})}
+function placeAll(){if(!G||G.loops)return;const s=ISS[iss].steps[step];KEYS.forEach(k=>{if(s.ln?s.ln[k]:k==='M'){const p=G.P[LI[k]][tok[k].i];setTok(k,p[0],p[1])}});trails()}
+function computeMax(upto){if(G&&G.loops)return;const a=G?G.start:0;tmax=[a,a,a];const S=ISS[iss].steps;for(let j=0;j<=upto;j++){const t=targets(S[j]);Object.entries(t).forEach(([k,i])=>{tmax[LI[k]]=Math.max(tmax[LI[k]],i)})}
   if(tmax[0]||tmax[2])tmax[1]=Math.max(tmax[1],G.K.split)}
 function animate(done){
-  cancelAnimationFrame(anim);const s=ISS[iss].steps[step],tg=targets(s),mv=[];
+  cancelAnimationFrame(anim);if(!G||G.loops){done&&done();return}const s=ISS[iss].steps[step],tg=targets(s),mv=[];
   Object.entries(tg).forEach(([k,to])=>{const from=tok[k].i,P=G.P[LI[k]];if(reduce||from===to){tok[k].i=to;return}
     let seq=P.slice(Math.min(from,to),Math.max(from,to)+1);if(from>to)seq=seq.slice().reverse();
     const d=[0];for(let j=1;j<seq.length;j++)d.push(d[j-1]+Math.hypot(seq[j][0]-seq[j-1][0],seq[j][1]-seq[j-1][1]));
-    const tot=d[d.length-1];mv.push({k,to,seq,d,tot,dur:Math.min(2200,450+tot*1.5)/speed,delay:(s.q?s.q.indexOf(k)*650:0)/speed})});
+    const tot=d[d.length-1];mv.push({k,to,seq,d,tot,dur:Math.min(3000,700+tot*2)/speed,delay:(s.q?s.q.indexOf(k)*650:0)/speed})});
   placeAll();if(!mv.length){done&&done();return}
   const t0=performance.now();
   const f=now=>{let all=true;for(const m of mv){let t=(now-t0-m.delay)/m.dur;if(t<1)all=false;if(t<0)continue;t=Math.min(1,t);const e=t<.5?2*t*t:1-(-2*t+2)**2/2,at=e*m.tot;let j=1;while(j<m.d.length-1&&m.d[j]<at)j++;
@@ -486,8 +614,8 @@ function animate(done){
 }
 const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
 function callHtml(){
-  const I=ISS[iss],s=I.steps[step],kind=s.zk?`Background loop · ${LOOPN[s.zk]}`:s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
-  let h=`<div class="tip" id="tip"></div><div class="inner"><div class="cardhead" id="chead" role="button" tabindex="0" aria-label="Show or hide details"><span class="chev" aria-hidden="true"></span><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div>${insHtml(s)}</div><div class="body"><p class="why">${s.why}</p>`;
+  const I=ISS[iss],s=I.steps[step],kind=s.kind?s.kind:s.tour?`Tour · ${NAME[s.at]} (${step+1} of ${I.steps.length})`:s.zk?`Background loop · ${LOOPN[s.zk]}`:s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
+  let h=`<div class="tip" id="tip"></div><div class="inner"><div class="cardhead" id="chead" role="button" tabindex="0" aria-label="Show or hide details"><span class="chev" aria-hidden="true"></span><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div>${teachHtml()}${insHtml(s)}</div><div class="body"><p class="why">${s.why}</p>`;
   if(s.mae)h+=`<div class="lbl">Maestro's ladder: cheapest rung first, always resuming from the checkpoint</div><ol class="ladder">${LAD.map((r,j)=>{const st=s.mae.r[j];const c=st?st[0]:'next',ic={fail:'✕',skip:'–',now:'▶',done:'✓',next:''}[c];return `<li class="${c}"><span>${ic}</span><span><b>${r[0]}</b>: ${st&&st[1]?st[1]:r[1]}${c==='skip'?' (skipped)':c==='fail'?' (failed)':''}</span></li>`}).join('')}</ol>`;
   if(s.t)h+=`<div class="lbl">Rule that matched</div>`+T[s.t][1].filter(r=>s.m.includes(r[0])).map(r=>`<div class="rule"><b>${r[0]}</b><span>If ${lc(r[1])} → ${lc(r[2])}</span></div>`).join('');
   if(s.ln)h+=`<div class="lbl">Lanes right now</div><ul class="lanes">${Object.entries(s.ln).map(([k,v])=>{const hol=v[1]==='wait'||v[1]==='repair';return `<li class="${v[1]==='stuck'?'stuck':''}"><i style="background:${hol?V('--card'):V(I.c)};color:${hol?V('--ink'):'#fff'};border:2px solid ${v[1]==='stuck'?V('--amber'):v[1]==='repair'?V('--mag'):hol?V('--muted'):V(I.c)}">${k}</i><span><b>${NAME[v[0]]}</b>: ${v[2]}</span></li>`}).join('')}</ul>`;
@@ -495,11 +623,12 @@ function callHtml(){
   if(s.who.length)h+=`<div class="lbl">Who did the work</div><div class="who">${s.who.map(w=>`<span class="${w==='human'?'hu':''}">${TIER[w]}</span>`).join('')}</div>`;
   if(s.hm)h+=`<div class="msg"><b>Message to you: ${s.hm[0]}</b><p>${s.hm[1]}</p><div class="opts">${s.hm[2].map((o,k)=>`<span class="${k?'':'yes'}">${o}</span>`).join('')}</div></div>`;
   const svc=['ledger',...(s.lit||[])];if(!G||!G.hz)h+=`<div class="lbl">Services involved (tap to learn more)</div><div class="chips">${svc.map(id=>`<button data-open="${id}">${SVC.find(v=>v[0]===id)[1]}</button>`).join('')}</div>`;
-  const ex=s.mae?'maestro':s.zk?LOOPEX[s.zk]:s.at;h+=s.zk?`<button class="how" data-open="${ex}">Open: ${EX[ex][0]}</button>`:`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
+  const ex=s.open||(s.mae?'maestro':s.zk?LOOPEX[s.zk]:s.at);h+=(s.zk||s.open)?`<button class="how" data-open="${ex}">Open: ${EX[ex][0]}</button>`:`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
   return h+'</div></div>';
 }
-function insKey(s){return s.mae?'maestro':(s.zk||s.at)}
-function insHtml(s){const key=insKey(s),nodes=SUB[key];if(!nodes)return '';const nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
+function teachHtml(){const I=ISS[iss],n=I.steps.length;if(!I.teach||(step&&step<n-1))return '';return `<div class="teach" style="--zc:${V(I.c)}"><b>${step?'Take-away':'What this chapter shows'}</b>${I.teach[step?1:0]}</div>`}
+function insKey(s){return s.mae?'maestro':s.zk?s.zk:(ISS[iss].loops?null:s.at)}
+function insHtml(s){const key=insKey(s),nodes=key&&SUB[key];if(!nodes)return '';const nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
   const ids=nodes.flatMap(n=>[n[0],...((n[2]||[]).map(a=>a[0]))]);
   return `<div class="ins" id="ins" style="--zc:${V(ISS[iss].c)}"><span>Inside ${nm}</span><span class="dots">${ids.map(id=>`<i data-z="${id}"></i>`).join('')}</span><span class="cur" id="inscur"></span><button type="button" data-zoom="1" aria-label="Zoom into ${nm}">⤢ Inside</button></div>`}
 function placeCall(){
@@ -510,7 +639,7 @@ function placeCall(){
 }
 function positionCard(){
   if(!G||!G.hz)return;const tip=$('tip'),w=call.offsetWidth;
-  if(view.moved||view.s!==1){const y=topb.offsetHeight+24,left=innerWidth-w-84;call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,innerHeight-y-ctl.offsetHeight-48)+'px');if(tip)tip.style.display='none';return}
+  if(view.moved||view.s!==1||G.loops){const y=topb.offsetHeight+24,left=innerWidth-w-84;call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,innerHeight-y-ctl.offsetHeight-48)+'px');if(tip)tip.style.display='none';return}
   const s=ISS[iss].steps[step],k=focusKey(s),x=G.P[LI[k]][targets(s)[k]][0];
   const left=Math.max(16,Math.min(innerWidth-w-16,x-w/2)),y=G.svcY+34,mh=innerHeight-y-ctl.offsetHeight-40;
   call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,mh)+'px');
@@ -518,10 +647,12 @@ function positionCard(){
 }
 const view={s:1,x:0,y:0,moved:false};
 function applyCam(inst){cam.classList.toggle('inst',!!inst);cam.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
-function visRect(){const l=16,r=innerWidth-(mq.matches?((view.moved||view.s!==1)?call.offsetWidth+108:80):64),t=topb.offsetHeight+24,b=innerHeight-ctl.offsetHeight-(mq.matches?24:call.offsetHeight+28);return {l,r,t,b}}
+function fpt(){const s=ISS[iss].steps[step];if(G.loops)return G.L[s.zk]||null;const k=focusKey(s);return G.P[LI[k]][targets(s)[k]]}
+function visRect(){const l=16,r=innerWidth-(mq.matches?((view.moved||view.s!==1||(G&&G.loops))?call.offsetWidth+108:80):64),t=topb.offsetHeight+24,b=innerHeight-ctl.offsetHeight-(mq.matches?24:call.offsetHeight+28);return {l,r,t,b}}
 function pan(){
-  if(!G)return;const s=ISS[iss].steps[step],k=focusKey(s),p=G.P[LI[k]][targets(s)[k]],v=visRect();
-  if(!view.moved&&view.s===1){let dy=0;if(!G.hz){if(p[1]>v.b)dy=v.b-p[1];if(p[1]+dy<v.t)dy=v.t-p[1];dy=Math.min(0,dy)}view.x=0;view.y=dy;applyCam();return}
+  if(!G)return;const p=fpt(),v=visRect();
+  if(!p){if(!view.moved&&view.s===1){view.x=0;view.y=0}applyCam();return}
+  if(!view.moved&&view.s===1){let dy=0;if(!G.hz||G.loops){if(p[1]>v.b)dy=v.b-p[1];if(p[1]+dy<v.t)dy=v.t-p[1];dy=Math.min(0,dy)}view.x=0;view.y=dy;applyCam();return}
   const sx=p[0]*view.s+view.x,sy=p[1]*view.s+view.y;
   if(sx<v.l||sx>v.r)view.x=(v.l+v.r)/2-p[0]*view.s;
   if(sy<v.t||sy>v.b)view.y=(v.t+v.b)/2-p[1]*view.s;
@@ -537,7 +668,7 @@ function lower(){
   $('meters').innerHTML=rows.map(([l,k,v])=>`<div class="meter"><span>${l}</span><div class="mbar"><div style="width:${c[k]/mx*100}%;background:${V(v)}"></div></div><b>${c[k]}</b></div>`).join('');
 }
 function report(){
-  $('rep').innerHTML='<tr><th>Issue</th><th>Steps</th><th>Lanes</th><th>Messages to you</th><th>Maestro</th><th>Frontier</th><th>Outcome</th></tr>'+ISS.map((I,k)=>{const c=tally(I.steps,I.steps.length-1),L=I.steps.some(s=>s.ln)?3:1;return `<tr><td><b style="color:${V(I.c)}">${k+1}</b> ${I.title}</td><td class="n">${I.steps.length}</td><td class="n">${L}</td><td class="n">${c.human}</td><td class="n">${c.mae}</td><td class="n">${c.front}</td><td>${I.out}</td></tr>`}).join('');
+  $('rep').innerHTML='<tr><th>Issue</th><th>Steps</th><th>Lanes</th><th>Messages to you</th><th>Maestro</th><th>Frontier</th><th>Outcome</th></tr>'+ISS.map((I,k)=>{if(I.tour)return '';const c=tally(I.steps,I.steps.length-1),L=I.steps.some(s=>s.ln)?3:1;return `<tr><td><b style="color:${V(I.c)}">${k+1}</b> ${I.title}</td><td class="n">${I.steps.length}</td><td class="n">${L}</td><td class="n">${c.human}</td><td class="n">${c.mae}</td><td class="n">${c.front}</td><td>${I.out}</td></tr>`}).join('');
 }
 function table(tk,m){return `<table class="rules">${T[tk][1].map(r=>`<tr class="${m&&m.includes(r[0])?'hit':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`}
 function cards(){$('cards').innerHTML=Object.keys(T).map(k=>`<div class="card"><h3><i></i>${T[k][0]}</h3><div class="scroll">${table(k)}</div></div>`).join('')}
@@ -556,59 +687,92 @@ function closeEx(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');res
 function resume(){if(wasPlaying){wasPlaying=false;setPlay(true)}}
 dlg.addEventListener('close',resume);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeEx()});
-function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b class="lt">${I.title}</b><b class="st">${['Login spike','Helper cleanup','PDF export','App to MVP','State loops'][k]||I.title}</b></button>`).join('')}
-function hold(){const s=ISS[iss].steps[step],zn=s.mae?s.mae.r.length:zlist(s,step).length;return (4800+(s.hm?4000:0)+(s.mae?2500:0)+(s.ln?1500:0)+s.why.length*15+zn*400)/speed}
-function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(advance,hold())}
-function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';schedule()}
+function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b class="lt">${I.title}</b><b class="st">${I.short||I.title}</b></button>`).join('')}
+function readMs(){const s=ISS[iss].steps[step];return 3200+(s.hm?4000:0)+(s.mae?1500:0)+(s.ln?1000:0)+s.why.length*18}
+let fin=[],flow=[],phase='idle',runMs=0,autoZ=true;
+function later(ms,fn,arr){const my=gen;arr.push(setTimeout(()=>{if(my===gen)fn()},reduce?0:ms/speed))}
+function clearFin(){fin.forEach(clearTimeout);fin=[]}
+function clearFlow(){flow.forEach(clearTimeout);flow=[];clearFin()}
+function finish(){clearFin();phase='out';const my=gen;later(Math.max(1600,readMs()-runMs),()=>zoomOut(()=>{if(my===gen)later(1400,advance,fin)}),fin)}
+function schedule(){clearTimeout(timer);if(playing&&phase==='done')finish()}
+function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';if(p)schedule();else{clearFin();if(phase==='out')phase='done'}}
 function advance(){const S=ISS[iss].steps;if(step<S.length-1)go(step+1);else if(iss<ISS.length-1)setIssue(iss+1);else{playing=false;$('play').textContent='Replay'}}
 function render(){const S=ISS[iss].steps;call.innerHTML=callHtml();call.classList.toggle('min',cardMin&&!mq.matches);call.classList.remove('pop');void call.offsetWidth;call.classList.add('pop');$('count').textContent=`Step ${step+1} of ${S.length}`;$('scrub').max=S.length-1;$('scrub').value=step;lower()}
-function zlist(s,k){if(s.mae)return null;const raw=s.z!=null?s.z:((Z[iss]||[])[k]||'');return raw.split(' ').filter(Boolean)}
-let zst={},zcur='';
-function paintZ(){const nodes=document.querySelectorAll('#ins [data-z], #zin [data-z]');nodes.forEach(el=>{el.classList.remove('on','done','fail','skip');const c=zst[el.dataset.z];if(c)el.classList.add(c)});const cur=$('inscur');if(cur)cur.textContent=zcur}
-function runInside(){
-  zt.forEach(clearTimeout);zt=[];zst={};zcur='';const s=ISS[iss].steps[step],key=insKey(s),nodes=SUB[key];if(!nodes){paintZ();return}
-  const lab=Object.fromEntries(nodes.flatMap(n=>[[n[0],n[1]],...((n[2]||[]).map(a=>[a[0],a[1]]))]));
-  const order=s.mae?s.mae.r.map((r,j)=>['r'+(j+1),r[0]]):zlist(s,step).map(t=>t[0]==='!'?[t.slice(1),'fail']:[t,'on']);
-  if(s.mae)nodes.forEach(n=>{});const my=gen;let prev=null;
-  order.forEach(([id,how],j)=>zt.push(setTimeout(()=>{if(my!==gen)return;
-    if(prev&&zst[prev]==='on')zst[prev]='done';
-    zst[id]=how==='fail'?'fail':how==='skip'?'skip':'on';if(zst[id]==='on'||zst[id]==='fail'){prev=id;zcur=(zst[id]==='fail'?'✕ ':'')+lab[id]}
-    paintZ();
-  },reduce?0:(400+j*650)/speed)));
+function zlist(s,k){if(s.mae)return null;const raw=s.z!=null?s.z:((ISS[iss].zz||[])[k]||'');return raw.split(' ').filter(Boolean)}
+let zst={},zcur='',zsum='',curP=null;
+function insPlan(){
+  const I=ISS[iss],s=I.steps[step],key=insKey(s),nodes=key&&SUB[key];if(!nodes)return null;
+  const lab={},sidx={};let n=0;nodes.forEach(nd=>{lab[nd[0]]=nd[1];sidx[nd[0]]=n++;(nd[2]||[]).forEach(a=>{lab[a[0]]=a[1];sidx[a[0]]=n++})});
+  const ids=Object.keys(lab),W=WHEN[key]||{},pre={},why={};let order;
+  if(s.mae){order=s.mae.r.map((r,j)=>['r'+(j+1),r[0]==='fail'?'fail':r[0]==='skip'?'skip':'on']);const ok=s.mae.r.some(r=>r[0]==='done');
+    ids.forEach((id,j)=>{if(j>=s.mae.r.length){pre[id]='skip';why[id]=ok?'Not needed: an earlier rung worked':'Not reached yet'}});
+    s.mae.r.forEach((r,j)=>{if(r[0]==='skip')why['r'+(j+1)]='Skipped: not useful for this fault';if(r[0]==='fail')why['r'+(j+1)]='Tried, did not work'})}
+  else{
+    const strip=t=>t.replace('!',''),before=new Set(),after=new Set();
+    const exp=s.zk&&s.z==null?nodes.map(nd=>[nd[0],'on']):zlist(s,step).map(t=>t[0]==='!'?[t.slice(1),'fail']:[t,'on']);
+    I.steps.forEach((q,j)=>{if(j===step||q.mae||insKey(q)!==key)return;(zlist(q,j)||[]).forEach(t=>(j<step?before:after).add(strip(t)))});
+    const has=new Set(exp.map(e=>e[0]));
+    if(exp.length)ids.forEach(id=>{if(has.has(id)||before.has(id)||after.has(id)||W[id])return;let p=exp.findIndex(e=>sidx[e[0]]>sidx[id]);if(p<0)p=exp.length;exp.splice(p,0,[id,'on']);has.add(id)});
+    order=exp;
+    ids.forEach(id=>{if(has.has(id))return;if(before.has(id)){pre[id]='prev';why[id]='Done in an earlier step'}else if(after.has(id)){pre[id]='later';why[id]='Comes in a later step'}else{pre[id]='skip';why[id]=W[id]?'Skipped · runs only '+W[id]:'Not needed here'}});
+    order.forEach(([id,h])=>{if(h==='fail')why[id]='Check failed: sent back to be fixed'});
+  }
+  const cnt=c=>Object.values(pre).filter(v=>v===c).length,ran=order.filter(o=>o[1]!=='skip').length,sk=cnt('skip')+order.filter(o=>o[1]==='skip').length;
+  const sum=[`${ran} ran`,cnt('prev')&&`${cnt('prev')} in an earlier step`,cnt('later')&&`${cnt('later')} in a later step`,sk&&`${sk} skipped, reason under each`].filter(Boolean).join(' · ');
+  return {order,pre,why,lab,sum};
+}
+function paintZ(){document.querySelectorAll('#ins [data-z], #zin [data-z]').forEach(el=>{el.classList.remove('on','done','fail','skip','prev','later');const id=el.dataset.z,c=zst[id];if(c)el.classList.add(c);
+    const w=curP&&c&&c!=='on'&&c!=='done'&&curP.why[id]?curP.why[id]:'';const sm=el.querySelector(':scope>small');if(sm)sm.textContent=w;if(el.tagName==='I')el.title=(curP&&curP.lab[id]||'')+(w?' · '+w:'')});
+  const cur=$('inscur');if(cur)cur.textContent=zcur;const su=$('zsum');if(su)su.textContent=zsum}
+function runInside(done){
+  zt.forEach(clearTimeout);zt=[];curP=insPlan();zst={};zcur='';zsum='';runMs=0;
+  if(!curP){paintZ();done&&done();return}
+  Object.assign(zst,curP.pre);const P=curP,my=gen,per=1100,first=500;let prev=null;
+  P.order.forEach(([id,how],j)=>zt.push(setTimeout(()=>{if(my!==gen)return;if(prev&&zst[prev]==='on')zst[prev]='done';zst[id]=how;if(how!=='skip'){prev=id;zcur=(how==='fail'?'✕ ':'')+P.lab[id]}paintZ()},reduce?0:(first+j*per)/speed)));
+  runMs=reduce?0:first+P.order.length*per+300;
+  zt.push(setTimeout(()=>{if(my!==gen)return;if(prev&&zst[prev]==='on')zst[prev]='done';zsum=P.sum;paintZ();done&&done()},reduce?0:runMs/speed));
   paintZ();
 }
+function rerun(){clearFin();phase='run';runInside(()=>{phase='done';schedule()})}
 function zoomOut(cb){if(!zoomed){cb();return}zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';if(reduce)cb();else setTimeout(cb,380)}
 function zoomIn(){
-  const s=ISS[iss].steps[step],key=insKey(s),nodes=SUB[key],nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
+  const s=ISS[iss].steps[step],key=insKey(s),nodes=key&&SUB[key],nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
   if(!G||!nodes)return;
-  const k=focusKey(s),p=G.P[LI[k]][targets(s)[k]],zin=$('zin');
+  const p=fpt()||[G.W/2,G.H/2],zin=$('zin');
   $('map').style.transformOrigin=`${p[0]}px ${p[1]}px`;$('map').style.transform=`scale(${G.hz?2.2:1.6})`;
-  const box=(id,l,cls)=>`<div class="${cls}" data-z="${id}">${l}</div>`;
+  const box=(id,l,cls)=>`<div class="${cls}" data-z="${id}"><span>${l}</span><small></small></div>`;
   zin.style.setProperty('--zc',V(ISSUES_C()));
-  zin.innerHTML=`<button class="zx" data-zclose="1" aria-label="Back to the map">✕</button><div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+nm}</b><span>Factory › ${s.mae?'Build › Maestro':s.zk?NAME[s.at]+' › '+nm:nm}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn" data-z="${id}">${l}${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zhint">Tap a step for how ${s.mae?'Maestro':nm} works · ✕, Esc or tap the map to zoom out</div>`;
+  zin.innerHTML=`<button class="zx" data-zclose="1" aria-label="Back to the map">✕</button><div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+nm}</b><span>${s.mae?'Factory › Build › Maestro':s.zk?'Background loops › '+nm:'Factory › '+nm}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn" data-z="${id}"><span>${l}</span><small></small>${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zbar"><button type="button" class="rr" data-rerun="1">↻ Re-run</button><span id="zsum"></span></div><div class="zleg"><span><i class="l-on"></i>Running now</span><span><i class="l-done"></i>Ran</span><span><i class="l-prev"></i>Earlier step</span><span><i class="l-later"></i>Later step</span><span><i class="l-skip"></i>Skipped</span><span><i class="l-fail"></i>Failed check</span></div><div class="zhint">Tap a step for how ${s.mae?'Maestro':nm} works · ✕, Esc or tap the map to zoom out</div>`;
   zin.dataset.x=LOOPEX[key]||key;
   {const v=visRect(),tH=v.t-10,bot=v.b;zin.style.maxHeight=Math.max(150,bot-tH)+'px';const h=Math.min(zin.offsetHeight||300,bot-tH),py=p[1]*view.s+view.y;zin.style.top=Math.max(tH,Math.min(bot-h,py-h/2))+'px'}
   fig.classList.add('zoomed');zoomed=true;paintZ();
 }
 const ISSUES_C=()=>ISS[iss].c;
 function go(i,manual){
-  clearTimeout(timer);if(manual&&playing)setPlay(false);
+  clearTimeout(timer);clearFlow();if(manual&&playing)setPlay(false);
   const my=++gen;zoomOut(()=>{if(my===gen)goNow(i,manual)});
 }
-function goNow(i,manual){
+function goNow(i){
   $('map').style.transform='';
   step=i;const s=ISS[iss].steps[i];
-  if(s.ln&&mode==='M'){['A','B','C'].forEach(k=>tok[k].i=Math.min(tok.M.i,G?G.K.split:0));mode='L'}
+  if(s.ln&&mode==='M'){['A','B','C'].forEach(k=>tok[k].i=Math.min(tok.M.i,G&&!G.loops?G.K.split:0));mode='L'}
   else if(!s.ln&&mode==='L'){tok.M.i=tok.B.i;mode='M'}
-  render();if(G)computeMax(i);draw();placeCall();const my=gen;runInside();animate(()=>{if(my!==gen)return;schedule()});
+  render();if(G)computeMax(i);draw();placeCall();const my=gen;phase='move';animate(()=>{if(my===gen)afterMove()});
 }
-function setIssue(k){cancelAnimationFrame(anim);gen++;zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');if(!view.moved)fit();$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();KEYS.forEach(q=>tok[q].i=G?G.start:0);if(G){tmax=[G.start,G.start,G.start];placeAll()}placeCall();runInside();schedule()}
+function afterMove(){
+  const I=ISS[iss],s=I.steps[step],P=insPlan(),canZ=autoZ&&!!G&&!!P&&P.order.length>0,lp=I.loops&&s.zk;
+  if(lp)fireLoop(s.zk,0);
+  const cont=()=>{phase='done';schedule()};
+  if(!canZ){phase='run';runInside(cont);return}
+  phase='pre';later(lp?1800:1300,()=>{zoomIn();phase='run';runInside(cont)},flow);
+}
+function setIssue(k){cancelAnimationFrame(anim);gen++;clearFlow();zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();if(!view.moved)fit();KEYS.forEach(q=>tok[q].i=G&&!G.loops?G.start:0);if(G&&!G.loops){tmax=[G.start,G.start,G.start];placeAll()}placeCall();afterMove()}
 function layout(){cardMin=!mq.matches;render();draw();placeCall()}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setIssue(+b.dataset.i)});
 $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.k,true);if(!mq.matches)toggleDrawer(false)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openEx(b.dataset.open)});
-$('zin').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-zclose]')){zoomOut(()=>{});return}if(zoomed)openEx($('zin').dataset.x)});
-$('navz').addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b)return;const v=b.dataset.nz;if(v==='fit')fit();else zoomBy(v==='in'?1.4:1/1.4)});
+$('zin').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-zclose]')){zoomOut(()=>{});return}if(e.target.closest('[data-rerun]')){rerun();return}if(zoomed)openEx($('zin').dataset.x)});
+$('navz').addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b)return;const v=b.dataset.nz;if(v==='auto'){autoZ=!autoZ;b.setAttribute('aria-pressed',autoZ);if(!autoZ&&zoomed)zoomOut(()=>{});return}if(v==='fit')fit();else zoomBy(v==='in'?1.4:1/1.4)});
 // drag to pan, pinch and wheel to zoom
 const ptrs=new Map();let drag=null,dragged=false;
 fig.addEventListener('pointerdown',e=>{if(e.target.closest('.zin'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=false;
@@ -621,8 +785,9 @@ const endPtr=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){if(drag&&dragged)positi
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
 fig.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 fig.addEventListener('click',e=>{if(dragged){e.stopPropagation();dragged=false;return}if(zoomed&&!e.target.closest('.zin'))zoomOut(()=>{})},true);
-svg.addEventListener('click',e=>{const g=e.target.closest('[data-x]');if(g)openEx(g.dataset.x)});
-svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
+const jumpLoop=k=>{const j=ISS[iss].steps.findIndex(q=>q.zk===k);if(j>=0)go(j,true)};
+svg.addEventListener('click',e=>{const lk=e.target.closest('[data-lk]');if(lk){jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g)openEx(g.dataset.x)});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const lk=e.target.closest('[data-lk]');if(lk){e.preventDefault();jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
 ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='next'&&step<ISS[iss].steps.length-1)go(step+1,true);
   if(b.id==='prev'&&step>0)go(step-1,true);
@@ -640,7 +805,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(zoomed)zoomOut((
 ['wheel','touchmove'].forEach(t=>addEventListener(t,()=>userTs=Date.now(),{passive:true}));
 new ResizeObserver(()=>{const k=fig.clientWidth+'x'+fig.clientHeight;if(k!==rw){rw=k;draw();placeCall();if(zoomed)zoomIn()}}).observe(fig);
 mq.addEventListener('change',layout);
-pick();report();cards();layout();setPlay(playing);
+pick();report();cards();layout();$('play').textContent=playing?'Pause':'Play';afterMove();
 }
 </script>
 </body>
