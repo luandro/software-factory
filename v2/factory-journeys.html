@@ -119,6 +119,28 @@ svg text{font-family:Overpass,system-ui,sans-serif;paint-order:stroke;stroke:var
 .zn.fail,.za.fail{border-color:var(--amber);border-style:solid;background:color-mix(in srgb,var(--amber) 20%,var(--card));color:var(--ink)}
 .zn.skip{text-decoration:line-through;opacity:.6}
 .zhint{font-size:12px;color:var(--muted);margin-top:8px}
+/* inside strip in the card */
+.ins{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 4px;font-size:12px;color:var(--muted);font-weight:600}
+.ins .dots{display:inline-flex;gap:3px}
+.ins .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:block;transition:background .3s,border-color .3s}
+.ins .dots i.on{background:var(--zc);border-color:var(--zc);transform:scale(1.25)}
+.ins .dots i.done{background:color-mix(in srgb,var(--zc) 45%,var(--card));border-color:var(--zc)}
+.ins .dots i.fail{background:var(--amber);border-color:var(--amber)}
+.ins .dots i.skip{opacity:.35}
+.ins .cur{color:var(--ink)}
+.ins button{margin-left:auto;border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;min-height:30px}
+.zx{float:right;border:1.5px solid var(--ink);background:var(--card);border-radius:10px;min-width:40px;height:40px;font-weight:800;margin:-4px -4px 0 8px}
+/* map navigation */
+.fig{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.top,.ctl,.navz,.zin{-webkit-user-select:none;user-select:none}
+.fig.drag{cursor:grabbing}
+.cam{transform-origin:0 0}
+.cam.inst{transition:none}
+.navz{right:8px;top:calc(var(--toph,64px) + 4px);display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:14px;z-index:5}
+.navz button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:18px}
+.navz button[data-nz=fit]{font-size:12px}
+@media(min-width:860px){.navz{right:16px;top:calc(var(--toph,80px) + 8px)}}
+.navz{transition:opacity .25s}.fig.zoomed~.navz{opacity:0;pointer-events:none}
 /* drawer */
 .drawer{z-index:8;left:8px;right:8px;bottom:8px;height:86dvh;display:flex;flex-direction:column;transform:translateY(calc(100% + 24px));transition:transform .35s cubic-bezier(.4,0,.2,1);visibility:hidden}
 .drawer.open{transform:none;visibility:visible}
@@ -198,11 +220,12 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}
 <div class="fig" id="fig"><div class="cam" id="cam"><svg id="map" role="img" aria-label="Route map of the factory"></svg></div><div class="zin float" id="zin" role="button" tabindex="-1" aria-live="polite"></div></div>
 <header class="top float" id="top"><div class="brand"><b>Five stories, one factory</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
 <div class="ctl float" id="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Pause</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step"></div>
+<div class="navz float" id="navz" aria-label="Map zoom"><button data-nz="in" aria-label="Zoom in">+</button><button data-nz="out" aria-label="Zoom out">−</button><button data-nz="fit" aria-label="Show the whole map">Fit</button></div>
 <div class="call float" id="call" aria-live="polite"></div>
 <aside class="drawer float" id="drawer" aria-label="More about this story">
 <div class="dtabs" role="tablist"><button role="tab" data-p="about" aria-selected="true">About</button><button role="tab" data-p="steps" aria-selected="false">Steps</button><button role="tab" data-p="effort" aria-selected="false">Effort</button><button role="tab" data-p="compare" aria-selected="false">Compare</button><button role="tab" data-p="rules" aria-selected="false">Rules</button><button class="x" id="dclose" aria-label="Close">✕</button></div>
 <div class="dpanes">
-<section class="dpane on" data-p="about"><h2>Five stories, one factory</h2><p>Follow a story down the line. At each station the map zooms in to show what happens inside. Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond, service or zoomed step to see exactly how it decides.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
+<section class="dpane on" data-p="about"><h2>Five stories, one factory</h2><p>Follow a story down the line. The card shows the steps inside the current station as they happen; tap ⤢ Inside to zoom into them. Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond or service to see exactly how it decides.</p><p><b>Explore freely:</b> pinch, scroll or use + and − to zoom the map, drag to move around, and Fit to see the whole factory again. While you are zoomed in, the view follows the story so you always know where it is.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
 <section class="dpane" data-p="steps"><h2>Every step of this story</h2><ol class="log" id="log"></ol></section>
 <section class="dpane" data-p="effort"><h2>Where the effort went</h2><div id="meters"></div><p class="note">Running count up to the current step.</p></section>
 <section class="dpane" data-p="compare"><h2>All five, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
@@ -464,7 +487,7 @@ function animate(done){
 const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
 function callHtml(){
   const I=ISS[iss],s=I.steps[step],kind=s.zk?`Background loop · ${LOOPN[s.zk]}`:s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
-  let h=`<div class="tip" id="tip"></div><div class="inner"><div class="cardhead" id="chead" role="button" tabindex="0" aria-label="Show or hide details"><span class="chev" aria-hidden="true"></span><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div></div><div class="body"><p class="why">${s.why}</p>`;
+  let h=`<div class="tip" id="tip"></div><div class="inner"><div class="cardhead" id="chead" role="button" tabindex="0" aria-label="Show or hide details"><span class="chev" aria-hidden="true"></span><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div>${insHtml(s)}</div><div class="body"><p class="why">${s.why}</p>`;
   if(s.mae)h+=`<div class="lbl">Maestro's ladder: cheapest rung first, always resuming from the checkpoint</div><ol class="ladder">${LAD.map((r,j)=>{const st=s.mae.r[j];const c=st?st[0]:'next',ic={fail:'✕',skip:'–',now:'▶',done:'✓',next:''}[c];return `<li class="${c}"><span>${ic}</span><span><b>${r[0]}</b>: ${st&&st[1]?st[1]:r[1]}${c==='skip'?' (skipped)':c==='fail'?' (failed)':''}</span></li>`}).join('')}</ol>`;
   if(s.t)h+=`<div class="lbl">Rule that matched</div>`+T[s.t][1].filter(r=>s.m.includes(r[0])).map(r=>`<div class="rule"><b>${r[0]}</b><span>If ${lc(r[1])} → ${lc(r[2])}</span></div>`).join('');
   if(s.ln)h+=`<div class="lbl">Lanes right now</div><ul class="lanes">${Object.entries(s.ln).map(([k,v])=>{const hol=v[1]==='wait'||v[1]==='repair';return `<li class="${v[1]==='stuck'?'stuck':''}"><i style="background:${hol?V('--card'):V(I.c)};color:${hol?V('--ink'):'#fff'};border:2px solid ${v[1]==='stuck'?V('--amber'):v[1]==='repair'?V('--mag'):hol?V('--muted'):V(I.c)}">${k}</i><span><b>${NAME[v[0]]}</b>: ${v[2]}</span></li>`}).join('')}</ul>`;
@@ -475,22 +498,37 @@ function callHtml(){
   const ex=s.mae?'maestro':s.zk?LOOPEX[s.zk]:s.at;h+=s.zk?`<button class="how" data-open="${ex}">Open: ${EX[ex][0]}</button>`:`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
   return h+'</div></div>';
 }
+function insKey(s){return s.mae?'maestro':(s.zk||s.at)}
+function insHtml(s){const key=insKey(s),nodes=SUB[key];if(!nodes)return '';const nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
+  const ids=nodes.flatMap(n=>[n[0],...((n[2]||[]).map(a=>a[0]))]);
+  return `<div class="ins" id="ins" style="--zc:${V(ISS[iss].c)}"><span>Inside ${nm}</span><span class="dots">${ids.map(id=>`<i data-z="${id}"></i>`).join('')}</span><span class="cur" id="inscur"></span><button type="button" data-zoom="1" aria-label="Zoom into ${nm}">⤢ Inside</button></div>`}
 function placeCall(){
   const root=document.documentElement.style;root.setProperty('--toph',(topb.offsetHeight+16)+'px');root.setProperty('--ctlh',(ctl.offsetHeight+(mq.matches?16:8))+'px');
   if(!G)return;
   if(!G.hz){call.style.left=call.style.top='';pan();return}
+  pan();positionCard();
+}
+function positionCard(){
+  if(!G||!G.hz)return;const tip=$('tip'),w=call.offsetWidth;
+  if(view.moved||view.s!==1){const y=topb.offsetHeight+24,left=innerWidth-w-84;call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,innerHeight-y-ctl.offsetHeight-48)+'px');if(tip)tip.style.display='none';return}
   const s=ISS[iss].steps[step],k=focusKey(s),x=G.P[LI[k]][targets(s)[k]][0];
-  const w=call.offsetWidth,left=Math.max(16,Math.min(innerWidth-w-16,x-w/2)),y=G.svcY+34,mh=innerHeight-y-ctl.offsetHeight-40;
+  const left=Math.max(16,Math.min(innerWidth-w-16,x-w/2)),y=G.svcY+34,mh=innerHeight-y-ctl.offsetHeight-40;
   call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,mh)+'px');
-  const tip=$('tip');if(tip)tip.style.left=Math.max(14,Math.min(w-30,x-left-8))+'px';
+  if(tip){tip.style.display='';tip.style.left=Math.max(14,Math.min(w-30,x-left-8))+'px'}
 }
+const view={s:1,x:0,y:0,moved:false};
+function applyCam(inst){cam.classList.toggle('inst',!!inst);cam.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
+function visRect(){const l=16,r=innerWidth-(mq.matches?((view.moved||view.s!==1)?call.offsetWidth+108:80):64),t=topb.offsetHeight+24,b=innerHeight-ctl.offsetHeight-(mq.matches?24:call.offsetHeight+28);return {l,r,t,b}}
 function pan(){
-  if(!G)return;if(G.hz){G.pan=0;cam.style.transform='';return}
-  const s=ISS[iss].steps[step],k=focusKey(s),y=G.P[LI[k]][targets(s)[k]][1];
-  const vt=topb.offsetHeight+30,vb=innerHeight-ctl.offsetHeight-call.offsetHeight-40;
-  let dy=0;if(y>vb)dy=vb-y;if(y+dy<vt)dy=vt-y;dy=Math.min(0,dy);
-  G.pan=dy;cam.style.transform=dy?`translateY(${dy}px)`:'';
+  if(!G)return;const s=ISS[iss].steps[step],k=focusKey(s),p=G.P[LI[k]][targets(s)[k]],v=visRect();
+  if(!view.moved&&view.s===1){let dy=0;if(!G.hz){if(p[1]>v.b)dy=v.b-p[1];if(p[1]+dy<v.t)dy=v.t-p[1];dy=Math.min(0,dy)}view.x=0;view.y=dy;applyCam();return}
+  const sx=p[0]*view.s+view.x,sy=p[1]*view.s+view.y;
+  if(sx<v.l||sx>v.r)view.x=(v.l+v.r)/2-p[0]*view.s;
+  if(sy<v.t||sy>v.b)view.y=(v.t+v.b)/2-p[1]*view.s;
+  applyCam();
 }
+function zoomBy(f,cx,cy){const ns=Math.max(.7,Math.min(4,view.s*f));if(cx==null){cx=innerWidth/2;cy=innerHeight/2}view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns;view.moved=true;applyCam(true);positionCard()}
+function fit(){view.s=1;view.x=0;view.y=0;view.moved=false;pan();positionCard()}
 function tally(S,upto){const c={det:0,free:0,cheap:0,mid:0,front:0,human:0,mae:0};S.slice(0,upto+1).forEach(s=>{s.who.forEach(w=>c[w]++);if(s.mae)c.mae++});c.human=S.slice(0,upto+1).filter(s=>s.hm).length;return c}
 function lower(){
   const I=ISS[iss];
@@ -519,32 +557,38 @@ function resume(){if(wasPlaying){wasPlaying=false;setPlay(true)}}
 dlg.addEventListener('close',resume);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeEx()});
 function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b class="lt">${I.title}</b><b class="st">${['Login spike','Helper cleanup','PDF export','App to MVP','State loops'][k]||I.title}</b></button>`).join('')}
-function hold(){const s=ISS[iss].steps[step],zn=s.mae?s.mae.r.length:zlist(s,step).length;return (4800+(s.hm?4000:0)+(s.mae?2500:0)+(s.ln?1500:0)+s.why.length*15+(zn?1200+zn*700:0))/speed}
+function hold(){const s=ISS[iss].steps[step],zn=s.mae?s.mae.r.length:zlist(s,step).length;return (4800+(s.hm?4000:0)+(s.mae?2500:0)+(s.ln?1500:0)+s.why.length*15+zn*400)/speed}
 function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(advance,hold())}
 function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';schedule()}
 function advance(){const S=ISS[iss].steps;if(step<S.length-1)go(step+1);else if(iss<ISS.length-1)setIssue(iss+1);else{playing=false;$('play').textContent='Replay'}}
 function render(){const S=ISS[iss].steps;call.innerHTML=callHtml();call.classList.toggle('min',cardMin&&!mq.matches);call.classList.remove('pop');void call.offsetWidth;call.classList.add('pop');$('count').textContent=`Step ${step+1} of ${S.length}`;$('scrub').max=S.length-1;$('scrub').value=step;lower()}
 function zlist(s,k){if(s.mae)return null;const raw=s.z!=null?s.z:((Z[iss]||[])[k]||'');return raw.split(' ').filter(Boolean)}
-function zoomOut(cb){zt.forEach(clearTimeout);zt=[];if(!zoomed){cb();return}zoomed=false;fig.classList.remove('zoomed');if(reduce)cb();else setTimeout(cb,420)}
+let zst={},zcur='';
+function paintZ(){const nodes=document.querySelectorAll('#ins [data-z], #zin [data-z]');nodes.forEach(el=>{el.classList.remove('on','done','fail','skip');const c=zst[el.dataset.z];if(c)el.classList.add(c)});const cur=$('inscur');if(cur)cur.textContent=zcur}
+function runInside(){
+  zt.forEach(clearTimeout);zt=[];zst={};zcur='';const s=ISS[iss].steps[step],key=insKey(s),nodes=SUB[key];if(!nodes){paintZ();return}
+  const lab=Object.fromEntries(nodes.flatMap(n=>[[n[0],n[1]],...((n[2]||[]).map(a=>[a[0],a[1]]))]));
+  const order=s.mae?s.mae.r.map((r,j)=>['r'+(j+1),r[0]]):zlist(s,step).map(t=>t[0]==='!'?[t.slice(1),'fail']:[t,'on']);
+  if(s.mae)nodes.forEach(n=>{});const my=gen;let prev=null;
+  order.forEach(([id,how],j)=>zt.push(setTimeout(()=>{if(my!==gen)return;
+    if(prev&&zst[prev]==='on')zst[prev]='done';
+    zst[id]=how==='fail'?'fail':how==='skip'?'skip':'on';if(zst[id]==='on'||zst[id]==='fail'){prev=id;zcur=(zst[id]==='fail'?'✕ ':'')+lab[id]}
+    paintZ();
+  },reduce?0:(400+j*650)/speed)));
+  paintZ();
+}
+function zoomOut(cb){if(!zoomed){cb();return}zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';if(reduce)cb();else setTimeout(cb,380)}
 function zoomIn(){
-  const s=ISS[iss].steps[step],key=s.mae?'maestro':(s.zk||s.at),nodes=SUB[key],zl=zlist(s,step),nm=LOOPN[key]||NAME[key];
-  if(!G||!nodes||(!s.mae&&!zl.length))return;
+  const s=ISS[iss].steps[step],key=insKey(s),nodes=SUB[key],nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
+  if(!G||!nodes)return;
   const k=focusKey(s),p=G.P[LI[k]][targets(s)[k]],zin=$('zin');
-  $('map').style.transformOrigin=`${p[0]}px ${p[1]}px`;$('map').style.transform=`scale(${G.hz?2.6:1.8})`;
-  const st=s.mae?Object.fromEntries(s.mae.r.map((r,j)=>['r'+(j+1),r[0]])):{};
+  $('map').style.transformOrigin=`${p[0]}px ${p[1]}px`;$('map').style.transform=`scale(${G.hz?2.2:1.6})`;
   const box=(id,l,cls)=>`<div class="${cls}" data-z="${id}">${l}</div>`;
   zin.style.setProperty('--zc',V(ISSUES_C()));
-  zin.innerHTML=`<div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+nm}</b><span>Factory › ${s.mae?'Build › Maestro':s.zk?NAME[s.at]+' › '+nm:nm}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn${st[id]==='skip'?' skip':''}" data-z="${id}">${l}${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zhint">Tap for how ${s.mae?'Maestro':nm} works, step by step</div>`;
+  zin.innerHTML=`<button class="zx" data-zclose="1" aria-label="Back to the map">✕</button><div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+nm}</b><span>Factory › ${s.mae?'Build › Maestro':s.zk?NAME[s.at]+' › '+nm:nm}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn" data-z="${id}">${l}${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zhint">Tap a step for how ${s.mae?'Maestro':nm} works · ✕, Esc or tap the map to zoom out</div>`;
   zin.dataset.x=LOOPEX[key]||key;
-  {const tH=topb.offsetHeight+(G.hz?24:14),bot=G.hz?innerHeight-ctl.offsetHeight-28:innerHeight-ctl.offsetHeight-call.offsetHeight-28;zin.style.maxHeight=Math.max(150,bot-tH)+'px';const h=Math.min(zin.offsetHeight||300,bot-tH),py=p[1]+(G.pan||0);zin.style.top=Math.max(tH,Math.min(bot-h,py-h/2))+'px'}
-  fig.classList.add('zoomed');zoomed=true;
-  const order=s.mae?s.mae.r.map((r,j)=>['r'+(j+1),r[0]]):zl.map(t=>t[0]==='!'?[t.slice(1),'fail']:[t,'ok']);
-  const my=gen;let prev=null;
-  order.forEach(([id,how],j)=>zt.push(setTimeout(()=>{if(my!==gen)return;
-    if(prev&&prev.classList.contains('on')){prev.classList.remove('on');prev.classList.add('done')}
-    const el=zin.querySelector(`[data-z="${id}"]`);if(!el)return;
-    if(how==='fail')el.classList.add('fail');else if(how==='skip'){el.classList.add('skip')}else{el.classList.add('on');prev=el}
-  },reduce?0:(550+j*700)/speed)));
+  {const v=visRect(),tH=v.t-10,bot=v.b;zin.style.maxHeight=Math.max(150,bot-tH)+'px';const h=Math.min(zin.offsetHeight||300,bot-tH),py=p[1]*view.s+view.y;zin.style.top=Math.max(tH,Math.min(bot-h,py-h/2))+'px'}
+  fig.classList.add('zoomed');zoomed=true;paintZ();
 }
 const ISSUES_C=()=>ISS[iss].c;
 function go(i,manual){
@@ -556,14 +600,27 @@ function goNow(i,manual){
   step=i;const s=ISS[iss].steps[i];
   if(s.ln&&mode==='M'){['A','B','C'].forEach(k=>tok[k].i=Math.min(tok.M.i,G?G.K.split:0));mode='L'}
   else if(!s.ln&&mode==='L'){tok.M.i=tok.B.i;mode='M'}
-  render();if(G)computeMax(i);draw();placeCall();const my=gen;animate(()=>{if(my!==gen)return;zoomIn();schedule()});
+  render();if(G)computeMax(i);draw();placeCall();const my=gen;runInside();animate(()=>{if(my!==gen)return;schedule()});
 }
-function setIssue(k){cancelAnimationFrame(anim);gen++;zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();KEYS.forEach(q=>tok[q].i=G?G.start:0);if(G){tmax=[G.start,G.start,G.start];placeAll()}placeCall();const my=gen;setTimeout(()=>{if(my===gen){zoomIn()}},reduce?0:350);schedule()}
+function setIssue(k){cancelAnimationFrame(anim);gen++;zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');if(!view.moved)fit();$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();KEYS.forEach(q=>tok[q].i=G?G.start:0);if(G){tmax=[G.start,G.start,G.start];placeAll()}placeCall();runInside();schedule()}
 function layout(){cardMin=!mq.matches;render();draw();placeCall()}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setIssue(+b.dataset.i)});
 $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.k,true);if(!mq.matches)toggleDrawer(false)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openEx(b.dataset.open)});
-$('zin').addEventListener('click',()=>{if(zoomed)openEx($('zin').dataset.x)});
+$('zin').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-zclose]')){zoomOut(()=>{});return}if(zoomed)openEx($('zin').dataset.x)});
+$('navz').addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b)return;const v=b.dataset.nz;if(v==='fit')fit();else zoomBy(v==='in'?1.4:1/1.4)});
+// drag to pan, pinch and wheel to zoom
+const ptrs=new Map();let drag=null,dragged=false;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('.zin'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=false;
+  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={pinch:Math.hypot(a.x-b.x,a.y-b.y),s:view.s,vx:view.x,vy:view.y,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}});
+addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(drag.pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ns=Math.max(.7,Math.min(4,drag.s*d/drag.pinch));view.x=drag.cx-(drag.cx-drag.vx)*ns/drag.s;view.y=drag.cy-(drag.cy-drag.vy)*ns/drag.s;view.s=ns;view.moved=true;dragged=true;applyCam(true);return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<6)return;dragged=true;fig.classList.add('drag');view.x=drag.vx+dx;view.y=drag.vy+dy;view.moved=true;applyCam(true)});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){if(drag&&dragged)positionCard();drag=null;fig.classList.remove('drag')}else if(ptrs.size===1){const [a]=[...ptrs.values()];drag={x:a.x,y:a.y,vx:view.x,vy:view.y}}};
+addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
+fig.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+fig.addEventListener('click',e=>{if(dragged){e.stopPropagation();dragged=false;return}if(zoomed&&!e.target.closest('.zin'))zoomOut(()=>{})},true);
 svg.addEventListener('click',e=>{const g=e.target.closest('[data-x]');if(g)openEx(g.dataset.x)});
 svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
 ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -572,14 +629,14 @@ ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(b.id==='play'){if(b.textContent==='Replay'){setIssue(0);setPlay(true)}else setPlay(!playing)}
   if(b.id==='spd'){speed=speed===1?2:speed===2?.5:1;b.textContent=(speed===.5?'½':speed)+'×';schedule()}});
 ctl.addEventListener('input',e=>{if(e.target.id==='scrub')go(+e.target.value,true)});
-const toggleCard=()=>{cardMin=!call.classList.contains('min');call.classList.toggle('min',cardMin);placeCall();if(zoomed)zoomIn()};
-call.addEventListener('click',e=>{if(e.target.closest('#chead'))toggleCard()});
+const toggleCard=()=>{cardMin=!call.classList.contains('min');call.classList.toggle('min',cardMin);placeCall();if(zoomed)zoomIn();else paintZ()};
+call.addEventListener('click',e=>{if(e.target.closest('[data-zoom]')){if(zoomed)zoomOut(()=>{});else zoomIn();return}if(e.target.closest('#chead'))toggleCard()});
 call.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('#chead')){e.preventDefault();toggleCard()}});
 function toggleDrawer(open){drawer.classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open);if(open)drawer.querySelector('[aria-selected=true]').focus()}
 $('menu').onclick=()=>toggleDrawer(!drawer.classList.contains('open'));
 $('dclose').onclick=()=>toggleDrawer(false);
 drawer.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;drawer.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t===b));drawer.querySelectorAll('.dpane').forEach(pn=>pn.classList.toggle('on',pn.dataset.p===b.dataset.p))});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('open'))toggleDrawer(false);if(dlg.open||e.target.closest('input,[data-x]'))return;if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(zoomed)zoomOut(()=>{});else if(drawer.classList.contains('open'))toggleDrawer(false)}if(!dlg.open&&!e.target.closest('input')){if(e.key==='+'||e.key==='=')zoomBy(1.4);if(e.key==='-')zoomBy(1/1.4);if(e.key==='0')fit()}if(dlg.open||e.target.closest('input,[data-x]'))return;if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}});
 ['wheel','touchmove'].forEach(t=>addEventListener(t,()=>userTs=Date.now(),{passive:true}));
 new ResizeObserver(()=>{const k=fig.clientWidth+'x'+fig.clientHeight;if(k!==rw){rw=k;draw();placeCall();if(zoomed)zoomIn()}}).observe(fig);
 mq.addEventListener('change',layout);
