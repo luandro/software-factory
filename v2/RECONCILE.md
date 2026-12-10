@@ -40,3 +40,18 @@ Both describe the same factory and share most principles. They differ in the pla
 1. One authoritative `spec.md` (v2 content, with v1's reuse and reflection kept), plus regenerated `architecture/model.json` and diagrams.
 2. The v1 HTML module specs either updated or marked historical.
 3. `GOALS.md` and `GLOSSARY.md` updated with v2 terms: type, priority, lane, router, Maestro, plan window, data class.
+
+## Decisions taken (10 December 2026)
+
+The merged result will be **v3**: v1 (`spec.md`) + v2 (Software Factory Specs) + the routing line (SPEC v3–v3.2) folded in.
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 2, 3, 4, 7, 9, 12, 13, 14 | Lanes, merge, human gates, Maestro, budgets, priority and security, data rules, messaging | v2, as already decided by the owner |
+| 5 | Review | v2 rules decide who must review; v1's ladder (open-code-review, sol, opus, fable, astra, OhMyBug) is the ordered pool they draw from |
+| 6 | Repair limit | Up to 3 repairs per task, then Maestro |
+| 8 | Post-merge | Keep v1's reflection step alongside v2's 24-hour watch |
+| 10 | Control plane | Rust-first, as v1 planned (`harness-manager`); Python prototypes are reference |
+| 15 | Visualizations | Factory map structure generated from `architecture/model.json` |
+| 1 | Classification | **Open**, pending a comparison of the versions |
+| 11 | Safety protocol depth | **Open**, pending options framed around a quick development loop |
