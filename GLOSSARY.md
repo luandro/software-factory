@@ -60,7 +60,7 @@ the spec or the diagram, it is defined here. No acronyms.
   the candidate resets both.
 - **Up to 3 repairs, then Maestro.** Same criteria each time; no unbounded retry.
 
-## Terms added in v3
+## Process terms
 
 | Term | Meaning |
 |---|---|
@@ -68,6 +68,17 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Priority** | P0 emergency (outage or breach), P1 users affected now, P2 normal, P3 whenever capacity is spare. Always shown with its meaning. |
 | **Evidence-based** | A priority proven by hard facts (Sentry counts) or granted by the owner's label; only these use the urgent reserve. |
 | **Router** | The rule table before a stage; first matching row wins. |
+| **Work item** | Anything that enters the factory: an alert, a finding or a request. Becomes an issue if triage accepts it. |
+| **Issue** | One unit of intent, with a type, a priority and a spec. May produce several tasks. |
+| **Task** | The smallest testable change, delivered as one small PR. |
+| **Station** | A loop that does work: triage, classify, spec, plan, build, review, merge, watch. |
+| **Model tier** | Free, cheap, mid or frontier. Tiers are capability classes, not vendors. |
+| **Frontier reserve** | 30% of each plan window, kept for evidence-based P0 and P1 work. |
+| **Obligation** | A check that must pass for this issue, for example a security review. Obligations only accumulate. |
+| **Scope judge** | A check that the diff only touches what the spec asked for. |
+| **Autopilot / manual** | Automation levels. Autopilot merges without a person; manual asks a person at each gate. |
+| **EGM Lite** | EGM with one critic instead of two. |
+| **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
 | **Policy file** | Every dial and rule table, in YAML validated by JSON Schema, changed only by reviewed PR. |

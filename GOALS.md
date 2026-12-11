@@ -25,7 +25,7 @@ higher goal wins. If a feature serves none of these, it does not ship.
    easy work flows cheap and light; large complex work takes the heavy flow. Small PRs are
    what make autonomy and quality affordable at once.
 
-## Other goals (extracted)
+## Other goals
 
 7. **Tiered flows, not one complex system.** S/M/L sized at intake; small easy tasks never
    pay the large-task tax. Each size has its own path, checks, and review depth.
@@ -62,18 +62,6 @@ higher goal wins. If a feature serves none of these, it does not ship.
     coverage, benchmark rank, or a model's assertion.
 20. **Fail visibly.** Blocked and unknown are explicit states with an owner and next action. A
     timed-out external effect stays unresolved until checked against the destination.
-
-## Non-goals (v3)
-
-- Autonomous deploy.
-- Public multi-user UI, auth modes (loopback or Tailscale only).
-- Exact quota settlement against shared provider counters.
-- Generic outbox and replay until a failure justifies them (permits and fences arrive with the steps they protect).
-- SLSA/in-toto attestations as a merge precondition.
-- Rebuilding free-route discovery, role eligibility, extraction, or typed decisions.
-
-## Added in v3
-
 21. **Plans, not money.** Use 100% of every plan window: 30% reserved for urgent, evidence-based
     work, the rest soaked by maintenance and shadow evaluation near the window's end.
 22. **Rules decide, models observe.** Every decision names the rule row that made it and can be
@@ -82,3 +70,12 @@ higher goal wins. If a feature serves none of these, it does not ship.
     development runs in quick, testable release cycles.
 24. **Respect human time.** Few, batched, self-contained messages with a recommendation, through
     the channel each person chose; never bare jargon.
+
+## Non-goals
+
+- Autonomous deploy.
+- Public multi-user UI, auth modes (loopback or Tailscale only).
+- Exact quota settlement against shared provider counters.
+- Generic outbox and replay until a failure justifies them (permits and fences arrive with the steps they protect).
+- SLSA/in-toto attestations as a merge precondition.
+- Rebuilding free-route discovery, role eligibility, extraction, or typed decisions.
