@@ -9,13 +9,15 @@ Security work follows three distinct paths: an active incident pages a person at
 
 ## Decision rules
 
+First match wins, walked in the order below ([part 12](12-policy-file.md)): a leak inside a running task stops that task first.
+
 | Id | If | Then |
 | --- | --- | --- |
+| SE5 | Leaked secret detected in a candidate or log | Stop the task, revoke through the incident path, page a person |
 | SE1 | Breach, leaked secret, or active exploitation | Security incident, P0: page a person now; the factory only gathers facts and prepares rotations or patches on request |
 | SE2 | Private vulnerability report or a scanner finding in our own code | Vulnerability: private track, frontier models only, manual spec and merge approval |
 | SE3 | Advisory in a dependency with a fixed version, no code changes beyond the bump, tests pass | Dependency patch: normal route; may be autopilot per policy |
 | SE4 | Dependency patch needs code changes or a major version | Treat as a bug or feature with a security review obligation |
-| SE5 | Leaked secret detected in a candidate or log | Stop the task, revoke through the incident path, page a person |
 
 ## Behaviour
 

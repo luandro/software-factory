@@ -16,14 +16,16 @@ Triage decides whether a machine-made item is real code work, a note, a duplicat
 
 ## Decision rules
 
+First match wins, walked in the order below ([part 12](12-policy-file.md)); the cap and missing evidence are checked before an issue is created.
+
 | Id | If | Then |
 | --- | --- | --- |
 | TR0 | Item written by a person | Skip triage |
 | TR1 | Duplicate of an open incident or issue (same fingerprint or same root frame within 7 days) | Link to it, add the new evidence, close |
+| TR5 | Maintenance finding without evidence, or weekly cap reached | Drop and log |
 | TR2 | No code involved: provider outage, config, expected noise | Write a note on the incident, no issue |
 | TR3 | Code cause found, or evidence attached | Create the issue with the investigation attached |
 | TR4 | Still unclear after one investigation | Create the issue marked needs-evidence; the spec loop must reproduce before building |
-| TR5 | Maintenance finding without evidence, or weekly cap reached | Drop and log |
 
 Security items never pass through TR1 to TR5 publicly: they go straight to the security track ([part 16](16-security-track.md)) after deduplication.
 

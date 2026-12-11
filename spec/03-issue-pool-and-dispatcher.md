@@ -13,6 +13,8 @@ Issues with type and priority; tasks with declared files from the planner; plan 
 
 ## Ordering rules
 
+These are sort keys for the queue, applied together; they are not a router and pick no action.
+
 | Id | Rule |
 | --- | --- |
 | Q1 | Higher priority first: P0, P1, P2, P3. |
@@ -23,13 +25,15 @@ Issues with type and priority; tasks with declared files from the planner; plan 
 
 ## Dispatch rules
 
+First match wins, walked in the order below each time the dispatcher runs ([part 12](12-policy-file.md)): releases and scope problems first, then dependencies and overlaps, and only then a new lane.
+
 | Id | If | Then |
 | --- | --- | --- |
-| D1 | An allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
-| D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
-| D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
-| D4 | A task's build touches files outside its claim | Scope judge vetoes in build ([part 07](07-build-loop-and-checks.md)); claim is not widened silently |
 | D5 | A lane finishes or is paused | Release its claims in the same transaction |
+| D4 | A task's build touches files outside its claim | Scope judge vetoes in build ([part 07](07-build-loop-and-checks.md)); claim is not widened silently |
+| D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
+| D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
+| D1 | An allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
 
 ## Behaviour
 

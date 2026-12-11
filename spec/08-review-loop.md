@@ -13,14 +13,18 @@ The verified candidate (exact commit), the WorkSpec slice, the diff, check resul
 
 ## Decision rules
 
+The table is first-match and is walked again after each action ([part 12](12-policy-file.md)), so one walk requests one review and the required set builds up walk by walk. Rows are listed in walking order: open findings are settled before more reviewers are asked.
+
 | Id | If | Then |
 | --- | --- | --- |
-| R1 | Any code change | One independent general reviewer |
-| R2 | Protected area touched (auth, payments, data, CI) or obligation present | Add a specialist reviewer, frontier tier |
-| R3 | UI change | Short QA checklist for a person |
-| R4 | A finding is credible (reproduced by a failing test, a clear spec violation, or, for a security, concurrency or data-loss problem, a reproducible analysis when no failing test is practical) | Send the lane back to Build with the finding attached; review again after |
-| R5 | Bot or CI comment (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
+| R4 | A credible finding is open (reproduced by a failing test, a clear spec violation, or, for a security, concurrency or data-loss problem, a reproducible analysis when no failing test is practical) | Send the lane back to Build with the finding attached; review again after |
 | R6 | A finding is disputed and evidence cannot settle it | Ask a person, with both positions |
+| R5 | A bot or CI comment is open (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
+| R1 | Any code change, and no independent general review yet on this exact commit | One independent general reviewer |
+| R2 | Protected area touched (auth, payments, data, CI) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
+| R3 | UI change, and no QA result yet on this exact commit | Short QA checklist for a person |
+
+When no row matches, every required reviewer has reviewed the exact commit and no credible finding is open: review is complete.
 
 ## Behaviour
 

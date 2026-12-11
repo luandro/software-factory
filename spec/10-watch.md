@@ -13,12 +13,14 @@ Merged PRs with their files and merge time; deploy events if the project reports
 
 ## Decision rules
 
+First match wins, walked in the order below ([part 12](12-policy-file.md)): every regression is checked before the window may close.
+
 | Id | If | Then |
 | --- | --- | --- |
-| W1 | Window ended, no new error linked to this PR, original error (for bugs) not seen again | Close the issue and its incident |
 | W2 | A new error's top frames fall in files this PR changed, first seen after its deploy | Open a revert PR, open a linked issue, tell the person |
-| W3 | The original bug's error returns | Reopen the issue at its old priority with the new evidence |
 | W4 | Main CI goes red after the merge | Bisect the queue's recent merges; revert the culprit as in W2 |
+| W3 | The original bug's error returns | Reopen the issue at its old priority with the new evidence |
+| W1 | Window ended, no new error linked to this PR, original error (for bugs) not seen again | Close the issue and its incident |
 
 ## Behaviour
 

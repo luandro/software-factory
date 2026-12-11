@@ -13,18 +13,22 @@ The task, its WorkSpec slice and acceptance tests; priority and whether it is ev
 
 ## Decision rules: who builds
 
+First match wins, walked in the order below ([part 12](12-policy-file.md)): faults and real failures are checked before the starting rung is chosen, and risk before cheapness.
+
 | Id | If | Then |
 | --- | --- | --- |
+| B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
+| B5 | The same check failed twice for real | Move up one rung |
 | B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
 | B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
-| B3 | Strong acceptance tests exist for this task | Cheapest qualified model first |
 | B4 | Weak tests or a risky area | Frontier first |
-| B5 | The same check failed twice for real | Move up one rung |
-| B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
+| B3 | Strong acceptance tests exist for this task | Cheapest qualified model first |
 
 **Strong tests** means: the task's acceptance tests exist, fail on current main where they should, and line coverage of the declared files meets the policy threshold. Mutation score on changed files is added later, once it runs fast enough. Measured by the verifier, not claimed by the builder.
 
 ## Decision rules: checks (all required, in order)
+
+These are gates, not a router: every check runs, in this order, on every candidate.
 
 | Id | Check | On failure |
 | --- | --- | --- |

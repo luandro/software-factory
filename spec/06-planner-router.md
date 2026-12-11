@@ -13,13 +13,15 @@ The approved WorkSpec and its acceptance tests; the repository's module map and 
 
 ## Decision rules
 
+First match wins, walked in the order below for the drafted parts ([part 12](12-policy-file.md)): a single small change first, then oversized tasks, then changes that cannot ship in pieces, then shared files, and only then parallel lanes.
+
 | Id | If | Then |
 | --- | --- | --- |
 | P1 | The whole change fits one small, testable PR (under the diff limit, one module) | One task, one lane |
-| P2 | Several parts touch different files and contracts | One task per part, run in parallel lanes |
-| P3 | Parts share files or a contract | Order them: the later task waits until the earlier is approved in review |
-| P4 | The change cannot ship in pieces without breaking main | Feature branch: tasks merge into it, then one final combined check and merge to main |
 | P5 | A task's estimate exceeds the largest allowed task | Split again |
+| P4 | The change cannot ship in pieces without breaking main | Feature branch: tasks merge into it, then one final combined check and merge to main |
+| P3 | Parts share files or a contract | Order them: the later task waits until the earlier is approved in review |
+| P2 | Several parts touch different files and contracts | One task per part, run in parallel lanes |
 
 ## Behaviour
 

@@ -27,7 +27,7 @@ Every message is one structured record (kind, issue, summary, context, recommend
 | Maintainer or reviewer | File issues; comment on reviews | Disputes and regressions in their repositories | None | Merge approval in their repositories, settling review disputes |
 | Community reporter | File bugs and ideas through GitHub or chat | Status of their own items only: accepted, fixed, released | None | Nothing |
 
-People and their routing live in the factory repository (`people.yaml`): each person's roles, repositories, channels per message kind (page, approval, question, QA, status, digest), quiet hours and language. Grants of approval rights to roles are dials in the policy file. Community reporters never see security items or other people's issues.
+People and their routing live in the factory repository (`people.toml`): each person's roles, repositories, channels per message kind (page, approval, question, QA, status, digest), quiet hours and language. Grants of approval rights to roles are dials in the policy file. Community reporters never see security items or other people's issues.
 
 ## Request kinds
 

@@ -1,10 +1,10 @@
 # 04 Classifier router
 
-The classifier gives every issue a type, which sets how much automation is allowed, and a priority, which sets when it runs and what it may spend. Both come from rules wherever facts allow.
+The classifier gives every issue a type, which sets how much automation is allowed, a priority, which sets when it runs and what it may spend, and a size, which picks the flow it takes. All three come from rules wherever facts allow.
 
 ## Responsibility
 
-- **Owns:** type, priority, whether the priority is evidence-based, and the initial obligations (for example "security review required").
+- **Owns:** type, priority, size (S, M or L), whether the priority is evidence-based, and the initial obligations (for example "security review required").
 - **Does not own:** queue order (pool) or any decision about how to build.
 
 ## When it runs
@@ -13,11 +13,11 @@ As soon as an issue enters the pool, before it is ordered. Rules take seconds, s
 
 ## Inputs
 
-Source and labels; stack traces; Sentry counts (users affected per hour, events, first-seen release); paths touched by the suspected cause; the repository profile's protected paths; human labels.
+Source and labels; stack traces; Sentry counts (users affected per hour, events, first-seen release); paths touched by the suspected cause; the repository profile's protected paths and module map; clairic's extracted fields (component, error class, affected files, each with a confidence); clef's answers to narrow questions (size, risk, touches a protected area), each with a probability; human labels.
 
 ## Decision rules
 
-Type and priority are separate tables; both are walked.
+The table is walked as described in [part 12](12-policy-file.md): once for type and once for priority, and for each the first row that sets it wins. A row that sets both (C1, C4, C5, C7) counts for both. C6 covers whichever of type or priority no other row set. Obligation rows (C8, and the page in C1) add to the issue's sticky set whenever they match.
 
 | Id | If | Then |
 | --- | --- | --- |
@@ -32,20 +32,38 @@ Type and priority are separate tables; both are walked.
 
 **Priority meanings shown to people:** P0 emergency (outage or breach), P1 users affected now, P2 normal, P3 whenever capacity is spare.
 
+## Size rules
+
+Size picks the flow (spec.md, Tiered flows): small work gets a direct spec and the cheapest qualified route, medium adds dependencies and owner approval for features, large is split by a senior. Size is an output of this router, decided by rules from facts; clef's size answer is one of those facts, never the decision.
+
+| Size | Criteria (all must hold) |
+| --- | --- |
+| **S** Small | One module; estimated diff within the autopilot diff limit (150 changed lines); no protected path, public API, schema or data migration, or new dependency |
+| **M** Medium | Up to 3 modules, or a new dependency, or an estimate over 150 changed lines; still no protected path, public API, schema or data migration |
+| **L** Large | More than 3 modules, or any protected path, public API, schema or data migration, or security-class work |
+
+| Id | If | Then |
+| --- | --- | --- |
+| SZ1 | Any Large criterion holds | Size L |
+| SZ2 | Any Medium criterion holds | Size M |
+| SZ3 | Every Small criterion holds | Size S |
+
+Facts come from clairic (affected files, mapped to modules through the repository profile), clef (estimated size, touches a protected area) and scripts (protected-path match). **Low confidence is a missing fact:** a fact that is missing, or whose clef probability is below the confidence floor (0.7 by default), is read with its more cautious value (more modules, more lines, protected touched). So uncertainty moves an issue up a size, never down. A person may relabel the size; the change is recorded as theirs. The planner may also find a task larger than its size and split it ([part 06](06-planner-router.md), P5).
+
 ## Behaviour
 
 1. Gather missing facts with scripts (Sentry API, git blame of top frames).
-2. Walk both tables; record each matching row.
+2. Walk the classification table once for type and once for priority, then the size table; record the deciding row for each output and every obligation added.
 3. If only C6 matches, ask a cheap model for a proposal with reasons; record it as `proposed_by: model`.
-4. Human labels override type and may lower or raise priority. The owner's evidence-based label grants evidence-based status, so a real urgent issue Sentry cannot see (for example a user's email) can use the reserve. Every override is recorded with who did it.
+4. Human labels override type and size and may lower or raise priority. The owner's evidence-based label grants evidence-based status, so a real urgent issue Sentry cannot see (for example a user's email) can use the reserve. Every override is recorded with who did it.
 
 ## Outputs
 
-`classify.done` with type, priority, `evidence_based`, matched rules and obligations added.
+`classify.done` with type, priority, size, `evidence_based`, the deciding row for each, and obligations added.
 
 ## Who does the work
 
-Rules and scripts. A cheap model only for C6 proposals.
+Rules and scripts decide. clairic and clef gather facts with a confidence or probability; they never choose the type, priority, size or risk. A cheap model writes C6 proposals, which rule minimums still bound.
 
 ## People
 
@@ -63,7 +81,7 @@ Sentry or git unavailable: classify with what is known, mark facts as missing, a
 
 ## Dials
 
-Thresholds (20 users per hour); type rules; which types run on autopilot, shadow or manual per repository; protected paths.
+Thresholds (20 users per hour); type rules; size thresholds (modules, changed lines) and the confidence floor (0.7); which types run on autopilot, shadow or manual per repository; protected paths.
 
 ## Acceptance fixtures
 
@@ -75,8 +93,12 @@ Thresholds (20 users per hour); type rules; which types run on autopilot, shadow
 | CL4 | Model proposes P1 for a vague request | Recorded as P1 proposal; frontier reserve still denied |
 | CL5 | Person adds label priority: low to a C2 issue | Lowered, recorded as their decision |
 | CL6 | Cause in src/auth | Obligation "specialist review" added |
+| CL7 | One-file bug, about 20 lines, nothing protected, clef says small at 0.9 | Size S (SZ3) |
+| CL8 | Same bug, clef says small at 0.55 | Lines read as over 150: size M (SZ2) |
+| CL9 | Feature touching src/auth | Size L (SZ1) |
 
 ## Decisions
 
 - The owner may grant evidence-based status by label; it is recorded as the owner's decision and draws on the reserve.
 - P1 threshold for guia-la: 20 affected users per hour.
+- The classifier owns size; the size table above is the only place S, M and L are defined.

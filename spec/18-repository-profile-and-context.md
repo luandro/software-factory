@@ -64,5 +64,5 @@ Tool sets per role; context pack size limits; drift check frequency.
 
 ## Decisions
 
-- Profiles live in the factory repository, in YAML validated by JSON Schema.
+- Profiles live in the factory repository, in TOML validated by JSON Schema, the same format as the policy file.
 - Pilot: luandro/guia-la, data class public, with deploy events available to the watch.
