@@ -21,7 +21,7 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | R6 | A finding is disputed and evidence cannot settle it | Ask a person, with both positions |
 | R5 | A bot or CI comment is open (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
 | R1 | Any code change, and no independent general review yet on this exact commit | One independent general reviewer |
-| R2 | Protected area touched (auth, payments, data, CI) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
+| R2 | A protected path in the policy file touched (auth, payments, data migrations, CI workflows, infrastructure by default) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
 | R3 | UI change, and no QA result yet on this exact commit | Short QA checklist for a person |
 
 When no row matches, every required reviewer has reviewed the exact commit and no credible finding is open: review is complete.
