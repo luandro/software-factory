@@ -1,11 +1,9 @@
 # Changes to the factory specification need the owner's review.
 /spec.md @luandro
 /spec/ @luandro
-/specs/ @luandro
 /GLOSSARY.md @luandro
 /GOALS.md @luandro
 /architecture/ @luandro
 /docs/ @luandro
 /index.html @luandro
-/specs.html @luandro
 /.github/ @luandro

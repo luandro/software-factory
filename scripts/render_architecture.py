@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "architecture" / "model.json"
-OUT = ROOT / "specs" / "diagrams" / "00-architecture-map.svg"
+OUT = ROOT / "spec" / "diagrams" / "00-architecture-map.svg"
 
 TOP = 160
 BOX_H = 92
@@ -237,7 +237,7 @@ def apply_blocks(text, blocks):
 def render_docs(m):
     blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
     out = {}
-    for p in [ROOT / "spec.md", ROOT / "GLOSSARY.md", ROOT / "specs" / "00-architecture.html"]:
+    for p in [ROOT / "spec.md", ROOT / "GLOSSARY.md"]:
         if not p.exists():
             continue
         t = p.read_text()

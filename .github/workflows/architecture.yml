@@ -7,14 +7,14 @@ on:
       - "scripts/render_architecture.py"
       - "spec.md"
       - "GLOSSARY.md"
-      - "specs/**"
+      - "spec/**"
   pull_request:
     paths:
       - "architecture/**"
       - "scripts/render_architecture.py"
       - "spec.md"
       - "GLOSSARY.md"
-      - "specs/**"
+      - "spec/**"
 
 jobs:
   check:

@@ -7,7 +7,7 @@
 - **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
 - **Pilot repository:** `luandro/guia-la` (public, reports deploy events)
 - **Part specs:** [spec/README.md](spec/README.md) (19 parts: rule tables, fixtures, dials, decisions) · **Milestones and gates:** [spec/milestones.md](spec/milestones.md) · **Stack:** [docs/stack.md](docs/stack.md)
-- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-loop.svg](specs/diagrams/00-architecture-loop.svg) (source [.mmd](specs/diagrams/00-architecture-loop.mmd)) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [index.html](index.html) (factory issue journeys, the main view; the module contract index is [specs.html](specs.html)); deeper diagrams branch from its parts
+- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [spec/diagrams/00-architecture-loop.svg](spec/diagrams/00-architecture-loop.svg) (source [.mmd](spec/diagrams/00-architecture-loop.mmd)) · **Map (detailed, generated):** [spec/diagrams/00-architecture-map.svg](spec/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [index.html](index.html) (factory issue journeys, the main view, with every router's rule table)
 
 ## Purpose
 
@@ -199,31 +199,20 @@ These hold everywhere; each part spec says how it enforces them, and each has co
 
 ## Part specifications
 
-The 19 part specs are in [spec/](spec/README.md), each with rule tables, failure handling, dials, acceptance fixtures and decisions. The HTML module contracts in [specs/](specs.html) hold deeper contracts for the same responsibilities; where they conflict with this file or a part spec, the Markdown wins.
+The 19 part specs are in [spec/](spec/README.md), each with rule tables, failure handling, dials, acceptance fixtures and decisions. They and this file are the whole specification.
 
-| # | Part | Module contract |
-|---|---|---|
-| 01 | [Intake and sources](spec/01-intake-and-sources.md) | [05 Intake and EGM](specs/05-intake-egm.html) |
-| 02 | [Triage router](spec/02-triage-router.md) | [05 Intake and EGM](specs/05-intake-egm.html) |
-| 03 | [Issue pool and dispatcher](spec/03-issue-pool-and-dispatcher.md) | [06 Planning and scheduling](specs/06-planning-scheduling.html) |
-| 04 | [Classifier router](spec/04-classifier-router.md) | [05 Intake and EGM](specs/05-intake-egm.html), [07 Roles and routing](specs/07-roles-routing.html) |
-| 05 | [Spec loop](spec/05-spec-loop.md) | [05 Intake and EGM](specs/05-intake-egm.html) |
-| 06 | [Planner router](spec/06-planner-router.md) | [06 Planning and scheduling](specs/06-planning-scheduling.html) |
-| 07 | [Build loop and checks](spec/07-build-loop-and-checks.md) | [07 Roles and routing](specs/07-roles-routing.html), [08 Harness adapters](specs/08-adapters.html), [10 Execution and evidence](specs/10-execution-evidence.html) |
-| 08 | [Review loop](spec/08-review-loop.md) | [10 Execution and evidence](specs/10-execution-evidence.html) |
-| 09 | [Merge router and queue](spec/09-merge-router-and-queue.md) | [11 Merge and deploy effects](specs/11-effects.html) |
-| 10 | [Watch](spec/10-watch.md) | [11 Merge and deploy effects](specs/11-effects.html) |
-| 11 | [Ledger](spec/11-ledger.md) | [01 Contracts and state](specs/01-contracts-state.html) |
-| 12 | [Policy file](spec/12-policy-file.md) | [07 Roles and routing](specs/07-roles-routing.html), [13 Migration and assurance](specs/13-migration-assurance.html) |
-| 13 | [Model registry and provider cron](spec/13-model-registry-and-provider-cron.md) | [02 Registry and discovery](specs/02-registry-discovery.html), [03 Observations](specs/03-observations.html), [04 Quota and budget](specs/04-quota.html) |
-| 14 | [Maestro](spec/14-maestro.md) | [06 Planning and scheduling](specs/06-planning-scheduling.html) |
-| 15 | [Human channel](spec/15-human-channel.md) | [12 Interface and operations](specs/12-interface-operations.html) |
-| 16 | [Security track](spec/16-security-track.md) | none |
-| 17 | [Execution environment](spec/17-execution-environment.md) | [09 Sandbox and egress](specs/09-sandbox-egress.html) |
-| 18 | [Repository profile and context](spec/18-repository-profile-and-context.md) | [02 Registry and discovery](specs/02-registry-discovery.html), [13 Migration and assurance](specs/13-migration-assurance.html) |
-| 19 | [Visualizations](spec/19-visualizations.md) | [12 Interface and operations](specs/12-interface-operations.html) |
-
-Architecture overview: [00 Architecture](specs/00-architecture.html) (topology and trust zones).
+| # | Part | # | Part |
+|---|---|---|---|
+| 01 | [Intake and sources](spec/01-intake-and-sources.md) | 11 | [Ledger](spec/11-ledger.md) |
+| 02 | [Triage router](spec/02-triage-router.md) | 12 | [Policy file](spec/12-policy-file.md) |
+| 03 | [Issue pool and dispatcher](spec/03-issue-pool-and-dispatcher.md) | 13 | [Model registry and provider cron](spec/13-model-registry-and-provider-cron.md) |
+| 04 | [Classifier router](spec/04-classifier-router.md) | 14 | [Maestro](spec/14-maestro.md) |
+| 05 | [Spec loop](spec/05-spec-loop.md) | 15 | [Human channel](spec/15-human-channel.md) |
+| 06 | [Planner router](spec/06-planner-router.md) | 16 | [Security track](spec/16-security-track.md) |
+| 07 | [Build loop and checks](spec/07-build-loop-and-checks.md) | 17 | [Execution environment](spec/17-execution-environment.md) |
+| 08 | [Review loop](spec/08-review-loop.md) | 18 | [Repository profile and context](spec/18-repository-profile-and-context.md) |
+| 09 | [Merge router and queue](spec/09-merge-router-and-queue.md) | 19 | [Visualizations](spec/19-visualizations.md) |
+| 10 | [Watch](spec/10-watch.md) | | [Milestones and gates](spec/milestones.md) |
 
 ## Non-goals
 
