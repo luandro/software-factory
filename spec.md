@@ -66,7 +66,7 @@ Each station's router is one rule table inside `next_action`. There is no routin
 | Models may | Models may not |
 | --- | --- |
 | Extract facts: stack-trace paths, files touched, whether a test reproduces | Choose a rule row or skip one |
-| Propose a type or priority when no rule matches (row C6) | Lower a rule-set priority or remove an obligation |
+| Propose a type or priority with a probability when no rule sets it; row C6 decides whether to take it | Lower a rule-set priority or remove an obligation |
 | Propose stronger requirements, such as an extra specialist review | Grant authority, approve on a human's behalf, or invent a user preference |
 | Do the work of a station: draft, build, review, diagnose | Verify or approve their own output |
 

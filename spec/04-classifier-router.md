@@ -26,9 +26,15 @@ The table is walked as described in [part 12](12-policy-file.md): once for type 
 | C3 | Stack trace or reproducible broken behaviour | Type bug |
 | C4 | Found by the maintenance cron | Type maintenance, P3 (whenever capacity is spare) |
 | C5 | A person asks for new behaviour | Type feature, P2 (normal) |
-| C6 | No rule matches | A cheap model proposes type and priority with reasons; rule minimums still apply; never evidence-based |
+| C6 | No other row sets the type or the priority | Apply the C6 mapping below to the model's proposal; never evidence-based |
 | C7 | Dependency patch with a fixed version available | Type dependency, P2; P1 if the advisory is high severity |
 | C8 | Suspected cause touches a protected path | Add obligation: specialist review |
+
+**C6 mapping.** When C6 applies, a cheap model proposes the missing type or priority with a probability and its reasons. The proposal is a fact, not the decision; this rule decides, and the ledger records C6 with the proposal and its probability:
+
+1. If the proposal's probability is at or above the confidence floor (0.7) and it is not P0, the proposed value is taken. P0 comes only from C1 or a person.
+2. Otherwise the cautious default is taken: type feature for an item a person wrote, bug for a machine item; priority P2. The owner gets one question in the next digest to confirm or relabel.
+3. Rule minimums still apply, and a C6 priority is never evidence-based, so it never unlocks the urgent reserve.
 
 **Priority meanings shown to people:** P0 emergency (outage or breach), P1 users affected now, P2 normal, P3 whenever capacity is spare.
 
@@ -39,14 +45,16 @@ Size picks the flow (spec.md, Tiered flows): small work gets a direct spec and t
 | Size | Criteria (all must hold) |
 | --- | --- |
 | **S** Small | One module; estimated diff within the autopilot diff limit (150 changed lines); no protected path, public API, schema or data migration, or new dependency |
-| **M** Medium | Up to 3 modules, or a new dependency, or an estimate over 150 changed lines; still no protected path, public API, schema or data migration |
+| **M** Medium | 2 or 3 modules, or a new dependency, or an estimate over 150 changed lines; still no protected path, public API, schema or data migration |
 | **L** Large | More than 3 modules, or any protected path, public API, schema or data migration, or security-class work |
 
 | Id | If | Then |
 | --- | --- | --- |
 | SZ1 | Any Large criterion holds | Size L |
 | SZ2 | Any Medium criterion holds | Size M |
-| SZ3 | Every Small criterion holds | Size S |
+| SZ3 | Neither of the rows above matched: one module, within 150 changed lines, nothing protected, no new dependency | Size S |
+
+The numbers in this table (1 and 3 modules, 150 changed lines) and the confidence floor (0.7) are starting defaults in the policy file, tuned by the owner.
 
 Facts come from clairic (affected files, mapped to modules through the repository profile), clef (estimated size, touches a protected area) and scripts (protected-path match). **Low confidence is a missing fact:** a fact that is missing, or whose clef probability is below the confidence floor (0.7 by default), is read with its more cautious value (more modules, more lines, protected touched). So uncertainty moves an issue up a size, never down. A person may relabel the size; the change is recorded as theirs. The planner may also find a task larger than its size and split it ([part 06](06-planner-router.md), P5).
 
@@ -54,7 +62,7 @@ Facts come from clairic (affected files, mapped to modules through the repositor
 
 1. Gather missing facts with scripts (Sentry API, git blame of top frames).
 2. Walk the classification table once for type and once for priority, then the size table; record the deciding row for each output and every obligation added.
-3. If only C6 matches, ask a cheap model for a proposal with reasons; record it as `proposed_by: model`.
+3. If C6 applies, ask a cheap model for a proposal with a probability and reasons, record it as `proposed_by: model`, and decide with the C6 mapping.
 4. Human labels override type and size and may lower or raise priority. The owner's evidence-based label grants evidence-based status, so a real urgent issue Sentry cannot see (for example a user's email) can use the reserve. Every override is recorded with who did it.
 
 ## Outputs
@@ -90,12 +98,14 @@ Thresholds (20 users per hour); type rules; size thresholds (modules, changed li
 | CL1 | 140 users per hour with a stack trace | Bug, P1, evidence-based (C2, C3) |
 | CL2 | Cron finding | Maintenance, P3 (C4) |
 | CL3 | Vague human request with no match | C6 proposal, not evidence-based |
-| CL4 | Model proposes P1 for a vague request | Recorded as P1 proposal; frontier reserve still denied |
+| CL4 | Model proposes P1 at 0.8 for a vague request | P1 by C6, not evidence-based; frontier reserve still denied |
 | CL5 | Person adds label priority: low to a C2 issue | Lowered, recorded as their decision |
 | CL6 | Cause in src/auth | Obligation "specialist review" added |
 | CL7 | One-file bug, about 20 lines, nothing protected, clef says small at 0.9 | Size S (SZ3) |
 | CL8 | Same bug, clef says small at 0.55 | Lines read as over 150: size M (SZ2) |
 | CL9 | Feature touching src/auth | Size L (SZ1) |
+| CL10 | Model proposes bug, P1 at 0.5 for a machine item | Cautious default by C6: bug, P2; owner asked in the digest |
+| CL11 | Model proposes P0 at 0.95 | Not taken; cautious default P2 by C6; owner asked |
 
 ## Decisions
 
