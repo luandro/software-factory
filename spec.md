@@ -7,7 +7,7 @@
 - **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
 - **Pilot repository:** `luandro/guia-la` (public, reports deploy events)
 - **Part specs:** [spec/README.md](spec/README.md) (19 parts: rule tables, fixtures, dials, decisions) · **Milestones and gates:** [spec/milestones.md](spec/milestones.md) · **Stack:** [docs/stack.md](docs/stack.md)
-- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [spec/diagrams/00-architecture-loop.svg](spec/diagrams/00-architecture-loop.svg) (source [.mmd](spec/diagrams/00-architecture-loop.mmd)) · **Map (detailed, generated):** [spec/diagrams/00-architecture-map.svg](spec/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [index.html](index.html) (factory issue journeys, the main view, with every router's rule table)
+- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [spec/diagrams/00-architecture-loop.svg](spec/diagrams/00-architecture-loop.svg) (source [.mmd](spec/diagrams/00-architecture-loop.mmd)) · **Map (detailed, generated):** [spec/diagrams/00-architecture-map.svg](spec/diagrams/00-architecture-map.svg), generated from [architecture/model.json](architecture/model.json) · **Main view:** [index.html](index.html) (factory issue journeys, with a copy of every router's rule table). index.html and the diagrams are derived views: spec.md and spec/ win on any difference, and CI checks that index.html lists the same rule ids in the same order as spec/.
 
 ## Purpose
 
@@ -149,7 +149,7 @@ The factory calls the owner for: security incidents (paged on every channel unti
 
 ## Views
 
-A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The map's structure is generated from `architecture/model.json`, so diagrams never drift. Served privately from the factory host over loopback or Tailscale only; there is no public mode and no password login.
+A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The map's structure is generated from `architecture/model.json`, and CI fails when the generated map is stale. The high-level loop diagram is drawn by hand and reviewed with the spec. Served privately from the factory host over loopback or Tailscale only; there is no public mode and no password login.
 
 ## Safety, staged with releases
 
