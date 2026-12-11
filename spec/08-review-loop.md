@@ -9,7 +9,7 @@ Review adds independent coverage on top of the checks: the right reviewers see t
 
 ## Inputs
 
-The verified candidate (exact commit), the WorkSpec slice, the diff, check results; areas touched and whether the UI changed; obligations (for example specialist review); earlier findings for this task.
+The verified candidate (exact commit), the WorkSpec slice, the diff, check results; the issue's size ([part 04](04-classifier-router.md)); areas touched and whether the UI changed; obligations (for example specialist review); earlier findings for this task.
 
 ## Decision rules
 
@@ -25,6 +25,8 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | R3 | UI change, and no QA result yet on this exact commit | Short QA checklist for a person |
 
 When no row matches, every required reviewer has reviewed the exact commit and no credible finding is open: review is complete.
+
+**Starting rung.** Size sets where R1's general reviewer starts on the ladder (spec.md, Tiered flows): S at the risk floor, M one rung above it, L at the frontier tier. A reviewer that cannot establish acceptance hands up the ladder as usual.
 
 ## Behaviour
 

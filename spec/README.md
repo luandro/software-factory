@@ -56,10 +56,10 @@ Three issues on their way through the factory, with the rule ids that decide eac
 |  | Login failures spike | Three copies of one helper | Export the map as a PDF |
 | --- | --- | --- | --- |
 | Source | Sentry | Maintenance cron | Product manager |
-| Triage | Code cause found (TR3) | Evidence attached, under cap (TR3) | Skipped: written by a person (TR0) |
-| Type and priority | Bug, P1 from Sentry counts (C2, C3) | Maintenance, P3 (C4) | Feature, P2 (C5) |
+| Triage | Code cause found (TR3) | Evidence attached (TR3) | Skipped: written by a person (TR0) |
+| Type, priority and size | Bug, P1 from Sentry counts; size L because login code is protected; specialist review required (C2, C3, C8, SZ1) | Maintenance, P3; size S (C4, SZ3) | Feature, P2; size L (C5, SZ1) |
 | Spec | Written directly; failing test is acceptance (S7) | Lock-in tests first (S6, S7) | Read code, grill 2 questions, EGM Lite, your approval (S2, S3, S4) |
-| Plan | One lane (P1) | One lane (P1) | Three lanes; C waits for A (P2, P3) |
+| Plan | A senior plans; one small change, so one lane (P1) | One lane (P1) | Three lanes; C waits for A (P2, P3) |
 | Build | Frontier from reserve (B2) | Free model; scope judge veto, then pass (B3, G3) | Free models; lane B climbs (B5); Maestro reroutes C on 429 and unsticks B |
 | Review | General plus security specialist (R1, R2) | General; bot comment auto-fixed (R1, R5) | Finding on A sends it back; your QA check (R3, R4) |
 | Merge | Your approval: protected area (M2) | Autopilot (M1) | Your approval once; three PRs land in order (M3) |

@@ -9,7 +9,7 @@ The spec loop turns an issue into an approved, testable spec (the WorkSpec) whil
 
 ## Inputs
 
-The issue and its evidence; the repository's code, docs and rule files; past decisions recorded in the ledger; the issue's type, priority and obligations; the repository profile.
+The issue and its evidence; the repository's code, docs and rule files; past decisions recorded in the ledger; the issue's type, priority, size and obligations; the repository profile.
 
 ## Decision rules
 
@@ -24,6 +24,8 @@ The router picks one activity at a time, in this fixed order. The first row that
 | S5 | High risk or irreversible (data migration, public API, security) | Full EGM (two independent critics) and the person's sign-off |
 | S6 | Acceptance cannot be tested yet | Design the acceptance tests first; for bugs, a reproducing test |
 | S7 | Everything is clear | Write the WorkSpec |
+
+**Size.** Size ([part 04](04-classifier-router.md)) sets who writes the spec, not which rows apply: a mid-tier model for S and M, a senior-tier model for L, which also proposes how to split the scope for the planner. Every row above still applies at every size.
 
 ## Behaviour
 

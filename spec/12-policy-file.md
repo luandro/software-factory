@@ -26,7 +26,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
 | Lanes | One per task, no fixed cap; limited only by plan quota, host capacity and file claims | Pool, Planner |
-| Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and up to 150 changed lines; Medium is 2 or 3 modules; confidence floor 0.7 | Classifier |
+| Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
 | Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3 and shadow work | Build, Pool |
 | CI rounds per task | 2 | Build |
 | Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
@@ -65,8 +65,7 @@ aging_hours_per_level = 72
 aging_ceiling = "P1"
 
 [size]                       # starting defaults, tuned by the owner
-small_max_modules = 1
-small_max_lines = 150
+small_max_modules = 1         # Small's line limit is autopilot_diff_limit
 medium_max_modules = 3
 confidence_floor = 0.7
 
@@ -78,6 +77,7 @@ soak_from = 0.80             # share of a window elapsed after which unused quot
 ci_rounds = 2
 attempts_per_rung = 2
 repairs_per_task = 3
+largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_limit
 
 [maestro]
 stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }

@@ -9,7 +9,7 @@ In each lane, the build router picks who writes the code, and a set of independe
 
 ## Inputs
 
-The task, its WorkSpec slice and acceptance tests; priority and whether it is evidence-based; test strength for the touched area; risk of the touched paths; qualified models and their health from the registry; attempts so far and their failure reasons; repository context (rule files, commands, tool set).
+The task, its WorkSpec slice and acceptance tests; priority and whether it is evidence-based; the issue's size ([part 04](04-classifier-router.md)); test strength for the touched area; risk of the touched paths; qualified models and their health from the registry; attempts so far and their failure reasons; repository context (rule files, commands, tool set).
 
 ## Decision rules: who builds
 
@@ -21,7 +21,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): faul
 | B5 | The same check failed twice for real | Move up one rung |
 | B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
 | B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
-| B4 | Weak tests or a risky area | Frontier first |
+| B4 | Weak tests, a risky area, or size L | Frontier first |
 | B3 | Strong acceptance tests exist for this task | Cheapest qualified model first |
 
 **Strong tests** means: the task's acceptance tests exist, fail on current main where they should, and line coverage of the declared files meets the policy threshold. Mutation score on changed files is added later, once it runs fast enough. Measured by the verifier, not claimed by the builder.

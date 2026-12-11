@@ -42,11 +42,11 @@ The table is walked as described in [part 12](12-policy-file.md): once for type 
 
 Size picks the flow (spec.md, Tiered flows): small work gets a direct spec and the cheapest qualified route, medium adds dependencies and owner approval for features, large is split by a senior. Size is an output of this router, decided by rules from facts; clef's size answer is one of those facts, never the decision.
 
-| Size | Criteria (all must hold) |
+| Size | Criteria |
 | --- | --- |
-| **S** Small | One module; estimated diff within the autopilot diff limit (150 changed lines); no protected path, public API, schema or data migration, or new dependency |
-| **M** Medium | 2 or 3 modules, or a new dependency, or an estimate over 150 changed lines; still no protected path, public API, schema or data migration |
-| **L** Large | More than 3 modules, or any protected path, public API, schema or data migration, or security-class work |
+| **S** Small | All of: one module; estimated diff within the autopilot diff limit (150 changed lines); no protected path, public API, schema or data migration, or new dependency |
+| **M** Medium | Any of: 2 or 3 modules, a new dependency, an estimate over 150 changed lines; and no Large criterion |
+| **L** Large | Any of: more than 3 modules, a protected path, public API, schema or data migration, or security-class work |
 
 | Id | If | Then |
 | --- | --- | --- |
@@ -54,9 +54,18 @@ Size picks the flow (spec.md, Tiered flows): small work gets a direct spec and t
 | SZ2 | Any Medium criterion holds | Size M |
 | SZ3 | Neither of the rows above matched: one module, within 150 changed lines, nothing protected, no new dependency | Size S |
 
-The numbers in this table (1 and 3 modules, 150 changed lines) and the confidence floor (0.7) are starting defaults in the policy file, tuned by the owner.
+The module counts (1 and 3) and the confidence floor (0.7) are starting defaults in the policy file's `[size]` section, tuned by the owner. Small's line limit is the repository's autopilot diff limit (`autopilot_diff_limit`, 150 by default), so the two cannot drift apart.
 
 Facts come from clairic (affected files, mapped to modules through the repository profile), clef (estimated size, touches a protected area) and scripts (protected-path match). **Low confidence is a missing fact:** a fact that is missing, or whose clef probability is below the confidence floor (0.7 by default), is read with its more cautious value (more modules, more lines, protected touched). So uncertainty moves an issue up a size, never down. A person may relabel the size; the change is recorded as theirs. The planner may also find a task larger than its size and split it ([part 06](06-planner-router.md), P5).
+
+**Where size is used.** Size picks the flow in spec.md's Tiered flows, through these rows and inputs:
+
+- Spec loop ([part 05](05-spec-loop.md)): size sets the tier that writes the spec; for L a senior-tier model also proposes how to split the scope.
+- Planner ([part 06](06-planner-router.md)): size S is one task in one lane (P1); for L the plan is drafted by a senior-tier model and the rows still decide.
+- Build ([part 07](07-build-loop-and-checks.md)): size L starts at the frontier tier (B4).
+- Review ([part 08](08-review-loop.md)): size sets the general reviewer's starting rung (R1).
+
+Merge does not read size; it reads type, protected paths and the actual diff.
 
 ## Behaviour
 
