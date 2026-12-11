@@ -50,9 +50,10 @@ protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/*
 autopilot_diff_limit = 150
 
 [repos."transistir/example".automation]   # manual | shadow | autopilot
-maintenance = "autopilot"
-bug_reproduced = "autopilot"
-dependency_patch = "autopilot"
+maintenance = "shadow"       # a new repository starts in shadow; the owner moves a type
+bug_reproduced = "shadow"    # to autopilot after shadow_weeks with no escaped regression
+dependency_patch = "shadow"
+shadow_weeks = 4             # the ledger records when each type entered shadow
 feature = "manual"
 vulnerability = "manual"
 security_incident = "manual"
