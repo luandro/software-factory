@@ -56,7 +56,7 @@
 <text x="406" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">1</text>
 <text x="430" y="188" font-size="16" font-weight="700" fill="#172033">Intake and triage</text>
 <text x="430" y="210" font-size="12" fill="#374151">clairic/clef gather facts; rules</text>
-<text x="430" y="227" font-size="12" fill="#374151">set type + priority</text>
+<text x="430" y="227" font-size="12" fill="#374151">set type, priority, size</text>
 <rect x="380" y="310" width="330" height="92" rx="10" fill="#fef3c7" stroke="#a15c00" stroke-width="2"/>
 <circle cx="406" cy="340" r="15" fill="#a15c00"/>
 <text x="406" y="345" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">2</text>
@@ -218,7 +218,7 @@
 <rect x="1000" y="1684" width="22" height="16" rx="3" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
 <text x="1030" y="1698" font-size="13" fill="#374151">External authorities</text>
 <text x="40" y="1728" font-size="13" fill="#4b5563">• Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.</text>
-<text x="40" y="1750" font-size="13" fill="#4b5563">• Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas, diffs over 150 lines and safety code need the owner.</text>
+<text x="40" y="1750" font-size="13" fill="#4b5563">• Merge automation per type and repo: autopilot only after 4 weeks in shadow; features, vulnerabilities, incidents, protected areas, diffs over 150 lines and safety code need the owner.</text>
 <text x="40" y="1772" font-size="13" fill="#4b5563">• Evidence binds to the exact commit; any change resets checks and review.</text>
 <text x="40" y="1794" font-size="13" fill="#4b5563">• Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro.</text>
 </svg>

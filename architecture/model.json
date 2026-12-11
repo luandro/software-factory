@@ -14,7 +14,7 @@
     "external":  { "label": "External authorities", "fill": "#eef1f5", "stroke": "#5d6875" }
   },
   "nodes": [
-    { "id": "intake",     "col": "spine", "row": 0, "zone": "control",   "number": 1, "label": "Intake and triage",  "sub": "clairic/clef gather facts; rules set type + priority" },
+    { "id": "intake",     "col": "spine", "row": 0, "zone": "control",   "number": 1, "label": "Intake and triage",  "sub": "clairic/clef gather facts; rules set type, priority, size" },
     { "id": "spec",       "col": "spine", "row": 1, "zone": "control",   "number": 2, "label": "Spec creator (EGM)", "sub": "reads code first; asks only what code cannot answer" },
     { "id": "route",      "col": "spine", "row": 2, "zone": "control",   "number": 3, "label": "Planner and router", "sub": "one lane per task; cheapest qualified model" },
     { "id": "build",      "col": "spine", "row": 3, "zone": "untrusted", "number": 4, "label": "Sandbox build (per lane)", "sub": "isolated worker; checkpoints to factory fork" },
@@ -107,7 +107,7 @@
   ],
   "rules": [
     "Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.",
-    "Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas, diffs over 150 lines and safety code need the owner.",
+    "Merge automation per type and repo: autopilot only after 4 weeks in shadow; features, vulnerabilities, incidents, protected areas, diffs over 150 lines and safety code need the owner.",
     "Evidence binds to the exact commit; any change resets checks and review.",
     "Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro."
   ]

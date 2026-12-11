@@ -30,7 +30,7 @@ Full list in [GOALS.md](GOALS.md).
 <!-- BEGIN GENERATED:loop -->
 ```text
 people / Sentry / maintenance crons
-  -> 1 Intake and triage: clairic/clef gather facts; rules set type + priority
+  -> 1 Intake and triage: clairic/clef gather facts; rules set type, priority, size
   -> 2 Spec creator (EGM): reads code first; asks only what code cannot answer
   -> 3 Planner and router: one lane per task; cheapest qualified model
   -> 4 Sandbox build (per lane): isolated worker; checkpoints to factory fork
@@ -149,7 +149,7 @@ The factory calls the owner for: security incidents (paged on every channel unti
 
 ## Views
 
-A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The map's structure is generated from `architecture/model.json`, and CI fails when the generated map is stale. The high-level loop diagram is drawn by hand and reviewed with the spec. Served privately from the factory host over loopback or Tailscale only; there is no public mode and no password login.
+A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The detailed architecture map (`spec/diagrams/00-architecture-map.svg`) is generated from `architecture/model.json`, and CI fails when it is stale. The animated map in index.html and the high-level loop diagram are drawn by hand and reviewed with the spec; only index.html's rule tables are generated, from spec/. Served privately from the factory host over loopback or Tailscale only; there is no public mode and no password login.
 
 ## Safety, staged with releases
 
