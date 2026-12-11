@@ -33,11 +33,13 @@ People and their routing live in the factory repository (`people.toml`): each pe
 
 | Kind | From | Reply shape |
 | --- | --- | --- |
-| Page | C1 security incident, P0 outage | Acknowledge, then free text |
+| Page | C1 security incident; security track SE1 and SE5; a P0 set by a person | Acknowledge, then free text |
 | Questions | Spec S1, S3 | Numbered answers; one tap accepts all recommendations |
 | Spec approval | Spec S5 and manual types | Approve, read, or comment |
 | QA checklist | Review R3 | All good, or report a problem with a note |
-| Merge approval | Merge M2, M3 | Approve, show change, hold |
+| Merge approval | Merge M2, M3; shadow merges (M5) | Approve, show change, hold |
+| Dispute | Review R6 | Pick a position, or reply |
+| Repository approval | Onboarding: profile and fork-safety ([parts 17](17-execution-environment.md) and [18](18-repository-profile-and-context.md)) | Approve, or edit first |
 | Regression | Watch W2, W4 | Merge revert, investigate, ignore with reason |
 | Maestro summary | Maestro rung 6 | Pick an option or reply |
 | Model promotion | Registry, unchecked roles | Approve or keep in canary |
@@ -46,12 +48,15 @@ People and their routing live in the factory repository (`people.toml`): each pe
 
 | Moment | Why it is yours | Urgency |
 | --- | --- | --- |
-| Security incident (C1) | Breach response needs a person now | Page immediately |
+| Security incident or leaked secret (C1, SE1, SE5) | Breach response needs a person now | Page immediately |
 | Open product decision or preference (S1, S3) | Only you know intent and taste | Next digest, or now if it blocks a P1 |
 | Feature spec approval (S5, manual types) | Commits the team to building it | Next digest |
 | UI change QA (R3) | Look and feel needs human eyes | Next digest |
 | Merge in a protected area or of a manual type (M2, M3) | Policy reserves it | Immediately for P0 and P1, else digest |
-| Regression after merge (W2) | Revert is prepared; you confirm the follow-up | Immediately |
+| Merge of a type still in shadow (M5) | You merge while autopilot is being earned | Next digest |
+| Review dispute evidence cannot settle (R6) | Both positions are reasonable; you decide | Next digest, or now if it blocks a P1 |
+| New repository profile and fork-safety result (parts 17, 18) | Nothing runs on a repository until you approve | Next digest |
+| Regression after merge (W2, W4) | Revert is prepared; you confirm the follow-up | Immediately |
 | Maestro's last rung | Automatic recovery is exhausted | Per priority |
 | Promoting a model to an unchecked role | Mistakes could slip past tests | Weekly |
 

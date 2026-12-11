@@ -31,7 +31,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | CI rounds per task | 2 | Build |
 | Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
-| Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake, Triage |
+| Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
 | Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |

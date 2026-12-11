@@ -51,7 +51,7 @@ Issue content is data, and authority comes only from configured identities and e
 
 ## Outputs
 
-`intake.created`, `intake.duplicate` (with the existing item's id), `intake.reconciled` (found by poll after a missed webhook).
+`intake.created`, `intake.duplicate` (with the existing item's id), `intake.reconciled` (found by poll after a missed webhook), `intake.rejected` (a malformed item, shown in the digest).
 
 ## Who does the work
 

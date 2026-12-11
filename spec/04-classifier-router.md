@@ -32,7 +32,7 @@ The table is walked as described in [part 12](12-policy-file.md): once for type 
 
 **C6 mapping.** When C6 applies, a cheap model proposes the missing type or priority with a probability and its reasons. The proposal is a fact, not the decision; this rule decides, and the ledger records C6 with the proposal and its probability:
 
-1. If the proposal's probability is at or above the confidence floor (0.7) and it is not P0, the proposed value is taken. P0 comes only from C1 or a person.
+1. If the proposal's probability is at or above the confidence floor (0.7) and it is not P0, the proposed value is taken. P0 comes only from C1, the security track ([part 16](16-security-track.md), SE1) or a person.
 2. Otherwise the cautious default is taken: type feature for an item a person wrote, bug for a machine item; priority P2. The owner gets one question in the next digest to confirm or relabel.
 3. Rule minimums still apply, and a C6 priority is never evidence-based, so it never unlocks the urgent reserve.
 
@@ -84,7 +84,7 @@ Rules and scripts decide. clairic and clef gather facts with a confidence or pro
 
 ## People
 
-Only C1 pages a person. Everything else is visible in the digest; a person can relabel at any time.
+Only C1 and the security track (SE1, SE5 in part 16) page a person. Everything else is visible in the digest; a person can relabel at any time.
 
 ## Never
 
