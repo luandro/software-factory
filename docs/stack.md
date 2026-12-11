@@ -2,7 +2,7 @@
 
 2026-12-11 · luandro · Living copy: [Software Factory stack](https://claude.ai/artifact/PEsdDtVLoHaVVb21y9QVwY)
 
-The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier that also drives the app like a user, and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The Software Factory Specs doc stays the source of truth; this doc picks the tools that implement it.
+The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier that also drives the app like a user, and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The repository's spec.md (v3) is authoritative and merges the Software Factory Specs doc, which holds the detailed part specs; this doc picks the tools that implement them.
 
 ## Stack at a glance
 
@@ -12,7 +12,7 @@ Decided means the owner or the Specs doc already chose it. Recommended means thi
 | --- | --- | --- |
 | Code repository | transistir/factory-runtime (code, policy, profiles); transistir/skills pinned for sandbox and verifier pieces | Decided |
 | Language | Rust (stable, Cargo workspace) for the control plane; existing Python kept as adapters; TypeScript for views and target test drivers | Decided |
-| Host | Any Linux host; capacity probe sets the lane ceiling; no fixed machine size | Decided |
+| Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe sets the lane ceiling; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
 | Config | Policy and repository profiles as YAML validated by JSON Schema | Decided |
@@ -135,7 +135,7 @@ A public admin UI, autonomous deploys, free agent-to-agent orchestration, a gene
 
 ## Decisions and changes from the first draft
 
-The first draft treated the repo's spec.md (v3) as the authority and could not read the Specs doc. The Specs doc now wins. All owner questions are answered and carried over: the Specs doc (tabs 08 and 09, Overview) and the issue drafts (Rust paths, new M0-22, M4-03 rewritten) were updated on 2026-12-11.
+The first draft could not read the Specs doc. spec.md (v3) stays the authority and merges the Specs doc; this doc follows the Specs doc's part specs where spec.md is silent, and spec.md wins where they differ. All owner questions are answered and carried over: the Specs doc (tabs 08 and 09, Overview) and the issue drafts (Rust paths, new M0-22, M4-03 rewritten) were updated on 2026-12-11.
 
 | # | Draft said | Now | Status |
 | --- | --- | --- | --- |
