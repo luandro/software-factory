@@ -36,7 +36,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Intake and triage** | Authorizes the exact issue revision; triage turns machine signals into issues only with evidence; clairic + clef gather facts and rules set type, priority and size. |
 | **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
 | **Planner and router** | Splits work into tasks, one lane each; picks the cheapest qualified model; climbs on real failure; waits if none qualify. |
-| **Sandbox** | Runs the build in isolation — worktree, throwaway home, time and memory caps, no host credentials. |
+| **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is chosen by the M2-04 spike. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
 | **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow; owner for protected and manual types. |
@@ -66,6 +66,7 @@ the spec or the diagram, it is defined here. No acronyms.
 |---|---|
 | **Type** | What kind of work: bug, maintenance, feature, dependency, security incident, vulnerability. Sets how much automation is allowed. |
 | **Priority** | P0 emergency (outage or breach), P1 users affected now, P2 normal, P3 whenever capacity is spare. Always shown with its meaning. |
+| **Size** | S, M or L, set by the classifier's size rules from facts; picks the light or heavy flow. Uncertain facts move work up a size, never down. |
 | **Evidence-based** | A priority proven by hard facts (Sentry counts) or granted by the owner's label; only these use the urgent reserve. |
 | **Router** | The rule table before a stage; first matching row wins. |
 | **Work item** | Anything that enters the factory: an alert, a finding or a request. Becomes an issue if triage accepts it. |

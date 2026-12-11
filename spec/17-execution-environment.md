@@ -4,7 +4,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 ## Responsibility
 
-- **Owns:** sandboxes and warm images, the verifier sandbox, the factory fork, the permit gate, credential brokering, network allowlists, and the repository eligibility check.
+- **Owns:** sandboxes and warm images, the verifier sandbox, the factory fork, the permit gate, credential brokering, the egress proxy's list of allowed destinations, and the repository eligibility check.
 - **Does not own:** choosing what to run (routers) or which model (registry).
 
 ## Components
@@ -15,14 +15,14 @@ The execution environment runs every worker in an isolated sandbox with no push 
 | Warm image | Per repository: dependencies installed, caches primed, rebuilt nightly and on lockfile change |
 | Verifier sandbox | A separate sandbox that runs the pinned plan on the exact candidate; read-only access to the candidate; the same network rule as workers |
 | Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; CI on fork PRs gets no repository secrets |
-| Permit gate | Turns a proposed action into a one-time permit after checking authority, revisions, budget and fences |
+| Permit gate | Turns a proposed action into a one-time permit after checking authority, revisions, plan quota and fences |
 | Credential broker | Holds provider and GitHub credentials; workers call models only through it and never see keys or reach a model endpoint directly |
 
 ## Permit gate
 
 1. Check the action is the current decision and the task is dispatchable.
 2. Check action-specific authority and that bindings (spec hash, base, candidate commit) are current.
-3. Check budget and reservations, and the owner fence.
+3. Check plan quota and reservations, and the owner fence.
 4. Persist the intent and consume any single-use grant in the same transaction.
 5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it.
 

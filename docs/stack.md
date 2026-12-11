@@ -67,7 +67,7 @@ A harness is one entry in the model registry: model, harness, settings and envir
 
 All harnesses plug in through one adapter contract: `probe`, `start`, `observe`, `cancel`, `collect`, `usage`, `reconcile` ([13 Model registry](../spec/13-model-registry-and-provider-cron.md)). Use ACP through the existing ACPX integration where it covers what is needed, the native RPC or a structured CLI otherwise. A worker's report is an untrusted claim; the verifier recomputes the evidence. Resume uses Git checkpoints, not a harness's own session.
 
-The first harness experiment (H1) runs Pi and mini-swe-agent against OpenCode on the same model, tasks, sandbox, budget and verifier, and compares tokens, time and acceptance per accepted change. Forge stays retired.
+The first harness experiment (H1) runs Pi and mini-swe-agent against OpenCode on the same model, tasks, sandbox, token limit and verifier, and compares tokens, time and acceptance per accepted change. Forge stays retired.
 
 ## Models, routing and quota
 

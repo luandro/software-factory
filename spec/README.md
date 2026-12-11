@@ -13,7 +13,7 @@ Each part owns one decision or one service, reads from the ledger, and writes it
 | 01 | [Intake and sources](01-intake-and-sources.md) | One front door for people, Sentry, the maintenance cron and security alerts | `intake.created` | Start work without a ledger record |
 | 02 | [Triage router](02-triage-router.md) | Turning machine signals into issues, notes or nothing | `triage.*` | Create a code issue without evidence; drop a person's issue |
 | 03 | [Issue pool and dispatcher](03-issue-pool-and-dispatcher.md) | The queue, priority aging, lane allocation, file claims | `pool.*`, `lane.*` | Start two tasks that claim the same files |
-| 04 | [Classifier router](04-classifier-router.md) | Type and priority | `classify.done` | Lower a rule-set priority; let a model guess unlock the frontier reserve |
+| 04 | [Classifier router](04-classifier-router.md) | Type, priority and size | `classify.done` | Lower a rule-set priority; let a model guess unlock the frontier reserve |
 | 05 | [Spec loop](05-spec-loop.md) | An approved, testable spec with acceptance tests | `spec.*`, `decision.recorded` | Guess a product decision; start a feature before its spec is approved |
 | 06 | [Planner router](06-planner-router.md) | Tasks, lanes, ordering, declared files | `plan.created` | Plan overlapping files into parallel lanes |
 | 07 | [Build loop and checks](07-build-loop-and-checks.md) | Candidate code per lane and proof it works | `build.*`, `verify.*`, `checkpoint.*` | Skip, weaken or delete a test; judge its own work |
