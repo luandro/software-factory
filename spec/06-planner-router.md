@@ -33,7 +33,7 @@ For size L the plan is drafted by a senior-tier model; the rows above still deci
 4. Prefer shipping straight to main in small PRs (P1, P2, P3). Use P4 only when partial shipping would break users; feature flags are not assumed.
 5. Record the plan; the dispatcher writes the lane plan file and board cards from it.
 
-Each task record holds: a stable task key and the plan version; its acceptance subset and the WorkSpec hash; declared files split into read, write, test, generated and dependency sets; the shared areas it touches; dependencies on other tasks; the base commit; and its size estimate. Schema, public-interface, migration, security and other risky work also carries a short plan with the alternatives considered, the invariants to keep, the rollback and what is out of scope. A single-task issue (P1) gets its one task from rules alone, with no planner model call.
+Each task record holds: a stable task key and the plan version; its acceptance subset and the WorkSpec hash; declared files split into read, write, test, generated and dependency sets; the shared areas it touches; dependencies on other tasks; the base commit; and its size estimate. Schema, public-interface, migration, security and other risky work also carries a short plan with the alternatives considered, the invariants to keep, the rollback and what is out of scope. A single-task issue (P1) of size S or M gets its one task from rules alone, with no planner model call; a size L single-task issue still gets its plan drafted by the senior-tier model, as above.
 
 ## Outputs
 

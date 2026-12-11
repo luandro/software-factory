@@ -76,7 +76,7 @@ def md_to_text(cell):
 
 
 def split_row(line):
-    """Cells of a markdown table row; a closing pipe is optional, and \| stays inside a cell."""
+    r"""Cells of a markdown table row; a closing pipe is optional, and \| stays inside a cell."""
     text = line.strip()
     if text.startswith("|"):
         text = text[1:]
