@@ -52,7 +52,8 @@ the spec or the diagram, it is defined here. No acronyms.
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
 - **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
-  after 4 weeks in shadow; features, vulnerabilities and protected areas need the owner.
+  after 4 weeks in shadow; features, vulnerabilities, protected areas and the factory's own safety code
+  (policy, verifier, permits, merge) need the owner.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to
