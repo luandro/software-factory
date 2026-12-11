@@ -41,7 +41,7 @@ Each task record holds: a stable task key and the plan version; its acceptance s
 
 ## Who does the work
 
-Rules for single-task issues (P1). A frontier model plans multi-part work, because a bad plan wastes everything after it; for size L that is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior. A cheap script checks overlaps.
+Rules for single-task issues (P1) of size S or M. A frontier model plans multi-part work, because a bad plan wastes everything after it; for size L that is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior. A cheap script checks overlaps.
 
 ## People
 

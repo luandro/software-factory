@@ -46,7 +46,7 @@ The same visual language as the issue-journeys page: stations, router diamonds, 
 
 - Zooming animates from the clicked part into its diagram; a breadcrumb (Factory, Build, Lane B) and the back gesture return.
 - A window switch: live, today, 7 days, 30 days.
-- Explainers: every station, router and service opens its "how it decides" panel, generated from the policy file's rule tables so it never drifts from the real rules.
+- Explainers: every station, router and service opens its "how it decides" panel, generated from the part specs' rule tables (`scripts/build_index_rules.py`, checked in CI) so it never drifts from the real rules.
 - Mobile-first: vertical map with a bottom sheet on phones, horizontal with an anchored panel on laptops.
 - Live mode re-reads the state files every 10 seconds and animates only what changed.
 

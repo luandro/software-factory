@@ -76,7 +76,7 @@ Each station's router is one rule table inside `next_action`. There is no routin
 - Changing behaviour means editing one row in a reviewed file, not prompting a model.
 - Cheap models cannot quietly spend frontier quota or relax safety.
 
-The rule tables for every router are in their part specs and live in the policy file ([spec/12-policy-file.md](spec/12-policy-file.md)).
+Rule tables are defined in their part specs, and a rule is changed there; the part spec wins on any difference. The policy file ([spec/12-policy-file.md](spec/12-policy-file.md)) holds the values the rules read (thresholds, limits, automation levels, protected paths) and carries the router rows to the running factory as a copy that must match the part specs.
 
 ## Classification (hybrid)
 

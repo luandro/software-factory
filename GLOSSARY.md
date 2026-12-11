@@ -72,12 +72,12 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Work item** | Anything that enters the factory: an alert, a finding or a request. Becomes an issue if triage accepts it. |
 | **Issue** | One unit of intent, with a type, a priority and a spec. May produce several tasks. |
 | **Task** | The smallest testable change, delivered as one small PR. |
-| **Station** | A loop that does work: triage, classify, spec, plan, build, review, merge, watch. |
+| **Station** | A stop on the main route of index.html: onboard, sources, triage, issue pool, classify, spec, plan, build, review, merge, watch, reflection, done. The ones with rule tables are routers. |
 | **Model tier** | Free, cheap, mid or frontier. Tiers are capability classes, not vendors. |
 | **Frontier reserve** | 30% of each plan window, kept for evidence-based P0 and P1 work. |
 | **Obligation** | A check that must pass for this issue, for example a security review. Obligations only accumulate. |
 | **Scope judge** | A check that the diff only touches what the spec asked for. |
-| **Autopilot / manual** | Automation levels. Autopilot merges without a person; manual asks a person at each gate. |
+| **Autopilot / shadow / manual** | Automation levels per type and repository. Autopilot merges without a person; shadow records what autopilot would do while the person merges; manual asks a person at each gate. |
 | **EGM Lite** | EGM with one critic instead of two. |
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. |

@@ -4,7 +4,7 @@ The policy file holds every dial and every rule table in one versioned, reviewed
 
 ## Responsibility
 
-- **Owns:** rule tables for every router, automation levels per type and repository, thresholds, plan-quota shares, limits, protected paths, message templates, and data rules.
+- **Owns:** the values every rule reads and a copy of each router's rows for the running factory (the rows themselves are defined in the part specs, which win on any difference), automation levels per type and repository, thresholds, plan-quota shares, limits, protected paths, message templates, and data rules.
 - **Does not own:** repository facts (commands, module map), which live in the repository profile ([part 18](18-repository-profile-and-context.md)).
 
 ## Where it lives and how it changes
