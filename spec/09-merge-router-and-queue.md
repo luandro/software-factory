@@ -13,16 +13,16 @@ Issue type and its automation level for this repository; protected paths touched
 
 ## Decision rules
 
-The table is first-match and is walked again after each action ([part 12](12-policy-file.md)). Rows are listed in walking order, so the re-test and every reason to ask a person are checked before autopilot.
+The table is first-match and is walked again after each action ([part 12](12-policy-file.md)). Rows are listed in walking order, so every reason to ask a person is checked before autopilot. M4 sits just above M1 because updating a branch makes a new commit, which would void an approval: it applies only to changes that merge with no person. An approved change goes through the queue (M6), which tests it merged onto the newest main without changing the approved commit.
 
 | Id | If | Then |
 | --- | --- | --- |
 | M0 | Any obligation open, or review not complete on this exact commit | Not eligible; back to the owning loop |
-| M4 | Main moved since the checks | Update the branch, re-run the pinned checks, then walk again |
 | M5 | Type in shadow for this repository | Record what autopilot would have done; the person merges |
 | M6 | The owner approved this exact commit, and every check and review on it is still valid | Merge through the queue |
 | M3 | Type set to manual (feature, vulnerability, incident) | The person's approval |
 | M2 | A protected area is touched, the diff is over the autopilot limit (150 lines), or the change touches the factory's own safety code (policy, verifier, permits, merge) | The person's approval |
+| M4 | Main moved since the checks | Update the branch, re-run the pinned checks, then walk again |
 | M1 | Type on autopilot for this repository, nothing protected, diff within the limit, no safety code | Merge with no person |
 
 No other row merges without a person.
@@ -30,7 +30,7 @@ No other row merges without a person.
 ## Behaviour
 
 1. **One approval per issue.** For several lanes, one message covers all PRs, with what each does.
-2. **Queue.** Approved PRs enter the factory's own serial merge queue in plan order; on repositories where GitHub offers its native merge queue (organization-owned public repos or Enterprise Cloud), the factory hands off to it. Each is updated onto the newest main and re-verified before it lands; a failure sends only that task back to Build.
+2. **Queue.** Approved PRs enter the factory's own serial merge queue in plan order; on repositories where GitHub offers its native merge queue (organization-owned public repos or Enterprise Cloud), the factory hands off to it. Each is tested merged onto the newest main (a merge group) before it lands, without changing the commit that was approved; a failure sends only that task back to Build.
 3. **Destination guard.** The merge call binds the exact verified head (GitHub merge with expected SHA) and requires up-to-date branches or a merge queue; repositories without this are not eligible for autopilot. A check made by the factory before the call is not enough: GitHub itself must reject the merge if the base moved after verification. Branch protection must also forbid force-push and unauthorized bypass, take required checks only from approved app identities, dismiss stale approvals, require approval of the latest push, and treat skipped or neutral required checks as not passing. These settings are read again right before every merge; any drift makes the repository ineligible for autopilot until fixed.
 4. **Docs and skills.** The PR includes user-guide, changelog and skill updates the spec required; the merge router checks they are present.
 5. **One at a time.** Merges are serialized per repository; a second merge intent waits until the first is done, failed or reconciled. Reverts follow the same path.
@@ -75,6 +75,7 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 | MG7 | Maintenance on autopilot, 180 changed lines | M2 approval required |
 | MG8 | Reproduced bug on autopilot that edits the verifier | M2 approval required |
 | MG9 | Feature approved by the owner on its current commit | M6: merges through the queue; M3 is not asked again |
+| MG10 | Owner approves a protected change, then main moves | M6 still matches: the queue tests the merge onto the newest main; the approved commit is unchanged, so no new approval |
 
 ## Decisions
 
