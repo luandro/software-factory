@@ -239,7 +239,7 @@ def render_docs(m):
     out = {}
     for p in [ROOT / "spec.md", ROOT / "GLOSSARY.md"]:
         if not p.exists():
-            continue
+            sys.exit(f"missing: {p.relative_to(ROOT)}")
         t = p.read_text()
         if "BEGIN GENERATED:" not in t:
             continue

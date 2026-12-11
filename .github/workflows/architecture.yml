@@ -4,14 +4,16 @@ on:
   push:
     paths:
       - "architecture/**"
-      - "scripts/render_architecture.py"
+      - "scripts/**"
+      - "index.html"
       - "spec.md"
       - "GLOSSARY.md"
       - "spec/**"
   pull_request:
     paths:
       - "architecture/**"
-      - "scripts/render_architecture.py"
+      - "scripts/**"
+      - "index.html"
       - "spec.md"
       - "GLOSSARY.md"
       - "spec/**"
@@ -26,3 +28,5 @@ jobs:
           python-version: "3.x"
       - name: Verify map and doc blocks are current
         run: python3 scripts/render_architecture.py --check
+      - name: Verify index.html rule tables match spec/
+        run: python3 scripts/check_index_rules.py
