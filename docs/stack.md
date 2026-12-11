@@ -17,7 +17,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
 | Config | Policy and repository profiles as YAML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
-| Sandbox | microsandbox microVMs behind a sandbox adapter, after a spike; rootless Docker as fallback on hosts without KVM | Recommended (spike in M2-04) |
+| Sandbox | Baseline per the spec: rootless Bubblewrap ([09 Sandbox and egress](../specs/09-sandbox-egress.html)). Proposed: microsandbox microVMs behind the sandbox adapter, rootless Docker as fallback on hosts without KVM; adopted only if the M2-04 spike passes and the spec changes | Decided (baseline); Proposed (microsandbox) |
 | Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; workers hold no credentials | Decided |
 | Coding harnesses | Production: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
@@ -45,6 +45,7 @@ Workers run in disposable sandboxes behind one sandbox adapter, so the backend c
 
 | Backend | When | Notes |
 | --- | --- | --- |
+| Rootless Bubblewrap | The spec baseline ([09 Sandbox and egress](../specs/09-sandbox-egress.html)) on every host until the spec changes | The backends below are proposals the M2-04 spike must justify first |
 | [microsandbox](https://github.com/superradcompany/microsandbox) | Hosts with KVM, after the M2-04 spike | microVM isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version. |
 | Rootless Docker | Hosts without KVM, and the first fallback | Reuses the skills boundary Dockerfile; weaker than a VM |
 | gVisor | Only if a workload needs more than Docker and the host lacks KVM | Qualify before use |
