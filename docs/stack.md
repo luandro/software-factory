@@ -20,7 +20,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Coding harnesses | Production: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
 | Quota | CodexBar read every 5 minutes; 30% reserve; soak the rest | Decided |
-| Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles (product manager, developer) | Decided (profiles recommended) |
+| Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles now (product manager, developer); a third for end-user support is deferred until v1.0 | Decided (profiles recommended) |
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
 | Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
