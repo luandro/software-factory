@@ -39,7 +39,7 @@ Before M0 starts, a development plan is written and approved by the owner. It is
 
 At every checkpoint each responsibility has exactly one active writer, and `factory migrate <capability> rollback` restores both the data and the ownership, not just a flag.
 
-This repository keeps a descriptive `index.json` of the components and contracts, checked in CI against the files it names:
+M0 adds a descriptive `index.json` of the components and contracts to this repository, with a CI check against the files it names. It does not exist yet; its planned shape:
 
 ```json
 {
