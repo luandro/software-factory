@@ -234,12 +234,19 @@ def apply_blocks(text, blocks):
     return text
 
 
-def render_docs(m):
+# Documents with GENERATED blocks. A listed document that is missing is an error.
+DOCS = [ROOT / "spec.md", ROOT / "GLOSSARY.md"]
+
+
+def render_docs(m, docs=None):
+    docs = DOCS if docs is None else docs
+    missing = [str(p) for p in docs if not p.exists()]
+    if missing:
+        sys.exit("render_architecture: listed document missing: " + ", ".join(missing)
+                 + " (restore it or remove it from DOCS)")
     blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
     out = {}
-    for p in [ROOT / "spec.md", ROOT / "GLOSSARY.md"]:
-        if not p.exists():
-            sys.exit(f"missing: {p.relative_to(ROOT)}")
+    for p in docs:
         t = p.read_text()
         if "BEGIN GENERATED:" not in t:
             continue

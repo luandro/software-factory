@@ -111,4 +111,4 @@ Thresholds (20 users per hour); type rules; size thresholds (modules, changed li
 
 - The owner may grant evidence-based status by label; it is recorded as the owner's decision and draws on the reserve.
 - P1 threshold for guia-la: 20 affected users per hour.
-- The classifier owns size: the size table above is the only place the S, M and L criteria are defined. The numbers they use live in the policy file's `[size]` section ([part 12](12-policy-file.md)); index.html shows a copy that CI checks.
+- The classifier owns size: the size table above is the only place the S, M and L criteria are defined. The numbers they use live in the policy file's `[size]` section ([part 12](12-policy-file.md)); index.html shows a copy generated from this file.
