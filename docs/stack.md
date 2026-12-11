@@ -53,7 +53,7 @@ The credential broker hands each attempt a short-lived, scoped token and checks 
 
 ## Coding harnesses
 
-A harness is one entry in the model registry: model, harness, settings and environment together, qualified by smoke, then shadow, then production. The factory owns routing and evidence; harnesses only do bounded work.
+A harness is one entry in the model registry: model, harness, settings and environment together, qualified through the registry's stages: discovered, smoke (with shadow runs), canary, then production ([part 13](../spec/13-model-registry-and-provider-cron.md)). The factory owns routing and evidence; harnesses only do bounded work.
 
 | Harness | Role | Status |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ The router picks the cheapest qualified way to do each step, and climbs only on 
 4. Plan-based senior harnesses for hard builds and mandatory review.
 5. Frontier models only when risk, capability or repeated failure calls for it.
 
-Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, with a target of using 100% of every window. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes smoke, shadow, production, and the owner approves roles that cannot be checked automatically (reviewers, planners). No paid fallback happens silently.
+Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, with a target of using 100% of every window. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
 
 Local inference (llama.cpp with llama-swap) is optional and best kept on a separate machine so it does not compete with builds.
 
