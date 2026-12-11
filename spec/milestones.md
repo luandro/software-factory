@@ -13,6 +13,14 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 | M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions |
 | M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each new type joins autopilot only after 4 weeks in shadow with no escaped regression |
 
+Work items are named by milestone and number (for example M2-04); the development plan numbers them all. These are already referenced by the spec:
+
+| Item | What it decides or delivers |
+| --- | --- |
+| M2-04 Sandbox spike | Compares rootless Bubblewrap, a Docker container per attempt and a microVM against [part 17](17-execution-environment.md)'s requirements (fresh sandbox per attempt, no direct network, egress only through the broker, the isolation tests). The owner picks the backend, and the choice lands in part 17 through a reviewed PR. |
+| M2-06 guia-la runner adapter | Runs guia-la's Vitest suite through the factory's runner adapter ([docs/stack.md](../docs/stack.md)). |
+| M2-18 Simulated user | Proposed: a Playwright driver that walks the changed flows and produces the proof-of-work bundle; adopted only if the owner approves it. |
+
 The walking skeleton sits at the start of this sequence; the development plan may resequence M0 to M2 around it. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
 
 ## Development plan
