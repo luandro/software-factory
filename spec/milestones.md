@@ -15,6 +15,18 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 
 The walking skeleton sits at the start of this sequence; the development plan may resequence M0 to M2 around it. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
 
+## Development plan
+
+Before M0 starts, a development plan is written and approved by the owner. It is a document plus GitHub-ready issue drafts (title, body, labels, fixtures); issues are created only after the owner approves the plan. It must contain:
+
+1. **Reuse map.** For each of the 19 parts, what already exists in the repositories (file, function) and whether to reuse, adapt or replace it.
+2. **Work breakdown by milestone.** Epics per part, then issues small enough to be one PR each. Every issue lists its part spec, its acceptance fixtures (ids such as `BU3`, `MA1`) as its definition of done, its dependencies and its declared files.
+3. **Delivery loop.** How each release goes spec, build, QA, release (see Releases below): which spec slice it implements, the TDD evidence required, the junior-harness and senior-merge-gate rule, branch and PR conventions, versioning (semantic versions and tags), cadence, how a release is deployed to the factory host and rolled back, and how the release note reaches the owner (digest and GitHub release).
+4. **Test strategy.** Unit tests, fixture conformance, ledger replay, sandbox isolation tests, end-to-end runs on guia-la, and the views' own checks.
+5. **Risk register.** The top risks (for example quota exhaustion, sandbox escape, flaky CI, merge-queue misconfiguration), each with a mitigation and an owner.
+6. **Timeline.** A sequenced plan with milestones and gates, and the place of the walking skeleton in it; no calendar promises beyond what the owner confirms.
+7. **Remaining questions.** Only genuine gaps, asked one at a time.
+
 ## Dogfooding
 
 From M2 the factory builds its own low-risk issues. Changes to its safety code (policy, verifier, permits, merge) always need the owner's review.
