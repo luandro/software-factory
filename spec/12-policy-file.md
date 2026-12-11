@@ -95,8 +95,15 @@ free-catalog-a = { trains_on_inputs = true,  retains_days = 30, allow = ["public
 cheap-b        = { trains_on_inputs = false, retains_days = 0,  allow = ["public", "internal", "private"] }
 frontier-c     = { trains_on_inputs = false, retains_days = 0,  allow = ["public", "internal", "private", "security"] }
 
-# One [[routers.<name>]] entry per row, in walking order.
-# Routers: triage, classify, size, pool, dispatch, spec, plan, build, gates, review, merge, watch, security.
+# Tables that are not routers: every row applies.
+[gates]                      # build checks (part 07): all run, in this order, on every candidate
+order = ["G0", "G1", "G2", "G3", "G4"]
+
+[pool]                       # queue sort keys (part 03): applied together, pick no action
+order_keys = ["Q1", "Q2", "Q3", "Q4", "Q5"]
+
+# Routers: one [[routers.<name>]] entry per row, in walking order, first match wins.
+# Routers: triage, classify, size, dispatch, spec, plan, build, review, merge, watch, security.
 [[routers.classify]]
 id = "C2"
 when = "sentry.users_per_hour >= priority.p1_users_per_hour"
@@ -114,6 +121,8 @@ How a table is walked is the same for every router:
 3. **Several outputs, one walk each.** A router that sets independent outputs walks its table once per output, and for each output the first row that sets it wins. The classifier does this for type and priority.
 4. **Obligations only accumulate.** Any matching row that adds an obligation adds it to the issue's sticky set, because requirements only ratchet up (spec.md, invariant 3). Adding an obligation is recorded, but it is not the walk's decision.
 5. **No match.** When no row matches, the station has nothing left to do and hands the work on. A router that must always decide ends with a catch-all row (for example C6).
+
+Two tables in the policy file are not routers and are not walked this way. `[gates]` lists the build checks, which all run, in order, on every candidate ([part 07](07-build-loop-and-checks.md)). `[pool]` lists the queue's sort keys, which apply together ([part 03](03-issue-pool-and-dispatcher.md)).
 
 ## Data rules
 
