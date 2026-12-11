@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1822" font-family="Inter, system-ui, sans-serif">
 <defs><marker id="arw" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#9ca3af"/></marker></defs>
 <rect width="1560" height="1822" fill="#ffffff"/>
-<text x="780.0" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#111827">Software Factory — Detailed Architecture (v3)</text>
+<text x="780.0" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#111827">Software Factory — Detailed Architecture</text>
 <text x="780.0" y="82" text-anchor="middle" font-size="14" fill="#6b7280">Follow the numbered stages 1 to 10 top to bottom. Columns left→right: operator · control · broker · external.</text>
 <line x1="545" y1="252" x2="545" y2="310" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
 <line x1="545" y1="402" x2="545" y2="460" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arw)"/>
