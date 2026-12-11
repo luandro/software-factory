@@ -20,6 +20,7 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | M0 | Any obligation open, or review not complete on this exact commit | Not eligible; back to the owning loop |
 | M4 | Main moved since the checks | Update the branch, re-run the pinned checks, then walk again |
 | M5 | Type in shadow for this repository | Record what autopilot would have done; the person merges |
+| M6 | The owner approved this exact commit, and every check and review on it is still valid | Merge through the queue |
 | M3 | Type set to manual (feature, vulnerability, incident) | The person's approval |
 | M2 | A protected area is touched, the diff is over the autopilot limit (150 lines), or the change touches the factory's own safety code (policy, verifier, permits, merge) | The person's approval |
 | M1 | Type on autopilot for this repository, nothing protected, diff within the limit, no safety code | Merge with no person |
@@ -73,6 +74,7 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 | MG6 | Type in shadow | Person merges; shadow decision recorded and compared |
 | MG7 | Maintenance on autopilot, 180 changed lines | M2 approval required |
 | MG8 | Reproduced bug on autopilot that edits the verifier | M2 approval required |
+| MG9 | Feature approved by the owner on its current commit | M6: merges through the queue; M3 is not asked again |
 
 ## Decisions
 
