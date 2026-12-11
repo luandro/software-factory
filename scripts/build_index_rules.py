@@ -12,15 +12,18 @@ Both modes also fail, with a message, when:
 - a rule table in spec/ (a table under a heading that mentions "rules") is
   not listed in TABLES below, or a listed table is missing;
 - a rule id appears twice;
-- a story step lights a rule id that no generated table has;
-- a story step names a table (t:'...') that does not exist;
+- a rule table row has no rule id, too many cells, or repeats an id;
+- a story step lights a rule id, or names a table (t:'...'), that its
+  station (EX[at][3] in index.html) does not show;
 - a station's "Full spec" link names a file that does not exist under spec/;
 - any of the anchors this script relies on cannot be found.
 """
 import html as html_lib
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,46 +61,78 @@ class BuildError(Exception):
     pass
 
 
+ID = re.compile(r"[A-Z]+\d+")
+SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+FENCE = re.compile(r"^\s*(\x60{3,}|~{3,})")
+
+
 def md_to_text(cell):
     """Plain text from a markdown table cell, HTML-escaped for index.html."""
     cell = cell.replace("\\|", "|")
     cell = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cell)
     cell = re.sub(r"\*\*([^*]+)\*\*", r"\1", cell)
-    cell = re.sub(r"`([^`]+)`", r"\1", cell)
+    cell = re.sub(r"\x60([^\x60]+)\x60", r"\1", cell)
     return html_lib.escape(cell.strip(), quote=False)
 
 
 def split_row(line):
-    cells = re.split(r"(?<!\\)\|", line.strip())
-    return [c.strip() for c in cells[1:-1]]
+    """Cells of a markdown table row; a closing pipe is optional, and \| stays inside a cell."""
+    text = line.strip()
+    if text.startswith("|"):
+        text = text[1:]
+    if text.endswith("|") and not text.endswith("\\|"):
+        text = text[:-1]
+    return [c.strip() for c in re.split(r"(?<!\\)\|", text)]
+
+
+def markdown_tables(text):
+    """(heading, header cells, rows) for every table outside fenced code blocks."""
+    lines = text.split("\n")
+    heading, fenced, i = "", None, 0
+    while i < len(lines):
+        line = lines[i]
+        fence = FENCE.match(line)
+        if fence:
+            mark = fence.group(1)[0]
+            fenced = None if fenced == mark else (fenced or mark)
+            i += 1
+            continue
+        if fenced:
+            i += 1
+            continue
+        if re.match(r"#{1,6}\s", line):
+            heading = line.lstrip("#").strip()
+        if line.lstrip().startswith("|") and i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
+            header = split_row(line)
+            rows, j = [], i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                rows.append(split_row(lines[j]))
+                j += 1
+            yield heading, header, rows
+            i = j
+            continue
+        i += 1
+
+
+def is_rule_table(heading, header, rows):
+    """A table under a heading that mentions rules, keyed by an id column."""
+    if "rules" not in heading.lower():
+        return False
+    first = header[0].strip().lower() if header else ""
+    return first in ("id", "rule id", "rule") or bool(rows and ID.fullmatch(rows[0][0]))
 
 
 def rule_tables(spec_dir):
-    """Every table under a heading that mentions "rules": {(file, heading): rows}."""
+    """Every rule table in spec/: {(file, heading): rows}."""
     found = {}
     for path in sorted(Path(spec_dir).glob("*.md")):
-        lines = path.read_text().split("\n")
-        heading = ""
-        i = 0
-        while i < len(lines):
-            line = lines[i]
-            if line.startswith("#"):
-                heading = line.lstrip("#").strip()
-            if line.startswith("|") and i + 1 < len(lines) and lines[i + 1].startswith("| ---"):
-                header = split_row(line)
-                rows = []
-                j = i + 2
-                while j < len(lines) and lines[j].startswith("|"):
-                    rows.append(split_row(lines[j]))
-                    j += 1
-                if "rules" in heading.lower() and header and header[0] == "Id":
-                    key = (path.name, heading)
-                    if key in found:
-                        raise BuildError(f"spec/{path.name}: two rule tables under '{heading}'")
-                    found[key] = rows
-                i = j
+        for heading, header, rows in markdown_tables(path.read_text(encoding="utf-8")):
+            if not is_rule_table(heading, header, rows):
                 continue
-            i += 1
+            key = (path.name, heading)
+            if key in found:
+                raise BuildError(f"spec/{path.name}: two rule tables under '{heading}'")
+            found[key] = rows
     return found
 
 
@@ -115,11 +150,16 @@ def build_tables(spec_dir, tables=TABLES):
             errors.append(f"table '{key}': unknown walking semantics '{sem}'")
         rows = []
         for cells in found[(fname, heading)]:
-            if not cells or not re.fullmatch(r"[A-Z]+\d+", cells[0]):
-                errors.append(f"spec/{fname} '{heading}': row without a rule id: {cells}")
+            where = f"spec/{fname} '{heading}'"
+            if not cells or not ID.fullmatch(cells[0]):
+                errors.append(f"{where}: row without a rule id: {cells}")
+                continue
+            if len(cells) > 3:
+                errors.append(f"{where}: row {cells[0]} has {len(cells)} cells; escape a pipe inside a cell as \\|")
                 continue
             if cells[0] in seen:
-                errors.append(f"rule id {cells[0]} is in both '{seen[cells[0]]}' and '{key}'")
+                errors.append(f"rule id {cells[0]} appears twice: in '{seen[cells[0]]}' and '{key}'")
+                continue
             seen[cells[0]] = key
             cells = (cells + ["", ""])[:3]
             rows.append([cells[0]] + [md_to_text(c) for c in cells[1:]])
@@ -131,92 +171,206 @@ def build_tables(spec_dir, tables=TABLES):
     return out
 
 
+def js_json(value):
+    """JSON that is safe inside an inline <script>."""
+    return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
+
+
 def render_block(tables):
-    lines = [BEGIN, "const SEM=" + json.dumps(SEMANTICS, ensure_ascii=False) + ";", "const T={"]
-    body = []
-    for key, title, rows, sem in tables:
-        body.append(f"{key}:" + json.dumps([title, rows, sem], ensure_ascii=False))
-    lines.append(",\n".join(body))
+    lines = [BEGIN, "const SEM=" + js_json(SEMANTICS) + ";", "const T={"]
+    lines.append(",\n".join(f"{key}:" + js_json([title, rows, sem]) for key, title, rows, sem in tables))
     lines.append("};")
     lines.append(END)
     return "\n".join(lines)
 
 
-def replace_block(page, block):
+def block_span(page):
     if page.count(BEGIN) != 1 or page.count(END) != 1:
         raise BuildError("index.html: expected exactly one BEGIN GENERATED:rules marker and one END marker")
-    start = page.index(BEGIN)
-    end = page.index(END) + len(END)
+    start, end = page.index(BEGIN), page.index(END)
     if end < start:
         raise BuildError("index.html: END GENERATED:rules comes before BEGIN")
+    return start, end + len(END)
+
+
+def replace_block(page, block):
+    start, end = block_span(page)
     return page[:start] + block + page[end:]
 
 
-def story_steps(text):
-    """Each story step object {at:'...', ...}, matched by counting braces outside strings."""
+class JsParser:
+    """Reads the JavaScript literals index.html uses: objects, arrays, strings, numbers, null."""
+
+    def __init__(self, text):
+        self.text, self.i = text, 0
+
+    def fail(self, what):
+        raise BuildError(f"index.html: cannot read {what} near: {self.text[self.i:self.i + 40]!r}")
+
+    def space(self):
+        while self.i < len(self.text) and self.text[self.i] in " \t\r\n":
+            self.i += 1
+
+    def value(self):
+        self.space()
+        ch = self.text[self.i:self.i + 1]
+        if ch == "{":
+            return self.obj()
+        if ch == "[":
+            return self.arr()
+        if ch in ("'", '"', "\x60"):
+            return self.string()
+        m = re.compile(r"-?\d+(\.\d+)?|null|true|false").match(self.text, self.i)
+        if not m:
+            self.fail("a value")
+        self.i = m.end()
+        word = m.group(0)
+        if word in ("null", "true", "false"):
+            return {"null": None, "true": True, "false": False}[word]
+        return float(word) if "." in word else int(word)
+
+    def string(self):
+        quote, self.i, out = self.text[self.i], self.i + 1, []
+        while self.i < len(self.text):
+            ch = self.text[self.i]
+            if ch == "\\":
+                out.append(self.text[self.i + 1])
+                self.i += 2
+                continue
+            if ch == quote:
+                self.i += 1
+                return "".join(out)
+            if quote == "\x60" and self.text.startswith("$" + "{", self.i):
+                self.fail("a template string with an expression")
+            out.append(ch)
+            self.i += 1
+        self.fail("a string")
+
+    def arr(self):
+        self.i += 1
+        out = []
+        while True:
+            self.space()
+            if self.text[self.i:self.i + 1] == "]":
+                self.i += 1
+                return out
+            out.append(self.value())
+            self.space()
+            if self.text[self.i:self.i + 1] == ",":
+                self.i += 1
+            elif self.text[self.i:self.i + 1] != "]":
+                self.fail("an array")
+
+    def obj(self):
+        self.i += 1
+        out = {}
+        while True:
+            self.space()
+            if self.text[self.i:self.i + 1] == "}":
+                self.i += 1
+                return out
+            if self.text[self.i:self.i + 1] in ("'", '"'):
+                key = self.string()
+            else:
+                m = re.compile(r"[A-Za-z_$][\w$]*").match(self.text, self.i)
+                if not m:
+                    self.fail("an object key")
+                key, self.i = m.group(0), m.end()
+            self.space()
+            if self.text[self.i:self.i + 1] != ":":
+                self.fail("an object")
+            self.i += 1
+            out[key] = self.value()
+            self.space()
+            if self.text[self.i:self.i + 1] == ",":
+                self.i += 1
+            elif self.text[self.i:self.i + 1] != "}":
+                self.fail("an object")
+
+
+def js_const(page, name):
+    """The literal assigned by 'const NAME=' in index.html."""
+    m = re.search(r"\bconst " + re.escape(name) + r"\s*=\s*", page)
+    if not m:
+        raise BuildError(f"index.html: const {name}=... not found; update check_page")
+    return JsParser(page[m.end():]).value()
+
+
+def story_steps(page):
+    """Every step of every story in const ISS, read as literals."""
+    stories = js_const(page, "ISS")
+    if not isinstance(stories, list) or not stories:
+        raise BuildError("index.html: const ISS is not a non-empty list of stories; update check_page")
     steps = []
-    for start in [m.start() for m in re.finditer(r"\{at:'", text)]:
-        depth, quote, i = 0, None, start
-        while i < len(text):
-            ch = text[i]
-            if quote:
-                if ch == "\\":
-                    i += 1
-                elif ch == quote:
-                    quote = None
-            elif ch in "'\"`":
-                quote = ch
-            elif ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
-        if depth != 0:
-            raise BuildError(f"index.html: story step at {text[start:start + 40]}... has no closing brace")
-        steps.append(text[start:i + 1])
+    for story in stories:
+        if not isinstance(story, dict) or not isinstance(story.get("steps"), list):
+            raise BuildError(f"index.html: story {str(story)[:40]} has no steps list; update check_page")
+        steps.extend(story["steps"])
     return steps
 
 
 def check_page(page, tables, spec_dir):
     """Check story steps and spec links against the generated tables."""
     errors = []
-    ids = {row[0] for _, _, rows, _ in tables for row in rows}
     keys = {key for key, _, _, _ in tables}
-    rest = page[page.index(END):]
+    ids = {key: {row[0] for row in rows} for key, _, rows, _ in tables}
 
-    steps = story_steps(rest)
-    lit = [(step, re.search(r"\bm:\[([^\]]*)\]", step)) for step in steps]
-    lit = [(step, m) for step, m in lit if m]
+    stations = js_const(page, "EX")
+    if not isinstance(stations, dict) or not stations:
+        raise BuildError("index.html: const EX is not a non-empty object; update check_page")
+    shown = {}
+    for name, entry in stations.items():
+        tabs = entry[3] if isinstance(entry, list) and len(entry) > 3 and entry[3] else []
+        for tk in tabs:
+            if tk not in keys:
+                errors.append(f"station '{name}' shows table '{tk}', which does not exist")
+        shown[name] = [tk for tk in tabs if tk in keys]
+
+    steps = story_steps(page)
+    lit = [s for s in steps if s.get("m")]
     if not lit:
         raise BuildError("index.html: found no story steps with m:[...]; the story format changed, update check_page")
-    for step, m in lit:
-        for rule_id in re.findall(r"'([^']*)'", m.group(1)):
-            if rule_id not in ids:
-                errors.append(f"story step at {step[:40]}... lights {rule_id}, which no rule table has")
-        t = re.search(r"\bt:'(\w+)'", step)
-        if t and t.group(1) not in keys:
-            errors.append(f"story step at {step[:40]}... names table '{t.group(1)}', which does not exist")
+    for step in steps:
+        at = step.get("at")
+        label = f"story step at '{at}' ({str(step.get('d', ''))[:40]}...)"
+        if at not in stations:
+            errors.append(f"{label}: station '{at}' is not in EX")
+            continue
+        tabs = shown[at]
+        if step.get("t") and step["t"] not in tabs:
+            errors.append(f"{label}: names table '{step['t']}', which station '{at}' does not show")
+        for rule_id in step.get("m") or []:
+            if not any(rule_id in ids[tk] for tk in tabs):
+                errors.append(f"{label}: lights {rule_id}, which no table of station '{at}' has")
 
-    spec_map = re.search(r"const SPEC=\{(.*?)\};", page, re.S)
-    if not spec_map:
-        raise BuildError("index.html: const SPEC={...}; not found; update check_page")
-    links = re.findall(r"\[\s*['\"]\d+['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*\]", spec_map.group(1))
+    spec_map = js_const(page, "SPEC")
+    links = [v[1] for v in spec_map.values() if isinstance(v, list) and len(v) > 1] if isinstance(spec_map, dict) else []
     if not links:
         raise BuildError("index.html: const SPEC has no ['NN','file.md'] entries; update check_page")
     for name in links:
-        if not (Path(spec_dir) / name).exists():
+        if not (Path(spec_dir) / name).is_file():
             errors.append(f"SPEC links to spec/{name}, which does not exist")
     if errors:
         raise BuildError("\n".join(errors))
     return len(lit), len(links)
 
 
+def write_atomic(path, text):
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".index-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
 def run(root, check, tables=TABLES):
     root = Path(root)
     page_path = root / "index.html"
-    page = page_path.read_text()
+    page = page_path.read_text(encoding="utf-8")
     built = build_tables(root / "spec", tables)
     new = replace_block(page, render_block(built))
     steps, links = check_page(new, built, root / "spec")
@@ -225,7 +379,7 @@ def run(root, check, tables=TABLES):
         if new != page:
             raise BuildError("STALE: index.html rule tables differ from spec/; run python3 scripts/build_index_rules.py")
         return f"OK: index.html rule tables match spec/ ({rows} rows, {steps} story steps, {links} part links)"
-    page_path.write_text(new)
+    write_atomic(page_path, new)
     return f"Wrote {rows} rule rows to index.html ({steps} story steps, {links} part links checked)"
 
 

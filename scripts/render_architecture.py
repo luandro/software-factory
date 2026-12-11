@@ -234,24 +234,39 @@ def apply_blocks(text, blocks):
     return text
 
 
-# Documents with GENERATED blocks. A listed document that is missing is an error.
-DOCS = [ROOT / "spec.md", ROOT / "GLOSSARY.md"]
+# Documents with GENERATED blocks. A listed document that is missing, or that
+# lacks a marker pair, is an error; every block must appear in some document.
+DOCS = [ROOT / "spec.md"]
+BLOCKS = ("loop", "ladder")
 
 
-def render_docs(m, docs=None):
-    docs = DOCS if docs is None else docs
+def check_markers(docs):
+    """Exit with a message unless every doc exists and every block has one marker pair."""
     missing = [str(p) for p in docs if not p.exists()]
     if missing:
         sys.exit("render_architecture: listed document missing: " + ", ".join(missing)
                  + " (restore it or remove it from DOCS)")
-    blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
-    out = {}
+    seen = set()
     for p in docs:
-        t = p.read_text()
-        if "BEGIN GENERATED:" not in t:
-            continue
-        out[p] = apply_blocks(t, blocks)
-    return out
+        t = p.read_text(encoding="utf-8")
+        names = [n for n in BLOCKS if f"<!-- BEGIN GENERATED:{n} -->" in t]
+        if not names:
+            sys.exit(f"render_architecture: {p} has no GENERATED markers (add them or remove it from DOCS)")
+        for n in names:
+            begin, end = f"<!-- BEGIN GENERATED:{n} -->", f"<!-- END GENERATED:{n} -->"
+            if t.count(begin) != 1 or t.count(end) != 1 or t.index(end) < t.index(begin):
+                sys.exit(f"render_architecture: {p} needs exactly one BEGIN and one later END marker for '{n}'")
+        seen.update(names)
+    absent = [n for n in BLOCKS if n not in seen]
+    if absent:
+        sys.exit("render_architecture: no listed document has the GENERATED block(s): " + ", ".join(absent))
+
+
+def render_docs(m, docs=None):
+    docs = DOCS if docs is None else docs
+    check_markers(docs)
+    blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
+    return {p: apply_blocks(p.read_text(encoding="utf-8"), blocks) for p in docs}
 
 
 def main():
