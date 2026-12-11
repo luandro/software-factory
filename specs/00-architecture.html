@@ -28,7 +28,7 @@
       <li><a href="12-interface-operations.html">Interface and operations</a></li>
       <li><a href="13-migration-assurance.html">Migration and assurance</a></li>
     </ol>
-    <p class="meta">Status: v1 architecture<br>Updated: 2026-11-30</p>
+    <p class="meta">Status: detailed module contract; <a href="../spec.md">spec.md</a> and <a href="../spec/README.md">spec/</a> win where they differ</p>
   </aside>
   <main id="main">
     <div class="page">
@@ -39,8 +39,7 @@
         <div class="badges">
           <span class="badge">Owner: software-factory</span>
           <span class="badge">Runtime: <code>factory</code> (transistir/factory-runtime)</span>
-          <span class="badge">v1 architecture</span>
-          <span class="badge warn">Module files are detailed / deferred reference</span>
+          <span class="badge">Detailed module contracts</span>
         </div>
       </header>
 
@@ -77,7 +76,7 @@
             <p class="small">Full list in <a href="../GOALS.md">GOALS.md</a>; names in <a href="../GLOSSARY.md">GLOSSARY.md</a>.</p>
           </div>
           <div class="card">
-            <h3>Non-goals (v1)</h3>
+            <h3>Non-goals</h3>
             <ul>
               <li>Parallel lanes inside one repository.</li>
               <li>Auto-merge for high-risk changes; autonomous deploy.</li>
@@ -94,8 +93,8 @@
       <section id="topology">
         <h2>2. Topology and trust zones</h2>
         <figure class="diagram">
-          <img src="diagrams/00-architecture-loop.svg" alt="v3 loop: people and machine signals enter through triage and intake; clairic and clef gather facts and rules classify; the pool feeds the spec creator and planner; tasks run in parallel lanes through router, sandbox build, verifier and review with up to 3 repairs; the merge queue lands work on autopilot or through owner gates; effects, a 24-hour watch, reflection and observe close the loop; Maestro recovers stuck lanes; the ledger feeds the Kanban and factory map.">
-          <figcaption>The v1 loop (high level). SQLite is the only mutable authority; external systems are reached through narrow adapters and durable intents.</figcaption>
+          <img src="diagrams/00-architecture-loop.svg" alt="The loop: people and machine signals enter through triage and intake; clairic and clef gather facts and rules classify; the pool feeds the spec creator and planner; tasks run in parallel lanes through router, sandbox build, verifier and review with up to 3 repairs; the merge queue lands work on autopilot or through owner gates; effects, a 24-hour watch, reflection and observe close the loop; Maestro recovers stuck lanes; the ledger feeds the Kanban and factory map.">
+          <figcaption>The loop (high level). SQLite is the only mutable authority; external systems are reached through narrow adapters and durable intents.</figcaption>
         </figure>
         <figure class="diagram">
           <img src="diagrams/00-architecture-map.svg" alt="Detailed map: ten numbered stages from Intake to Observe, color-coded by trust zone, with the review ladder, data stores, repair/park lane, and a rare human merge gate on the sides, plus a legend and operating rules.">
@@ -249,7 +248,7 @@
         <span></span>
         <a href="01-contracts-state.html">Next: Contracts and state →</a>
       </nav>
-      <footer>Software Factory specification set · Module 00 · v1 architecture · Updated 2026-11-30</footer>
+      <footer>Software Factory specification set · Module 00 · Detailed module contract</footer>
     </div>
   </main>
 </div>
