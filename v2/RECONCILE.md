@@ -51,7 +51,7 @@ The merged result will be **v3**: v1 (`spec.md`) + v2 (Software Factory Specs) +
 | 5 | Review | v2 rules decide who must review; v1's ladder (open-code-review, sol, opus, fable, astra, OhMyBug) is the ordered pool they draw from |
 | 6 | Repair limit | Up to 3 repairs per task, then Maestro |
 | 8 | Post-merge | Keep v1's reflection step alongside v2's 24-hour watch |
-| 10 | Control plane | Rust-first, as v1 planned (`harness-manager`); Python prototypes are reference |
+| 10 | Control plane | Rust-first, as v1 planned (`harness-manager`); Python prototypes are reference (updated 11 Dec: existing Python stays as adapters behind the Rust control plane; see `spec.md` Reuse) |
 | 15 | Visualizations | Factory map structure generated from `architecture/model.json` |
 | 1 | Classification | Hybrid: clairic and clef gather facts and answer narrow questions; written rules decide type, priority and size; low confidence moves work up, never down |
 | 11 | Safety protocol depth | Staged with releases: worker isolation at the first launch, factory fork and effect log at the first push, recheck before effects when merges automate, fences with parallel lanes, outbox only if a failure shows the need |
