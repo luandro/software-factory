@@ -17,18 +17,18 @@ Source and labels; stack traces; Sentry counts (users affected per hour, events,
 
 ## Decision rules
 
-The table is walked as described in [part 12](12-policy-file.md): once for type and once for priority, and for each the first row that sets it wins. A row that sets both (C1, C4, C5, C7) counts for both. C6 covers whichever of type or priority no other row set. Obligation rows (C8, and the page in C1) add to the issue's sticky set whenever they match.
+The table is walked as described in [part 12](12-policy-file.md): once for type and once for priority, and for each the first row that sets it wins. A row that sets both (C1, C4, C5, C7) counts for both. Rows are listed in walking order: C7 comes before C4 so a dependency patch found by the maintenance cron is typed as a dependency, and the catch-all C6 comes last, so it covers only whichever of type or priority no other row set. Obligation rows (C8, and the page in C1) add to the issue's sticky set whenever they match, whatever row decides type and priority. Size is a third walk, over the size table below.
 
 | Id | If | Then |
 | --- | --- | --- |
 | C1 | Breach or leaked secret | Security incident, P0 (emergency), page a person ([part 16](16-security-track.md)) |
 | C2 | Sentry: 20 or more users affected per hour | P1 (users affected now), evidence-based |
 | C3 | Stack trace or reproducible broken behaviour | Type bug |
+| C7 | Dependency patch with a fixed version available | Type dependency, P2; P1 if the advisory is high severity |
 | C4 | Found by the maintenance cron | Type maintenance, P3 (whenever capacity is spare) |
 | C5 | A person asks for new behaviour | Type feature, P2 (normal) |
-| C6 | No other row sets the type or the priority | Apply the C6 mapping below to the model's proposal; never evidence-based |
-| C7 | Dependency patch with a fixed version available | Type dependency, P2; P1 if the advisory is high severity |
 | C8 | Suspected cause touches a protected path | Add obligation: specialist review |
+| C6 | No other row sets the type or the priority | Apply the C6 mapping below to the model's proposal; never evidence-based |
 
 **C6 mapping.** When C6 applies, a cheap model proposes the missing type or priority with a probability and its reasons. The proposal is a fact, not the decision; this rule decides, and the ledger records C6 with the proposal and its probability:
 
@@ -111,4 +111,4 @@ Thresholds (20 users per hour); type rules; size thresholds (modules, changed li
 
 - The owner may grant evidence-based status by label; it is recorded as the owner's decision and draws on the reserve.
 - P1 threshold for guia-la: 20 affected users per hour.
-- The classifier owns size; the size table above is the only place S, M and L are defined.
+- The classifier owns size: the size table above is the only place the S, M and L criteria are defined. The numbers they use live in the policy file's `[size]` section ([part 12](12-policy-file.md)); index.html shows a copy that CI checks.
