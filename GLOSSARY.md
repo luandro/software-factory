@@ -8,7 +8,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | Name | What it is | Where the factory uses it |
 |---|---|---|
 | **clairic** | Cloudflare System-One *extraction* model. Reads text or images and returns typed fields (text, number, date, list, estimate, forecast) with a confidence for each — no prose. | Intake: pulls severity, component, error class, and affected files out of a GitHub issue, Sentry event, or maintenance log. |
-| **clef** | Cloudflare 27B *decision* model. Answers typed questions — yes/no (`noul`), pick-one (`choice`), weighted rating (`score`) — with a probability for each option. | Intake: decides size (small/medium/large), tier, and risk from clairic's fields. **Not a reviewer.** |
+| **clef** | Cloudflare 27B *decision* model. Answers typed questions — yes/no (`noul`), pick-one (`choice`), weighted rating (`score`) — with a probability for each option. | Intake: answers narrow typed questions about size and risk from clairic's fields; written rules decide type, priority and size. **Not a reviewer.** |
 | **free routes** | Model routes published at zero price (OpenRouter `:free`, OpenCode Zen, Ollama, Token Harbor). | Build: the default place a small task starts. |
 | **sol** | `gpt-6.2-sol` via Codex — first senior reviewer. | Review ladder, rung 1. |
 | **opus** | Anthropic Opus — senior escalation reviewer. | Review ladder, rung 2. |
@@ -33,27 +33,46 @@ the spec or the diagram, it is defined here. No acronyms.
 
 | Module | Owns |
 |---|---|
-| **Intake** | Authorizes the exact issue revision; runs clairic + clef; sizes and tiers. |
+| **Intake and triage** | Authorizes the exact issue revision; triage turns machine signals into issues only with evidence; clairic + clef gather facts and rules set type, priority and size. |
 | **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
-| **Router** | Picks the cheapest qualified model that clears the role's eval; escalates only if needed; waits if none qualify. |
+| **Planner and router** | Splits work into tasks, one lane each; picks the cheapest qualified model; climbs on real failure; waits if none qualify. |
 | **Sandbox** | Runs the build in isolation — worktree, throwaway home, time and memory caps, no host credentials. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
-| **Review** | Independent model review, starting at the rung the risk requires. |
-| **Effects** | Reconciles the GitHub merge and confirms what landed. |
+| **Review** | Rules decide the required reviewers; the ladder supplies them. |
+| **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow; owner for protected and manual types. |
+| **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. |
 | **Reflection** | Updates AGENTS.md and skills (context), improves documentation, and cleans up worktrees and sandboxes. |
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
-| **Dashboard** | Shows what is waiting, who owns the next action, and cost per accepted change. |
+| **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
+| **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
 ## Operating rules
 
 - **Cheapest first, escalate only if needed.** The router takes the cheapest model that clears
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
-- **Auto-merge by default.** A change merges itself once every required reviewer passes with no
-  drift from spec. The human merge gate is rare — only for unresolved ambiguity, extreme risk,
-  or a base-moving change.
+- **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
+  after 4 weeks in shadow; features, vulnerabilities, protected areas and the factory's own safety code
+  (policy, verifier, permits, merge) need the owner.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to
   the candidate resets both.
-- **One repair pass, then escalate or park.** No unbounded retry.
+- **Up to 3 repairs, then Maestro.** Same criteria each time; no unbounded retry.
+
+## Terms added in v3
+
+| Term | Meaning |
+|---|---|
+| **Type** | What kind of work: bug, maintenance, feature, dependency, security incident, vulnerability. Sets how much automation is allowed. |
+| **Priority** | P0 emergency (outage or breach), P1 users affected now, P2 normal, P3 whenever capacity is spare. Always shown with its meaning. |
+| **Evidence-based** | A priority proven by hard facts (Sentry counts) or granted by the owner's label; only these use the urgent reserve. |
+| **Router** | The rule table before a stage; first matching row wins. |
+| **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. |
+| **Ledger** | The SQLite record of every event and decision; the only truth. |
+| **Policy file** | Every dial and rule table, in YAML validated by JSON Schema, changed only by reviewed PR. |
+| **Plan window** | A subscription's usage period (for example 5 hours or a week), read with CodexBar. |
+| **Shadow** | The factory does the work and records what it would decide, but a person acts. |
+| **Checkpoint** | A work-in-progress commit on the factory fork, so a task resumes without losing work. |
+| **Data class** | public, internal, private or security; decides which providers may see the work. |
+| **Walking skeleton** | Every stage running end to end in its thinnest form, thickened one release at a time. |

@@ -94,7 +94,7 @@
       <section id="topology">
         <h2>2. Topology and trust zones</h2>
         <figure class="diagram">
-          <img src="diagrams/00-architecture-v2.svg" alt="Issues flow from people, Sentry, and maintenance through intake, clairic, clef, spec creator, router, sandbox, verifier, review, auto-merge, effects, and dashboard. A legend explains colors and operating rules.">
+          <img src="diagrams/00-architecture-v3.svg" alt="v3 loop: people and machine signals enter through triage and intake; clairic and clef gather facts and rules classify; the pool feeds the spec creator and planner; tasks run in parallel lanes through router, sandbox build, verifier and review with up to 3 repairs; the merge queue lands work on autopilot or through owner gates; effects, a 24-hour watch, reflection and observe close the loop; Maestro recovers stuck lanes; the ledger feeds the Kanban and factory map.">
           <figcaption>The v1 loop (high level). SQLite is the only mutable authority; external systems are reached through narrow adapters and durable intents.</figcaption>
         </figure>
         <figure class="diagram">

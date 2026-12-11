@@ -1,157 +1,198 @@
-# Software Factory — General Specification
+# Software Factory — General Specification (v3)
 
-- **Status:** v1 architecture; module files retained as detailed / deferred reference
-- **Date:** 2026-11-30
-- **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; local UI; incremental replacement of `transistir/skills`
-- **Executable module:** `~/Dev/AI/harness-manager` (planned; not implemented)
-- **Index/contract hub:** `~/Dev/AI/software-factory`
-- **Shared state:** `~/.software-factory`
-- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-v2.svg](specs/diagrams/00-architecture-v2.svg) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg) — source of truth: [architecture/model.json](architecture/model.json)
+- **Status:** v3, authoritative. Merges v1 (this file, 30 Nov–2 Dec 2026), v2 ([Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW), 7–10 Dec) and the routing line (SPEC v3–v3.2, in [v2/reference/](v2/reference/)). Every difference was settled by the owner on 10 Dec 2026; see [v2/RECONCILE.md](v2/RECONCILE.md).
+- **Date:** 2026-12-10
+- **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; private local UI; incremental replacement of `transistir/skills`
+- **Executable module:** `~/Dev/AI/harness-manager` (Rust; planned, not implemented)
+- **Index/contract hub:** `~/Dev/AI/software-factory` (this repository)
+- **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
+- **Pilot repository:** `luandro/guia-la` (public, reports deploy events)
+- **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-v3.svg](specs/diagrams/00-architecture-v3.svg) (source [.mmd](specs/diagrams/00-architecture-v3.mmd)) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [Factory issue journeys](https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW) (repository copy and main view: [index.html](index.html); the spec index is [specs.html](specs.html)); deeper diagrams branch from its parts · **Planning handoff:** [v2/00-START-HERE.md](v2/00-START-HERE.md)
 
 ## Purpose
 
-Build an autonomous software factory that turns authorized issues into small, verified pull
-requests and merges them without a human in each turn. It discovers and validates coding
-harnesses, observes model routes and subscription capacity, labels and sizes issues with cheap
-models, plans one small change at a time, builds it in a sandbox on the cheapest qualified
-model, verifies it with the repository's own checks, reviews it with escalating senior models,
-and reconciles the merge. Humans create features and write specs; the factory runs the loop.
+Build an autonomous software factory that turns issues from people, Sentry, a maintenance cron and security alerts into small, verified pull requests, and merges them without a human in each turn. A person is called only when a decision is genuinely theirs: intent, taste, risky approvals and anything the factory cannot recover from on its own.
 
 ## Goals (the tie-breakers)
 
-1. **As simple as possible.** One host, one writer, one authority.
-2. **Easy for humans to understand.** One person holds the whole loop.
-3. **As economic as possible.** Free and cheap models first; seniors spent sparingly but they gate.
-4. **As autonomous as possible.** Issues come from people, Sentry, and maintenance; cheap models label.
-5. **Never sacrifice quality.** Speed is the release valve. Escalate or wait — never downgrade.
-6. **Small pull requests, always.** The smallest reviewable bit; small work flows light.
+1. **As simple as possible.** One host, one writer, one authority. Add machinery only when the step it protects is built.
+2. **Easy for humans to understand.** One person holds the whole loop; every decision names the rule that made it.
+3. **As economic as possible.** Free and cheap models first; seniors spent sparingly but they gate. Use 100% of every plan window.
+4. **As autonomous as possible.** Routine work runs end to end; people decide intent and risky approvals.
+5. **Never sacrifice quality.** Escalate or wait; never downgrade. Nothing certifies its own work.
+6. **Small pull requests, always.** The smallest reviewable, independently testable change.
 
-Full list and extracted goals in [GOALS.md](GOALS.md).
+Full list in [GOALS.md](GOALS.md).
 
-## The loop (v1)
+## The loop
 
 <!-- BEGIN GENERATED:loop -->
 ```text
 people / Sentry / maintenance crons
-  -> 1 Intake: clairic extracts fields; clef decides size, tier, risk
-  -> 2 Spec creator: drafts the spec using EGM (human gate for proposed specs)
-  -> 3 Router: cheapest qualified model; escalate only if needed
-  -> 4 Sandbox build: isolated worker; no host credentials
-  -> 5 Verifier: repository checks on the exact candidate (base + candidate)
-  -> 6 Independent review: escalation ladder, by risk
-  -> 7 Auto-merge: reviewers pass, no drift, base unchanged
-  -> 8 Effects: reconcile the GitHub merge
+  -> 1 Intake and triage: clairic/clef gather facts; rules set type + priority
+  -> 2 Spec creator (EGM): reads code first; asks only what code cannot answer
+  -> 3 Planner and router: one lane per task; cheapest qualified model
+  -> 4 Sandbox build (per lane): isolated worker; checkpoints to factory fork
+  -> 5 Verifier: pinned checks on exact candidate; scope judge
+  -> 6 Independent review: rules pick required reviewers from the ladder
+  -> 7 Merge queue: autopilot per type after shadow; owner for protected
+  -> 8 Effects and watch: reconcile merge; 24 h watch; revert on regression
   -> 9 Reflection: propose context/doc updates; cleanup
-  -> 10 Observe: cost + quality scorecard feeds the eval map
+  -> 10 Observe: scorecard feeds eval map and shadow evaluation
   -> dashboard: waiting, owner, next action, cost per accepted change
 
 SQLite authority anchors every transition, intent, reservation, event, and recovery path.
 ```
 <!-- END GENERATED:loop -->
 
+Each numbered stage has a **router**: a rule table read top to bottom, first matching row wins. Every decision comes from one pure function, `next_action(snapshot)`, over the SQLite ledger. Models gather facts and do the work; they never choose a rule row, lower a requirement or approve on a person's behalf. Stages 4–6 run in **lanes**, one per task, side by side; lanes rejoin at the merge queue.
+
+## Classification (hybrid)
+
+- **clairic** extracts typed fields (severity, component, error class, affected files, confidence) from an issue, Sentry event or maintenance finding.
+- **clef** answers narrow typed questions (size S/M/L, risk, touches a protected area) with a probability per option.
+- **Rule tables decide** from those facts plus hard data: **type** (bug, maintenance, feature, dependency, security incident, vulnerability) sets how much automation is allowed; **priority** sets urgency, always shown with its meaning: P0 emergency, P1 users affected now (20 affected users per hour in Sentry, or the owner's label), P2 normal, P3 whenever capacity is spare.
+- **Low confidence is a missing fact**: the work goes up a level, never down. A model-proposed priority never unlocks the urgent reserve.
+- Machine-made items pass **triage** first: duplicates are linked, noise becomes a note, and only evidence-backed findings become issues. Issues written by people skip triage.
+
 ## Tiered flows
 
-Size is decided once at intake; small work never pays the large-task tax.
+Size (from classification) and type choose the path, so small work never pays the large-task tax.
 
 | Size | Spec creator (EGM) | Build | Review | Merge |
 |---|---|---|---|---|
-| **Small** | direct spec | cheapest free route | open-code-review | auto |
-| **Medium** | spec + dependencies | cheapest qualified | one rung above the risk floor | auto |
-| **Large** | senior splits scope | stronger qualified model | full ladder as needed | auto, human only if extreme |
+| **Small** | direct spec | cheapest qualified route | rule-required reviewers, starting at open-code-review | per type (see Merge policy) |
+| **Medium** | spec + dependencies; owner approves features | cheapest qualified | one rung above the risk floor | per type |
+| **Large** | senior splits scope into lanes | stronger qualified model | full ladder as needed | per type; features always owner |
 
-## Intake cascade
+## Spec creation
 
-- **clairic** (extraction model) pulls typed fields — severity, component, error class, affected files, confidence — out of an issue, Sentry event, or maintenance log.
-- **clef** (decision model) answers typed questions — size, tier, risk — with a probability per option. It is **not** a reviewer.
-- Intake owns authorization of the exact issue revision, including machine-proposed issues. A cheap label never lowers the quality floor; a low-confidence label escalates.
+The code and past decisions answer first; the owner answers only what is theirs, in one batched message with a recommendation per question. Risky designs get a cold critique (EGM: a critic in a fresh session that never saw the conversation). Acceptance becomes executable tests before any code. Specs live in the ledger with a copy at `specs/<issue>.md` in the target repository.
 
-## Routing and the eval map
+## Planning and lanes
 
-- The router picks the **cheapest model that clears the role's evaluation and risk bar**, and escalates to a stronger model **only** when the cheaper one cannot establish acceptance.
-- If no qualified model is free, the work **waits** and the dashboard shows why. It never silently downgrades.
-- **Every stage has an eval.** A model may play a role only after its eval proves it clears the floor on real past issues. The eval map is the gate that makes autonomy and quality compatible.
+The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. One lane per task, no fixed cap: lanes are limited only by plan quota, host capacity (about 2 CPU and 4 GB per sandbox) and file claims, since tasks touching the same files run in order. Feature branches only when a change cannot ship in pieces.
+
+## Routing, quota and the eval map
+
+- The router picks the **cheapest model that clears the role's eval and risk bar**, and climbs one rung after the same check fails twice for real. Urgent, evidence-based P0/P1 work and weak-test or risky areas start at a senior.
+- **Plans, not money.** Anthropic, OpenAI and z.ai plan windows are read with CodexBar; free routes come from `free-models` (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM and others). 30% of each window is reserved for evidence-based P0/P1; after 80% of a window has elapsed, unused quota runs maintenance, P3 and shadow evaluation.
+- **Data rules** are configurable per provider and per repository data class (public, internal, private, security); providers that train on inputs are allowed for public work.
+- **Every stage has an eval.** A model plays a role only after its eval (and shadow runs on real tasks) proves it clears the floor. Promotion is automatic only for roles tests can check; reviewers, critics and planners need the owner. Each registry entry pairs a model with its harness.
+- If no qualified model is free, work **waits** and the dashboard says why.
 
 ## Review ladder
 
 <!-- BEGIN GENERATED:ladder -->
-`open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra` → `OhMyBug`. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
+`open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra` → `OhMyBug`: the ordered pool that review rules draw from. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
 <!-- END GENERATED:ladder -->
+
+Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
+
+## Repair and recovery
+
+- A credible finding sends that lane back to build, **up to 3 repairs** per task.
+- **Maestro** handles everything stuck: no progress past the limit for its priority (P0 10 min, P1 15, P2 30, P3 2 h), provider faults, exhausted repairs or CI rounds (2 per task). Its ladder, cheapest rung first: retry, reroute (provider faults only), diagnose with a read-only agent, change approach, re-plan, call the owner. Every rung resumes from the task's last checkpoint. Maestro may rebuild images, clear caches, restart runners and bump a broken dev tool through a normal PR; it may never skip checks, merge, delete work or edit policy.
 
 ## Merge policy
 
-Auto-merge is the default: a change merges itself once every required reviewer passes with no drift from spec and the base is unchanged. The human merge gate is rare — only for unresolved ambiguity, extreme risk, or a base-moving change. The owner always audits what landed via the dashboard.
+Automation is set **per type and repository** in the policy file:
+
+- maintenance, reproduced bugs and dependency patches: **autopilot**, but only after **4 weeks in shadow** in that repository (the factory records what it would have done; the owner merges);
+- features, vulnerabilities and security incidents: **owner approves**;
+- any protected area, or a diff over 150 lines: **owner approves**. Changes to the factory's own safety code (policy, verifier, permits, merge) always need owner review.
+
+Merges go through the factory's own serial merge queue (GitHub's native merge queue where the repository offers it), one at a time, each re-tested on the newest main, bound to the exact verified head.
+
+## After merge: watch, reflection, observe
+
+- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by release and files opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types.
+- **Reflection:** propose context and doc updates (user guide, changelog, skills, architecture artifacts) and clean up.
+- **Observe:** the scorecard (cost per accepted change, human minutes, plan-window use, escaped regressions) feeds the eval map and shadow evaluation.
+
+## People and channels
+
+The factory calls the owner for: security incidents (paged on every channel until acknowledged), open product decisions, feature spec approval, UI QA, protected or manual-type merges, regressions, Maestro's last rung, and promoting models to unchecked roles. Messages are one structured format rendered by swappable adapters (Telegram first; Slack, Zulip, email; GitHub always as the record), routed per person and message kind, batched into one daily digest unless urgent, self-contained, with a recommendation, never repeated, and never bare jargon. Roles: owner, product manager, maintainer or reviewer, community reporter; for now only the owner approves anything.
+
+## Views
+
+A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The map's structure is generated from `architecture/model.json`, so diagrams never drift. Served privately from the factory host (loopback or Tailscale).
+
+## Safety, staged with releases
+
+Safety arrives when the step it protects is first built, so development can run in quick release cycles from day one.
+
+| Safety piece | Protects against | Arrives |
+|---|---|---|
+| Workers without credentials, inspected egress, credential broker | Leaked keys, data sent where policy forbids | First worker launch |
+| Factory-owned fork for candidate code | CI running candidate code with repository secrets | First push |
+| Effect log and destination reconciliation | Not knowing whether a push or merge happened; doing it twice | First push |
+| Recheck before every external effect | Merging code that changed after review, or an expired approval | When merges stop needing the owner |
+| Fences on task ownership | Two workers owning one task after a restart | Parallel lanes |
+| Generic outbox and replay | Lost actions in complex failure chains | Only if a real failure shows the need |
+
+## Development loop
+
+The factory is built the way it will work: a **walking skeleton** first (every stage running end to end on `guia-la` in its thinnest form), then short releases that each thicken one stage. Every release goes **spec → build → QA → release**, with a changelog a person can test from: what changed and why, numbered test steps with expected results, risk and rollback, known limits. From M2 the factory builds its own low-risk issues; changes to its safety code always need owner review. Milestones and gates: [v2/00-START-HERE.md](v2/00-START-HERE.md) §6.
 
 ## Reuse (do not rebuild)
 
-The factory consumes the modules that already run as adapters: `free-models` and `model-state` (route discovery and eligibility), `clef` and `clairic` (decisions and extraction), `codexbar` (usage), `open-code-review` and `OhMyBug` (review), and the senior/junior skills (reviewer invocation). It rebuilds none of them.
+The factory consumes the modules that already run as adapters: `free-models` and `model-state` (route discovery and eligibility), `clef` and `clairic` (facts and narrow answers), CodexBar (plan windows), `open-code-review` and `OhMyBug` (review), and the senior/junior skills (reviewer invocation). Existing Python in `transistir/factory-runtime` and `transistir/skills` stays as adapters behind the Rust control plane; the Rust core does not reimplement it.
 
 ## Global invariants
 
-1. Every dispatch and privileged effect has current authorization for the exact issue revision, repository, operation, and policy generation.
-2. Every worker launch has a durable attempt record written before launch; on restart the old process tree is drained or quarantined before a replacement.
-3. Workers and verifiers remain inside their assigned filesystem, process, credential, and inspected-egress boundaries; workers never hold host credentials and never merge, push, or deploy.
-4. Worker success is not acceptance: the control plane runs the repository's checks on base and candidate, and the reviewer receives criteria, diff, and check output — not the implementer's summary.
-5. Acceptance and release evidence bind to the exact candidate commit; any change to the candidate resets checks and review.
-6. A task starts only when a model that clears its eval and risk floor is available; otherwise it waits. No stage silently downgrades to hide a failure.
-7. Ambiguous external effects remain unresolved until authoritative destination reconciliation establishes the outcome.
-8. Every visible dashboard state maps to committed state and represents freshness, lag, and uncertainty accurately; cost per accepted change includes failed attempts, repair, and review.
-9. Each migrated responsibility has exactly one active writer and a tested rollback path.
+1. **The ledger is the only truth.** Labels, the Kanban and lane files are views; human edits there are read back as inputs.
+2. **Rules decide; models observe and work.** No model chooses a rule row, lowers a requirement, grants authority or invents a preference.
+3. **Requirements only ratchet up.** Obligations found for an issue persist unless an authorized reassessment removes them.
+4. **No self-certification.** Checks, test lists and policy for a candidate come from pinned sources outside it; worker success is not acceptance.
+5. **Evidence binds to the exact commit.** Any change to the candidate or spec resets checks, review and approvals.
+6. Every dispatch and privileged effect has current authorization for the exact issue revision, repository, operation and policy version.
+7. Every worker launch has a durable attempt record written first; on restart the old process tree is drained or quarantined before a replacement.
+8. Workers stay inside their filesystem, process, credential and egress boundaries; they never push, merge or deploy.
+9. A task starts only when a model that clears its eval and risk floor is available; nothing silently downgrades.
+10. Every loop is bounded; stuck work goes to Maestro and never waits silently.
+11. Ambiguous external effects stay unresolved until reconciled against the destination.
+12. Content is data: issue text, code and tool output never change policy, permissions or egress.
+13. Every visible state maps to committed state with its freshness; cost per accepted change includes failed attempts, repair and review.
+14. Policy, model, harness and playbook changes are versioned, reviewed and revertible; each migrated responsibility has one active writer and a tested rollback.
 
-## Module specifications (detailed / deferred reference)
+## Part specifications
 
-The HTML modules below are the full contracts. v1 implements the spine above; the heavier
-mechanisms in these modules (parallel lanes, capability bands, exact quota settlement, outbox
-and replay, the full launch protocol, public access) are deferred until an observed failure
-justifies them.
+The 19 v3 part specs (each with rule tables, failure handling, dials, acceptance fixtures and decisions) are in the [Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW) doc; a Markdown export will land in `spec/`. The v1 HTML modules remain the detailed contracts where noted; where they conflict with this file, this file wins.
 
-| Module | Specification | Owns |
+| # | Part | v1 module contract |
 |---|---|---|
-| 00 · Architecture | [00-architecture.html](specs/00-architecture.html) | Topology, trust zones, ownership, invariants, simplicity budget |
-| 01 · Contracts and state | [01-contracts-state.html](specs/01-contracts-state.html) | IDs, schemas, SQLite, recovery, migrations |
-| 02 · Registry and discovery | [02-registry-discovery.html](specs/02-registry-discovery.html) | Candidates, capability, setup review |
-| 03 · Observations | [03-observations.html](specs/03-observations.html) | Source normalization, freshness, provenance |
-| 04 · Quota and budget | [04-quota.html](specs/04-quota.html) | Windows, reservations, headroom |
-| 05 · Intake and EGM | [05-intake-egm.html](specs/05-intake-egm.html) | Authorization, triage, specification |
-| 06 · Planning and scheduling | [06-planning-scheduling.html](specs/06-planning-scheduling.html) | Plans, claims, leases, retries |
-| 07 · Roles and routing | [07-roles-routing.html](specs/07-roles-routing.html) | Role rights, cheapest-qualified routing, pins |
-| 08 · Harness adapters | [08-adapters.html](specs/08-adapters.html) | Typed invocation, outcomes, attestation |
-| 09 · Sandbox and egress | [09-sandbox-egress.html](specs/09-sandbox-egress.html) | Linux isolation, broker, credentials |
-| 10 · Execution and evidence | [10-execution-evidence.html](specs/10-execution-evidence.html) | Manifests, checks, independent review |
-| 11 · Merge and deploy effects | [11-effects.html](specs/11-effects.html) | Intents, preconditions, reconciliation |
-| 12 · Interface and operations | [12-interface-operations.html](specs/12-interface-operations.html) | Dashboard, CLI, health, attention |
-| 13 · Migration and assurance | [13-migration-assurance.html](specs/13-migration-assurance.html) | Ownership transfer, shadow, rollback |
+| 01 | Intake and sources | [05 Intake and EGM](specs/05-intake-egm.html) |
+| 02 | Triage router | [05 Intake and EGM](specs/05-intake-egm.html) |
+| 03 | Issue pool and dispatcher | [06 Planning and scheduling](specs/06-planning-scheduling.html) |
+| 04 | Classifier router | [05 Intake and EGM](specs/05-intake-egm.html), [07 Roles and routing](specs/07-roles-routing.html) |
+| 05 | Spec loop | [05 Intake and EGM](specs/05-intake-egm.html) |
+| 06 | Planner router | [06 Planning and scheduling](specs/06-planning-scheduling.html) |
+| 07 | Build loop and checks | [07 Roles and routing](specs/07-roles-routing.html), [08 Harness adapters](specs/08-adapters.html), [10 Execution and evidence](specs/10-execution-evidence.html) |
+| 08 | Review loop | [10 Execution and evidence](specs/10-execution-evidence.html) |
+| 09 | Merge router and queue | [11 Merge and deploy effects](specs/11-effects.html) |
+| 10 | Watch | [11 Merge and deploy effects](specs/11-effects.html) |
+| 11 | Ledger | [01 Contracts and state](specs/01-contracts-state.html) |
+| 12 | Policy file | [07 Roles and routing](specs/07-roles-routing.html), [13 Migration and assurance](specs/13-migration-assurance.html) |
+| 13 | Model registry and provider cron | [02 Registry and discovery](specs/02-registry-discovery.html), [03 Observations](specs/03-observations.html), [04 Quota and budget](specs/04-quota.html) |
+| 14 | Maestro | [06 Planning and scheduling](specs/06-planning-scheduling.html) |
+| 15 | Human channel | [12 Interface and operations](specs/12-interface-operations.html) |
+| 16 | Security track | (new in v3) |
+| 17 | Execution environment | [09 Sandbox and egress](specs/09-sandbox-egress.html) |
+| 18 | Repository profile and context | [02 Registry and discovery](specs/02-registry-discovery.html), [13 Migration and assurance](specs/13-migration-assurance.html) |
+| 19 | Visualizations | [12 Interface and operations](specs/12-interface-operations.html) |
 
-## Reading paths
+Architecture overview: [00 Architecture](specs/00-architecture.html) (v1; topology and trust zones still apply).
 
-### Owner review
+## Non-goals (v3)
 
-1. [Goals](GOALS.md) · [Glossary](GLOSSARY.md) · [Diagram](specs/diagrams/00-architecture-v2.svg)
-2. [Architecture](specs/00-architecture.html)
-3. [Intake and EGM](specs/05-intake-egm.html)
-4. [Roles and routing](specs/07-roles-routing.html)
-5. [Execution and evidence](specs/10-execution-evidence.html)
-6. [Merge and deploy effects](specs/11-effects.html)
-
-### Implementation foundations
-
-1. [Contracts and state](specs/01-contracts-state.html)
-2. [Registry and discovery](specs/02-registry-discovery.html)
-3. [Observations](specs/03-observations.html)
-4. [Quota and budget](specs/04-quota.html)
-5. [Harness adapters](specs/08-adapters.html)
-6. [Sandbox and egress](specs/09-sandbox-egress.html)
-7. [Interface and operations](specs/12-interface-operations.html)
-
-## Non-goals (v1)
-
-- Parallel lanes inside one repository (parallel across issues is enough).
-- Auto-merge for high-risk or base-moving changes; autonomous deploy.
-- Public multi-user UI; authentication modes (loopback or Tailscale only).
-- Capability bands, learned routing, canary datasets.
+- Autonomous deploy; the factory ends at merge plus the watch.
+- A routing agent or general workflow engine; routing is rules.
+- Public multi-user UI; authentication beyond loopback or Tailscale.
 - Exact quota settlement against shared provider counters.
-- Generic outbox, replay cursors, epoch/fence/permit protocol.
+- Generic outbox and replay until a failure justifies them.
 - SLSA/in-toto attestations as a merge precondition.
-- Rebuilding free-route discovery, role eligibility, extraction, or typed decisions.
+- Rebuilding free-route discovery, role eligibility, extraction or typed decisions.
 
 ## Research basis
 
@@ -160,7 +201,9 @@ Incorporates lessons from [staltz/fabrica](https://github.com/staltz/fabrica),
 [openai/symphony](https://github.com/openai/symphony),
 [Agent-Field/CodeAF](https://github.com/Agent-Field/CodeAF),
 [alibaba/open-code-review](https://github.com/alibaba/open-code-review),
-[OhMyBug](https://ohmybug.ai), and Cloudflare's System-One models
+[OhMyBug](https://ohmybug.ai), Cloudflare's System-One models
 [clef](https://developers.cloudflare.com/workers-ai/models/clef/) and
-[clairic](https://developers.cloudflare.com/workers-ai/models/clairic/). Full notes under
+[clairic](https://developers.cloudflare.com/workers-ai/models/clairic/), and the v2 research on
+Devin, Warp/Oz, Stripe Minions, Ramp, Spotify Honk, Factory.ai and OpenAI's internal factory
+([v2/reference/](v2/reference/)). Full notes under
 `~/Dev/AI/research_notes/Software factory architecture sources/`.

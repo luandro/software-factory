@@ -221,9 +221,9 @@ def gen_ladder(m):
     rev = next(n for n in m["nodes"] if n["id"] == "reviewers")
     items = rev["items"]
     chain = f"`{items[0]}` (automated first pass) " + " → ".join(f"`{i}`" for i in items[1:])
-    return (chain + ". Review starts at the rung the risk requires and advances when a "
-            "reviewer cannot establish acceptance. A change that drifts from spec resets "
-            "checks and review on the new commit.")
+    return (chain + ": the ordered pool that review rules draw from. Review starts at the "
+            "rung the risk requires and advances when a reviewer cannot establish acceptance. "
+            "A change that drifts from spec resets checks and review on the new commit.")
 
 
 def apply_blocks(text, blocks):

@@ -1,80 +1,812 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Software Factory — Specifications</title>
-  <link rel="stylesheet" href="specs/assets/spec.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Factory issue journeys</title>
+<meta name="claude:search" content="Full-screen, mobile-first animated route map of an autonomous software factory (v3). A guided tour and five stories travel through onboarding, triage, classifier, spec, planner, parallel build and review lanes, merge queue, watch and reflection; at every station the map zooms in to show each internal step. Floating story picker, controls, decision card and a drawer with steps, effort, comparison and rule tables. Maestro rescues stuck lanes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an explainer a team studies to agree or disagree with a design
+   IDEA a transit route map of the factory: stations, router diamonds, lanes that split and rejoin
+   PICTURE the route with travelling tokens, a stuck lane with Maestro pinned to it, the decision card
+   COLOUR land ground, sea field, ink, router magenta, amber for stuck and Maestro, one colour per issue
+   TYPE Overpass 800 display + Overpass text
+   LAYOUT full screen, no page scroll: the map fills the viewport (vertical on phones, horizontal on laptops); picker, controls, card, zoom and drawer float over it */
+:root{color-scheme:light dark;--land:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--card:light-dark(#ffffff,#112630);--ink:light-dark(#13242e,#e6f0f2);--muted:light-dark(#4b5d66,#9fb4bc);--line:light-dark(#13242e22,#e6f0f224);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5fb0);--amber:light-dark(#e08600,#ffb340);--i1:light-dark(#e2452e,#ff7a63);--i2:light-dark(#9a6a00,#e0b040);--i3:light-dark(#1f6f8b,#5cc0de);--i4:light-dark(#2e7d32,#7fd483);--i5:light-dark(#5b4fcf,#a99cf5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding-block:clamp(16px,3vw,36px);padding-inline:max(3vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<div class="layout">
-  <aside class="sidebar" aria-label="Specification navigation">
-    <p><a href="spec.md">← General specification</a></p>
-    <h2>Modules</h2>
-    <ol>
-      <li><a href="specs/00-architecture.html">Architecture</a></li>
-      <li><a href="specs/01-contracts-state.html">Contracts and state</a></li>
-      <li><a href="specs/02-registry-discovery.html">Registry and discovery</a></li>
-      <li><a href="specs/03-observations.html">Observations</a></li>
-      <li><a href="specs/04-quota.html">Quota and budget</a></li>
-      <li><a href="specs/05-intake-egm.html">Intake and EGM</a></li>
-      <li><a href="specs/06-planning-scheduling.html">Planning and scheduling</a></li>
-      <li><a href="specs/07-roles-routing.html">Roles and routing</a></li>
-      <li><a href="specs/08-adapters.html">Harness adapters</a></li>
-      <li><a href="specs/09-sandbox-egress.html">Sandbox and egress</a></li>
-      <li><a href="specs/10-execution-evidence.html">Execution and evidence</a></li>
-      <li><a href="specs/11-effects.html">Merge and deploy effects</a></li>
-      <li><a href="specs/12-interface-operations.html">Interface and operations</a></li>
-      <li><a href="specs/13-migration-assurance.html">Migration and assurance</a></li>
-    </ol>
-    <p class="meta">Status: draft for owner review<br>Updated: 2026-11-27</p>
-  </aside>
-  <main id="main">
-    <div class="page">
-      <header class="page-header">
-        <div class="eyebrow">Specification set</div>
-        <h1>Software Factory</h1>
-        <p class="lede">A single-host, Rust-first control plane that turns authorized GitHub issues into verified changes through deterministic scheduling, qualified harnesses, isolated execution, and destination-bound effects.</p>
-        <div class="badges">
-          <span class="badge">Single Linux host</span>
-          <span class="badge">Rust-first control plane</span>
-          <span class="badge">14 modules</span>
-          <span class="badge">v1 architecture</span>
-        </div>
-      </header>
+<style>
+html,body{height:100%;overflow:hidden}
+body{background:var(--sea);overscroll-behavior:none}
+.fig{position:fixed;inset:0;overflow:hidden}
+.cam{position:absolute;inset:0;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.cam>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform .6s cubic-bezier(.5,0,.2,1),opacity .5s,filter .5s}
+.fig.zoomed .cam>svg{opacity:.16;filter:blur(1.5px)}
+svg text{font-family:Overpass,system-ui,sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
+[data-x]{cursor:pointer}
+[data-x]:hover circle,[data-x]:hover rect{stroke-width:3.5}
+.gate.on{animation:pulse 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.55)}}
+.ring{animation:ring 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{50%{transform:scale(1.3);opacity:.35}}
+@keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}}
+.float{position:fixed;z-index:6;background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:0 8px 28px #0d1c2433}
+/* top bar */
+.top{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;gap:8px;padding:5px 5px 5px 6px;border-radius:999px}
+.brand{display:none;flex:none;line-height:1.15;padding-left:8px}
+.brand b{display:block;font-size:15px;font-weight:800}
+.brand span{font-size:11px;color:var(--muted);font-weight:600}
+.pick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;display:flex;gap:6px;align-items:center;background:none;border:2px solid transparent;border-radius:999px;padding:2px 10px 2px 2px;min-height:40px}
+.pick button[aria-pressed=true]{border-color:var(--ink);background:var(--land)}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.pick b{font-size:13px;white-space:nowrap}
+.pick .lt{display:none}
+.menu{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink);color:var(--land);font-weight:800;font-size:18px}
+/* controls */
+.ctl{bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 16px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px 6px;border-radius:18px}
+.ctl button{min-width:44px;height:40px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);padding:0 10px;font-weight:600}
+.ctl .play{background:var(--ink);color:var(--land);min-width:72px}
+.ctl input{flex:1 1 100%;order:9;accent-color:var(--mag);height:18px;margin:2px 0 0}
+.count{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto}
+/* decision card */
+.call{z-index:5;left:8px;right:8px;bottom:calc(var(--ctlh,76px) + 4px);max-height:calc(100dvh - var(--toph,64px) - var(--ctlh,76px) - 24px);overflow:auto;padding:10px 14px 14px;overscroll-behavior:contain}
+.call.pop{animation:pop .35s cubic-bezier(.3,1.3,.5,1)}
+.cardhead{display:block;cursor:pointer;position:relative;padding-right:30px}
+.chev{position:absolute;right:0;top:2px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px}
+.chev::before{content:"▾"}
+.call.min .chev::before{content:"▴"}
+.call.min .body{display:none}
+.call.min .dec{margin-bottom:0}
+.tip{display:none}
+.ck{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.ck i{width:11px;height:11px;flex:none}
+.dec{font-size:18px;font-weight:800;line-height:1.22;margin:4px 0 6px}
+.why{margin:0 0 6px;font-size:15px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-top:10px;letter-spacing:.02em}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;font-size:14px;background:color-mix(in srgb,var(--mag) 12%,transparent);border-left:4px solid var(--mag);padding:6px 8px;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.chips span{background:var(--sea);border-radius:7px;padding:2px 8px;font-size:13px}
+.chips button{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:2px 10px;font-size:13px;min-height:32px}
+.who{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.who span{border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.who .hu{background:var(--ink);color:var(--land)}
+.msg{margin:10px 0 4px;border-radius:12px;background:var(--sea);padding:10px 12px;font-size:14px}
+.msg p{margin:4px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts span{border:1.5px solid var(--ink);border-radius:8px;padding:2px 9px;background:var(--card)}
+.opts .yes{background:var(--ink);color:var(--land)}
+.lanes{list-style:none;margin:4px 0;padding:0;font-size:14px}
+.lanes li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.lanes i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:800}
+.lanes .stuck{color:var(--amber);font-weight:600}
+.ladder{list-style:none;margin:4px 0;padding:0;font-size:14px;border-left:3px solid var(--amber)}
+.ladder li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:4px;padding:3px 8px;color:var(--muted)}
+.ladder li b{color:var(--ink);font-weight:600}
+.ladder .now{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--ink)}
+.ladder .now b{font-weight:800}
+.ladder .fail b,.ladder .skip b{text-decoration:line-through;text-decoration-thickness:1px}
+.how{margin-top:10px;border:0;background:var(--ink);color:var(--land);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+/* zoom */
+.zin{z-index:4;left:10px;right:10px;top:0;padding:12px 14px 14px;opacity:0;pointer-events:none;transform:scale(.55);transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .35s;cursor:pointer;overflow:auto;overscroll-behavior:contain}
+.fig.zoomed .zin{opacity:1;pointer-events:auto;transform:scale(1)}
+.zh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}
+.zh b{font-size:17px}
+.zh span{font-size:12px;color:var(--muted);font-weight:600}
+.zchain{display:flex;align-items:stretch;gap:0}
+.zn{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:10px;padding:7px 8px;font-size:13px;font-weight:600;line-height:1.25;background:var(--land);color:var(--muted);transition:border-color .3s,background .3s,color .3s,transform .3s}
+.zarr{flex:0 0 16px;align-self:center;height:2px;background:var(--muted);position:relative;opacity:.6}
+.zarr::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid var(--muted);border-right:0}
+.zalts{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.za{border:1.5px dashed var(--line);border-radius:8px;padding:3px 6px;font-size:12px;color:var(--muted)}
+.zn.on,.za.on{border-color:var(--zc);border-style:solid;background:color-mix(in srgb,var(--zc) 16%,var(--card));color:var(--ink);transform:translateY(-2px)}
+.zn.done,.za.done{border-color:var(--zc);border-style:solid;color:var(--ink)}
+.zn.fail,.za.fail{border-color:var(--amber);border-style:solid;background:color-mix(in srgb,var(--amber) 20%,var(--card));color:var(--ink)}
+.zn>span,.za>span{display:block}
+.zn>small,.za>small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.25}
+.zn>small:empty,.za>small:empty{display:none}
+.zn.prev,.za.prev{border-color:color-mix(in srgb,var(--zc) 45%,var(--line));border-style:solid;color:var(--ink);opacity:.8}
+.zn.prev>span::before,.za.prev>span::before{content:"✓ ";color:var(--zc)}
+.zn.later,.za.later{border-style:dashed;opacity:.75}
+.zn.skip,.za.skip{border-style:dashed;opacity:.6}
+.zn.skip>span,.za.skip>span{text-decoration:line-through;text-decoration-thickness:1px}
+.zn.fail>small,.za.fail>small{color:var(--ink)}
+.zbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px}
+.zbar .rr{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:4px 14px;min-height:38px;font-weight:700;font-size:13px}
+#zsum{font-size:12.5px;font-weight:700;color:var(--ink)}
+.zleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);font-weight:600;margin-top:8px}
+.zleg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--line);margin-right:4px;vertical-align:-1px;background:var(--card)}
+.zleg .l-on{background:var(--zc);border-color:var(--zc)}.zleg .l-done{border-color:var(--zc)}.zleg .l-prev{background:color-mix(in srgb,var(--zc) 30%,var(--card));border-color:color-mix(in srgb,var(--zc) 45%,var(--line))}.zleg .l-later{border-style:dashed;border-color:var(--muted)}.zleg .l-skip{border-style:dashed;opacity:.5;border-color:var(--muted)}.zleg .l-fail{background:var(--amber);border-color:var(--amber)}
+.ins .dots i.prev{background:color-mix(in srgb,var(--zc) 30%,var(--card));border-color:color-mix(in srgb,var(--zc) 45%,var(--line))}
+.ins .dots i.later{border-style:dashed}
+.teach{border-left:3px solid var(--zc,var(--ink));padding:3px 0 3px 10px;margin:6px 0 4px;font-size:13px;line-height:1.4}
+.teach b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.navz button[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
+.navz button[data-nz=auto]{font-size:16px}
+.lg .lpulse{transform-box:fill-box;transform-origin:center}
+.lg.fire .lpulse{animation:lfire .7s ease-out}
+@keyframes lfire{0%{transform:scale(1)}35%{transform:scale(2.2)}100%{transform:scale(1)}}
+.lff.fl{animation:lff 1.1s ease-out}
+@keyframes lff{0%{opacity:.55}100%{opacity:0}}
+text.fl{animation:tfl 1.2s ease-out}
+@keyframes tfl{0%,50%{fill:var(--lc)}}
+.lrowg{cursor:pointer}
+.lrowg:hover .lrow:not(.on){fill-opacity:.07}
+@media(prefers-reduced-motion:reduce){.lg.fire .lpulse,.lff.fl,text.fl{animation:none}}
+.zhint{font-size:12px;color:var(--muted);margin-top:8px}
+/* inside strip in the card */
+.ins{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 4px;font-size:12px;color:var(--muted);font-weight:600}
+.ins .dots{display:inline-flex;gap:3px}
+.ins .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:block;transition:background .3s,border-color .3s}
+.ins .dots i.on{background:var(--zc);border-color:var(--zc);transform:scale(1.25)}
+.ins .dots i.done{background:color-mix(in srgb,var(--zc) 45%,var(--card));border-color:var(--zc)}
+.ins .dots i.fail{background:var(--amber);border-color:var(--amber)}
+.ins .dots i.skip{opacity:.35}
+.ins .cur{color:var(--ink)}
+.ins button{margin-left:auto;border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;min-height:30px}
+.zx{float:right;border:1.5px solid var(--ink);background:var(--card);border-radius:10px;min-width:40px;height:40px;font-weight:800;margin:-4px -4px 0 8px}
+/* map navigation */
+.fig{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.top,.ctl,.navz,.zin{-webkit-user-select:none;user-select:none}
+.fig.drag{cursor:grabbing}
+.cam{transform-origin:0 0}
+.cam.inst{transition:none}
+.navz{right:8px;top:calc(var(--toph,64px) + 4px);display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:14px;z-index:5}
+.navz button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:18px}
+.navz button[data-nz=fit]{font-size:12px}
+@media(min-width:860px){.navz{right:16px;top:calc(var(--toph,80px) + 8px)}}
+.navz{transition:opacity .25s}.fig.zoomed~.navz{opacity:0;pointer-events:none}
+/* drawer */
+.drawer{z-index:8;left:8px;right:8px;bottom:8px;height:86dvh;display:flex;flex-direction:column;transform:translateY(calc(100% + 24px));transition:transform .35s cubic-bezier(.4,0,.2,1);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.dtabs{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;align-items:center}
+.dtabs button{flex:none;border:0;background:none;padding:8px 10px;border-radius:10px;font-weight:600;font-size:14px;min-height:40px}
+.dtabs button[aria-selected=true]{background:var(--ink);color:var(--land)}
+.dtabs .x{margin-left:auto}
+.dpanes{overflow:auto;padding:12px 16px 20px;flex:1;overscroll-behavior:contain}
+.dpane{display:none}.dpane.on{display:block}
+.dpane h2{font-size:22px;margin:0 0 8px}
+.dpane p{margin:0 0 10px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 12px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.k-c{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.k-d{width:10px;height:10px;background:var(--mag);transform:rotate(45deg)}
+.k-t{width:14px;height:14px;border-radius:50%;background:var(--i3);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center}
+.k-s{width:14px;height:14px;border-radius:50%;border:3px solid var(--amber)}
+.k-m{padding:0 7px;border-radius:9px;background:var(--amber);color:#13242e;font-weight:800;font-size:11px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.links a{border:1.5px solid var(--ink);border-radius:10px;padding:8px 12px;color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+.links a.deep{background:var(--ink);color:var(--land)}
+ol.log{list-style:none;margin:0;padding:0;counter-reset:s}
+.log li{counter-increment:s}
+.log button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:7px 4px;display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;font-size:14px;min-height:44px}
+.log button::before{content:counter(s);color:var(--muted);font-variant-numeric:tabular-nums}
+.log .now button{background:var(--sea);font-weight:600;border-radius:8px}
+.log em{font-style:normal;color:var(--mag);font-weight:600}
+.log .mae{color:var(--amber);font-weight:800}
+.meter{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.mbar{height:12px;background:var(--sea);border-radius:6px;overflow:hidden}
+.mbar div{height:100%;transition:width .4s}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:14px}
+.rep th,.rep td{padding:8px 9px;text-align:left;border-top:1px solid var(--line)}
+.rep th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}
+.rep td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.cards{display:grid;gap:12px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h3{font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.card h3 i,.dlg h2 i{width:12px;height:12px;background:var(--mag);transform:rotate(45deg);flex:none}
+table.rules{width:100%;border-collapse:collapse;font-size:14px}
+.rules td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rules td:first-child{white-space:nowrap;font-weight:600;width:3em}
+.rules td:nth-child(3){color:var(--muted)}
+.rules tr.hit td{background:color-mix(in srgb,var(--mag) 14%,transparent);color:var(--ink)}
+.dlg{width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border:2px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:0;background:var(--card);color:var(--ink)}
+.dlg::backdrop{background:#0d1c24aa}
+.dlg .in{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.dlg h2{font-size:26px;display:flex;gap:10px;align-items:center}
+.dlg .role{font-size:17px;margin:8px 0 4px}
+.dlg h4{margin:16px 0 4px;font-size:14px;color:var(--muted);font-weight:600}
+.dlg p,.dlg ul{margin:0}
+.dlg ul{padding-left:20px}
+.dlg .dial{background:var(--sea);border-radius:10px;padding:8px 12px;margin-top:6px}
+.x{float:right;border:1.5px solid var(--ink);background:var(--card);border-radius:10px;min-width:44px;height:44px;font-weight:800;margin-left:8px}
+@media(max-width:859px){.zchain{flex-direction:column}.zn{flex:none}.zarr{flex:0 0 12px;width:2px;height:12px;align-self:flex-start;margin-left:18px}.zarr::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top:6px solid var(--muted);border-bottom:0}.zn{padding:5px 8px}}
+@media(min-width:700px){.dlg{width:min(680px,calc(100% - 24px));max-height:calc(100dvh - 48px);margin:auto;border-bottom:2px solid var(--ink);border-radius:18px}.dlg .in{padding:20px 22px}}
+@media(min-width:860px){
+ .brand{display:block}
+ .top{left:16px;right:16px;top:16px}
+ .pick .lt{display:inline}.pick .st{display:none}
+ .ctl{width:min(820px,calc(100% - 32px));bottom:16px;flex-wrap:nowrap}
+ .ctl input{flex:1 1 200px;order:0;margin:0}
+ .count{margin-left:0;order:1}
+ .call{left:auto;right:auto;bottom:auto;width:min(440px,calc(100% - 32px))}
+ .tip{display:block;position:absolute;top:-9px;width:16px;height:16px;background:var(--card);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
+ .call{overflow:visible}
+ .call .inner{max-height:var(--mh,60vh);overflow:auto;overscroll-behavior:contain}
+ .call{padding:0}
+ .call .inner{padding:12px 16px 14px}
+ .zin{left:16px;right:16px}
+ .drawer{left:auto;right:16px;top:16px;bottom:16px;height:auto;width:min(460px,calc(100% - 32px));transform:translateX(calc(100% + 32px))}
+}
+</style>
+<div class="fig" id="fig"><div class="cam" id="cam"><svg id="map" role="img" aria-label="Route map of the factory"></svg></div><div class="zin float" id="zin" role="button" tabindex="-1" aria-live="polite"></div></div>
+<header class="top float" id="top"><div class="brand"><b>One factory, six chapters</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
+<div class="ctl float" id="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Pause</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step"></div>
+<div class="navz float" id="navz" aria-label="Map zoom"><button data-nz="in" aria-label="Zoom in">+</button><button data-nz="out" aria-label="Zoom out">−</button><button data-nz="fit" aria-label="Show the whole map">Fit</button><button data-nz="auto" aria-pressed="true" aria-label="Zoom into each station automatically" title="Auto-zoom into each station">⤢</button></div>
+<div class="call float" id="call" aria-live="polite"></div>
+<aside class="drawer float" id="drawer" aria-label="More about this story">
+<div class="dtabs" role="tablist"><button role="tab" data-p="about" aria-selected="true">About</button><button role="tab" data-p="steps" aria-selected="false">Steps</button><button role="tab" data-p="effort" aria-selected="false">Effort</button><button role="tab" data-p="compare" aria-selected="false">Compare</button><button role="tab" data-p="rules" aria-selected="false">Rules</button><button class="x" id="dclose" aria-label="Close">✕</button></div>
+<div class="dpanes">
+<section class="dpane on" data-p="about"><h2>One factory, six chapters</h2><p>Start with the tour: it visits every station and zooms in to show each step inside. Then five stories show how the rules send different work down different paths, and the last one shows the loops that run in the background and keep the factory's state files fresh.</p><p><b>Inside each station:</b> the camera zooms in, runs the steps, then zooms back out so you always see where the work is. A step is lit when it runs, ticked when it ran in an earlier step, dashed when it comes later, and crossed out when it is skipped, with the reason written under it. Use ↻ Re-run to watch it again, or the ⤢ button at the right to turn auto-zoom off.</p><p> Each magenta diamond is a router: it reads facts, walks its rule table and decides what the next station does. Tap any station, diamond or service to see exactly how it decides.</p><p><b>Explore freely:</b> pinch, scroll or use + and − to zoom the map, drag to move around, and Fit to see the whole factory again. While you are zoomed in, the view follows the story so you always know where it is.</p><div class="key"><span><i class="k-c"></i>Station</span><span><i class="k-d"></i>Router</span><span><i class="k-t">A</i>Task in a lane</span><span><i class="k-s"></i>Stuck</span><span><i class="k-m">Maestro</i>Watchdog stepping in</span></div><p class="note">v3 · the factory's visual source of truth. Stories are examples; names, numbers and timings are illustrative.</p><div class="links"><a href="https://github.com/luandro/software-factory/blob/main/spec.md" target="_blank" rel="noopener">spec.md (v3)</a><a href="https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW" target="_blank" rel="noopener">Part specs</a><a href="https://github.com/luandro/software-factory" target="_blank" rel="noopener">Repository</a></div></section>
+<section class="dpane" data-p="steps"><h2>Every step of this story</h2><ol class="log" id="log"></ol></section>
+<section class="dpane" data-p="effort"><h2>Where the effort went</h2><div id="meters"></div><p class="note">Running count up to the current step.</p></section>
+<section class="dpane" data-p="compare"><h2>The five stories, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
+<section class="dpane" data-p="rules"><h2>Every router's rule table</h2><p class="note">Routers are rules, not models. Most tables run top to bottom and the first matching row wins; the Review and Merge tables are cumulative, so every matching row applies. All tables live in one policy file.</p><div class="cards" id="cards"></div></section>
+</div></aside>
+<dialog class="dlg" id="dlg"><div class="in" id="dlgin"></div></dialog>
 
-      <section id="start">
-        <h2>Start here</h2>
-        <div class="callout">
-          <p><strong>New to the spec?</strong> Read the <a href="spec.md">general specification</a> for the architecture summary, global invariants, and reading map, then work through the modules below in order. The module specs are the detailed / deferred reference; <a href="GOALS.md">GOALS.md</a> and <a href="GLOSSARY.md">GLOSSARY.md</a> are the one-page intent and names.</p>
-        </div>
-      </section>
+<script>
+{
+const TIER={det:'Rules or script',free:'Free model',cheap:'Cheap model',mid:'Mid model',front:'Frontier model',human:'You'};
+const ST=[['onboard','Onboard','Onboard'],['src','Sources','Sources'],['triage','Triage','Triage',1],['pool','Issue pool','Pool'],['classify','Classifier','Classify',1],['spec','Spec','Spec',1],['plan','Planner','Plan',1],['build','Build','Build',1],['review','Review','Review',1],['merge','Merge','Merge',1],['watch','Watch','Watch',1],['reflect','Reflection','Reflect'],['done','Done','Done']];
+const LANE_ST=new Set(['build','review']);
+const SVC=[['ledger','Ledger','Ledger'],['policy','Policy file','Policy'],['models','Models and quota','Quota'],['maestro','Maestro','Maestro'],['human','You','You']];
+const LAD=[['Retry','same model, from the last checkpoint'],['Reroute','equivalent model, only for provider faults'],['Diagnose','a cheap read-only agent finds the cause'],['Change approach','different method or a stronger model'],['Re-plan','split or reorder the task'],['Call you','with what was tried and your options']];
+const T={
+triage:['Triage',[['TR0','Issue written by a person','Skip triage'],['TR1','Duplicate of an open incident','Link to it and close'],['TR2','No code involved (outage, config, noise)','Write a note, no issue'],['TR3','Code cause found, or evidence attached','Create issue with findings'],['TR4','Still unclear after investigating','Issue marked needs evidence'],['TR5','Maintenance finding with no evidence, or weekly cap reached','Drop and log']]],
+classify:['Classifier',[['C1','Breach or leaked secret','Security incident, highest priority (P0), page you'],['C2','Sentry: 20+ users affected per hour, or the owner\'s label','High priority (P1), backed by evidence'],['C3','Stack trace or broken behaviour','Type: bug'],['C4','Found by the maintenance cron','Type: maintenance, low priority (P3)'],['C5','A person asks for new behaviour','Type: feature, normal priority (P2)'],['C6','No rule matches','clef proposes with a probability; rule minimums apply; low confidence moves work up']]],
+spec:['Spec',[['S1','A product decision is open','Ask you'],['S2','Behaviour unclear in the code','Read code and docs first'],['S3','Preferences missing, code cannot answer','Grill: ask only those questions'],['S4','Reversible design, some uncertainty','EGM Lite: one fresh critic'],['S5','High risk or irreversible','Full EGM and your sign-off'],['S6','Acceptance cannot be tested yet','Design the tests first'],['S7','Everything is clear','Write the spec directly']]],
+plan:['Planner',[['P1','Fits one small, testable PR','One task, one lane'],['P2','Several parts in different files','Split into parallel lanes'],['P3','Parts share files or a contract','Run them in order'],['P4','Cannot ship in pieces','Feature branch plus a final combined check']]],
+build:['Build',[['B1','Mechanical change','Script, no model'],['B2','P0 or P1 backed by evidence','Frontier first, from the 30% plan-window reserve'],['B3','Strong tests exist','Cheapest qualified model first'],['B4','Weak tests or risky area','Frontier first'],['B5','Same check fails twice','Move up one rung'],['B6','Provider down or rate-limited','Maestro: equivalent model, or wait']]],
+gates:['Build checks',[['G1','Bug test fails before the fix, passes after','Required for bugs'],['G2','Full suite passes, no tests removed or weakened','Required'],['G3','Scope judge: diff matches the spec','Veto if not'],['G4','At most 2 CI rounds','Then Maestro takes over']]],
+review:['Review',[['R1','Any code change','One independent reviewer, from the ladder'],['R2','Protected area (auth, payments, data, CI)','Add a specialist from a higher rung'],['R3','UI change','Short QA checklist for you'],['R4','Credible finding (failing test or spec)','Back to Build, up to 3 repairs'],['R5','Bot or CI comment','Fix automatically']]],
+merge:['Merge',[['M1','Type on autopilot (after 4 weeks in shadow), nothing protected, diff up to 150 lines','Merge with no human'],['M2','Protected area touched, or diff over 150 lines','Your approval'],['M3','Type set to manual (feature, security)','Your approval'],['M4','Main moved since the checks','Merge queue updates, re-tests, then merges'],['M5','Type still in shadow for this repository','Record what autopilot would do; the owner merges']]],
+watch:['Watch',[['W1','No new errors for 24 hours after deploy','Close the issue'],['W2','New error linked to this PR','Open a revert PR and tell you']]]};
+const EX={
+onboard:['Onboarding','How a repository joins the factory, once. Nothing runs on a repository until this is done.',['The repository and its rule files','Your product brief, if any','Which systems run code on push'],null,'A cheap read-only agent drafts the repository profile (commands, module map, protected paths); scripts run the fork-safety check and build the warm image.','To approve the profile, once.','Run work on a repository whose fork-safety check failed, or let the repository\'s own files raise its automation level.','Everything specific to a repository lives in its profile, so a new repository joins with no code changes. Every type starts in shadow, so autopilot is earned with evidence.','Data class, starting automation level, tool sets per role.'],
+src:['Sources','Where work comes from. Everything is recorded in the ledger before any work starts.',['Issues written by people on GitHub','Sentry and monitoring alerts','The maintenance cron: weekly scans for duplication, dependencies, security and performance','Security alerts'],null,'Rules only: tag the item with its source.','Never. People simply file issues.','Start work directly, skipping the ledger.','One front door means one place to count, deduplicate and audit all work.','Which sources are connected, per repository.'],
+triage:['Triage router','Filters machine-made noise before it becomes work. Issues written by people skip it.',['The alert or finding, with its evidence','Recent releases and the files they changed','Open incidents and issues, to catch duplicates'],['triage'],'Rules first. When rules cannot decide, a cheap read-only agent investigates: it can read code and logs but cannot change anything.','Never directly. If it stays unclear, the issue is created and marked "needs evidence".','Create a code issue without evidence, or drop an issue a person wrote.','Most alerts need no code change, so investigating first keeps noise out of the expensive loops.','Duplicate window, evidence rules, maintenance weekly cap.'],
+pool:['Issue pool','The queue of real work, ordered by priority. Waiting work slowly moves up so nothing waits forever.',['Priority','How long each item has waited','Free lanes'],null,'Rules only.','Never.','Start an issue when no lane is free.','One ordered queue makes "what runs next" predictable and easy to audit.','Aging speed, number of parallel lanes.'],
+classify:['Classifier router','Decides what kind of work this is (type) and how urgent it is (priority). Type sets how much automation is allowed; priority sets when it runs and how much it may spend.',['Source and labels','Stack traces','Sentry counts: users affected per hour','Paths touched by the suspected cause'],['classify'],'Hybrid. clairic extracts fields (component, error class, affected files) and clef answers narrow questions (size, risk) with a probability. The rules decide. Low confidence counts as a missing fact and moves work up, never down. A model-guessed priority never unlocks the urgent reserve.','Only if you add a label, which overrides the classifier.','Lower a priority set by a rule.','Keeping type and priority separate, and evidence-based, stops a cheap model from quietly spending the frontier budget.','P1 threshold (20 users per hour), type rules, which types run on autopilot.'],
+spec:['Spec router','Turns a request into an agreed, testable spec while asking you as little as possible. It picks one activity at a time, in a fixed order: your decisions, reading the code, asking you, design, critique, test design, then writing the spec.',['The issue','The code and docs','Past decisions you made','How risky and reversible the change is'],['spec'],'A cheap read-only agent reads the code first. A mid model interviews and drafts. For risky designs a frontier model critiques in a fresh session that never saw the conversation (the Elephant-Goldfish method), so it reads the draft cold.','Only for decisions that are yours: preferences, trade-offs, and approving specs for features. Questions come batched in one message, each with a recommendation, and are never repeated.','Guess a product decision, or start building a feature before its spec is approved.','Rework is the most expensive failure. Cheap questions to the code come first, a few questions to you next, and a cold critique only when the risk justifies its cost.','Which types need spec approval; when to use EGM Lite or full EGM.'],
+plan:['Planner router','Splits work into the smallest testable tasks. This is where the route splits into lanes: one lane per task, each working in its own copy of the code. Every task declares the files it will touch.',['The approved spec','Which files and contracts each part touches','How many lanes are free'],['plan'],'Rules for one-task work. A frontier model plans multi-part work, because a bad plan wastes everything after it.','Never, unless the plan would change the spec.','Run two tasks that touch the same files at the same time. Those wait for each other.','Small PRs are easier to verify and review. Declaring files up front is what makes parallel lanes safe.','Largest allowed task, number of parallel lanes.'],
+build:['Build router and checks','Picks who writes the code in each lane, then proves the change works before anyone reviews it. Lanes run side by side and never see each other\'s unfinished work.',['Priority and whether it rests on evidence','How strong the tests are','How risky the touched area is','Which models are qualified and available right now'],['build','gates'],'The cheapest qualified model goes first when tests are strong, because tests catch a weak attempt and it only costs a retry. Urgent or risky work goes straight to a frontier model. After two real failures it moves up one rung. Outages and stuck tasks go to Maestro.','Never during build.','Skip, delete or weaken a test, or let the builder judge its own work.','The scope judge stops agents from changing things nobody asked for, which is the most common real-world failure.','Ladder per task type, frontier reserve share, CI round limit.'],
+review:['Review router','Gets the right independent eyes on each lane\'s change, and resolves findings with evidence. A credible finding sends that lane back to Build.',['Areas the change touches','Whether it changes the UI','Earlier findings'],['review'],'The rules decide who must review; the ladder supplies them: open-code-review, then sol, opus, fable, astra, and OhMyBug as the specialist last resort. Reviewers run in fresh read-only sessions, from a different model family than the builder where one qualifies, and see the spec, diff and test results, never the builder\'s reasoning. Bot and CI comments are fixed automatically; non-blocking advice becomes a P3 issue.','For a short QA checklist on UI changes, or to settle a dispute that evidence cannot.','Approve by majority vote, keep asking reviewers until one says yes, or count "no comments" as a pass.','AI reviewers miss many issues, so review adds coverage on top of tests; it does not replace them. Disputes are settled with a failing test, not seniority.','Which areas need specialists; repair limit (3).'],
+merge:['Merge router','Where the lanes converge. The factory\'s serial merge queue (GitHub\'s native queue where the repository offers it) lands one PR at a time, each re-tested on the newest main, so the parts are proven together. Autopilot is earned per type: 4 weeks in shadow first.',['Issue type and its automation setting','Protected areas touched','Diff size','Whether main has moved'],['merge'],'Rules only.','When the policy file says so: protected areas, manual types such as features and security, or changes over the size limit. One message covers all lanes of an issue.','Merge on autopilot when a protected area is touched, or merge anything not re-tested on the latest main.','Autopilot is earned per type and per repository, and dialled up or down with one line.','manual, shadow or autopilot per type and repository; diff limit; protected paths.'],
+watch:['Watch router','Watches production for 24 hours after each deploy (or merge, where a repository has no deploy events).',['Sentry and CI','Which PR each new error links to'],['watch'],'Rules only.','Only when a regression appears, with the revert already prepared.','Close an issue that caused new errors.','This safety net is what makes autopilot merges acceptable, and its results teach the router which routes produce bugs.','Watch window; automatic revert on or off.'],
+reflect:['Reflection','After the watch, proposes updates to docs, context files and skills, and cleans up worktrees and sandboxes.',['The merged change and its spec','Review advice that did not block','The repository\'s rule files and docs'],null,'A cheap model drafts doc and context updates as a normal PR that goes through the same checks; scripts clean up lanes and sandboxes.','Only through the normal review and merge rules for its own PR.','Change docs or context without review.','Keeps agent context and docs true, so the next task starts from the current state. Kept from v1.','Which docs and context files are maintained.'],
+done:['Done','The issue is closed, and its full record stays in the ledger: rules matched, models used, cost, your time and outcome.',['The finished record'],null,'Rules only.','Never.','Forget anything: every closed issue feeds the routing statistics.','Measured outcomes are how cheap routes earn trust.','Retention.'],
+ledger:['Ledger','The single source of truth: every decision, matched rule, model, cost and approval, in order.',['Every event from every loop'],null,'A local database. GitHub labels and the Kanban board are views written from it; your edits there are read back as inputs.','Your answers are stored once and never asked again.','Be edited by a worker. It only grows.','When labels, boards and files disagree, the ledger wins, so Maestro always knows the real state.','Retention period.'],
+policy:['Policy file','All the dials in one reviewed file: automation per type and repository, priority rules, frontier reserve, budgets, attempt and stuck limits, and message templates.',['Your settings'],null,'YAML validated by JSON Schema, in the factory repository. You change it through a reviewed pull request. The factory may propose changes from its statistics but never applies them itself.','You own it.','Change itself.','Making the factory more or less autonomous is a one-line, reversible change.','This is the dial.'],
+models:['Models and quota','Knows which models can do which job right now, and how much of every plan window is left.',['Plan windows for Anthropic, OpenAI and z.ai, read with CodexBar','Free routes from free-models (OpenRouter, OpenCode Go, Kilo, NVIDIA NIM)','Shadow tests on a sample of real tasks'],null,'Each model, paired with its harness, climbs per role: discovered, smoke-tested, canary, production. Promotion is automatic only where tests catch mistakes. 30% of each window is kept for urgent evidence-based work; near the window\'s end, unused quota runs maintenance, P3 and shadow tests, so nothing is wasted.','To approve a model for a role where mistakes could slip through (reviewer, critic, planner).','Send work to a provider whose data rules do not allow that repository\'s data class.','Plans are paid for anyway, so the goal is to use 100% of every window without starving urgent work.','Reserve share, soak point, promotion rules, data rules per provider.'],
+maestro:['Maestro','The watchdog that keeps every lane moving, and the only part allowed to unstick work. A task is stuck when the ledger shows no progress for longer than the limit for its priority, or when a provider fails.',['Every task\'s last event and how long ago it was','Failure reasons','Attempts used so far'],null,'Rules, on a fixed ladder, cheapest rung first. It also takes over after 3 repairs or 2 CI rounds. Every rung resumes from the task\'s last checkpoint, so work is never lost. It may rebuild images, clear caches, restart runners and bump a broken dev tool through a normal PR.','At the last rung, with a summary of what was tried and your options.','Skip checks, merge, delete work, lower a priority or edit the policy file.','Autonomy fails quietly when work gets stuck. One watcher with a fixed ladder is simpler and safer than clever recovery inside every loop.','Stuck limits and attempts per priority.'],
+human:['You','Owner of intent, trade-offs and risky approvals; the scarcest resource in the factory.',['One self-contained message per item, in plain language, with a recommendation first'],null,'One message format through swappable channels (Telegram first; Slack, Zulip, email), routed per person; GitHub is the permanent record. Urgent items notify at once; the rest arrive in one daily digest. Roles: owner, product manager, maintainer, community reporter; only the owner approves for now.','Product decisions, feature spec approval, merges in protected areas, UI QA, and anything Maestro cannot unstick.','Ask you the same question twice, or ask something the code can answer.','Every call must be necessary and quick to answer.','Which approvals you require, quiet hours, which low-stakes questions may default after a deadline.']};
+const DOC='https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW#',REPO='https://github.com/luandro/software-factory/blob/main/spec.md';
+const SPEC={onboard:['18','b0029c3e-da42'],src:['01','0bfe2ee1-ab42'],triage:['02','6326964c-0d6b'],pool:['03','c220e4ff-fea5'],classify:['04','fd605412-fcc3'],spec:['05','4dbedda4-5535'],plan:['06','544418a7-7b07'],build:['07','b3d0741a-b531'],review:['08','92082bec-c7ba'],merge:['09','44075227-e97a'],watch:['10','e99a797f-1769'],ledger:['11','780d25b0-5bd6'],done:['11','780d25b0-5bd6'],policy:['12','89bce7d0-5595'],models:['13','77b97e0c-f2b8'],maestro:['14','aedc316c-8f18'],human:['15','07abf5c9-2796']};
+// Deeper diagrams: add a URL per part as each zoomed-in diagram is published, e.g. DEEP.build='https://...'.
+const DEEP={};
+// What happens inside each station: the zoomed-in view. Each step lights the sub-steps it uses.
+const SUB={
+onboard:[['profile','Draft repo profile'],['ownerok','Owner approves'],['elig','Fork-safety check'],['policy','Policy entry: data class, shadow'],['image','Build warm image'],['live','Intake switched on']],
+src:[['recv','Receive'],['norm','Normalize'],['dedupe','Deduplicate'],['sens','Mark sensitivity'],['ledger','Write ledger record']],
+triage:[['who','Written by a person?'],['dup','Duplicate check'],['noise','Known-noise list'],['inv','Read-only investigation'],['verdict','Verdict: issue, note or drop']],
+pool:[['order','Order by priority'],['age','Aging'],['quota','Quota and host check'],['claim','Claim files'],['lane','Open lane']],
+classify:[['clairic','clairic extracts facts'],['clef','clef answers questions'],['type','Type rules'],['prio','Priority rules'],['oblig','Add obligations']],
+spec:[['ground','Ground in code'],['grill','Grill the owner'],['critique','Cold critique (EGM)'],['tests','Design tests'],['write','Write spec'],['approve','Approval']],
+plan:[['tasks','Draft tasks'],['files','Declare files'],['overlap','Find overlaps'],['order','Order into lanes'],['record','Record plan']],
+build:[['pick','Pick model (ladder)'],['sandbox','Sandbox and context'],['code','Write code'],['ckpt','Checkpoint to fork'],['verify','Tests (G1, G2)'],['scope','Scope judge (G3)'],['push','Push to fork']],
+review:[['pick','Rules pick reviewers'],['fresh','Fresh sessions'],['find','Findings'],['cred','Credible?',[['repair','Back to Build'],['advice','Advice → P3 issue']]],['bots','Auto-fix bot comments'],['qa','Owner QA'],['ok','Approved']],
+merge:[['elig','Obligations met'],['level','Automation level'],['owner','Owner approval'],['queue','Merge queue'],['retest','Re-test on main'],['landed','Merged and reconciled']],
+watch:[['deploy','Deploy seen'],['link','Link new errors'],['revert','Revert if linked'],['close','Close']],
+reflect:[['docs','Docs and context PR'],['notes','Release notes'],['advice','File advice'],['clean','Clean up']],
+done:[['record','Record outcome'],['score','Update scorecard']],
+export:[['event','Ledger event'],['snap','Consistent snapshot'],['files','Write issues, lanes, stats, events'],['labels','Rewrite labels and lane plan'],['views','Kanban and map refresh']],
+maint:[['scan','Weekly scans'],['evidence','Attach evidence'],['cap','Cap: 10 findings, 2 ideas'],['drift','Profile drift check'],['intake','Send to intake']],
+quota:[['run','Run CodexBar CLI'],['parse','Read every plan window'],['math','Reserve 30%, soak after 80%'],['write','Write quota.json'],['use','Pool and routers read it']],
+policy:[['pr','Policy PR merged'],['schema','Check JSON Schema'],['fixtures','Run router fixtures'],['load','Load new version'],['announce','Announce in digest']],
+fmrefresh:[['fetch','Read OpenRouter, OpenCode and Kilo catalogues'],['zero','Strict zero-price check'],['bench','Join Artificial Analysis, StealthMark, models.dev'],['floor','Quality floor and agent-ready check'],['write','Write free_models.json atomically']],
+fmprobe:[['age','Catalogue under 6 hours old?'],['pick','Zero-priced routes only'],['call','One-token call per route'],['state','Mark up, down or unknown'],['write','Write free_models_junior.json']],
+modelstate:[['harness','Probe harness × model'],['elig','Role eligibility'],['fresh','Freshness stamp'],['write','Write model_state.json']],
+roster:[['inputs','Read quota, free models, probe, model-state, evals'],['data','Apply data rules'],['stage','Apply promotion stages'],['order','Order each role\'s ladder'],['write','Write roster.json'],['use','Routers pick from it']],
+images:[['trigger','Nightly or lockfile change'],['build','Build warm image'],['test','Run tests on main'],['swap','New lanes use it']],
+maestroscan:[['scan','Read last event per task'],['limits','Compare with stuck limits'],['faults','Provider and CI faults'],['act','Climb the ladder']],
+watchpoll:[['sentry','Poll Sentry'],['deploys','Read deploy events'],['link','Link errors to PRs'],['flag','Flag regressions']],
+evals:[['sample','Pick completed tasks'],['replay','Replay on candidates'],['judge','Same pinned checks'],['map','Update eval map'],['promote','Promote or demote'],['ask','Ask you for unchecked roles']],
+digest:[['collect','Collect non-urgent asks'],['batch','Batch per person'],['send','Send at 09:00'],['backup','Nightly ledger backup to Cloudflare R2']],
+maestro:[['r1','Retry'],['r2','Reroute'],['r3','Diagnose'],['r4','Change approach'],['r5','Re-plan'],['r6','Call you']]};
+const LOOPN={export:'Ledger export',maint:'Maintenance cron',quota:'CodexBar quota',policy:'Policy reload',fmrefresh:'free-models refresh',fmprobe:'free-models probe',modelstate:'model-state',roster:'Roster builder',images:'Warm images',maestroscan:'Maestro scan',watchpoll:'Watch poll',evals:'Shadow evaluation',digest:'Digest and backup'};
+const LOOPEX={export:'ledger',maint:'src',quota:'models',policy:'policy',fmrefresh:'models',fmprobe:'models',modelstate:'models',roster:'models',images:'build',maestroscan:'maestro',watchpoll:'watch',evals:'models',digest:'human'};
+// When an optional inside step runs (shown under it when it is skipped). Steps not listed always run.
+const WHEN={
+src:{sens:'when the source can carry private data, such as security reports'},
+triage:{noise:'for machine alerts, checked against the known-noise list',inv:'when the cause is not obvious from the report'},
+pool:{age:'when work has waited past its aging limit'},
+classify:{clairic:'when there is machine evidence: logs, alerts, stack traces',clef:'when the issue is prose and facts must be read from the code',oblig:'when the type or files carry obligations, such as security or a public API'},
+spec:{grill:'when intent or scope is unclear',critique:'for large or risky features'},
+plan:{overlap:'when there is more than one task',order:'when there is more than one task'},
+review:{cred:'when a reviewer reports a finding',repair:'when a finding is credible and blocking',advice:'when a finding is credible but not blocking',bots:'when bots commented on the pull request',qa:'for changes people will see or use'},
+merge:{owner:'while this type of work is not yet on autopilot'},
+watch:{revert:'when a new error is linked to this change'},
+reflect:{notes:'when a release is cut',advice:'when review left advice'}};
+// Sub-steps lit by each step, per story ('!' marks a failed check). Maestro steps use their ladder.
+const Z=[
+['recv norm dedupe sens ledger','who dup noise inv verdict','order quota claim lane','clairic type prio oblig','ground tests write approve','tasks files record','pick sandbox code ckpt','verify scope push','pick fresh find ok','elig level owner queue retest landed','deploy link close','docs clean','record score'],
+['recv norm dedupe ledger','who dup noise verdict','order age quota claim lane','clairic type prio','ground tests write approve','tasks files record','pick sandbox code ckpt','verify !scope','code verify scope push','pick fresh bots ok','elig level queue retest landed','deploy link close','docs clean','record score'],
+['recv norm ledger','who','order quota','clef type prio','ground','grill','critique','tests write approve','tasks files overlap order record','pick sandbox code','!verify pick','','','','pick fresh find cred repair qa','code verify scope push','pick fresh ok','elig level owner queue retest landed','deploy link close','docs advice clean','record score']];
 
-      <section id="modules">
-        <h2>Modules</h2>
-        <div class="grid-2">
-          <div class="card"><h3><a href="specs/00-architecture.html">00 · Architecture</a></h3><p>Topology, trust zones, module ownership, global invariants, and the execution model.</p></div>
-          <div class="card"><h3><a href="specs/01-contracts-state.html">01 · Contracts and state</a></h3><p>SQLite as the sole mutable authority; JSON snapshots and UI events as projections.</p></div>
-          <div class="card"><h3><a href="specs/02-registry-discovery.html">02 · Registry and discovery</a></h3><p>Harness, account, route, and repository discovery with explicit setup review.</p></div>
-          <div class="card"><h3><a href="specs/03-observations.html">03 · Observations</a></h3><p>Model route and subscription-capacity observation feeding capability-first routing.</p></div>
-          <div class="card"><h3><a href="specs/04-quota.html">04 · Quota and budget</a></h3><p>Leases, budgets, and quota accounting across lanes and roles.</p></div>
-          <div class="card"><h3><a href="specs/05-intake-egm.html">05 · Intake and EGM</a></h3><p>Exact-revision admission, allowlisted repositories, and explicit checkpoints.</p></div>
-          <div class="card"><h3><a href="specs/06-planning-scheduling.html">06 · Planning and scheduling</a></h3><p>Planner-proposed lane DAGs validated by deterministic claims and leases.</p></div>
-          <div class="card"><h3><a href="specs/07-roles-routing.html">07 · Roles and routing</a></h3><p>Model classification into factory roles; capability-first route selection.</p></div>
-          <div class="card"><h3><a href="specs/08-adapters.html">08 · Harness adapters</a></h3><p>Qualified adapters for each coding harness, run inside worker sandboxes.</p></div>
-          <div class="card"><h3><a href="specs/09-sandbox-egress.html">09 · Sandbox and egress</a></h3><p>Enforceable isolation for untrusted workers and verifiers with broker-only egress.</p></div>
-          <div class="card"><h3><a href="specs/10-execution-evidence.html">10 · Execution and evidence</a></h3><p>Exact verified results carried as evidence through the pipeline.</p></div>
-          <div class="card"><h3><a href="specs/11-effects.html">11 · Merge and deploy effects</a></h3><p>Human-only merge for MVP; destination-bound effects with reconciliation later.</p></div>
-          <div class="card"><h3><a href="specs/12-interface-operations.html">12 · Interface and operations</a></h3><p>Loopback-by-default dashboard; public exposure requires TLS and strong auth.</p></div>
-          <div class="card"><h3><a href="specs/13-migration-assurance.html">13 · Migration and assurance</a></h3><p>Capability-by-capability migration with one active writer and tested rollback.</p></div>
-        </div>
-      </section>
+const ISS=[
+{c:'--i1',title:'Login failures spike',src:'Sentry',out:'Merged with your approval',steps:[
+{at:'src',sig:['Sentry','140 failed logins in 1 hour','Started after yesterday\'s release'],d:'Open a work item and send it to triage',why:'Alerts made by machines always go through triage first, because most alerts need no code change.',who:['det']},
+{at:'triage',g:1,t:'triage',m:['TR3'],sig:['Stack trace ends in src/auth/session.ts','That file changed yesterday','No open incident matches'],d:'Real code bug: create an issue with the investigation attached',why:'A cheap read-only agent traced the error to code changed yesterday, and the duplicate check found nothing.',who:['det','cheap']},
+{at:'pool',sig:['2 items ahead, both lower priority'],d:'Jumps the queue',why:'Higher priority goes first; the two lower items keep their place.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C2','C3'],sig:['clairic: component auth, error class session','140 users per hour','Threshold: 20 per hour'],d:'Bug, high priority (P1: users are affected now)',why:'clairic pulled the facts from Sentry and the rules decided; no guess was needed. Because the priority rests on evidence, this task may use the urgent reserve directly.',who:['cheap','det'],lit:['policy']},
+{at:'spec',g:1,t:'spec',m:['S7'],sig:['A failing test reproduces the bug','Expected behaviour is obvious','No product decision open'],d:'Write the spec directly: no interview, no critique',why:'Nothing about intent is unclear, so asking you would only cost your time. The failing test becomes the acceptance check.',who:['cheap','mid']},
+{at:'plan',g:1,t:'plan',m:['P1'],sig:['One file and its test'],d:'One task, so one lane',why:'Splitting a one-file fix would only add hand-offs. The other lanes stay free for other issues.',who:['det']},
+{at:'build',g:1,t:'build',m:['B2'],sig:['Priority P1, backed by Sentry evidence','Anthropic plan window: 12% of the 30% urgent reserve used'],d:'A frontier model builds directly, skipping the cheap attempt',why:'For urgent work the policy trades money for speed, from the 30% reserve of the plan window, so a flood of alerts cannot use up the whole window.',who:['front'],lit:['models','policy']},
+{at:'build',t:'gates',m:['G1','G2','G3','G4'],sig:['Test failed before the fix, passes after','1,284 tests pass, none removed','Scope judge: diff matches spec','CI rounds: 1 of 2'],d:'The fix passes every check',why:'Checkpoints were saved after each step, so a crash here would have resumed, not restarted.',who:['det','cheap']},
+{at:'review',g:1,t:'review',m:['R1','R2'],sig:['Changed file is in src/auth (protected)','No UI change'],d:'Two reviewers from the ladder: sol as general reviewer, opus as security specialist, each in a fresh session',why:'Login code is protected, so one general review is not enough. Reviewers see the spec, diff and test results, never the builder\'s reasoning.',who:['mid','front']},
+{at:'merge',g:1,t:'merge',m:['M2','M4'],sig:['Bugs are on autopilot','But a protected area was touched','Main moved 2 commits'],d:'Ask you to approve, then update, re-test and merge',why:'Autopilot never merges protected code. This is the only time you are called for this issue.',who:['human','det'],lit:['human','policy'],hm:['Approval needed','Urgent: some users cannot log in. Sentry shows 140 failed logins in the last hour, starting after yesterday\'s update to the session code. The factory reproduced and fixed the bug, and two independent reviews found no problems. Because the fix touches login code, it needs your approval.',['Approve merge','Show the change','Hold']]},
+{at:'watch',g:1,t:'watch',m:['W1'],sig:['Failed logins normal within 10 minutes','No new errors linked to this PR in 24 hours'],d:'Close the issue and the Sentry incident',why:'Had errors come back, a revert PR would have opened and you would have been told at once.',who:['det']},
+{at:'reflect',sig:['Session code changed','Runbook mentions login errors'],d:'Update the runbook and the auth notes for agents; clean up the lane',why:'The next task in this area starts from accurate docs and context. The update goes through the same checks as any PR.',who:['cheap','det']},
+{at:'done',sig:['Alert to merge: 41 minutes','Your time: about 1 minute'],d:'Issue closed',why:'One human touch, exactly where the policy required it.',who:[]}]},
+{c:'--i2',title:'Three copies of one helper',src:'Maintenance cron',out:'Merged on autopilot',steps:[
+{at:'src',sig:['Weekly scan','3 date-format helpers, 94% alike','File paths and diff attached'],d:'Open a work item and send it to triage',why:'Maintenance findings must carry evidence and are capped per week, so they never flood the queue.',who:['det','free']},
+{at:'triage',g:1,t:'triage',m:['TR3'],sig:['Evidence attached','Weekly cap: 4 of 10 used','No open issue covers it'],d:'Accept: create an issue',why:'The finding has proof and room in this week\'s cap. Without proof it would have been dropped (TR5).',who:['det']},
+{at:'pool',sig:['Lowest priority in the queue'],d:'Waits for a free lane',why:'Low-priority work runs when capacity is spare, and slowly moves up if it waits long.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C4'],sig:['Source: maintenance cron'],d:'Maintenance, low priority (P3)',why:'Maintenance is on autopilot in the policy file, so if every check passes nobody will be asked anything.',who:['det'],lit:['policy']},
+{at:'spec',g:1,t:'spec',m:['S6','S7'],sig:['Tests cover 2 of the 3 callers','Behaviour must stay exactly the same'],d:'First add tests that lock in today\'s behaviour, then write the spec directly',why:'A cleanup is only safe if tests prove nothing changed. A separate session writes them, so the builder cannot grade its own work.',who:['free','det']},
+{at:'plan',g:1,t:'plan',m:['P1'],sig:['3 files, one small change'],d:'One task, so one lane',why:'All three copies are replaced together in one reviewable PR.',who:['det']},
+{at:'build',g:1,t:'build',m:['B3'],sig:['Low priority','Strong tests now exist','A free model is qualified as builder'],d:'A free model tries first; frontier only after two real failures',why:'With strong tests a weak attempt only costs a retry, so the cheapest qualified model goes first.',who:['free'],lit:['models']},
+{at:'build',t:'gates',m:['G3'],sig:['Diff also renames variables in src/utils/strings.ts','That file is not in the spec'],d:'Scope judge vetoes: undo the unrelated edit',why:'Agents like to tidy things nobody asked for. The judge catches it before a reviewer spends any time.',who:['cheap']},
+{at:'build',t:'gates',m:['G2','G3','G4'],sig:['Locked-in tests pass before and after','Full suite passes, none removed','Scope judge: now matches','CI rounds: 1 of 2'],d:'The change passes every check',why:'The free model fixed its own overreach on the first retry, so nothing moved up a rung.',who:['free','det']},
+{at:'review',g:1,t:'review',m:['R1','R5'],sig:['Nothing protected','No UI change','Lint bot: unused import'],d:'One general review; the bot comment is fixed automatically',why:'Mechanical comments from bots and CI are fixed without asking anyone, then the reviewer confirms.',who:['mid','free']},
+{at:'merge',g:1,t:'merge',m:['M1','M4'],sig:['Maintenance: autopilot (4 weeks of shadow passed)','Nothing protected','Diff: 64 lines, limit 150'],d:'Merge on autopilot after re-testing on the newest main',why:'Every condition in the policy file holds, so no human is needed.',who:['det'],lit:['policy']},
+{at:'watch',g:1,t:'watch',m:['W1'],sig:['CI and Sentry quiet for 24 hours'],d:'Close the issue',why:'The post-merge watch is the safety net for autopilot merges.',who:['det']},
+{at:'reflect',sig:['Three helpers became one'],d:'Point the agents\' context file at the shared helper; clean up the lane',why:'Stops future agents from re-creating the duplicate.',who:['cheap','det']},
+{at:'done',sig:['Models used: free and mid only','Your time: none'],d:'Issue closed',why:'This is the work the factory should do entirely on its own.',who:[]}]},
+{c:'--i3',title:'Export the map as a PDF',src:'Product manager',out:'Shipped after 4 short messages',steps:[
+{at:'src',sig:['Product manager','"Let people export the current map as a PDF to bring to community meetings."'],d:'Open a work item',why:'A person already decided this is real work.',who:['det']},
+{at:'triage',g:1,t:'triage',m:['TR0'],sig:['Written by a person'],d:'Skip triage',why:'Triage filters machine noise; a human request is not noise.',who:['det']},
+{at:'pool',sig:['Normal priority, 1 item ahead'],d:'Next in line',why:'The queue is ordered by priority, then by age.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C5'],sig:['Asks for new behaviour','clef: size large (0.82)'],d:'Feature, normal priority (P2), size large',why:'Features are manual in the policy file, so you will approve the spec and the merge.',who:['det'],lit:['policy']},
+{at:'spec',g:1,t:'spec',m:['S2'],sig:['PNG export exists in src/export/png.ts','The app works offline (service worker found)','Page size and legend: not decidable from code'],d:'Read the code first, then ask only what it cannot answer',why:'Of five open questions, three were answered from the repository. Two are your call.',who:['cheap']},
+{at:'spec',t:'spec',m:['S3'],sig:['2 questions left, both preferences'],d:'Ask you both questions in one message',why:'Questions are batched, come with a recommendation, and are never asked twice.',who:['mid','human'],lit:['human'],hm:['Two quick questions','New feature: export the map as a PDF, for community meetings. Two choices only you can make. 1) Page size: A4, Letter, or both? Recommended: both. 2) Put the map legend on the page? Recommended: yes.',['Both sizes, with legend','Change answers']]},
+{at:'spec',t:'spec',m:['S4'],sig:['Reversible design','Open choice: which PDF library'],d:'A fresh frontier session critiques the draft (EGM Lite)',why:'The critic never saw the conversation, so it reads the draft cold. It found the export must work offline, proven by the repo, so that was added without asking you.',who:['front']},
+{at:'spec',t:'spec',m:['S6','S7'],sig:['4 acceptance tests designed','All decisions recorded'],d:'Spec ready: ask you to approve it',why:'Features need your sign-off before any code exists, so nothing is built on a guess.',who:['mid','human'],lit:['human'],hm:['Spec ready','The PDF export spec is ready: both page sizes, legend included, works offline. Four acceptance tests are defined. Approve it so building can start?',['Approve spec','Read the spec']]},
+{at:'plan',g:1,t:'plan',m:['P2','P3'],sig:['A: PDF renderer, src/export/pdf.ts','B: Export button, src/ui/ExportMenu.tsx','C: Offline fonts and tiles, also src/export/'],d:'Three tasks, so the route splits into three lanes',why:'A and B touch different files, so they can run side by side. C shares files with A, so C must wait until A\'s code is done, or the two would collide.',who:['front']},
+{at:'build',g:1,t:'build',m:['B3'],f:'A',ln:{A:['build','run','building, free model'],B:['build','run','building, free model'],C:['plan','wait','waiting for A: shares src/export/']},sig:['Strong acceptance tests from the spec','A free builder is qualified','C shares files with A'],d:'Lanes A and B start on free models; C waits',why:'Strong tests exist, so the cheapest qualified model goes first in each lane. Each lane works in its own copy of the code, so lanes never see each other\'s unfinished work.',who:['free'],lit:['models']},
+{at:'build',t:'build',m:['B5'],f:'B',ln:{A:['build','done','passed every check'],B:['build','run','moved up to a frontier model'],C:['build','run','started, now that A is done']},sig:['Lane A: free model passed every check','Lane B: free model failed the layout test twice','Real failures, not outages'],d:'Lane B moves up to a frontier model; lane C starts',why:'Two genuine failures on the same check mean the task is too hard for that model, so it moves up one rung. An outage would not count: that goes to Maestro.',who:['free','front']},
+{at:'build',t:'build',m:['B6'],ln:{A:['build','done','passed, queued for review'],B:['build','run','building, frontier model'],C:['build','stuck','provider rate limit (429)']},mae:{l:'C',r:[['skip','a rate limit lasts about an hour'],['now','equivalent free model, same checkpoint']]},sig:['Lane C: provider returned 429 (rate limit)','Last checkpoint: fonts bundled, 6 minutes ago'],d:'Lane C hits a rate limit: Maestro reroutes it',why:'A rate limit says nothing about the task, so Maestro skips the retry and moves lane C to an equivalent free model, not a stronger one. Resuming from the checkpoint keeps 6 minutes of work.',who:['det','free'],lit:['maestro','models']},
+{at:'build',ln:{A:['review','run','in review'],B:['build','stuck','no progress for 30 minutes'],C:['build','run','building on the new model']},mae:{l:'B',r:[['now','same model, from the last checkpoint']]},sig:['Lane B: no new event for 30 minutes','CI hangs while starting the browser tests','Stuck limit for normal priority: 30 minutes'],d:'Lane B is stuck: Maestro steps in and retries',why:'Stuck work never waits silently. Maestro watches the ledger, sees no progress past the limit for this priority, and starts with the cheapest rung.',who:['det'],lit:['maestro']},
+{at:'build',ln:{A:['review','run','in review'],B:['build','stuck','retry hung again: diagnosing'],C:['build','run','building on the new model']},mae:{l:'B',r:[['fail','hung again'],['skip','not a model problem'],['now','read-only agent reads the CI logs']]},sig:['Same hang on main: not caused by this change','Cause: a dependency update removed the headless browser from the CI image','Fix: rebuild the CI image, resume lane B from its checkpoint'],d:'Retry hung again, so Maestro diagnoses: the CI image is broken, not the code',why:'Another model would not help when the environment is broken. Diagnosing first saved a wasted frontier attempt, and the rebuilt image fixes it for every lane. Had this failed too: change approach, re-plan, then a message to you saying what was tried.',who:['cheap','det'],lit:['maestro']},
+{at:'review',g:1,t:'review',m:['R1','R3','R4'],f:'A',ln:{A:['build','repair','sent back: legend cut off'],B:['review','run','resumed, passed, in review'],C:['review','run','in review']},sig:['Reviewer on lane A: legend cut off on Letter pages','Finding reproduced by a failing test','Lane B changes the UI'],d:'Lane A goes back to Build to fix the legend; you get a short QA check',why:'A finding backed by a failing test is credible, so it is repaired, not debated. UI changes always get a quick human look.',who:['mid','human'],lit:['human'],hm:['QA check, about 4 minutes','Please try the new PDF export: 1) Export in A4. 2) Export in Letter. 3) Check the legend is visible. 4) Turn off wifi and export again. 5) Open the PDF on your phone.',['All good','Report a problem']]},
+{at:'build',t:'build',m:['B3'],f:'A',ln:{A:['review','run','repaired, back in review'],B:['review','done','approved'],C:['review','done','approved']},sig:['Repair starts from the reviewed code','The finding is attached as input'],d:'The free model fixes the legend; all checks pass',why:'Repairs continue from the current code instead of starting over.',who:['free','det']},
+{at:'review',g:1,t:'review',m:['R1'],f:'A',ln:{A:['review','done','approved'],B:['review','done','approved'],C:['review','done','approved']},sig:['New code, so the earlier review no longer counts','Reviewer gets the earlier finding to confirm the fix'],d:'Fresh review of lane A: clean. All three lanes approved',why:'Any change to the code invalidates earlier approvals, so nothing slips in after review.',who:['mid']},
+{at:'merge',g:1,t:'merge',m:['M3','M4'],q:['A','B','C'],ln:{A:['merge','done','merged 1st'],B:['merge','done','merged 2nd'],C:['merge','done','merged 3rd']},sig:['Features are manual','3 small PRs, one per lane'],d:'Lanes converge: you approve once, then the merge queue lands the PRs one at a time',why:'Each PR is re-tested on the newest main before it lands, so the three parts are proven together, not just separately. The user guide is updated in the same PRs.',who:['human','det'],lit:['human','policy'],hm:['Ready to ship','PDF export is ready as 3 small changes: the renderer, the button, and offline support. Tests pass, reviews are clean and your QA check passed. Features need your approval to merge.',['Merge all three','Show the changes']]},
+{at:'watch',g:1,t:'watch',m:['W1'],sig:['No new errors for 24 hours'],d:'Close the issue',why:'The same safety net as every other merge.',who:['det']},
+{at:'reflect',sig:['User guide already updated in the PRs','Review advice: add a print stylesheet later'],d:'File the advice as a P3 follow-up issue; clean up three lanes',why:'Advice that did not block becomes a tracked issue instead of being lost.',who:['cheap','det']},
+{at:'done',sig:['Your time: about 10 minutes over 4 messages','Frontier calls: 3','Maestro rescues: 2'],d:'Feature shipped',why:'You decided intent and checked the result; agents did the rest, and Maestro kept the lanes moving.',who:[]}]},
+{c:'--i4',title:'Community map app: onboarding to MVP',src:'Owner',out:'MVP shipped in 5 weeks',steps:[
+{at:'onboard',z:'profile ownerok',sig:['New repository: community map app (example)','Your brief: web app, offline maps','No profile yet'],d:'Draft the repository profile and ask you to approve it',why:'A cheap read-only agent reads the repository and your brief and drafts commands, the module map and protected paths. The profile describes; the policy decides, so you confirm it once.',who:['cheap','human'],lit:['human','policy'],hm:['Approve the repository profile','New project onboarding. The factory drafted a profile for the community map app: build and test commands, what each folder does, and protected paths (auth, data migrations, CI). Approve it so work can start in shadow mode, where you merge everything while the factory learns.',['Approve profile','Edit first']]},
+{at:'onboard',z:'elig policy image live',sig:['Fork-safety check: passed','Data class: public','Every type in shadow for 4 weeks','Warm image built in 6 minutes'],d:'The repository joins the factory in shadow mode',why:'The fork-safety check proves CI cannot leak secrets to candidate code. In shadow mode the factory does all the work but you merge, so autopilot is earned with evidence.',who:['det'],lit:['policy','models']},
+{at:'src',z:'recv norm ledger',sig:['Your chat message: the product brief for the MVP','GitHub issue created automatically'],d:'Your brief becomes the roadmap issue',why:'Chat requests become issues directly, marked as from chat, so the roadmap has one tracked home.',who:['det'],lit:['human']},
+{at:'triage',g:1,t:'triage',m:['TR0'],z:'who',sig:['Written by you'],d:'Skip triage',why:'A person decided this is real work.',who:['det']},
+{at:'pool',z:'order quota',sig:['Nothing else queued for this repository'],d:'Straight on, no wait',why:'One global pool orders every repository; this one has a free path.',who:['det']},
+{at:'classify',g:1,t:'classify',m:['C5'],z:'clairic clef type prio',sig:['clairic: 9 capabilities named in the brief','clef: size large (0.97)'],d:'Feature roadmap, normal priority (P2), size large',why:'Large work takes the heavy path: a senior splits it, and its spec needs your approval.',who:['cheap','det']},
+{at:'spec',g:1,t:'spec',m:['S2','S3'],z:'ground grill',sig:['The brief answers 6 of 11 questions','5 are product choices only you can make'],d:'Grill you once: five questions about the MVP',why:'Users, scope and platforms are your call; anything the brief or code answered is not asked.',who:['mid','human'],lit:['human'],hm:['Five questions about the MVP','Roadmap for the community map app. Five choices only you can make before planning. 1) First users? Recommended: community mappers. 2) Must the MVP work offline? Recommended: yes, read-only maps. 3) Phone, desktop or both? Recommended: phone first. 4) Sign-in for the MVP? Recommended: no, share links instead. 5) First language? Recommended: Portuguese.',['Accept all recommendations','Answer one by one']]},
+{at:'spec',t:'spec',m:['S5'],z:'critique tests write approve',sig:['Product-shaping and hard to reverse','Two cold critics found 3 gaps','Done means: 14 end-to-end tests pass'],d:'Full EGM, then ask you to sign the MVP spec',why:'For work that shapes the whole app, two critics who never saw the conversation read it cold. Their gaps were fixed from the repository, without asking you again.',who:['front','human'],lit:['human'],hm:['Sign the MVP spec','The MVP spec is ready: community mappers, phone first, read-only offline maps, share links instead of sign-in, Portuguese first. 14 end-to-end tests define done. Sign it so planning can start?',['Sign','Read the spec']]},
+{at:'plan',g:1,t:'plan',m:['P2','P3'],z:'tasks files overlap order record',sig:['4 milestones, 23 issues','Milestone 1, the walking skeleton: map view, data model, share links','Later milestones depend on milestone 1'],d:'The roadmap becomes 4 milestones and 23 small issues; milestone 1 opens 3 lanes',why:'A walking skeleton first: every part of the app in its thinnest working form, then each milestone thickens it. You see the plan for information.',who:['front']},
+{at:'build',g:1,t:'build',m:['B3'],z:'pick sandbox code ckpt verify scope push',ln:{A:['build','run','map view, free model'],B:['build','run','data model, free model'],C:['build','run','share links, mid model']},sig:['Strong tests from the MVP spec','3 lanes, no shared files'],d:'Milestone 1 builds in three lanes at once',why:'Each lane is one small PR in its own copy of the code; the cheapest qualified model starts because the tests are strong.',who:['free','mid'],lit:['models']},
+{at:'review',g:1,t:'review',m:['R1','R3'],z:'pick fresh find ok qa',ln:{A:['review','done','approved'],B:['review','done','approved'],C:['review','done','approved']},sig:['All three approved','The map view is a UI change'],d:'Clean reviews; you get a 10-minute QA check for release v0.1',why:'Every UI release gets a quick human look, with numbered steps and the expected result for each.',who:['mid','human'],lit:['human'],hm:['QA for v0.1, about 10 minutes','Walking skeleton of the community map app. 1) Open the preview link on your phone. Expect: a map of the sample territory. 2) Add a point. Expect: it is still there after reloading. 3) Tap Share. Expect: a link that opens the same view.',['All good','Report a problem']]},
+{at:'merge',g:1,t:'merge',m:['M5','M4'],z:'elig level owner queue retest landed',q:['A','B','C'],ln:{A:['merge','done','merged'],B:['merge','done','merged'],C:['merge','done','merged']},sig:['Every type still in shadow','Release v0.1 ships with a testable changelog'],d:'Shadow mode: you merge, the factory records what autopilot would have done',why:'Shadow decisions are compared with yours; after 4 weeks of agreement, a type may go on autopilot.',who:['human','det'],lit:['human','policy']},
+{at:'build',ln:{A:['build','run','offline tiles'],B:['build','stuck','provider rate limit'],C:['build','run','point editing']},mae:{l:'B',r:[['skip','a rate limit lasts about an hour'],['now','equivalent free model, same checkpoint']]},sig:['Milestones 2 and 3: 14 issues over 3 weeks','Lane B hit a provider rate limit'],d:'Milestones 2 and 3 run lane after lane; Maestro reroutes a stuck lane',why:'Lanes open as quota and host capacity allow. A rate limit is rerouted, not escalated, and work resumes from the checkpoint.',who:['free','mid','det'],lit:['maestro','models']},
+{at:'review',g:1,t:'review',m:['R4','R1'],z:'pick fresh find cred repair advice',ln:{A:['build','repair','offline cache bug'],B:['review','done','approved'],C:['review','done','approved']},sig:['Finding: offline tiles fail after 7 days, shown by a failing test','Advice: compress tiles later'],d:'One lane goes back to fix offline caching; the advice becomes a P3 issue',why:'A finding backed by a failing test is repaired, up to 3 times; advice that does not block is tracked, not lost.',who:['front','free']},
+{at:'watch',g:1,t:'watch',m:['W2'],z:'deploy link revert',sig:['v0.3 preview deployed','New error in the point editor, a file this release changed'],d:'A regression is caught and its revert prepared within the hour',why:'The watch links new errors to the PR that caused them. In shadow, the revert is ready and you confirm it.',who:['det','human'],lit:['human'],hm:['Regression in v0.3','Since the v0.3 preview deployed 40 minutes ago, saving a point fails for some users. The error is in the point editor, changed by PR #31. A revert is ready and a bug issue is filed. Merge the revert?',['Merge the revert','Investigate first']]},
+{at:'spec',g:1,t:'spec',m:['S1'],z:'ground grill write approve',sig:['The MVP date is near','Offline sync is 6 issues, about 2 weeks'],d:'Scope check: is offline sync in the MVP?',why:'Cutting scope is a product decision, so the factory asks, with the cost of each option.',who:['mid','human'],lit:['human'],hm:['MVP scope: offline sync','Offline sync (editing without signal and syncing later) is 6 issues, about 2 more weeks. Everything else in the MVP is done and tested. Recommended: ship the MVP with read-only offline maps and move sync to the next milestone.',['Ship without sync','Include sync']]},
+{at:'merge',g:1,t:'merge',m:['M3','M4'],z:'elig owner queue retest landed',sig:['21 of 23 issues merged; 2 moved past the MVP','All 14 end-to-end tests pass on main','Shadow agreement with you: 92%'],d:'Release v1.0, the MVP: you approve, the merge queue lands it',why:'The release changelog lists what changed, a step-by-step test script with expected results, the risk and how to roll back.',who:['human','det'],lit:['human','policy'],hm:['Release the MVP (v1.0)','The MVP is ready: read-only offline maps, point editing, share links, Portuguese. The changelog includes a 12-minute test script. Approve the release?',['Release v1.0','Open the changelog']]},
+{at:'watch',g:1,t:'watch',m:['W1'],z:'deploy link close',sig:['No new errors for 24 hours after deploy'],d:'The MVP is stable in production',why:'The same safety net as every merge.',who:['det']},
+{at:'reflect',z:'docs notes advice clean',sig:['User guide, README and agent context updated','7 advice items filed as P3 issues'],d:'Docs, release notes and context brought up to date; lanes cleaned',why:'The next milestone starts from the truth.',who:['cheap','det']},
+{at:'done',z:'record score',sig:['5 weeks from onboarding to MVP','23 issues: 21 shipped, 2 moved','Your time: about 2 hours','Maestro rescues: 4','Shadow agreement: 92%'],d:'MVP shipped; maintenance types can now go on autopilot',why:'You decided intent, scope and releases; the factory did the rest and earned trust with evidence.',who:[]}]},
+{c:'--i5',loops:1,title:'Background loops: state that feeds the factory',src:'Clocks',out:'13 loops keep 12 state files fresh',steps:[
+{at:'pool',open:'models',kind:'Background loops · always running',sig:['Clock here: 1 second = 1 minute in the factory','Each ring fills until its loop runs again','Each file shows when it was last written'],d:'Beside the factory, loops run on their own clocks',why:'Stations never ask a provider or a service what is available in the middle of a task. They read state files, and these loops keep the files fresh. Watch a ring fill, the loop fire, its file flash, and the readers light up.',who:[]},
+{at:'pool',zk:'quota',sig:['Every 5 minutes','CodexBar CLI: Anthropic, OpenAI and z.ai plan windows','Writes quota.json: used, left and reset time per window'],d:'Quota: CodexBar reads what is left in every plan window',why:'Spend is plans, not money. Knowing each window lets the pool open lanes, keep 30% for urgent evidence-based work, and soak the rest before the window resets.',who:['det'],lit:['models']},
+{at:'build',zk:'fmrefresh',sig:['Every 4 hours (free-model-check refresh timer)','A route counts only if the provider prices every billable field at 0','Intelligence floor 25; tool calling and context checked'],d:'free-models refresh: which routes are truly free, and good enough',why:'Free lists go stale and some "free" routes still bill. free-model-check keeps only routes priced at zero for everything and ranks them by benchmarks. A failed refresh keeps the previous catalogue.',who:['det'],lit:['models']},
+{at:'build',zk:'fmprobe',sig:['Every 30 minutes','OpenRouter with its key, Kilo anonymously, OpenCode through its CLI','Each route: up, down, or unknown (rate-limited or timed out)'],d:'free-models probe: which free routes answer right now',why:'A free model listed this morning may be down now. Only routes that answered are selectable, so a lane never starts on a dead route. The probe refuses a catalogue older than 6 hours, which is why the refresh runs every 4.',who:['det'],lit:['models']},
+{at:'build',zk:'modelstate',sig:['Twice a day','Which harness can run which model, for which role','Writes model_state.json'],d:'model-state: which harness can run which model, and how fresh that is',why:'A model is only usable through a harness that works with it and sends its calls through the credential broker.',who:['det'],lit:['models']},
+{at:'done',zk:'evals',sig:['In soak time near each window\'s end','Up to 5% of completed tasks, replayed on candidate models','Updates the eval map the roster reads'],d:'Shadow evaluation: models earn or lose roles on real work',why:'Promotion is automatic only where tests catch mistakes; reviewers, critics and planners need your approval.',who:['free','cheap','det'],lit:['models','human']},
+{at:'build',zk:'roster',sig:['Every 15 minutes, and whenever one of its input files changes','Reads quota.json, free_models.json, free_models_junior.json, model_state.json, the eval map and the data rules','Writes roster.json: for each role, a ladder of ready models'],d:'Roster builder: one ready ladder per role, built from the files above',why:'This is where the senses meet. Each time an input file changes, the roster rebuilds: only qualified, allowed and available models, cheapest first, with their headroom. Routers, the pool and Maestro pick from it.',who:['det'],lit:['models','policy']},
+{at:'build',zk:'maestroscan',sig:['Every minute','Stuck limits: P0 10 min, P1 15, P2 30, P3 2 h (P0 means production is down; P3 is low priority)','Writes rescue events to the ledger'],d:'Maestro scan: stuck work is found within a minute',why:'Nothing waits silently. The scan reads each task\'s last event and starts the cheapest useful rung of its ladder. Most minutes it finds nothing, so its file rarely changes.',who:['det'],lit:['maestro','ledger']},
+{at:'watch',zk:'watchpoll',sig:['Every 5 minutes while a watch window is open','Reads Sentry and deploy events','Writes error links for the watch router'],d:'Watch poll: new errors are linked to the changes that caused them',why:'Linking by release and changed files lets a regression be reverted within the hour.',who:['det']},
+{at:'src',zk:'maint',sig:['Weekly, paid from soak quota','Duplication, dependencies, security, performance, profile drift','At most 10 findings and 2 ideas a week per repository'],d:'Maintenance: weekly scans feed capped findings into intake',why:'Findings need evidence and are capped, so they never flood the queue. They run on quota that would otherwise expire unused.',who:['det','free'],lit:['models']},
+{at:'build',zk:'images',sig:['Nightly, and when a lockfile changes','Tests run on main before new lanes use it'],d:'Warm images: every lane starts from a fresh, tested image',why:'A broken image would stall every lane, so it is tested on main first. Maestro can trigger a rebuild too.',who:['det'],lit:['maestro']},
+{at:'classify',zk:'policy',sig:['On every merged policy pull request','YAML checked against JSON Schema','Every router row has a fixture'],d:'Policy reload: a rule change goes live only if it passes',why:'Routers read one policy version at a time. A version that fails its schema or fixtures is refused, and the old one stays.',who:['det'],lit:['policy','human']},
+{at:'src',zk:'export',sig:['On every ledger change','Writes state/issues.json, lanes.json, stats.json and events','Read by the Kanban, the factory map and the digest'],d:'Ledger export: every change refreshes the files the views read',why:'The ledger is the only truth. The state files are read-only copies, each written to a temporary file and then renamed, so nothing ever reads half-written state.',who:['det'],lit:['ledger']},
+{at:'done',zk:'digest',sig:['Daily at 09:00 local; urgent items never wait','Nightly ledger backup to Cloudflare R2'],d:'Digest and backup: one message a day, and a safe copy',why:'Everything non-urgent arrives in one message per person, and the backup keeps the ledger recoverable.',who:['det'],lit:['human','ledger']},
+{at:'pool',open:'models',kind:'Background loops · how it fits together',sig:['Senses → roster → routers and pool','Watchers → ledger → Maestro and you','Every file shows its age'],d:'The factory reads files; the loops keep them true',why:'When a station decides, it reads the roster, the quota and the policy as they are at that moment. If a loop stops, its file stops changing and its age keeps growing, so you can see on this board which part of the factory\'s knowledge is going stale.',who:[]}]}];
 
-      <nav class="page-nav" aria-label="Page navigation"><a href="specs/00-architecture.html">Start with Module 00 →</a><span></span></nav>
-      <footer>Software Factory specification set · Draft for owner review · Updated 2026-11-27</footer>
-    </div>
-  </main>
-</div>
+const TEACH=[
+['An urgent bug with hard evidence moves fast. The rules skip the interview, a frontier model builds from the urgent reserve, and you approve the merge.','Evidence decides the path: with a failing test and users affected, the factory skips the steps a vaguer issue would need.'],
+['A small cleanup the factory found itself. Cheap models do the work, a check fails and gets repaired, and the merge lands on autopilot.','Routine, well-tested work never needs you: this type earned autopilot in shadow mode, and the checks catch mistakes.'],
+['A feature from a product manager. Intent is unclear, so the factory asks short questions, splits the work into three lanes, and Maestro rescues a stuck lane.','You are asked only about intent and taste; everything else is decided by rules, checks and the ladder of fixes.'],
+['A whole application, from onboarding a new repository to its first release. Each step stands for many issues riding the same line.','Over weeks you decide intent, scope and releases; the factory earns autopilot for more types as evidence builds up.'],
+['Loops that never stop. They run beside the factory on their own clocks, and each keeps a state file fresh. The factory only reads those files, so it always knows what is available now.','The factory never asks a provider what is available mid-task. Loops keep the files current, and the roster turns them into one ready ladder per role.']];
+const SHORT=['Login spike','Helper cleanup','PDF export','App to MVP','State loops'];
+ISS.forEach((I,k)=>{I.zz=Z[k];I.teach=TEACH[k];I.short=SHORT[k]});
+ISS.unshift({c:'--brown',tour:1,short:'Tour',title:'Tour: every station, step by step',src:'You',out:'Every station visited',teach:['Start here. The camera visits each station in order, zooms in and runs every step inside it. Tap any step or station to see exactly how it decides.','Every issue rides this same line. The next stories show how the rules send each one down a different path through it.'],
+ steps:ST.map(([id])=>({at:id,tour:1,z:SUB[id].map(n=>n[0]).join(' '),d:EX[id][1],why:EX[id][7],sig:EX[id][2],who:[]}))});
+const $=id=>document.getElementById(id),V=n=>`var(${n})`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,mq=matchMedia('(min-width:860px)');
+const NAME=Object.fromEntries(ST.map(s=>[s[0],s[1]]));
+const LI={A:0,B:1,C:2,M:1},KEYS=['M','A','B','C'];
+let gen=0,zoomed=false,zt=[],iss=0,step=0,playing=!reduce,speed=1,timer=null,anim=0,G=null,mode='M',wasPlaying=false,userTs=0;
+const tok={M:{i:0},A:{i:0},B:{i:0},C:{i:0}};let tmax=[0,0,0];
+const fig=$('fig'),svg=$('map'),dlg=$('dlg'),call=$('call'),ctl=$('ctl'),cam=$('cam'),topb=$('top'),drawer=$('drawer');let cardMin=!mq.matches,rw='';
+
+
+function route(v){
+  const p=[];const add=(u,w,k)=>p.push([u,w,k]);
+  const I=id=>ST.findIndex(x=>x[0]===id),pl=I('plan'),b=I('build'),r=I('review'),m=I('merge');
+  for(let i=0;i<=pl;i++){if(ST[i][3])add(i-.5,0,'g:'+ST[i][0]);add(i,0,'s:'+ST[i][0])}
+  add(pl+.2,0,'split');add(pl+.58,v);add(b-.2,v,'g:build');add(b,v,'s:build');add(r-.5,v,'g:review');add(r,v,'s:review');add(r+.2,v);add(r+.5,0,'join');add(m-.25,0,'g:merge');add(m,0,'s:merge');
+  for(let i=m+1;i<ST.length;i++){if(ST[i][3])add(i-.5,0,'g:'+ST[i][0]);add(i,0,'s:'+ST[i][0])}
+  return p;
+}
+function geo(){
+  const W=fig.clientWidth,HH=fig.clientHeight,hz=mq.matches,N=ST.length-1,tH=topb.offsetHeight+(hz?16:8),cH=ctl.offsetHeight+(hz?16:8);let unit,gap,r,xy,H,cy=0,cx=0,svcY=0,fs=15;
+  if(hz){const pad=46;unit=(W-2*pad)/N;r=unit>=110?19:16;gap=Math.min(60,unit*.56);cy=tH+gap+r+44;svcY=cy+gap+r+52;H=HH;xy=(u,v)=>[pad+u*unit,cy+v]}
+  else{const y0=tH+22,avail=HH-y0-cH-88;unit=Math.max(38,Math.min(84,avail/N));r=Math.max(10,Math.min(15,unit*.27));fs=unit<56?13:15;gap=W>=600?96:Math.max(48,Math.min(76,(W-200)/2.4));cx=20+gap+r;H=HH;xy=(u,v)=>[cx+v,y0+u*unit]}
+  const P=[0,1,2].map(l=>route((l-1)*gap).map(([u,v,k])=>[...xy(u,v),k]));
+  const K={};P[1].forEach((p,i)=>{if(p[2])K[p[2]]=i});
+  const sx=SVC.map((_,k)=>12+(W-24)*(k+.5)/SVC.length);
+  return {W,H,hz,unit,gap,r,cx,cy,svcY,P,K,sx,fs,pan:0,short:hz&&unit<108};
+}
+// ---- background loop board ----
+// [key, name, short, cadence, period in minutes (0 = on event), file, readers, short readers, band, feeds the roster]
+const LOOPS=[
+['quota','CodexBar quota','Quota','every 5 min',5,'quota.json','Roster builder, Pool','Roster, Pool',0,1],
+['fmrefresh','free-models refresh','Free refresh','every 4 h',240,'free_models.json','Free probe, Roster builder','Probe, Roster',0,1],
+['fmprobe','free-models probe','Free probe','every 30 min',30,'free_models_junior.json','Roster builder','Roster',0,1],
+['modelstate','model-state','Model state','twice a day',720,'model_state.json','Roster builder','Roster',0,1],
+['evals','Shadow evals','Shadow evals','in soak time',360,'eval map','Roster builder','Roster',0,1],
+['roster','Roster builder','Roster','15 min, on change',15,'roster.json','Routers, Pool, Maestro','Routers, Pool',1,0],
+['maestroscan','Maestro scan','Maestro','every minute',1,'rescue events','Ledger, Maestro ladder','Ledger',2,0],
+['watchpoll','Watch poll','Watch poll','every 5 min',5,'error links','Watch router','Watch',2,0],
+['maint','Maintenance','Maintenance','weekly',10080,'findings','Intake','Intake',3,0],
+['images','Warm images','Images','nightly',1440,'warm images','Build lanes','Lanes',3,0],
+['policy','Policy reload','Policy','on merged PR',0,'policy version','Every router','Routers',3,0],
+['export','Ledger export','Export','on every change',0,'state/*.json','Kanban, map, digest','Views',4,0],
+['digest','Digest and backup','Digest','daily 09:00',1440,'digest, backup','You and your team','You',4,0]];
+const BANDS=['Senses: what can do work right now','Roster: one ready ladder per role','Watchers: keep work moving','Upkeep: keep the factory healthy','Reporting: keep people informed'];
+const LS={t:9*60+41,last:{},wrote:{},raf:0,prev:0,paint:0,pulses:[],nextEx:0};
+LOOPS.forEach((l,i)=>{const f=((i*.61)%1)*.85+.05,ago=l[4]>0?l[4]*f:60*24*(1+i%3);LS.last[l[0]]=LS.t-ago;LS.wrote[l[0]]=LS.t-ago});LS.nextEx=LS.t+1.5;
+const clk=t=>{const d=Math.floor(t/1440),m=Math.floor(t%1440);return `Day ${d+1} · ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+const ago=m=>m<1?'written just now':m<60?`written ${Math.floor(m)} min ago`:m<1440?`written ${Math.floor(m/60)} h ago`:`written ${Math.floor(m/1440)} d ago`;
+function drawLoops(){
+  const W=fig.clientWidth,H=fig.clientHeight,hz=mq.matches,I=ISS[iss],s=I.steps[step],col=V(I.c),ink=V('--ink'),muted=V('--muted'),card=V('--card'),line=V('--line');
+  const cw=hz?Math.min(440,W-32):0,x0=hz?44:14,x1=hz?Math.max(360,W-cw-120):W-62,wide=x1-x0>560;
+  const yT=topb.offsetHeight+(hz?16:8),yB=H-ctl.offsetHeight-(hz?20:Math.min(call.offsetHeight||130,150)+14);
+  const hdr=hz?44:36,bh=hz?22:17,n=LOOPS.length,nb=BANDS.length,rh=Math.max(hz?34:31,Math.min(hz?58:46,(yB-yT-hdr-nb*bh)/n));
+  const R=Math.min(hz?13:11,rh*.32),fs=hz?13.5:12,fs2=hz?11.5:10.5;
+  const fx=x0+(x1-x0)*(hz?(wide?.34:.38):.36),rx=hz?x0+(x1-x0)*(wide?.71:.77):x1,pw=hz?rx-fx-34:x1-fx;
+  const fMax=Math.max(...LOOPS.map(l=>l[5].length)),ffs=Math.min(hz?12.5:11,(pw-14)/(fMax*.62));
+  let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${muted}"/></marker></defs>`;
+  h+=`<text id="lclock" x="${x0}" y="${yT+15}" font-size="${hz?16:13.5}" font-weight="800" fill="${ink}"></text><text x="${x0+(hz?150:118)}" y="${yT+15}" font-size="${fs2}" fill="${muted}" font-weight="600">1 second here = 1 minute in the factory</text>`;
+  (hz?[['Loop · how often',x0],['State file it writes',fx],['Read by',rx]]:[['Loop · how often',x0],['State file · read by',fx]]).forEach(([t,x])=>h+=`<text x="${x}" y="${yT+hdr-6}" font-size="${fs2}" fill="${muted}" font-weight="700">${t}</text>`);
+  const G2={loops:true,hz,W,H,L:{},R:{},svcY:0};let y=yT+hdr,band=-1;
+  LOOPS.forEach(l=>{const [k,nm,sh,cad,per,file,rd,rds,b]=l;
+    if(b!==band){band=b;h+=`<text x="${x0}" y="${y+bh-5}" font-size="${fs2-.5}" font-weight="800" fill="${muted}" letter-spacing=".05em">${BANDS[b].toUpperCase()}</text>`;y+=bh}
+    const cy=y+rh/2,cx=x0+R+2,on=s.zk===k,ph=Math.min(rh-5,ffs+fs2+11),py=cy-ph/2;
+    h+=`<g class="lrowg" data-lk="${k}" role="button" tabindex="0" aria-label="${nm}, ${cad}, writes ${file}, read by ${rd}">`;
+    h+=`<rect class="lrow${on?' on':''}" x="${x0-8}" y="${y+1}" width="${x1-x0+16}" height="${rh-2}" rx="10" fill="${col}" fill-opacity="${on?.14:0}"${on?` stroke="${col}" stroke-width="1.5"`:''}/>`;
+    h+=`<g id="lg-${k}" class="lg"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${card}" stroke="${ink}" stroke-opacity=".18" stroke-width="3"/><circle id="lp-${k}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="0 999" transform="rotate(-90 ${cx} ${cy})"/><circle class="lpulse" cx="${cx}" cy="${cy}" r="${(R*.42).toFixed(1)}" fill="${col}"/></g>`;
+    h+=`<text x="${cx+R+8}" y="${cy-2}" font-size="${fs}" font-weight="${on?800:700}" fill="${ink}">${wide?nm:sh}</text><text x="${cx+R+8}" y="${cy+fs2+1}" font-size="${fs2}" fill="${muted}" font-weight="600">${cad}</text>`;
+    h+=`<rect x="${fx}" y="${py}" width="${pw}" height="${ph}" rx="7" fill="${card}" stroke="${ink}" stroke-opacity=".35" stroke-width="1.3"/><rect id="lff-${k}" class="lff" x="${fx}" y="${py}" width="${pw}" height="${ph}" rx="7" fill="${col}" opacity="0"/>`;
+    h+=`<text x="${fx+7}" y="${py+ffs+3}" font-size="${ffs.toFixed(1)}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700" fill="${ink}" style="stroke:none">${file}</text><text id="la-${k}" x="${fx+7}" y="${py+ph-5}" font-size="${fs2-.5}" fill="${muted}" font-weight="600" style="stroke:none"></text>`;
+    h+=hz?`<line x1="${fx+pw+4}" y1="${cy}" x2="${rx-6}" y2="${cy}" stroke="${muted}" stroke-width="1.5" marker-end="url(#ah)"/><text id="lrd-${k}" x="${rx}" y="${cy+4}" font-size="${fs2+1}" font-weight="700" fill="${ink}">${wide?rd:rds}</text></g>`
+      :`<text id="lrd-${k}" x="${fx+pw-7}" y="${py+ph-5}" text-anchor="end" font-size="${fs2-.5}" font-weight="700" fill="${ink}" style="stroke:none">→ ${rds}</text></g>`;
+    G2.L[k]=[(x0+x1)/2,cy];G2.R[k]={cx,cy,fx,fx1:hz?fx+pw:fx+pw-60,rx:hz?rx:fx+pw-60};y+=rh});
+  h+='<g id="pulses"></g>';
+  G=G2;LS.pulses=[];svg.style.setProperty('--lc',col);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;paintLoops();
+  if(!LS.raf){LS.prev=0;LS.raf=requestAnimationFrame(loopTick)}
+}
+function paintLoops(){const t=LS.t,c=$('lclock');if(!c||!G||!G.loops)return;c.textContent=clk(t);
+  LOOPS.forEach(l=>{const k=l[0],p=l[4],pc=$('lp-'+k);
+    if(pc){const C=2*Math.PI*(+pc.getAttribute('r')),f=p>0?Math.min(1,(t-LS.last[k])/p):0;pc.setAttribute('stroke-dasharray',`${(f*C).toFixed(1)} ${C.toFixed(1)}`)}
+    const a=$('la-'+k);if(a)a.textContent=G.hz?ago(t-LS.wrote[k]):ago(t-LS.wrote[k]).replace('written ','')})}
+function flash(id){const el=$(id);if(!el)return;el.classList.remove('fl');void el.getBoundingClientRect();el.classList.add('fl')}
+function pulse(x0,y0,x1,y1,cb){const g=$('pulses');if(reduce||!g||document.hidden){cb();return}
+  const el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('r',G.hz?5:4);el.setAttribute('fill',V(ISS[iss].c));el.setAttribute('cx',x0);el.setAttribute('cy',y0);g.appendChild(el);
+  LS.pulses.push({el,x0,y0,x1,y1,t0:performance.now(),dur:650/speed,cb})}
+function fireLoop(k,auto){if(!G||!G.loops||!G.R[k])return;LS.last[k]=LS.t;const R=G.R[k],g=$('lg-'+k);
+  if(g){g.classList.remove('fire');void g.getBoundingClientRect();g.classList.add('fire')}
+  if(auto&&((k==='maestroscan'&&Math.random()>.15)||(k==='watchpoll'&&Math.random()>.35)))return;
+  const l=LOOPS.find(x=>x[0]===k);
+  pulse(R.cx+8,R.cy,R.fx,R.cy,()=>{LS.wrote[k]=LS.t;flash('lff-'+k);paintLoops();
+    pulse(R.fx1,R.cy,R.rx,R.cy,()=>{flash('lrd-'+k);if(l[9]&&LS.t-LS.last.roster>.5)setTimeout(()=>fireLoop('roster',1),350/speed)})})}
+function loopTick(now){
+  if(!ISS[iss].loops||!G||!G.loops){LS.raf=0;LS.pulses.forEach(p=>p.el.remove());LS.pulses=[];return}
+  const dt=LS.prev?Math.min(120,now-LS.prev):0;LS.prev=now;LS.t+=dt/1000*speed;
+  LOOPS.forEach(l=>{const k=l[0],p=l[4];if(p>0&&LS.t-LS.last[k]>=p)fireLoop(k,1)});
+  if(LS.t>=LS.nextEx){LS.nextEx=LS.t+2+Math.random()*5;fireLoop('export',1)}
+  if(now-LS.paint>200){LS.paint=now;paintLoops()}
+  LS.pulses=LS.pulses.filter(p=>{const t=Math.min(1,(now-p.t0)/p.dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2;p.el.setAttribute('cx',(p.x0+(p.x1-p.x0)*e).toFixed(1));p.el.setAttribute('cy',(p.y0+(p.y1-p.y0)*e).toFixed(1));if(t>=1){p.el.remove();p.cb();return false}return true});
+  LS.raf=requestAnimationFrame(loopTick);
+}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function usedLanes(){return ISS[iss].steps.some(s=>s.ln)}
+function draw(){
+  if(!fig.clientWidth)return;if(ISS[iss].loops){drawLoops();return}G=geo();G.start=G.K['s:'+ISS[iss].steps[0].at];
+  svg.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);
+  const I=ISS[iss],S=I.steps,s=S[step],col=V(I.c),ink=V('--ink'),mag=V('--mag'),card=V('--card'),muted=V('--muted'),sea=V('--sea'),used=usedLanes(),ks=G.K.split,kc=G.K.join;
+  let h=`<polyline points="${pts(G.P[1])}" fill="none" stroke="${ink}" stroke-opacity=".2" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for(const l of [0,2])h+=`<polyline points="${pts(G.P[l].slice(ks,kc+1))}" fill="none" stroke="${ink}" stroke-opacity="${used?.2:.13}" stroke-width="${used?11:7}" stroke-linejoin="round" stroke-linecap="round"${used?'':' stroke-dasharray="1 12"'}/>`;
+  for(const l of [0,1,2])h+=`<polyline id="tr${l}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const here=new Set(Object.entries(targets(s)).map(([k,i])=>LI[k]+':'+i));
+  const d=G.hz?11:9;
+  Object.entries(G.K).forEach(([k,i])=>{if(!k.startsWith('g:'))return;const id=k.slice(2),lanes=LANE_ST.has(id)?[0,1,2]:[1];
+    lanes.forEach(l=>{const [x,y]=G.P[l][i],faint=l!==1&&!used;h+=`<polygon class="gate" data-x="${id}" data-g="${id}" tabindex="${l===1?0:-1}" role="button" aria-label="How the ${NAME[id]} router decides" points="${x},${y-d} ${x+d},${y} ${x},${y+d} ${x-d},${y}" fill="${mag}" fill-opacity="${faint?.35:1}" stroke="${sea}" stroke-width="2.5"/>`})});
+  ST.forEach(([id,l,sh])=>{const i=G.K['s:'+id],lanes=LANE_ST.has(id)?[0,1,2]:[1];
+    lanes.forEach(ln=>{const [x,y]=G.P[ln][i],on=tmax[ln]>=i&&i>=G.start,now=here.has(ln+':'+i),faint=ln!==1&&!used,rr=lanes.length>1?G.r-3:G.r;
+      h+=`<g data-x="${id}" tabindex="${ln===1?0:-1}" role="button" aria-label="How ${l} works"><circle cx="${x}" cy="${y}" r="${rr}" fill="${card}" stroke="${on?col:ink}" stroke-opacity="${faint?.35:1}" stroke-width="${now?4.5:on?3.5:2}"/></g>`});
+    const lane=LANE_ST.has(id),[x0,y0]=G.P[lane?(G.hz?0:2):1][i],vis=S.slice(0,step+1).some(q=>q.at===id||(q.ln&&Object.values(q.ln).some(v=>v[0]===id))),txt=G.short?sh:l,fw=s.at===id?800:600,fill=vis?ink:muted;
+    h+=G.hz?`<text data-x="${id}" x="${x0}" y="${y0-(lane?G.r-3:G.r)-11}" text-anchor="middle" font-size="${G.fs}" font-weight="${fw}" fill="${fill}">${txt}</text>`
+           :`<text data-x="${id}" x="${x0+(lane?G.r-3:G.r)+10}" y="${y0+5}" font-size="${G.fs}" font-weight="${fw}" fill="${fill}">${txt}</text>`});
+  if(used&&!G.hz){['A','B','C'].forEach((k,l)=>{const [x,y]=G.P[l][G.K['g:build']];h+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="12" font-weight="800" fill="${muted}">${k}</text>`})}
+  h+='<g id="links"></g>';
+  if(G.hz)SVC.forEach(([id,l],k)=>{const x=G.sx[k],w=Math.min(132,(G.W-24)/SVC.length-10);
+    h+=`<g data-x="${id}" tabindex="0" role="button" aria-label="How ${l} works"><rect data-s="${id}" x="${x-w/2}" y="${G.svcY-15}" width="${w}" height="30" rx="15" fill="${card}" stroke="${ink}" stroke-width="1.5"/><text data-t="${id}" x="${x}" y="${G.svcY+5}" text-anchor="middle" font-size="13" font-weight="600" fill="${ink}" style="stroke:none">${l}</text></g>`});
+  KEYS.forEach(k=>h+=`<g id="t-${k}" style="pointer-events:none" display="none"></g>`);
+  svg.innerHTML=h;decorate();placeAll();
+}
+function targets(s){const t={};if(s.ln)Object.entries(s.ln).forEach(([k,v])=>t[k]=G.K['s:'+v[0]]);else t.M=G.K['s:'+s.at];return t}
+function decorate(){
+  const I=ISS[iss],s=I.steps[step],col=V(I.c),ink=V('--ink'),card=V('--card'),amb=V('--amber');
+  svg.querySelectorAll('.gate').forEach(g=>g.classList.toggle('on',!!s.g&&g.dataset.g===s.at));
+  const lit=new Set(['ledger',...(s.lit||[])]);
+  svg.querySelectorAll('[data-s]').forEach(r=>r.setAttribute('fill',lit.has(r.dataset.s)?(r.dataset.s==='maestro'?amb:ink):card));
+  svg.querySelectorAll('[data-t]').forEach(t=>t.setAttribute('fill',lit.has(t.dataset.t)?(t.dataset.t==='maestro'?'#13242e':card):ink));
+  KEYS.forEach(k=>{const g=$('t-'+k);if(!g)return;const show=s.ln?!!s.ln[k]:k==='M';g.setAttribute('display',show?'inline':'none');if(!show)return;
+    const st=k==='M'?'run':s.ln[k][1],R=k==='M'?(G.hz?14:13):(G.hz?11.5:10.5),hollow=st==='wait'||st==='repair';
+    let h='';if(st==='stuck')h+=`<circle class="ring" r="${R+6}" fill="none" stroke="${amb}" stroke-width="3"/>`;
+    h+=`<circle r="${R}" fill="${hollow?card:col}" stroke="${st==='wait'?V('--muted'):st==='repair'?V('--mag'):st==='stuck'?amb:card}" stroke-width="${hollow||st==='stuck'?3:2.5}"/>`;
+    h+=`<text y="${k==='M'?5:4.5}" text-anchor="middle" font-size="${k==='M'?14:12}" font-weight="800" fill="${hollow?ink:'#fff'}" style="stroke:none">${k==='M'?iss+1:k}</text>`;
+    if(st==='done'&&k!=='M')h+=`<circle cx="${R*.8}" cy="${-R*.8}" r="5" fill="${card}" stroke="${col}" stroke-width="2"/>`;
+    if(s.mae&&s.mae.l===k)h+=`<g transform="translate(0 ${R+7})"><rect x="-37" y="0" width="74" height="22" rx="11" fill="${amb}" stroke="${card}" stroke-width="2"/><text y="15.5" text-anchor="middle" font-size="12" font-weight="800" fill="#13242e" style="stroke:none">Maestro</text></g>`;
+    g.innerHTML=h});
+}
+function focusKey(s){return s.mae?s.mae.l:s.ln?(s.f||'B'):'M'}
+function setTok(k,x,y){const g=$('t-'+k);if(!g)return;g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  const s=ISS[iss].steps[step];if(G.hz&&k===focusKey(s))$('links').innerHTML=(s.lit||[]).map(id=>{const j=SVC.findIndex(v=>v[0]===id);return `<line x1="${x}" y1="${y}" x2="${G.sx[j]}" y2="${G.svcY-15}" stroke="${id==='maestro'?V('--amber'):V('--ink')}" stroke-width="${id==='maestro'?2.5:1.5}" stroke-dasharray="4 4" stroke-opacity=".6"/>`}).join('')}
+function trails(){const a=G.start||0;for(const l of [0,1,2]){const t=$('tr'+l);if(t)t.setAttribute('points',pts(G.P[l].slice(a,Math.max(a,tmax[l])+1)))}}
+function placeAll(){if(!G||G.loops)return;const s=ISS[iss].steps[step];KEYS.forEach(k=>{if(s.ln?s.ln[k]:k==='M'){const p=G.P[LI[k]][tok[k].i];setTok(k,p[0],p[1])}});trails()}
+function computeMax(upto){if(G&&G.loops)return;const a=G?G.start:0;tmax=[a,a,a];const S=ISS[iss].steps;for(let j=0;j<=upto;j++){const t=targets(S[j]);Object.entries(t).forEach(([k,i])=>{tmax[LI[k]]=Math.max(tmax[LI[k]],i)})}
+  if(tmax[0]||tmax[2])tmax[1]=Math.max(tmax[1],G.K.split)}
+function animate(done){
+  cancelAnimationFrame(anim);if(!G||G.loops){done&&done();return}const s=ISS[iss].steps[step],tg=targets(s),mv=[];
+  Object.entries(tg).forEach(([k,to])=>{const from=tok[k].i,P=G.P[LI[k]];if(reduce||from===to){tok[k].i=to;return}
+    let seq=P.slice(Math.min(from,to),Math.max(from,to)+1);if(from>to)seq=seq.slice().reverse();
+    const d=[0];for(let j=1;j<seq.length;j++)d.push(d[j-1]+Math.hypot(seq[j][0]-seq[j-1][0],seq[j][1]-seq[j-1][1]));
+    const tot=d[d.length-1];mv.push({k,to,seq,d,tot,dur:Math.min(3000,700+tot*2)/speed,delay:(s.q?s.q.indexOf(k)*650:0)/speed})});
+  placeAll();if(!mv.length){done&&done();return}
+  const t0=performance.now();
+  const f=now=>{let all=true;for(const m of mv){let t=(now-t0-m.delay)/m.dur;if(t<1)all=false;if(t<0)continue;t=Math.min(1,t);const e=t<.5?2*t*t:1-(-2*t+2)**2/2,at=e*m.tot;let j=1;while(j<m.d.length-1&&m.d[j]<at)j++;
+      const r=(at-m.d[j-1])/((m.d[j]-m.d[j-1])||1);setTok(m.k,m.seq[j-1][0]+(m.seq[j][0]-m.seq[j-1][0])*r,m.seq[j-1][1]+(m.seq[j][1]-m.seq[j-1][1])*r);if(t>=1)tok[m.k].i=m.to}
+    if(!all)anim=requestAnimationFrame(f);else{placeAll();done&&done()}};
+  anim=requestAnimationFrame(f);
+}
+const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function callHtml(){
+  const I=ISS[iss],s=I.steps[step],kind=s.kind?s.kind:s.tour?`Tour · ${NAME[s.at]} (${step+1} of ${I.steps.length})`:s.zk?`Background loop · ${LOOPN[s.zk]}`:s.mae?`Maestro · lane ${s.mae.l} needs help`:s.g?`Router decision · ${NAME[s.at]}`:s.t==='gates'?'Build checks':s.t?`Inside ${NAME[s.at]}`:NAME[s.at],dot=s.mae?`background:${V('--amber')};border-radius:3px`:s.g?`background:${V('--mag')};transform:rotate(45deg)`:`border:2px solid ${V(I.c)};border-radius:50%`;
+  let h=`<div class="tip" id="tip"></div><div class="inner"><div class="cardhead" id="chead" role="button" tabindex="0" aria-label="Show or hide details"><span class="chev" aria-hidden="true"></span><div class="ck"><i style="${dot}"></i>${kind}</div><div class="dec">${s.d}</div>${teachHtml()}${insHtml(s)}</div><div class="body"><p class="why">${s.why}</p>`;
+  if(s.mae)h+=`<div class="lbl">Maestro's ladder: cheapest rung first, always resuming from the checkpoint</div><ol class="ladder">${LAD.map((r,j)=>{const st=s.mae.r[j];const c=st?st[0]:'next',ic={fail:'✕',skip:'–',now:'▶',done:'✓',next:''}[c];return `<li class="${c}"><span>${ic}</span><span><b>${r[0]}</b>: ${st&&st[1]?st[1]:r[1]}${c==='skip'?' (skipped)':c==='fail'?' (failed)':''}</span></li>`}).join('')}</ol>`;
+  if(s.t)h+=`<div class="lbl">Rule that matched</div>`+T[s.t][1].filter(r=>s.m.includes(r[0])).map(r=>`<div class="rule"><b>${r[0]}</b><span>If ${lc(r[1])} → ${lc(r[2])}</span></div>`).join('');
+  if(s.ln)h+=`<div class="lbl">Lanes right now</div><ul class="lanes">${Object.entries(s.ln).map(([k,v])=>{const hol=v[1]==='wait'||v[1]==='repair';return `<li class="${v[1]==='stuck'?'stuck':''}"><i style="background:${hol?V('--card'):V(I.c)};color:${hol?V('--ink'):'#fff'};border:2px solid ${v[1]==='stuck'?V('--amber'):v[1]==='repair'?V('--mag'):hol?V('--muted'):V(I.c)}">${k}</i><span><b>${NAME[v[0]]}</b>: ${v[2]}</span></li>`}).join('')}</ul>`;
+  h+=`<div class="lbl">Facts it read</div><div class="chips">${s.sig.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  if(s.who.length)h+=`<div class="lbl">Who did the work</div><div class="who">${s.who.map(w=>`<span class="${w==='human'?'hu':''}">${TIER[w]}</span>`).join('')}</div>`;
+  if(s.hm)h+=`<div class="msg"><b>Message to you: ${s.hm[0]}</b><p>${s.hm[1]}</p><div class="opts">${s.hm[2].map((o,k)=>`<span class="${k?'':'yes'}">${o}</span>`).join('')}</div></div>`;
+  const svc=['ledger',...(s.lit||[])];if(!G||!G.hz)h+=`<div class="lbl">Services involved (tap to learn more)</div><div class="chips">${svc.map(id=>`<button data-open="${id}">${SVC.find(v=>v[0]===id)[1]}</button>`).join('')}</div>`;
+  const ex=s.open||(s.mae?'maestro':s.zk?LOOPEX[s.zk]:s.at);h+=(s.zk||s.open)?`<button class="how" data-open="${ex}">Open: ${EX[ex][0]}</button>`:`<button class="how" data-open="${ex}">How ${ex==='maestro'?'Maestro':'the '+lc(NAME[ex])+(ST.find(v=>v[0]===ex)[3]?' router':'')} works</button>`;
+  return h+'</div></div>';
+}
+function teachHtml(){const I=ISS[iss],n=I.steps.length;if(!I.teach||(step&&step<n-1))return '';return `<div class="teach" style="--zc:${V(I.c)}"><b>${step?'Take-away':'What this chapter shows'}</b>${I.teach[step?1:0]}</div>`}
+function insKey(s){return s.mae?'maestro':s.zk?s.zk:(ISS[iss].loops?null:s.at)}
+function insHtml(s){const key=insKey(s),nodes=key&&SUB[key];if(!nodes)return '';const nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
+  const ids=nodes.flatMap(n=>[n[0],...((n[2]||[]).map(a=>a[0]))]);
+  return `<div class="ins" id="ins" style="--zc:${V(ISS[iss].c)}"><span>Inside ${nm}</span><span class="dots">${ids.map(id=>`<i data-z="${id}"></i>`).join('')}</span><span class="cur" id="inscur"></span><button type="button" data-zoom="1" aria-label="Zoom into ${nm}">⤢ Inside</button></div>`}
+function placeCall(){
+  const root=document.documentElement.style;root.setProperty('--toph',(topb.offsetHeight+16)+'px');root.setProperty('--ctlh',(ctl.offsetHeight+(mq.matches?16:8))+'px');
+  if(!G)return;
+  if(!G.hz){call.style.left=call.style.top='';pan();return}
+  pan();positionCard();
+}
+function positionCard(){
+  if(!G||!G.hz)return;const tip=$('tip'),w=call.offsetWidth;
+  if(view.moved||view.s!==1||G.loops){const y=topb.offsetHeight+24,left=innerWidth-w-84;call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,innerHeight-y-ctl.offsetHeight-48)+'px');if(tip)tip.style.display='none';return}
+  const s=ISS[iss].steps[step],k=focusKey(s),x=G.P[LI[k]][targets(s)[k]][0];
+  const left=Math.max(16,Math.min(innerWidth-w-16,x-w/2)),y=G.svcY+34,mh=innerHeight-y-ctl.offsetHeight-40;
+  call.style.left=left+'px';call.style.top=y+'px';call.style.setProperty('--mh',Math.max(140,mh)+'px');
+  if(tip){tip.style.display='';tip.style.left=Math.max(14,Math.min(w-30,x-left-8))+'px'}
+}
+const view={s:1,x:0,y:0,moved:false};
+function applyCam(inst){cam.classList.toggle('inst',!!inst);cam.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
+function fpt(){const s=ISS[iss].steps[step];if(G.loops)return G.L[s.zk]||null;const k=focusKey(s);return G.P[LI[k]][targets(s)[k]]}
+function visRect(){const l=16,r=innerWidth-(mq.matches?((view.moved||view.s!==1||(G&&G.loops))?call.offsetWidth+108:80):64),t=topb.offsetHeight+24,b=innerHeight-ctl.offsetHeight-(mq.matches?24:call.offsetHeight+28);return {l,r,t,b}}
+function pan(){
+  if(!G)return;const p=fpt(),v=visRect();
+  if(!p){if(!view.moved&&view.s===1){view.x=0;view.y=0}applyCam();return}
+  if(!view.moved&&view.s===1){let dy=0;if(!G.hz||G.loops){if(p[1]>v.b)dy=v.b-p[1];if(p[1]+dy<v.t)dy=v.t-p[1];dy=Math.min(0,dy)}view.x=0;view.y=dy;applyCam();return}
+  const sx=p[0]*view.s+view.x,sy=p[1]*view.s+view.y;
+  if(sx<v.l||sx>v.r)view.x=(v.l+v.r)/2-p[0]*view.s;
+  if(sy<v.t||sy>v.b)view.y=(v.t+v.b)/2-p[1]*view.s;
+  applyCam();
+}
+function zoomBy(f,cx,cy){const ns=Math.max(.7,Math.min(4,view.s*f));if(cx==null){cx=innerWidth/2;cy=innerHeight/2}view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns;view.moved=true;applyCam(true);positionCard()}
+function fit(){view.s=1;view.x=0;view.y=0;view.moved=false;pan();positionCard()}
+function tally(S,upto){const c={det:0,free:0,cheap:0,mid:0,front:0,human:0,mae:0};S.slice(0,upto+1).forEach(s=>{s.who.forEach(w=>c[w]++);if(s.mae)c.mae++});c.human=S.slice(0,upto+1).filter(s=>s.hm).length;return c}
+function lower(){
+  const I=ISS[iss];
+  $('log').innerHTML=I.steps.map((s,k)=>`<li class="${k===step?'now':''}"><button data-k="${k}"><span>${s.mae?'<span class="mae">Maestro </span>':s.g?'<em>◆ </em>':''}<b>${NAME[s.at]}</b>: ${s.d}</span></button></li>`).join('');
+  const c=tally(I.steps,step),rows=[['Rules or script','det','--ink'],['Free model','free','--i3'],['Cheap model','cheap','--i3'],['Mid model','mid','--brown'],['Frontier model','front','--mag'],['Maestro rescues','mae','--amber'],['Messages to you','human','--i1']],mx=Math.max(4,...Object.values(c));
+  $('meters').innerHTML=rows.map(([l,k,v])=>`<div class="meter"><span>${l}</span><div class="mbar"><div style="width:${c[k]/mx*100}%;background:${V(v)}"></div></div><b>${c[k]}</b></div>`).join('');
+}
+function report(){
+  $('rep').innerHTML='<tr><th>Issue</th><th>Steps</th><th>Lanes</th><th>Messages to you</th><th>Maestro</th><th>Frontier</th><th>Outcome</th></tr>'+ISS.map((I,k)=>{if(I.tour)return '';const c=tally(I.steps,I.steps.length-1),L=I.steps.some(s=>s.ln)?3:1;return `<tr><td><b style="color:${V(I.c)}">${k+1}</b> ${I.title}</td><td class="n">${I.steps.length}</td><td class="n">${L}</td><td class="n">${c.human}</td><td class="n">${c.mae}</td><td class="n">${c.front}</td><td>${I.out}</td></tr>`}).join('');
+}
+function table(tk,m){return `<table class="rules">${T[tk][1].map(r=>`<tr class="${m&&m.includes(r[0])?'hit':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`}
+function cards(){$('cards').innerHTML=Object.keys(T).map(k=>`<div class="card"><h3><i></i>${T[k][0]}</h3><div class="scroll">${table(k)}</div></div>`).join('')}
+function openEx(k){
+  const e=EX[k];if(!e)return;const s=ISS[iss].steps[step],m=s.at===k?s.m:null;
+  let h=`<button class="x" id="xb" aria-label="Close">✕</button><h2>${e[3]?'<i></i>':''}${e[0]}</h2><p class="role">${e[1]}</p><h4>What it reads</h4><ul>${e[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(e[3])h+=`<h4>How it decides: ${e[3].some(k=>k==='review'||k==='merge')?'every matching row applies':'top to bottom, first matching row wins'}${m?' (rows lit for the current step)':''}</h4>${e[3].map(tk=>`<div class="scroll">${table(tk,m)}</div>`).join('')}`;
+  if(k==='maestro')h+=`<h4>The ladder</h4><ol class="ladder">${LAD.map((r,j)=>`<li><span>${j+1}</span><span><b>${r[0]}</b>: ${r[1]}</span></li>`).join('')}</ol>`;
+  h+=`<h4>Who does the work</h4><p>${e[4]}</p><h4>When it calls you</h4><p>${e[5]}</p><h4>What it can never do</h4><p>${e[6]}</p><h4>Why this design</h4><p>${e[7]}</p><h4>If you disagree, change this in the policy file</h4><p class="dial">${e[8]}</p>`;
+  const sp=SPEC[k];h+=`<div class="links">${sp?`<a href="${DOC}${sp[1]}" target="_blank" rel="noopener">Full spec: part ${sp[0]}</a>`:`<a href="${REPO}" target="_blank" rel="noopener">Full spec: spec.md</a>`}${DEEP[k]?`<a class="deep" href="${DEEP[k]}" target="_blank" rel="noopener">Open the deeper diagram</a>`:''}</div>`;
+  $('dlgin').innerHTML=h;wasPlaying=playing;setPlay(false);
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  $('xb').onclick=closeEx;$('xb').focus();
+}
+function closeEx(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');resume()}}
+function resume(){if(wasPlaying){wasPlaying=false;setPlay(true)}}
+dlg.addEventListener('close',resume);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeEx()});
+function pick(){$('pick').innerHTML=ISS.map((I,k)=>`<button data-i="${k}" aria-pressed="${k===iss}"><span class="num" style="background:${V(I.c)}">${k+1}</span><b class="lt">${I.title}</b><b class="st">${I.short||I.title}</b></button>`).join('')}
+function readMs(){const s=ISS[iss].steps[step];return 3200+(s.hm?4000:0)+(s.mae?1500:0)+(s.ln?1000:0)+s.why.length*18}
+let fin=[],flow=[],phase='idle',runMs=0,autoZ=true;
+function later(ms,fn,arr){const my=gen;arr.push(setTimeout(()=>{if(my===gen)fn()},reduce?0:ms/speed))}
+function clearFin(){fin.forEach(clearTimeout);fin=[]}
+function clearFlow(){flow.forEach(clearTimeout);flow=[];clearFin()}
+function finish(){clearFin();phase='out';const my=gen;later(Math.max(1600,readMs()-runMs),()=>zoomOut(()=>{if(my===gen)later(1400,advance,fin)}),fin)}
+function schedule(){clearTimeout(timer);if(playing&&phase==='done')finish()}
+function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';if(p)schedule();else{clearFin();if(phase==='out')phase='done'}}
+function advance(){const S=ISS[iss].steps;if(step<S.length-1)go(step+1);else if(iss<ISS.length-1)setIssue(iss+1);else{playing=false;$('play').textContent='Replay'}}
+function render(){const S=ISS[iss].steps;call.innerHTML=callHtml();call.classList.toggle('min',cardMin&&!mq.matches);call.classList.remove('pop');void call.offsetWidth;call.classList.add('pop');$('count').textContent=`Step ${step+1} of ${S.length}`;$('scrub').max=S.length-1;$('scrub').value=step;lower()}
+function zlist(s,k){if(s.mae)return null;const raw=s.z!=null?s.z:((ISS[iss].zz||[])[k]||'');return raw.split(' ').filter(Boolean)}
+let zst={},zcur='',zsum='',curP=null;
+function insPlan(){
+  const I=ISS[iss],s=I.steps[step],key=insKey(s),nodes=key&&SUB[key];if(!nodes)return null;
+  const lab={},sidx={};let n=0;nodes.forEach(nd=>{lab[nd[0]]=nd[1];sidx[nd[0]]=n++;(nd[2]||[]).forEach(a=>{lab[a[0]]=a[1];sidx[a[0]]=n++})});
+  const ids=Object.keys(lab),W=WHEN[key]||{},pre={},why={};let order;
+  if(s.mae){order=s.mae.r.map((r,j)=>['r'+(j+1),r[0]==='fail'?'fail':r[0]==='skip'?'skip':'on']);const ok=s.mae.r.some(r=>r[0]==='done');
+    ids.forEach((id,j)=>{if(j>=s.mae.r.length){pre[id]='skip';why[id]=ok?'Not needed: an earlier rung worked':'Not reached yet'}});
+    s.mae.r.forEach((r,j)=>{if(r[0]==='skip')why['r'+(j+1)]='Skipped: not useful for this fault';if(r[0]==='fail')why['r'+(j+1)]='Tried, did not work'})}
+  else{
+    const strip=t=>t.replace('!',''),before=new Set(),after=new Set();
+    const exp=s.zk&&s.z==null?nodes.map(nd=>[nd[0],'on']):zlist(s,step).map(t=>t[0]==='!'?[t.slice(1),'fail']:[t,'on']);
+    I.steps.forEach((q,j)=>{if(j===step||q.mae||insKey(q)!==key)return;(zlist(q,j)||[]).forEach(t=>(j<step?before:after).add(strip(t)))});
+    const has=new Set(exp.map(e=>e[0]));
+    if(exp.length)ids.forEach(id=>{if(has.has(id)||before.has(id)||after.has(id)||W[id])return;let p=exp.findIndex(e=>sidx[e[0]]>sidx[id]);if(p<0)p=exp.length;exp.splice(p,0,[id,'on']);has.add(id)});
+    order=exp;
+    ids.forEach(id=>{if(has.has(id))return;if(before.has(id)){pre[id]='prev';why[id]='Done in an earlier step'}else if(after.has(id)){pre[id]='later';why[id]='Comes in a later step'}else{pre[id]='skip';why[id]=W[id]?'Skipped · runs only '+W[id]:'Not needed here'}});
+    order.forEach(([id,h])=>{if(h==='fail')why[id]='Check failed: sent back to be fixed'});
+  }
+  const cnt=c=>Object.values(pre).filter(v=>v===c).length,ran=order.filter(o=>o[1]!=='skip').length,sk=cnt('skip')+order.filter(o=>o[1]==='skip').length;
+  const sum=[`${ran} ran`,cnt('prev')&&`${cnt('prev')} in an earlier step`,cnt('later')&&`${cnt('later')} in a later step`,sk&&`${sk} skipped, reason under each`].filter(Boolean).join(' · ');
+  return {order,pre,why,lab,sum};
+}
+function paintZ(){document.querySelectorAll('#ins [data-z], #zin [data-z]').forEach(el=>{el.classList.remove('on','done','fail','skip','prev','later');const id=el.dataset.z,c=zst[id];if(c)el.classList.add(c);
+    const w=curP&&c&&c!=='on'&&c!=='done'&&curP.why[id]?curP.why[id]:'';const sm=el.querySelector(':scope>small');if(sm)sm.textContent=w;if(el.tagName==='I')el.title=(curP&&curP.lab[id]||'')+(w?' · '+w:'')});
+  const cur=$('inscur');if(cur)cur.textContent=zcur;const su=$('zsum');if(su)su.textContent=zsum}
+function runInside(done){
+  zt.forEach(clearTimeout);zt=[];curP=insPlan();zst={};zcur='';zsum='';runMs=0;
+  if(!curP){paintZ();done&&done();return}
+  Object.assign(zst,curP.pre);const P=curP,my=gen,per=1100,first=500;let prev=null;
+  P.order.forEach(([id,how],j)=>zt.push(setTimeout(()=>{if(my!==gen)return;if(prev&&zst[prev]==='on')zst[prev]='done';zst[id]=how;if(how!=='skip'){prev=id;zcur=(how==='fail'?'✕ ':'')+P.lab[id]}paintZ()},reduce?0:(first+j*per)/speed)));
+  runMs=reduce?0:first+P.order.length*per+300;
+  zt.push(setTimeout(()=>{if(my!==gen)return;if(prev&&zst[prev]==='on')zst[prev]='done';zsum=P.sum;paintZ();done&&done()},reduce?0:runMs/speed));
+  paintZ();
+}
+function rerun(){clearFin();phase='run';runInside(()=>{phase='done';schedule()})}
+function zoomOut(cb){if(!zoomed){cb();return}zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';if(reduce)cb();else setTimeout(cb,380)}
+function zoomIn(){
+  const s=ISS[iss].steps[step],key=insKey(s),nodes=key&&SUB[key],nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
+  if(!G||!nodes)return;
+  const p=fpt()||[G.W/2,G.H/2],zin=$('zin');
+  $('map').style.transformOrigin=`${p[0]}px ${p[1]}px`;$('map').style.transform=`scale(${G.hz?2.2:1.6})`;
+  const box=(id,l,cls)=>`<div class="${cls}" data-z="${id}"><span>${l}</span><small></small></div>`;
+  zin.style.setProperty('--zc',V(ISSUES_C()));
+  zin.innerHTML=`<button class="zx" data-zclose="1" aria-label="Back to the map">✕</button><div class="zh"><b>${s.mae?'Inside Maestro · lane '+s.mae.l:'Inside '+nm}</b><span>${s.mae?'Factory › Build › Maestro':s.zk?'Background loops › '+nm:'Factory › '+nm}${s.ln?' · lanes '+Object.keys(s.ln).join(', '):''}</span></div><div class="zchain">${nodes.map(([id,l,alts])=>`<div class="zn" data-z="${id}"><span>${l}</span><small></small>${alts?`<div class="zalts">${alts.map(([a,al])=>box(a,al,'za')).join('')}</div>`:''}</div>`).join('<i class="zarr" aria-hidden="true"></i>')}</div><div class="zbar"><button type="button" class="rr" data-rerun="1">↻ Re-run</button><span id="zsum"></span></div><div class="zleg"><span><i class="l-on"></i>Running now</span><span><i class="l-done"></i>Ran</span><span><i class="l-prev"></i>Earlier step</span><span><i class="l-later"></i>Later step</span><span><i class="l-skip"></i>Skipped</span><span><i class="l-fail"></i>Failed check</span></div><div class="zhint">Tap a step for how ${s.mae?'Maestro':nm} works · ✕, Esc or tap the map to zoom out</div>`;
+  zin.dataset.x=LOOPEX[key]||key;
+  {const v=visRect(),tH=v.t-10,bot=v.b;zin.style.maxHeight=Math.max(150,bot-tH)+'px';const h=Math.min(zin.offsetHeight||300,bot-tH),py=p[1]*view.s+view.y;zin.style.top=Math.max(tH,Math.min(bot-h,py-h/2))+'px'}
+  fig.classList.add('zoomed');zoomed=true;paintZ();
+}
+const ISSUES_C=()=>ISS[iss].c;
+function go(i,manual){
+  clearTimeout(timer);clearFlow();if(manual&&playing)setPlay(false);
+  const my=++gen;zoomOut(()=>{if(my===gen)goNow(i,manual)});
+}
+function goNow(i){
+  $('map').style.transform='';
+  step=i;const s=ISS[iss].steps[i];
+  if(s.ln&&mode==='M'){['A','B','C'].forEach(k=>tok[k].i=Math.min(tok.M.i,G&&!G.loops?G.K.split:0));mode='L'}
+  else if(!s.ln&&mode==='L'){tok.M.i=tok.B.i;mode='M'}
+  render();if(G)computeMax(i);draw();placeCall();const my=gen;phase='move';animate(()=>{if(my===gen)afterMove()});
+}
+function afterMove(){
+  const I=ISS[iss],s=I.steps[step],P=insPlan(),canZ=autoZ&&!!G&&!!P&&P.order.length>0,lp=I.loops&&s.zk;
+  if(lp)fireLoop(s.zk,0);
+  const cont=()=>{phase='done';schedule()};
+  if(!canZ){phase='run';runInside(cont);return}
+  phase='pre';later(lp?1800:1300,()=>{zoomIn();phase='run';runInside(cont)},flow);
+}
+function setIssue(k){cancelAnimationFrame(anim);gen++;clearFlow();zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();if(!view.moved)fit();KEYS.forEach(q=>tok[q].i=G&&!G.loops?G.start:0);if(G&&!G.loops){tmax=[G.start,G.start,G.start];placeAll()}placeCall();afterMove()}
+function layout(){cardMin=!mq.matches;render();draw();placeCall()}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setIssue(+b.dataset.i)});
+$('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.k,true);if(!mq.matches)toggleDrawer(false)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openEx(b.dataset.open)});
+$('zin').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-zclose]')){zoomOut(()=>{});return}if(e.target.closest('[data-rerun]')){rerun();return}if(zoomed)openEx($('zin').dataset.x)});
+$('navz').addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b)return;const v=b.dataset.nz;if(v==='auto'){autoZ=!autoZ;b.setAttribute('aria-pressed',autoZ);if(!autoZ&&zoomed)zoomOut(()=>{});return}if(v==='fit')fit();else zoomBy(v==='in'?1.4:1/1.4)});
+// drag to pan, pinch and wheel to zoom
+const ptrs=new Map();let drag=null,dragged=false;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('.zin'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=false;
+  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={pinch:Math.hypot(a.x-b.x,a.y-b.y),s:view.s,vx:view.x,vy:view.y,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}});
+addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(drag.pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ns=Math.max(.7,Math.min(4,drag.s*d/drag.pinch));view.x=drag.cx-(drag.cx-drag.vx)*ns/drag.s;view.y=drag.cy-(drag.cy-drag.vy)*ns/drag.s;view.s=ns;view.moved=true;dragged=true;applyCam(true);return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<6)return;dragged=true;fig.classList.add('drag');view.x=drag.vx+dx;view.y=drag.vy+dy;view.moved=true;applyCam(true)});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){if(drag&&dragged)positionCard();drag=null;fig.classList.remove('drag')}else if(ptrs.size===1){const [a]=[...ptrs.values()];drag={x:a.x,y:a.y,vx:view.x,vy:view.y}}};
+addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
+fig.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+fig.addEventListener('click',e=>{if(dragged){e.stopPropagation();dragged=false;return}if(zoomed&&!e.target.closest('.zin'))zoomOut(()=>{})},true);
+const jumpLoop=k=>{const j=ISS[iss].steps.findIndex(q=>q.zk===k);if(j>=0)go(j,true)};
+svg.addEventListener('click',e=>{const lk=e.target.closest('[data-lk]');if(lk){jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g)openEx(g.dataset.x)});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const lk=e.target.closest('[data-lk]');if(lk){e.preventDefault();jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
+ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='next'&&step<ISS[iss].steps.length-1)go(step+1,true);
+  if(b.id==='prev'&&step>0)go(step-1,true);
+  if(b.id==='play'){if(b.textContent==='Replay'){setIssue(0);setPlay(true)}else setPlay(!playing)}
+  if(b.id==='spd'){speed=speed===1?2:speed===2?.5:1;b.textContent=(speed===.5?'½':speed)+'×';schedule()}});
+ctl.addEventListener('input',e=>{if(e.target.id==='scrub')go(+e.target.value,true)});
+const toggleCard=()=>{cardMin=!call.classList.contains('min');call.classList.toggle('min',cardMin);placeCall();if(zoomed)zoomIn();else paintZ()};
+call.addEventListener('click',e=>{if(e.target.closest('[data-zoom]')){if(zoomed)zoomOut(()=>{});else zoomIn();return}if(e.target.closest('#chead'))toggleCard()});
+call.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('#chead')){e.preventDefault();toggleCard()}});
+function toggleDrawer(open){drawer.classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open);if(open)drawer.querySelector('[aria-selected=true]').focus()}
+$('menu').onclick=()=>toggleDrawer(!drawer.classList.contains('open'));
+$('dclose').onclick=()=>toggleDrawer(false);
+drawer.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;drawer.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t===b));drawer.querySelectorAll('.dpane').forEach(pn=>pn.classList.toggle('on',pn.dataset.p===b.dataset.p))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(zoomed)zoomOut(()=>{});else if(drawer.classList.contains('open'))toggleDrawer(false)}if(!dlg.open&&!e.target.closest('input')){if(e.key==='+'||e.key==='=')zoomBy(1.4);if(e.key==='-')zoomBy(1/1.4);if(e.key==='0')fit()}if(dlg.open||e.target.closest('input,[data-x]'))return;if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}});
+['wheel','touchmove'].forEach(t=>addEventListener(t,()=>userTs=Date.now(),{passive:true}));
+new ResizeObserver(()=>{const k=fig.clientWidth+'x'+fig.clientHeight;if(k!==rw){rw=k;draw();placeCall();if(zoomed)zoomIn()}}).observe(fig);
+mq.addEventListener('change',layout);
+pick();report();cards();layout();$('play').textContent=playing?'Pause':'Play';afterMove();
+}
+</script>
 </body>
 </html>
