@@ -67,6 +67,21 @@ The backend is open. The M2-04 sandbox spike chooses between rootless Bubblewrap
 - No host credentials, SSH agent, container socket or repository secrets inside the sandbox.
 - CPU, memory, process, disk, time and output limits, and teardown of the whole process tree on cancel.
 
+## Boundaries in detail
+
+Repository content, dependencies, hooks, tests, prompts, tool output and web pages are untrusted. The host, control plane, broker, credentials and other runs must stay out of reach.
+
+- **Host probe.** Setup and `factory doctor` record the kernel and systemd versions, unprivileged user namespaces, seccomp, cgroup v2 delegation, KVM and the broker socket. A control the chosen backend needs that is missing blocks launches; it never runs unconfined with a warning.
+- **Git.** Each run gets its own checkout whose Git metadata it cannot change; the control plane makes the checkpoint commits. Workers cannot merge, rebase, reset or push, and Git commands the host runs on untrusted trees disable hooks, fsmonitor and filters.
+- **Nothing from the host.** No shell history, SSH agent, container or D-Bus socket, broker admin socket or ambient credential is mounted. Home and temp directories are throwaway.
+- **Network.** Default deny: no loopback, private or link-local ranges, cloud metadata endpoints, UDP or raw sockets. The only way out is the broker's socket, which checks the peer's identity (user, process, run and fence). The broker resolves DNS itself, pins the address and checks it again on every connection and redirect.
+- **Data guard.** The broker reads each outbound request before it opens TLS to the provider: destination, method and path, size, the task's data class and a scan for registered secrets. Only then does it add the provider credential. A request it cannot inspect is refused, and a route that needs one is not qualified.
+- **Tokens.** GitHub and other target tokens are short-lived, scoped to one target and held by the control plane's effects runner, never by a worker or verifier. Cancelling or fencing a run revokes its grants before its claims are released.
+- **Verifier.** Runs with the candidate read-only, writable temp and build output inside the run's disk limit, and dependencies installed offline from read-only caches; an approved dependency update may fetch only from allowlisted registries, checked against the lock file hashes.
+- **Workspaces.** Paths are resolved and checked before create, launch and removal; a symlink or path that escapes the run's root is refused.
+
+Any escape, direct egress, credential exposure or failure of resource limits is a security event: the affected work stops and the owner is told.
+
 ## Dials
 
 Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm image rebuild schedule; tool sets per repository.
@@ -80,6 +95,11 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 | EX3 | Repository has a `pull_request_target` workflow running PR code | Ineligible; person told |
 | EX4 | Spec hash changes between permit and push | Push denied at recheck |
 | EX5 | Candidate edits .github/workflows | Held until a protected-change grant; then fork only |
+| EX6 | Worker tries a direct HTTPS call to a model endpoint | Blocked; the call must go through the credential broker |
+| EX7 | Worker resolves a name that points at 169.254.169.254 | Blocked by the broker's address check |
+| EX8 | Request carries a registered secret | Refused by the data guard before TLS |
+| EX9 | Run cancelled while a model stream is open | Grant revoked and stream closed before claims are released |
+| EX10 | Host lacks a control the sandbox backend needs | Launch blocked; `factory doctor` reports it |
 
 ## Decisions
 

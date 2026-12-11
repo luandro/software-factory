@@ -34,6 +34,25 @@ The router picks one activity at a time, in this fixed order. The first row that
 5. **Approval.** Policy decides who approves: autopilot and shadow types are approved by policy once S7 holds; manual types (features, vulnerabilities) need the person's approval.
 6. **Binding.** The approved WorkSpec is hashed; any later edit invalidates the approval and everything built on it. The ledger holds the truth; a readable copy is written to `specs/<issue>.md` and lands with the first PR, for people and agents.
 
+## The WorkSpec
+
+| Field | Meaning |
+| --- | --- |
+| `work_spec_id`, `repo`, `issue` | Identity |
+| `issue_revision` | Hash of the issue content the spec was written from ([part 01](01-intake-and-sources.md)) |
+| `goal`, `scope`, `out_of_scope` | What changes and what does not |
+| `done_when` | Acceptance criteria, each mapped to an executable test or a pinned verification step |
+| `expected_paths` | Paths the change is expected to touch; the planner turns them into declared files |
+| `risk`, `obligations` | Risk from the classifier's rules and every obligation the issue carries; never lower than the rules set |
+| `migration_oracle` | For behaviour-preserving migrations: the check that proves behaviour did not change (characterization tests, golden outputs or differential runs), named before any code |
+| `decisions` | Owner answers and defaults applied, each linked to its `decision.recorded` event |
+| `spec_hash`, `acceptance_hash` | Hashes the approval binds to |
+| `policy_version`, `approver` | The policy it was approved under, and by whom |
+
+Missing `done_when`, a path that maps to no module, a migration without an oracle, or a stale issue revision or policy version blocks planning. An approval binds the spec hash, acceptance hash, issue revision and policy version. A change to any of them invalidates it; a re-plan under the same WorkSpec (new tasks, new base) does not.
+
+**Critics.** A fresh session reduces anchoring but does not prove independence. A critic's harness must show it ran read-only and with only the draft and the repository in its context; if it cannot, the critique is recorded as same-context and does not count toward EGM.
+
 ## Outputs
 
 `spec.ground` (answers found), `ask.sent`, `decision.recorded`, `critique.done`, `tests.designed`, `spec.approved` with approver and hash, `spec.invalidated`.
@@ -71,6 +90,8 @@ Which types need human spec approval; risk triggers for EGM Lite and full EGM; m
 | SP4 | Draft changes a public API | Full EGM and sign-off required |
 | SP5 | Approved spec edited afterwards | Approval invalidated; downstream work paused |
 | SP6 | Low-stakes question unanswered after 48 hours | Default applied and recorded as default |
+| SP7 | Migration spec with no oracle | Planning blocked until the oracle is named |
+| SP8 | Plan revised under the same WorkSpec | Approval still valid |
 
 ## Decisions
 

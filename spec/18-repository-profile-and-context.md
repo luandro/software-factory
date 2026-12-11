@@ -13,6 +13,7 @@ The repository profile is what makes the factory general: everything specific to
 | --- | --- |
 | Commands | install, build, lint, type check, unit test, full test, end-to-end test |
 | Module map | Folders to modules, owners, contracts between them |
+| Domain rules | Which paths are public interfaces, schemas and migrations, generated outputs, dependency manifests, configuration, shared runtime behaviour, test infrastructure and documentation contracts; the dispatcher derives claims from them ([part 03](03-issue-pool-and-dispatcher.md)) |
 | Protected paths | Proposed by the profile, confirmed in the policy file |
 | Test strength | Coverage or mutation score per module, refreshed weekly |
 | Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
@@ -25,7 +26,7 @@ The repository profile is what makes the factory general: everything specific to
 
 1. **Onboarding.** A cheap read-only agent drafts the profile from the repository; a person reviews it in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
 2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
-3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings.
+3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
 4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.
 
 ## Outputs

@@ -27,6 +27,41 @@ Before M0 starts, a development plan is written and approved by the owner. It is
 6. **Timeline.** A sequenced plan with milestones and gates, and the place of the walking skeleton in it; no calendar promises beyond what the owner confirms.
 7. **Remaining questions.** Only genuine gaps, asked one at a time.
 
+## Migrating existing modules
+
+`transistir/skills` and the Python in `transistir/factory-runtime` are replaced one responsibility at a time, never all at once:
+
+1. List the real consumers, launchers, timers, file formats and writers of the responsibility.
+2. Extract it as a small piece with its contract and fault tests.
+3. Run the new piece in shadow and compare its decisions and outcomes with the old one.
+4. Hand over at one explicit checkpoint (`factory migrate <capability> active`); the old and new paths never dispatch the same issue.
+5. Check every consumer on the new path, then archive the old path and update the skills' text to point at the shared state.
+
+At every checkpoint each responsibility has exactly one active writer, and `factory migrate <capability> rollback` restores both the data and the ownership, not just a flag.
+
+This repository keeps a descriptive `index.json` of the components and contracts, checked in CI against the files it names:
+
+```json
+{
+  "schema_version": 1,
+  "components": [{
+    "id": "factory-runtime",
+    "repository": "transistir/factory-runtime",
+    "role": "control-plane",
+    "status": "planned",
+    "owner": "software-factory",
+    "contracts": ["factory-state@1"],
+    "state_paths": ["~/.software-factory/state/"],
+    "commands": ["factory"],
+    "depends_on": [],
+    "migration": {"replaces": [], "status": "not-started"}
+  }],
+  "contracts": [{"id": "factory-state", "version": 1, "owner": "factory-runtime", "schema": "contracts/factory-state.schema.json"}]
+}
+```
+
+`status` is one of planned, active or deprecated. The index describes; it never configures anything.
+
 ## Dogfooding
 
 From M2 the factory builds its own low-risk issues. Changes to its safety code (policy, verifier, permits, merge) always need the owner's review.

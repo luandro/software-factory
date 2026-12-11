@@ -46,6 +46,13 @@ Failures are expected and handled by three mechanisms: checkpoints so no work is
 | Factory crash or restart | Startup reconciliation | Resume every task from its last checkpoint; unknown external effects are reconciled from GitHub before anything is retried |
 | Regression after merge | Watch (W2) | Revert PR, a new linked issue, and a message to you |
 
+## Retry rules
+
+- **One retry owner.** Maestro owns every retry of a stuck or faulted attempt; adapters and stations do not retry on their own, so retries never nest. Backoff times are persisted, so a restart keeps the schedule.
+- **Two timeouts.** Every attempt has a wall-clock limit and an inactivity limit; a noisy but progressing attempt is not stalled.
+- **By outcome** ([part 13](13-model-registry-and-provider-cron.md)): transient failures get a bounded retry or a reroute; capability failures climb through the build router as a new attempt that never brings more authority; input or approval needed waits as a recorded state with no retry; unknown outcomes are reconciled (process, provider, artifacts, usage) before any retry or release of claims.
+- **Workspaces.** A retry reuses a workspace only if it is fenced to the task and its base is verified. A workspace whose process state is unknown is never reused or removed. Cleanup archives the evidence first and keeps the workspace if archiving fails.
+
 ## Behaviour
 
 1. Scan the ledger every minute for triggers.
@@ -89,6 +96,8 @@ Stuck limits per priority (P0 10 min, P1 15, P2 30, P3 2 h); attempts per priori
 | MA3 | Retry hangs again; same hang on main | Rung 3 diagnose; environment fixed; resume |
 | MA4 | Attempts exhausted | Rung 6 message with summary and options |
 | MA5 | Factory restarts mid-task | Orphaned lane resumed from checkpoint |
+| MA6 | Harness returns no reply to a start request | Outcome unknown; reconciled before any retry |
+| MA7 | Attempt prints output but makes no progress past the inactivity limit | Stalled; fenced, then rung 1 |
 
 ## Decisions
 

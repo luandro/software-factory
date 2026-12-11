@@ -17,9 +17,13 @@ The ledger ([part 11](11-ledger.md)) exports these after every change, atomicall
 | `state/lanes.json` | Each lane: task, station, status (running, waiting, stuck, repair), claimed files, checkpoint age |
 | `state/stats.json` | Per station and per window (today, 7 days, 30 days): waiting, in progress, throughput, median time, pass rate, cost, human minutes, rule-row match counts |
 | `state/events/<date>.jsonl` | The day's events, for replaying journeys |
-| `state/meta.json` | Export time, policy version, schema version |
+| `state/meta.json` | Export time, the ledger sequence it was built from, policy version, schema version |
 
 Security-class items are exported redacted: a placeholder title, no paths, no evidence.
+
+Exports never include credentials, raw provider payloads, raw prompts or host file paths. A rebuild from the ledger at the same sequence produces the same files, byte for byte.
+
+**Output safety.** Every view, export and digest is tested with hostile input: terminal control characters, HTML and script payloads, JSON embedding, forged log lines, oversized fields and secret-like strings. Issue titles and comments are always escaped, never rendered as markup.
 
 ## View 1: Kanban (static)
 
@@ -78,6 +82,8 @@ Refresh interval (10 seconds); windows offered; repositories shown; redaction ru
 | VZ4 | Open an issue's replay | Steps and rule ids match its ledger events exactly |
 | VZ5 | Export stops for 5 minutes | Banner shows the data is 5 minutes old |
 | VZ6 | Opened on a 390-pixel-wide phone | Fully usable: vertical map, bottom sheet, readable Kanban |
+| VZ7 | Issue title contains a script tag | Shown as text in both views |
+| VZ8 | State files rebuilt from the ledger | Identical to the last export at that sequence |
 
 ## Decisions
 

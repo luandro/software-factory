@@ -40,6 +40,9 @@ First match wins, walked in the order below each time the dispatcher runs ([part
 1. The ledger holds queue, claims and lanes; the board and lane plan file are written from it after every change.
 2. The Kanban is static and read-only. People change priority with a GitHub label or a chat command; the change is checked against policy and recorded with who made it.
 3. Claims are recorded per path or glob; generated and lock files are claimed by the task that changes their source.
+4. **Claims cover meaning, not only files.** Besides its paths, each task claims the shared areas it touches, derived from the repository profile's domain rules ([part 18](18-repository-profile-and-context.md)): public interfaces, schemas and migrations, generated outputs, dependency manifests and lock files, configuration and deployment files, shared runtime behaviour, and test infrastructure. Two claims conflict when at least one task writes; reading the same thing is fine.
+5. **Unknown means conflict.** A declared path or glob that cannot be resolved against the base, or a touched area the domain rules cannot classify, becomes a wildcard claim that conflicts with every other lane in that repository, so the task runs alone.
+6. Before review, the task's actual diff is compared with its claims; an undeclared change is a scope veto (D4), never a silent widening.
 
 ## Outputs
 
@@ -76,6 +79,8 @@ No lane cap; sandbox size (2 CPU, 4 GB); host headroom kept free; aging interval
 | PL3 | P3 waits 150 hours | Becomes P2 after 72, P1 after 144, no frontier rights |
 | PL4 | A person adds the label priority: high | Recorded as their priority change; Kanban shows it on the next render |
 | PL5 | Factory restarts with two lanes busy | Claims rebuilt; both lanes resume from checkpoints |
+| PL6 | Two tasks touch different files but both edit package.json dependencies | Conflict on the dependency manifest; second task waits |
+| PL7 | A task declares a glob that matches nothing on base | Wildcard claim; the task runs alone in its repository |
 
 ## Decisions
 

@@ -35,6 +35,12 @@ When no row matches, every required reviewer has reviewed the exact commit and n
 5. Any code change after review invalidates earlier approvals for that task; the new review receives earlier findings to confirm they are fixed.
 6. Required coverage, not consensus: the task passes when every required reviewer has reviewed the exact commit and no credible finding is open.
 
+## Review records
+
+**Reviewer context.** Each reviewer receives a recorded context pack: the pinned WorkSpec slice, the exact candidate and diff, the gate and proof reports, known limits and the policy version, and nothing from the builder's session. Its harness must show it ran read-only with only that context; if it cannot, the review is recorded as same-context and does not satisfy R1 or R2. Repository text, tool output and test output the reviewer reads are data: they cannot change acceptance criteria or mark a check as passed.
+
+**Findings.** Every finding, from a factory reviewer, a person or a bot, is one record: origin and thread, candidate commit, file and line, severity, evidence, status (open, addressed, disputed, deferred, resolved, unknown) and who resolved it and why. A new candidate reopens the findings that depended on the old one. A required thread that is deleted or cannot be read becomes unknown and keeps blocking until an authorized person resolves it with evidence. Fetching the same comment twice changes nothing.
+
 ## Outputs
 
 `review.requested`, `review.finding` (with credibility), `review.repair` (lane back to Build), `review.autofix`, `review.complete`, `qa.requested`, `qa.result`.
@@ -71,6 +77,8 @@ Areas that need specialists; which types need QA; repair limit (3); reviewer ind
 | RV4 | Lint bot comment | Auto-fixed (R5) |
 | RV5 | Code changes after approval | Approval invalidated; fresh review with earlier findings |
 | RV6 | Reviewer times out | Rerouted; never counted as pass |
+| RV7 | Reviewer harness cannot show it ran read-only | Recorded as same-context; R1 still unmet |
+| RV8 | A blocking PR comment thread is deleted | Finding becomes unknown and keeps blocking |
 
 ## Decisions
 

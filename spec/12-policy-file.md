@@ -125,6 +125,10 @@ Which model may see which work is fully configurable, and nothing about it is ha
 4. The build, review and spec routers only consider models whose provider allows the task's class. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed.
 5. Every model call records the provider, the class sent and the rule that allowed it.
 
+## Decision records
+
+Every change to policy, quota rules, routing, sandbox or approval rules carries a decision record in its pull request: the rule before and after, the evidence (run ids), the risk accepted, the approver, the policy version, and when to revisit it. Tuning a model proposes is only a proposal until a person merges it.
+
 ## Who does the work
 
 People write it; the control plane validates and loads it.

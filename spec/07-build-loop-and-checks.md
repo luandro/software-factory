@@ -48,6 +48,18 @@ These are gates, not a router: every check runs, in this order, on every candida
 6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate ([part 17](17-execution-environment.md)).
 7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault.
 
+## Evidence formats
+
+**Verification plan.** Pinned before the candidate runs and reused after it, so the candidate cannot change it: the command, working directory, test runner and parser, scope, base commit, hash of the repository's configuration, sandbox profile, the checks selected and the list of tests that existed before. The verifier finds the real test runner and parses its machine output; a project script is not assumed to be comparable. If the command, runner, parser, scope or configuration differs between before and after, the evidence is not comparable and the candidate is not accepted.
+
+**Test list rule.** Every test in scope before the change must still run and pass after it. A missing, skipped, newly ignored or edited baseline test without approval fails G2. A new test that fails is a new failure, not a regression.
+
+**Gate report.** For every candidate: the required checks, the ones attempted and any skipped, each command with its environment and toolchain hashes and exit status, and one result: GREEN, RED or MISCONFIGURED. A required check with no verdict, or a skipped or neutral status, is MISCONFIGURED, never a pass.
+
+**Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
+
+**Evidence manifest.** One per attempt, hashed and bound to the exact candidate: task, plan and policy versions; base, candidate and diff hashes; registry entry and served model; sandbox and verifier identities; prompt, spec and acceptance hashes; commands, times and exit statuses; gate and proof reports with test lists; review verdicts; artifact hashes and sizes; the usage receipt. Artifacts are read only from inside the run's directory: symlinks, hard links, special files, oversize archives and hash mismatches are quarantined and block acceptance.
+
 ## Outputs
 
 `build.dispatch` (rung, model, rule), `checkpoint.saved`, `verify.green` or `verify.red` with failing checks, `scope.veto`, `build.escalate`, `ci.round`.
@@ -86,6 +98,9 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 | BU6 | Candidate deletes a failing test | G2 fails; attempt rejected |
 | BU7 | Candidate edits the CI workflow | Judged under base rules; held for protected-change grant |
 | BU8 | Worker killed mid-attempt | Resumes from last checkpoint |
+| BU9 | Candidate changes the test command in package.json | Verifier uses the pinned plan; evidence not comparable; not accepted |
+| BU10 | Required check reports neutral | Gate report MISCONFIGURED; not a pass |
+| BU11 | Reproducing test fails on base with an import error | Proof report UNPROVEN; G1 not met |
 
 ## Decisions
 

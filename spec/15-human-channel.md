@@ -71,6 +71,36 @@ People and their routing live in the factory repository (`people.toml`): each pe
 3. Answers are parsed into `decision.recorded` or a grant bound to exact revisions; ambiguous answers get one clarifying follow-up.
 4. Only authorized people can grant; who may approve what is in the policy file.
 
+## Command line
+
+The `factory` command line is the operator's direct way in. It works without Hermes, and `stop` works without the running daemon. Every verb that changes state goes through the same single writer and audit path as the daemon.
+
+| Verb | Does |
+| --- | --- |
+| `factory setup`, `factory discover` | Guided onboarding; propose registry and repository entries for review |
+| `factory observe [source]` | Refresh readings (quota, health, catalogs) |
+| `factory triage <issue>`, `factory route <task>`, `factory run <task>` | Run one station for one item, under the same rules and permits |
+| `factory plan <issue\|task\|effect> [--estimate-only]` | Read only: show the next actions, the chosen entry, reservations, effect intents and blockers with reason codes |
+| `factory tick`, `factory daemon` | Run one decision cycle, or run continuously |
+| `factory status`, `factory doctor` | Health: baseline checks on main, harness and sandbox qualification, stale claims, unknown effects, export lag, each with an explicit clean or unknown result |
+| `factory stop`, `factory resume` | Emergency stop and resume (below) |
+| `factory reconcile`, `factory rebuild` | Reconcile unknown effects with their destinations; rebuild state files from the ledger |
+| `factory migrate <capability> <shadow\|active\|rollback>` | Move one responsibility between the old and new implementation ([milestones](milestones.md)) |
+| `factory release rollback <version>` | Restore the previous factory release; the ledger is untouched |
+| `factory ui` | Serve the views over loopback |
+
+**Output.** Standard output carries one JSON envelope with `ok`, `settled`, the exit namespace and the result (run id, attempt id, sequence, evidence hash, tokens, plan share used, model, what it is blocked on, anything unknown); diagnostics go to standard error. `ok` and `settled` are separate, and an unknown outcome never maps to success or to not started.
+
+| Verbs | Exit codes |
+| --- | --- |
+| `status`, `doctor` | 0 healthy, 1 runtime unavailable or duplicate owner, 2 degraded component, 3 setup required |
+| `plan` | 0 nothing to do, 2 actions pending, 1 error or blocked |
+| All other verbs | 0 done, 1 could not start, 2 incomplete or unchecked, 3 policy or resource limit, 4 required input missing |
+
+**Stop and resume.** `factory stop` atomically marks the factory stopped, blocks new model calls, launches and external effects, revokes permits and broker grants, and ends every tracked worker and verifier sandbox. If the daemon does not answer, the CLI stops the service, revokes the broker's grants, takes the ledger lock itself and records the same stop. Effects already sent are reconciled, not assumed cancelled. `factory resume` allows new work; held effects stay held until each is rechecked.
+
+**Decisions are typed.** An answer or approval from any channel or the CLI is recorded with who gave it, when, and the exact revision or commit it applies to. A duplicate, stale or mismatched answer is refused visibly. Receiving a message never grants authority by itself.
+
 ## Outputs
 
 `ask.sent`, `ask.deduplicated`, `answer.received`, `decision.recorded`, `grant.*`, `default.applied`, `digest.sent`.
@@ -102,6 +132,9 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 | HC3 | Merge approval drafted with "P1" only | Rejected by the template check until explained |
 | HC4 | Unauthorized user replies "approve" | Ignored and recorded |
 | HC5 | Low-stakes question unanswered 48 hours | Default applied and reported in the digest |
+| HC6 | `factory stop` while the daemon is hung | Stop recorded, sandboxes ended, grants revoked |
+| HC7 | `factory resume` with a merge intent held | Merge stays held until rechecked |
+| HC8 | Approval given for a commit that is no longer the candidate | Refused visibly; a new approval is requested |
 
 ## Decisions
 

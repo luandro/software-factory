@@ -24,6 +24,9 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed or unknown |
 | Claim and lane | Declared files held by a running task; lane state |
 | Human decision | Question, answer, who, when; reused instead of asking again |
+| WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
+| Route decision | Chosen registry entry, every rejected candidate with its reason code, and the hash of the inputs, so the same inputs give the same decision ([part 13](13-model-registry-and-provider-cron.md)) |
+| Evidence manifest | What ran on which candidate and with what result ([part 07](07-build-loop-and-checks.md)) |
 
 ## Behaviour
 
@@ -33,6 +36,30 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 4. **Views.** After each change the ledger exports read-only state files (issues, lanes, stats, events) that the Kanban and the factory map read ([part 19](19-visualizations.md)), and rewrites GitHub labels and the lane plan file. Human label changes are read back as input events.
 5. **Snapshots.** `next_action` reads a consistent snapshot; decisions record the snapshot hash so they can be replayed.
 6. **Data minimization.** Model transcripts are stored by reference with retention limits; secrets never enter the ledger.
+
+## Storage details
+
+- **SQLite settings.** WAL mode, foreign keys on, `synchronous=FULL` for commits that authorize a dispatch or an effect, versioned SQL migrations embedded in the binary. A database with a newer schema than the binary is refused. Migrations support a dry run, a verified backup first and a restore drill; a failed migration leaves the database unchanged.
+- **One writer.** The control-plane daemon holds an exclusive lock; command-line actions that change state go through the same path.
+- **State directory.** `~/.software-factory` holds `config/`, `state/`, `ledger/`, `runs/` and `logs/`. Directories are 0700 and files 0600. One dedicated control-plane user owns the ledger; at most one separate broker user holds upstream secrets. `factory doctor` fails if any of these paths is readable by the group or the world.
+- **Event envelope.** Every event carries `schema_version`, `sequence` (the committed transaction), `ordinal` (its place inside the transaction), `event_id`, `kind`, `occurred_at`, the issue and task it concerns, the actor, the policy version and the payload. Duplicate event ids are ignored; an event with an unknown schema version is refused.
+- **Diagnostics.** Errors use stable codes such as `AUTH_REVISION_MISMATCH`, `EGRESS_DATA_CLASS_DENIED` and `EFFECT_OUTCOME_UNKNOWN`. Each carries the code, the entity, the field, a safe detail, whether it can be retried and a reference to its evidence.
+- **Unknown is a state.** An unknown outcome never counts as failed, succeeded, unused quota or safe to retry.
+
+## Effect intent
+
+Every external action is one intent record, written before the call:
+
+| Field | Meaning |
+| --- | --- |
+| `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, merge, revert |
+| `idempotency_key` | Stops the same effect being sent twice |
+| Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, and the grant it uses |
+| `preconditions` | What must still hold at the destination, for example "main is still at this commit" |
+| `state` | held, authorized, sent, done, failed, unknown, reconciled |
+| `destination_ref` | The destination's own id for the operation, once known |
+
+Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
 
 ## Effect log, not a generic outbox
 
@@ -82,6 +109,8 @@ Retention per record kind; backup frequency; which views are written.
 | LG3 | Stale worker writes after its fence changed | Refused |
 | LG4 | Replay a decision from its snapshot hash | Same action and rule id |
 | LG5 | Model output contains a token-like string | Never stored in the ledger |
+| LG6 | Binary meets a ledger with a newer schema | Refused; nothing written |
+| LG7 | Merge intent's recheck finds main moved | Intent held; never sent on restart without a fresh recheck |
 
 ## Decisions
 

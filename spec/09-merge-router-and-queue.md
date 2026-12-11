@@ -30,9 +30,10 @@ No other row merges without a person.
 
 1. **One approval per issue.** For several lanes, one message covers all PRs, with what each does.
 2. **Queue.** Approved PRs enter the factory's own serial merge queue in plan order; on repositories where GitHub offers its native merge queue (organization-owned public repos or Enterprise Cloud), the factory hands off to it. Each is updated onto the newest main and re-verified before it lands; a failure sends only that task back to Build.
-3. **Destination guard.** The merge call binds the exact verified head (GitHub merge with expected SHA) and requires up-to-date branches or a merge queue; repositories without this are not eligible for autopilot.
+3. **Destination guard.** The merge call binds the exact verified head (GitHub merge with expected SHA) and requires up-to-date branches or a merge queue; repositories without this are not eligible for autopilot. A check made by the factory before the call is not enough: GitHub itself must reject the merge if the base moved after verification. Branch protection must also forbid force-push and unauthorized bypass, take required checks only from approved app identities, dismiss stale approvals, require approval of the latest push, and treat skipped or neutral required checks as not passing. These settings are read again right before every merge; any drift makes the repository ineligible for autopilot until fixed.
 4. **Docs and skills.** The PR includes user-guide, changelog and skill updates the spec required; the merge router checks they are present.
-5. **Reconcile.** After any merge, the factory reads GitHub to confirm what landed: merged head equals verified candidate, merge result tree equals what was verified. Anything else is recorded as externally modified and verified again.
+5. **One at a time.** Merges are serialized per repository; a second merge intent waits until the first is done, failed or reconciled. Reverts follow the same path.
+6. **Reconcile.** After any merge, the factory reads GitHub to confirm what landed: merged head equals verified candidate, merge result tree equals what was verified. Anything else is recorded as externally modified and verified again.
 
 ## Outputs
 
