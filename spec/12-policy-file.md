@@ -20,7 +20,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 
 | Dial | Default | Where it acts |
 | --- | --- | --- |
-| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; every type spends 4 weeks in shadow in a repository before autopilot | Merge |
+| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; the autopilot types start in shadow and spend 4 weeks there in each repository before autopilot; manual types never use shadow or autopilot | Merge |
 | Autopilot diff limit | 150 changed lines | Merge |
 | Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |

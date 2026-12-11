@@ -79,5 +79,5 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 ## Decisions
 
 - The factory's serial merge queue lands PRs, handing off to GitHub's native merge queue where the repository supports it.
-- Every type spends 4 weeks in shadow in a repository before it may run on autopilot there.
+- Maintenance, reproduced bugs and dependency patches spend 4 weeks in shadow in a repository before they may run on autopilot there. Features, vulnerabilities and security incidents stay manual.
 - Changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner's review, whatever their type.
