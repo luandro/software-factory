@@ -34,6 +34,19 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 5. **Snapshots.** `next_action` reads a consistent snapshot; decisions record the snapshot hash so they can be replayed.
 6. **Data minimization.** Model transcripts are stored by reference with retention limits; secrets never enter the ledger.
 
+## Effect log, not a generic outbox
+
+What exists from the first external effect (M0), and what waits:
+
+| From M0 | Waits until a real failure shows the need |
+| --- | --- |
+| Effect intent written in the same transaction as the decision, before the call | A generic outbox that queues effects and resends them automatically |
+| Permit recheck immediately before every external call ([part 17](17-execution-environment.md)) | Replay cursors and resumable event streams for effects |
+| Outcome recorded as done, failed or unknown; unknown blocks duplicates | Coalescing or batching of effects |
+| Reconciliation of unknown outcomes against the destination before any retry | |
+
+A held or unknown intent is never resent on restart; it is rechecked or reconciled first.
+
 ## Outputs
 
 Views and query APIs for the digest, dashboards, evaluation scripts and the animated journeys.
