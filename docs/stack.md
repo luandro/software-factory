@@ -2,11 +2,11 @@
 
 2026-12-11 · luandro · Living copy: [Software Factory stack](https://claude.ai/artifact/PEsdDtVLoHaVVb21y9QVwY)
 
-The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier that also drives the app like a user, and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The repository's spec.md (v3) is authoritative and merges the Software Factory Specs doc, which holds the detailed part specs; this doc picks the tools that implement them.
+The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier that also drives the app like a user, and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
 
 ## Stack at a glance
 
-Decided means the owner or the Specs doc already chose it. Recommended means this doc proposes it and it waits on a spike or an answer. Open means the owner must choose.
+Decided means the specification or the owner already chose it. Recommended means this doc proposes it and it waits on a spike or an answer. Open means the owner must choose.
 
 | Layer | Choice | Status |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Decided means the owner or the Specs doc already chose it. Recommended means thi
 | Quota | CodexBar read every 5 minutes; 30% reserve; soak the rest | Decided |
 | Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles (product manager, developer) | Decided (profiles recommended) |
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
-| Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Decided (M2-18) |
+| Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
 | Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
 | Views | Static HTML pages built from ledger exports, served privately (Tailscale) | Decided |
 | Backup | Nightly encrypted backup to Cloudflare R2 (decided); SQLite online backup API, restic and a restore drill as the tooling (recommended) | Decided (R2) |
@@ -108,9 +108,9 @@ Nothing certifies its own work. The trusted verifier runs a pinned plan on the e
 | Simulated user (M2-18) | A Playwright CLI driver starts the Expo web build and walks every flow in the profile feature map that the change touches, plus the WorkSpec flows |
 | Cross-cutting, where the repo already has them | CodeQL, TruffleHog or Gitleaks, OSV-Scanner, axe for accessibility |
 
-The simulated user produces the proof-of-work bundle: a video, screenshots at 390 px width, a Playwright trace and console errors, listed in a manifest with content hashes and stored by reference like transcripts. The bundle is linked from the PR and the Kanban card, and reviewers and the owner look at it first. A failed flow, a console error, or a UI change with no bundle blocks the review route. The M3 QA checklist remains the fallback when no flow covers a change.
+The simulated user produces the proof-of-work bundle: a video, screenshots at 390 px width, a Playwright trace and console errors, listed in a manifest with content hashes and stored by reference like transcripts. The bundle is linked from the PR and the Kanban card, and reviewers and the owner look at it first. Proposed, pending a spec change: a failed flow, a console error, or a UI change with no bundle blocks the review route. Until then the owner's short QA checklist on every UI change still applies.
 
-Review follows the Specs doc's ordered pool, mapped to registry entries rather than model names. Reviewers see the spec, the diff and the evidence, never the builder's reasoning. A reviewer may block on a reproducible analysis of a security, concurrency or data-loss problem even when no failing test is practical.
+Review follows the specification's ordered reviewer pool, mapped to registry entries rather than model names. Reviewers see the spec, the diff and the evidence, never the builder's reasoning. A reviewer may block on a reproducible analysis of a security, concurrency or data-loss problem when no failing test is practical (see `spec.md`, Review).
 
 ## GitHub, CI and merge
 
@@ -133,28 +133,11 @@ Merge: the factory runs its own small queue in the effects runner. It takes one 
 
 A public admin UI, autonomous deploys, free agent-to-agent orchestration, a general workflow engine (Temporal, Restate, fabro as orchestrator), Redis, Kubernetes, PostgreSQL, a vector database, a custom universal LLM gateway, and training models. Each can come back only with a measured need and an owner decision.
 
-## Decisions and changes from the first draft
-
-The first draft could not read the Specs doc. spec.md (v3) stays the authority and merges the Specs doc; this doc follows the Specs doc's part specs where spec.md is silent, and spec.md wins where they differ. All owner questions are answered and carried over: the Specs doc (tabs 08 and 09, Overview) and the issue drafts (Rust paths, new M0-22, M4-03 rewritten) were updated on 2026-12-11.
-
-| # | Draft said | Now | Status |
-| --- | --- | --- | --- |
-| 1 | Rust modular monolith in a new `harness-manager` workspace | Rust, as a Cargo workspace inside transistir/factory-runtime; the issue drafts now use Rust crate paths, and M0-22 adds a cargo runner to the evidence gate | Resolved by the owner, 2026-12-11 |
-| 2 | Block merge autopilot on the personal pilot repo | Factory-run serial queue everywhere, native merge queue where offered (it is not offered on personal-account repos) | Resolved by the owner, 2026-12-11; Specs doc tab 09 and Overview updated |
-| 3 | Aim for useful plan use, not 100% | Target 100% of every window, as the Specs doc says | Resolved by the owner, 2026-12-11 |
-| 4 | Public product support profile as an optional extension | Specs doc keeps every interface private; the community reporter role exists but has no public bot | Resolved by the owner, 2026-12-11: no public bot before v1.0 |
-| 5 | Reviewers may block on credible non-test evidence | Specs doc tab 08 (rule R4, fixture RV3) now allows it | Resolved by the owner, 2026-12-11: yes, for security, concurrency and data-loss findings |
-| 6 | Code in luandro/software-factory plus `harness-manager` | transistir/factory-runtime holds code, policy and profiles | Resolved by the owner, 2026-12-10 |
-| 7 | Host sizing tiers (4, 8, 16 cores) | No fixed host; capacity probe sets the lane ceiling | Resolved by the owner, 2026-12-10 |
-| 8 | Rootless Docker, gVisor later | microsandbox spike first, Docker fallback | Recommended by the related-repos review |
-| 9 | No simulated user or proof-of-work bundle | Playwright simulated-user verifier with video and screenshots in M2 | Resolved by the owner, 2026-12-11 (M2-18) |
-| 10 | Pi and mini-swe-agent as the only challengers | fabro added as a lane harness spike | Recommended by the related-repos review |
-
 ## Sources
 
 Checked on 2026-12-11. Versions are pinned at install after a smoke test, not here.
 
-- Project: [Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW), [Factory development and release plan](https://claude.ai/artifact/Erw8QbhTWHoHtbFHjx6B3v), [industry learnings](https://claude.ai/artifact/D63rW2zpwDWpfjEF9Bb3sK), the owner's first stack draft, and the related-repos comparison in the project files.
+- Project: [spec.md](../spec.md), [Factory development and release plan](https://claude.ai/artifact/Erw8QbhTWHoHtbFHjx6B3v), [industry learnings](https://claude.ai/artifact/D63rW2zpwDWpfjEF9Bb3sK), the owner's first stack draft, and the related-repos comparison in the project files.
 - [GitHub docs: merging with a merge queue](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request-with-a-merge-queue): organization-owned public repos or Enterprise Cloud only.
 - [microsandbox](https://github.com/superradcompany/microsandbox): beta, needs KVM on Linux, SDKs for Python, Rust and TypeScript.
 - [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent): v2 line, 2.4.1 on [PyPI](https://pypi.org/project/mini-swe-agent/2.4.1/).
