@@ -12,17 +12,16 @@ Triage decides whether a machine-made item is real code work, a note, a duplicat
 - The work item and its evidence.
 - Recent releases and the files each changed (git history of the default branch).
 - Open issues and incidents, to find duplicates.
-- The weekly maintenance cap and how much of it is used.
 
 ## Decision rules
 
-First match wins, walked in the order below ([part 12](12-policy-file.md)); the cap and missing evidence are checked before an issue is created.
+First match wins, walked in the order below ([part 12](12-policy-file.md)); missing evidence is checked before an issue is created. The weekly maintenance cap is applied earlier, at intake ([part 01](01-intake-and-sources.md)): findings over it wait for next week and never reach triage.
 
 | Id | If | Then |
 | --- | --- | --- |
 | TR0 | Item written by a person | Skip triage |
 | TR1 | Duplicate of an open incident or issue (same fingerprint or same root frame within 7 days) | Link to it, add the new evidence, close |
-| TR5 | Maintenance finding without evidence, or weekly cap reached | Drop and log |
+| TR5 | Maintenance finding without evidence | Drop and log |
 | TR2 | No code involved: provider outage, config, expected noise | Write a note on the incident, no issue |
 | TR3 | Code cause found, or evidence attached | Create the issue with the investigation attached |
 | TR4 | Still unclear after one investigation | Create the issue marked needs-evidence; the spec loop must reproduce before building |
@@ -31,7 +30,7 @@ Security items never pass through TR1 to TR5 publicly: they go straight to the s
 
 ## Behaviour
 
-1. Run deterministic checks first: duplicate fingerprint, known-noise list, cap.
+1. Run deterministic checks first: duplicate fingerprint, known-noise list.
 2. If no row matches yet, launch one investigation: a cheap read-only agent reads the stack trace, maps frames to files, checks which recent release touched them, and records facts, not a verdict.
 3. Re-walk the table with the new facts. One investigation per item; a second is a Maestro decision.
 
@@ -59,7 +58,7 @@ Investigator timeout or provider error: the item falls through to TR4. Maestro i
 
 ## Dials
 
-Duplicate window (7 days); known-noise patterns; investigation time and token limits; maintenance cap.
+Duplicate window (7 days); known-noise patterns; investigation time and token limits. The maintenance cap is an intake dial.
 
 ## Acceptance fixtures
 
