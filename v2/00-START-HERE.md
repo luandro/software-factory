@@ -8,7 +8,7 @@ Date of handoff: 10 December 2026. Owner: Luandro (GitHub `luandro`).
 
 ## 1. Kickoff prompt (paste into the new session with this folder attached)
 
-> You are planning the development of the Transistir Autonomous Software Factory, in the repository `luandro/software-factory`. Read `v2/00-START-HERE.md` in full, then `v2/RECONCILE.md`, then the spec doc it links (source of truth). Then inspect the existing repositories listed in section 4 before proposing anything, because the code may have moved since this handoff.
+> You are planning the development of the Transistir Autonomous Software Factory, in the repository `luandro/software-factory`. Read `v2/00-START-HERE.md` in full, then `v2/RECONCILE.md`, then `spec.md` (authoritative v3), then the spec doc it links for part detail. Then inspect the existing repositories listed in section 4 before proposing anything, because the code may have moved since this handoff.
 >
 > Produce a development plan in which every increment goes **spec → build → QA → release**, and every release ships a changelog a human can follow: what changed, why, exactly how to test it, what to expect, and how to roll back. Follow section 7 for what the plan must contain and section 8 for the changelog format.
 >
@@ -23,16 +23,16 @@ Date of handoff: 10 December 2026. Owner: Luandro (GitHub `luandro`).
 | 0 | **`spec.md` (v3)** in `luandro/software-factory`: the authoritative general spec merging v1, v2 and the routing line | repository root | **Authoritative** |
 | 1 | **Software Factory Specs** (Overview + 19 part specs, each ending in Decisions) | https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW (Claude doc; read with docs tools, or export all tabs to Markdown from its ⋯ menu) | Current: detailed part specs. `spec.md` wins where they differ |
 | 2 | This handoff (decisions summary, plan requirements) | this file | Current |
-| 2a | **v1 spec in this repository** (`spec.md`, `GOALS.md`, `GLOSSARY.md`, `specs/*.html`, `architecture/model.json`) and **`v2/RECONCILE.md`** | `luandro/software-factory` | v1 is the reference for reuse modules (clef, clairic, free-models, model-state, codexbar, open-code-review, OhMyBug) and module contracts; RECONCILE lists the 15 differences the plan must settle |
-| 3 | **Factory issue journeys**: animated walk-through of 3 issues through every router, lanes splitting and rejoining, Maestro recovery | https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW (copy: `factory-journeys.html`) | **Visual source of truth** for the flow; each part links to its spec and will link to its deeper diagram; numbers are illustrative |
-| 4 | `SPEC-v3.2.md`: deep safety contracts (permits, grants, revision binding, reconciliation, verifier isolation, conformance fixtures in Appendix A, `next_action` sketch in Appendix C) | this folder | Still valid **for its safety mechanics**; superseded where it conflicts with #1 (see 2.1) |
-| 5 | `ROUTING-SPEC.md`: spec, development and review loops, transitions T1–T10, routing fixtures RF1–RF16 | this folder | Valid for loop mechanics; tables in #1 win |
-| 6 | `HANDOFF-M0-M1.md`, `REVIEW-v3.1.md`, `CHANGELOG-v3.2.md` | this folder | History; M0–M1 tasks are a useful starting inventory |
-| 7 | `architecture-review.md`, `SPEC-v3.md`, `CHANGELOG-v3.md` | this folder | Background: why one deterministic policy replaced four routers |
+| 2a | **Root spec files** (`GOALS.md`, `GLOSSARY.md`, `specs/*.html`, `architecture/model.json`) and **`v2/RECONCILE.md`** | `luandro/software-factory` | `GOALS.md` and `GLOSSARY.md` are v3; the `specs/*.html` module contracts are the reference for reuse modules (clef, clairic, free-models, model-state, codexbar, open-code-review, OhMyBug); RECONCILE records the 15 differences and how the owner settled them on 10 Dec |
+| 3 | **Factory issue journeys**: animated walk-through of five stories through every router, lanes splitting and rejoining, Maestro recovery, plus the background-loop board | https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW (repository copy and main view: `../index.html`) | **Visual source of truth** for the flow; each part links to its spec and will link to its deeper diagram; numbers are illustrative |
+| 4 | `SPEC-v3.2.md`: deep safety contracts (permits, grants, revision binding, reconciliation, verifier isolation, conformance fixtures in Appendix A, `next_action` sketch in Appendix C) | `v2/reference/` | Still valid **for its safety mechanics**; superseded where it conflicts with #1 (see 2.1) |
+| 5 | `ROUTING-SPEC.md`: spec, development and review loops, transitions T1–T10, routing fixtures RF1–RF16 | `v2/reference/` | Valid for loop mechanics; tables in #1 win |
+| 6 | `HANDOFF-M0-M1.md`, `REVIEW-v3.1.md`, `CHANGELOG-v3.2.md` | `v2/reference/` | History; M0–M1 tasks are a useful starting inventory |
+| 7 | `architecture-review.md`, `SPEC-v3.md`, `CHANGELOG-v3.md` | `v2/reference/` | Background: why one deterministic policy replaced four routers |
 
 ### 2.1 Where the newer spec overrides SPEC-v3.2
 
-- **Merging:** v3.2 said the factory never merges. Now some types merge on autopilot after 4 weeks in shadow, through GitHub's native merge queue with the exact verified head bound (v3.2's destination-guard rules still apply).
+- **Merging:** v3.2 said the factory never merges. Now some types merge on autopilot after 4 weeks in shadow, through the factory's own serial merge queue (GitHub's native merge queue where the repository offers it) with the exact verified head bound (v3.2's destination-guard rules still apply).
 - **Budgets:** money budgets are replaced by **plan windows** (subscription quotas) with a 30% reserve and end-of-window soak.
 - **Lanes:** no fixed cap; one lane per task, limited by quota, host capacity and file claims.
 - **Kanban:** a static view rendered from ledger state files; it is never an input.
@@ -48,7 +48,7 @@ The factory turns work from people, Sentry, a maintenance cron and security aler
 
 **Always-on services:** Ledger (only source of truth, SQLite, append-only), Policy file (every dial, changed only by reviewed PR), Model registry and provider cron (which model may do which role now; quota via CodexBar), Maestro (stuck-work watchdog with a 6-rung recovery ladder), Human channel (swappable adapters, per-person routing).
 
-**Core rules:** one pure decision function `next_action(snapshot)`; models gather facts and do work but never choose rule rows, lower requirements or approve; obligations only accumulate; nothing certifies its own work; every external effect needs a one-time permit rechecked just before it happens; candidate code is pushed only to a factory-owned fork; checkpoints make every task resumable.
+**Core rules:** one pure decision function `next_action(snapshot)`; models gather facts and do work but never choose rule rows, lower requirements or approve; obligations only accumulate; nothing certifies its own work; every external effect is logged and reconciled from the first push, and gets a one-time permit rechecked just before it happens once merges stop needing the owner (`spec.md` safety table); candidate code is pushed only to a factory-owned fork; checkpoints make every task resumable.
 
 **Parts (spec tabs 01–19):** Intake and sources · Triage router · Issue pool and dispatcher · Classifier router · Spec loop · Planner router · Build loop and checks · Review loop · Merge router and queue · Watch · Ledger · Policy file · Model registry and provider cron · Maestro · Human channel · Security track · Execution environment · Repository profile and context · Visualizations.
 
@@ -78,7 +78,7 @@ The factory runs on **Hermes** (the owner's agent, reachable on Telegram, with a
 | Area | Decision |
 | --- | --- |
 | Pilot | `luandro/guia-la`, public, deploy events available |
-| Hosting | One factory host: control plane, SQLite ledger (WAL, nightly offsite backup), Docker sandboxes (~2 CPU, 4 GB each) |
+| Hosting | One factory host: control plane, SQLite ledger (WAL, nightly backup to Cloudflare R2), Docker sandboxes (~2 CPU, 4 GB each) |
 | Spend | Plans, not money: Anthropic, OpenAI, z.ai plans tracked with the CodexBar CLI; free models from OpenCode Go, OpenRouter, Kilo, NVIDIA NIM; guided onboarding configures CodexBar and free providers |
 | Quota policy | 30% of each window reserved for evidence-based P0/P1; after 80% of a window elapses, unused quota runs maintenance, P3 and shadow evaluation; target 100% use |
 | Data rules | Repository data class (public/internal/private/security); per-provider allowed classes, trains-on-inputs, retention; all in the policy file |
@@ -92,14 +92,14 @@ The factory runs on **Hermes** (the owner's agent, reachable on Telegram, with a
 | Planner | Feature flags not assumed; feature branches allowed; feature plans shown to owner as information |
 | Build | Harness chosen per registry entry and shadow-tested; must route model calls through the credential broker; "strong tests" = acceptance tests failing on main + line coverage of declared files (mutation later) |
 | Review | Non-blocking advice filed as P3 follow-up issues; QA by owner |
-| Merge | GitHub native merge queue; 4 weeks shadow per type before autopilot |
+| Merge | Factory's own serial merge queue on every repository, handing off to GitHub's native merge queue where the repository offers it; 4 weeks shadow per type before autopilot |
 | Watch | 24 h from deploy; autopilot-type reverts merge automatically on confident attribution; manual types ask |
 | Maestro | May rebuild images, clear caches, restart runners/sandboxes, bump a broken dev tool via normal PR, use frontier for P3 at rung 4 |
 | Security | Vulnerability fixes in GitHub security-advisory private forks; incidents page all owner channels |
 | Config | Policy and repository profiles in the factory repo, YAML validated by JSON Schema |
 | Retention | Events forever; model transcripts 90 days |
 | Visualizations | Static Kanban + zoomable animated factory map (factory → station → issue replay), both reading exported state files, served privately from the factory host |
-| v3 reconciliation (10 Dec) | Rust-first control plane (`harness-manager`), Python prototypes as reference; hybrid classification (clairic/clef gather facts, rules decide); review rules draw reviewers from the ladder open-code-review → sol → opus → fable → astra → OhMyBug; up to 3 repairs then Maestro; v1 reflection step kept; factory map generated from `architecture/model.json`; safety staged with releases (see `spec.md`) |
+| v3 reconciliation (10 Dec) | Rust-first control plane (`harness-manager`), existing Python kept as adapters; hybrid classification (clairic/clef gather facts, rules decide); review rules draw reviewers from the ladder open-code-review → sol → opus → fable → astra → OhMyBug; up to 3 repairs then Maestro; v1 reflection step kept; factory map generated from `architecture/model.json`; safety staged with releases (see `spec.md`) |
 | Development loop | Walking skeleton first on guia-la, then short releases that each thicken one stage; every release spec → build → QA → release with a testable changelog |
 | Earlier grill decisions | Ledger is the only truth; policy file dials manual/shadow/autopilot per type and repo; small PRs straight to main, merged one at a time; security split three ways; Maestro rule-based ladder with graceful resume; checkpoints pushed as WIP branches to the factory fork; model promotion discovered → smoke → canary → production, automatic only for gate-protected roles; always give humans context, never bare jargon |
 
@@ -109,14 +109,14 @@ The factory runs on **Hermes** (the owner's agent, reachable on Telegram, with a
 
 | Milestone | Scope | Gate to move on |
 | --- | --- | --- |
-| M0 Foundations | Ledger, policy file + schema, repository profile, factory fork, permit gate, credential broker, conformance fixtures | All fixtures pass; fork eligibility check green on guia-la |
+| M0 Foundations | Ledger, policy file + schema, repository profile, factory fork, effect log, credential broker, conformance fixtures | M0-scoped fixtures pass (every other fixture is assigned to the milestone that implements it); fork eligibility check green on guia-la |
 | M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Type and priority match the owner's labels on 90% of issues over 2 weeks |
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
 | M3 Spec and review | Spec loop (grill, EGM), review loop, human channel with digest and Telegram adapter | 70% of PRs accepted without edits; under 5 human minutes per issue |
 | M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions |
 | M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each new type joins autopilot only after 4 weeks in shadow with no escaped regression |
 
-Gate numbers are proposals; the plan may refine them with reasons.
+Gate numbers are proposals; the plan may refine them with reasons. The plan must also place the walking skeleton (`spec.md`, Development loop: every stage end to end on guia-la in its thinnest form, before any stage is thickened) in this sequence, and may resequence M0–M2 around it.
 
 ---
 
@@ -130,7 +130,7 @@ Gate numbers are proposals; the plan may refine them with reasons.
    - **Build:** TDD evidence required, the junior-harness and senior-merge-gate rule from `AGENTS.md`, branch and PR conventions.
    - **QA:** automated (fixtures, replay of recorded ledgers, shadow runs on guia-la) and human (a short checklist per release, under 15 minutes).
    - **Release:** versioning (semantic versions, tags), cadence, how a release is deployed to the factory host, rollback, and how the release note reaches the owner (digest and GitHub release).
-4. **Dogfooding point:** from which milestone the factory starts building its own issues, and under what limits.
+4. **Dogfooding (decided):** from M2 the factory builds its own low-risk issues; changes to its safety code (policy, verifier, permits, merge) always need owner review. The plan sets the remaining limits.
 5. **Test strategy:** unit, fixture conformance, ledger replay, sandbox isolation tests, end-to-end on guia-la, and the visualizations' own checks.
 6. **Risk register:** the top risks (for example quota exhaustion, sandbox escape, flaky CI, merge-queue misconfiguration), each with a mitigation and an owner.
 7. **Timeline:** a sequenced plan with milestones and gates; no calendar promises beyond what the owner confirms.

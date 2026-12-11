@@ -8,7 +8,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | Name | What it is | Where the factory uses it |
 |---|---|---|
 | **clairic** | Cloudflare System-One *extraction* model. Reads text or images and returns typed fields (text, number, date, list, estimate, forecast) with a confidence for each — no prose. | Intake: pulls severity, component, error class, and affected files out of a GitHub issue, Sentry event, or maintenance log. |
-| **clef** | Cloudflare 27B *decision* model. Answers typed questions — yes/no (`noul`), pick-one (`choice`), weighted rating (`score`) — with a probability for each option. | Intake: decides size (small/medium/large), tier, and risk from clairic's fields. **Not a reviewer.** |
+| **clef** | Cloudflare 27B *decision* model. Answers typed questions — yes/no (`noul`), pick-one (`choice`), weighted rating (`score`) — with a probability for each option. | Intake: answers narrow typed questions about size and risk from clairic's fields; written rules decide type, priority and size. **Not a reviewer.** |
 | **free routes** | Model routes published at zero price (OpenRouter `:free`, OpenCode Zen, Ollama, Token Harbor). | Build: the default place a small task starts. |
 | **sol** | `gpt-6.2-sol` via Codex — first senior reviewer. | Review ladder, rung 1. |
 | **opus** | Anthropic Opus — senior escalation reviewer. | Review ladder, rung 2. |
@@ -57,7 +57,7 @@ the spec or the diagram, it is defined here. No acronyms.
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to
   the candidate resets both.
-- **One repair pass, then escalate or park.** No unbounded retry.
+- **Up to 3 repairs, then Maestro.** Same criteria each time; no unbounded retry.
 
 ## Terms added in v3
 

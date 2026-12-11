@@ -1,6 +1,6 @@
 # Reconciling v1 (this repository) with v2 (Software Factory Specs)
 
-This repository's `spec.md`, `GOALS.md`, `GLOSSARY.md` and `specs/*.html` are **v1** (2 December 2026). The **v2** specification is the [Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW) doc: an Overview plus 19 part specs, written 7–10 December 2026 after an independent architecture review and a full set of owner decisions.
+This repository's `spec.md`, `GOALS.md`, `GLOSSARY.md` and `specs/*.html` were **v1** (2 December 2026) until the 10 December settlement; `spec.md`, `GOALS.md` and `GLOSSARY.md` are now v3. The **v2** specification is the [Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW) doc: an Overview plus 19 part specs, written 7–10 December 2026 after an independent architecture review and a full set of owner decisions.
 
 Both describe the same factory and share most principles. They differ in the places below. **Status: resolved on 10 December 2026.** Every row below was settled by the owner, and the result is the authoritative v3 [`spec.md`](../spec.md). This file stays as the record of why.
 

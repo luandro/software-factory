@@ -5,7 +5,7 @@
 - **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; private local UI; incremental replacement of `transistir/skills`
 - **Executable module:** `~/Dev/AI/harness-manager` (Rust; planned, not implemented)
 - **Index/contract hub:** `~/Dev/AI/software-factory` (this repository)
-- **Shared state:** `~/.software-factory`
+- **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
 - **Pilot repository:** `luandro/guia-la` (public, reports deploy events)
 - **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [specs/diagrams/00-architecture-v3.svg](specs/diagrams/00-architecture-v3.svg) (source [.mmd](specs/diagrams/00-architecture-v3.mmd)) · **Map (detailed, generated):** [specs/diagrams/00-architecture-map.svg](specs/diagrams/00-architecture-map.svg), source of truth [architecture/model.json](architecture/model.json) · **Visual source of truth:** [Factory issue journeys](https://claude.ai/artifact/5jmtrVv1gBptDCeUqdQ2CW) (repository copy and main view: [index.html](index.html); the spec index is [specs.html](specs.html)); deeper diagrams branch from its parts · **Planning handoff:** [v2/00-START-HERE.md](v2/00-START-HERE.md)
 
@@ -87,7 +87,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 `open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra` → `OhMyBug`: the ordered pool that review rules draw from. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
 <!-- END GENERATED:ladder -->
 
-Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
+Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure, and the factory's own safety code: policy, verifier, permits, merge), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
 
 ## Repair and recovery
 
@@ -100,9 +100,9 @@ Automation is set **per type and repository** in the policy file:
 
 - maintenance, reproduced bugs and dependency patches: **autopilot**, but only after **4 weeks in shadow** in that repository (the factory records what it would have done; the owner merges);
 - features, vulnerabilities and security incidents: **owner approves**;
-- any protected area, or a diff over 150 lines: **owner approves**.
+- any protected area, or a diff over 150 lines: **owner approves**. Changes to the factory's own safety code (policy, verifier, permits, merge) always need owner review.
 
-Merges go through GitHub's native merge queue, one at a time, each re-tested on the newest main, bound to the exact verified head.
+Merges go through the factory's own serial merge queue (GitHub's native merge queue where the repository offers it), one at a time, each re-tested on the newest main, bound to the exact verified head.
 
 ## After merge: watch, reflection, observe
 
@@ -133,11 +133,11 @@ Safety arrives when the step it protects is first built, so development can run 
 
 ## Development loop
 
-The factory is built the way it will work: a **walking skeleton** first (every stage running end to end on `guia-la` in its thinnest form), then short releases that each thicken one stage. Every release goes **spec → build → QA → release**, with a changelog a person can test from: what changed and why, numbered test steps with expected results, risk and rollback, known limits. Milestones and gates: [v2/00-START-HERE.md](v2/00-START-HERE.md) §6.
+The factory is built the way it will work: a **walking skeleton** first (every stage running end to end on `guia-la` in its thinnest form), then short releases that each thicken one stage. Every release goes **spec → build → QA → release**, with a changelog a person can test from: what changed and why, numbered test steps with expected results, risk and rollback, known limits. From M2 the factory builds its own low-risk issues; changes to its safety code always need owner review. Milestones and gates: [v2/00-START-HERE.md](v2/00-START-HERE.md) §6.
 
 ## Reuse (do not rebuild)
 
-The factory consumes the modules that already run as adapters: `free-models` and `model-state` (route discovery and eligibility), `clef` and `clairic` (facts and narrow answers), CodexBar (plan windows), `open-code-review` and `OhMyBug` (review), and the senior/junior skills (reviewer invocation). Python prototypes in `transistir/factory-runtime` and `transistir/skills` are reference for the Rust implementation.
+The factory consumes the modules that already run as adapters: `free-models` and `model-state` (route discovery and eligibility), `clef` and `clairic` (facts and narrow answers), CodexBar (plan windows), `open-code-review` and `OhMyBug` (review), and the senior/junior skills (reviewer invocation). Existing Python in `transistir/factory-runtime` and `transistir/skills` stays as adapters behind the Rust control plane; the Rust core does not reimplement it.
 
 ## Global invariants
 
