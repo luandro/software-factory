@@ -3,7 +3,7 @@
 - **Status:** v3, authoritative. Merges v1 (this file, 30 Nov–2 Dec 2026), v2 ([Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW), 7–10 Dec) and the routing line (SPEC v3–v3.2, in [v2/reference/](v2/reference/)). Every difference was settled by the owner on 10 Dec 2026; see [v2/RECONCILE.md](v2/RECONCILE.md).
 - **Date:** 2026-12-10
 - **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; private local UI; incremental replacement of `transistir/skills`
-- **Executable module:** `~/Dev/AI/harness-manager` (Rust; planned, not implemented)
+- **Executable module:** Rust Cargo workspace in `transistir/factory-runtime`, CLI `factory` (planned, not implemented; decided 2026-12-11, see [docs/stack.md](docs/stack.md))
 - **Index/contract hub:** `~/Dev/AI/software-factory` (this repository)
 - **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
 - **Pilot repository:** `luandro/guia-la` (public, reports deploy events)

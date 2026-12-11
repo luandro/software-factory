@@ -140,10 +140,10 @@ The first draft treated the repo's spec.md (v3) as the authority and could not r
 | # | Draft said | Now | Status |
 | --- | --- | --- | --- |
 | 1 | Rust modular monolith in a new `harness-manager` workspace | Rust, as a Cargo workspace inside transistir/factory-runtime; the issue drafts now use Rust crate paths, and M0-22 adds a cargo runner to the evidence gate | Resolved by the owner, 2026-12-11 |
-| 2 | Block merge autopilot on the personal pilot repo | Factory-run serial queue everywhere, native merge queue where offered (it is not offered on personal-account repos) | Resolved by the owner, 2026-12-11; changes the Specs doc's merge decision |
+| 2 | Block merge autopilot on the personal pilot repo | Factory-run serial queue everywhere, native merge queue where offered (it is not offered on personal-account repos) | Resolved by the owner, 2026-12-11; Specs doc tab 09 and Overview updated |
 | 3 | Aim for useful plan use, not 100% | Target 100% of every window, as the Specs doc says | Resolved by the owner, 2026-12-11 |
 | 4 | Public product support profile as an optional extension | Specs doc keeps every interface private; the community reporter role exists but has no public bot | Resolved by the owner, 2026-12-11: no public bot before v1.0 |
-| 5 | Reviewers may block on credible non-test evidence | Specs doc wording needs a change for this | Resolved by the owner, 2026-12-11: yes, for security, concurrency and data-loss findings |
+| 5 | Reviewers may block on credible non-test evidence | Specs doc tab 08 (rule R4, fixture RV3) now allows it | Resolved by the owner, 2026-12-11: yes, for security, concurrency and data-loss findings |
 | 6 | Code in luandro/software-factory plus `harness-manager` | transistir/factory-runtime holds code, policy and profiles | Resolved by the owner, 2026-12-10 |
 | 7 | Host sizing tiers (4, 8, 16 cores) | No fixed host; capacity probe sets the lane ceiling | Resolved by the owner, 2026-12-10 |
 | 8 | Rootless Docker, gVisor later | microsandbox spike first, Docker fallback | Recommended by the related-repos review |
