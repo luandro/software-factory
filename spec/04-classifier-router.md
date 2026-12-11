@@ -28,7 +28,7 @@ The table is walked as described in [part 12](12-policy-file.md): once for type 
 | C4 | Found by the maintenance cron | Type maintenance, P3 (whenever capacity is spare) |
 | C5 | A person asks for new behaviour | Type feature, P2 (normal) |
 | C8 | Suspected cause touches a protected path | Add obligation: specialist review |
-| C6 | No other row sets the type or the priority | Apply the C6 mapping below to the model's proposal; never evidence-based |
+| C6 | No other row sets the type or the priority | Apply the C6 mapping (part 04) to the model's proposal; never evidence-based |
 
 **C6 mapping.** When C6 applies, a cheap model proposes the missing type or priority with a probability and its reasons. The proposal is a fact, not the decision; this rule decides, and the ledger records C6 with the proposal and its probability:
 

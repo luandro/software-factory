@@ -103,7 +103,8 @@ order = ["G0", "G1", "G2", "G3", "G4"]
 [pool]                       # queue sort keys (part 03): applied together, pick no action
 order_keys = ["Q1", "Q2", "Q3", "Q4", "Q5"]
 
-# Routers: one [[routers.<name>]] entry per row, in walking order, first match wins.
+# Routers: one [[routers.<name>]] entry per row, in walking order, walked as Rule rows says:
+# first match wins and the table is walked again, except classify (once per output) and size (once).
 # Routers: triage, classify, size, dispatch, spec, plan, build, review, merge, watch, security.
 [[routers.classify]]
 id = "C2"
@@ -169,5 +170,5 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 ## Decisions
 
 - Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format.
-- Every router is first-match, walked again after each action, as described under Rule rows.
+- Every router is first-match. Most are walked again after each action; the classifier walks once per output and its size table once, as described under Rule rows.
 - Only the owner approves policy PRs for now.
