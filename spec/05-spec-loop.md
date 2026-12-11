@@ -87,7 +87,7 @@ Which types need human spec approval; risk triggers for EGM Lite and full EGM; m
 | SP1 | Bug with failing reproduction and obvious expectation | S7 directly, no questions |
 | SP2 | Feature with 5 open questions, 3 answerable from code | 2 questions in one message |
 | SP3 | Question answered last month for this repository | Reused, not asked |
-| SP4 | Draft changes a public API | Full EGM and sign-off required |
+| SP4 | Proposed spec changes a public API | Full EGM and sign-off required |
 | SP5 | Approved spec edited afterwards | Approval invalidated; downstream work paused |
 | SP6 | Low-stakes question unanswered after 48 hours | Default applied and recorded as default |
 | SP7 | Migration spec with no oracle | Planning blocked until the oracle is named |

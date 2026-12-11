@@ -13,7 +13,7 @@ The approved WorkSpec and its acceptance tests; the repository's module map and 
 
 ## Decision rules
 
-First match wins, walked in the order below for the drafted parts ([part 12](12-policy-file.md)): a single small change first, then oversized tasks, then changes that cannot ship in pieces, then shared files, and only then parallel lanes.
+First match wins, walked in the order below for the proposed parts ([part 12](12-policy-file.md)): a single small change first, then oversized tasks, then changes that cannot ship in pieces, then shared files, and only then parallel lanes.
 
 | Id | If | Then |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ First match wins, walked in the order below for the drafted parts ([part 12](12-
 
 ## Behaviour
 
-1. Draft tasks from the acceptance tests: each test belongs to exactly one task, so every task is checkable on its own.
+1. Derive tasks from the acceptance tests: each test belongs to exactly one task, so every task is checkable on its own.
 2. Declare files per task (paths or globs), including tests and docs it will change.
 3. Detect overlaps; apply P3 ordering or merge the overlapping parts into one task.
 4. Prefer shipping straight to main in small PRs (P1, P2, P3). Use P4 only when partial shipping would break users; feature flags are not assumed.
@@ -66,7 +66,7 @@ Largest allowed task (150 changed lines, one module); whether feature branches a
 | PN1 | One-file bug fix | P1, one task |
 | PN2 | Renderer, button, offline assets; assets share src/export/ with renderer | Three tasks; button parallel; assets after renderer |
 | PN3 | Database migration plus code that needs it | P3 order, or P4 if code cannot run before the migration |
-| PN4 | Draft leaves one acceptance test unassigned | Plan rejected; re-drafted |
+| PN4 | Proposed plan leaves one acceptance test unassigned | Plan rejected; planned again |
 | PN5 | Task estimated at 600 lines | Split (P5) |
 
 ## Decisions

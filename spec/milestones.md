@@ -17,7 +17,7 @@ The walking skeleton sits at the start of this sequence; the development plan ma
 
 ## Development plan
 
-Before M0 starts, a development plan is written and approved by the owner. It is a document plus GitHub-ready issue drafts (title, body, labels, fixtures); issues are created only after the owner approves the plan. It must contain:
+Before M0 starts, a development plan is written and approved by the owner. It is a document plus the text of GitHub-ready issues (title, body, labels, fixtures); issues are created only after the owner approves the plan. It must contain:
 
 1. **Reuse map.** For each of the 19 parts, what already exists in the repositories (file, function) and whether to reuse, adapt or replace it.
 2. **Work breakdown by milestone.** Epics per part, then issues small enough to be one PR each. Every issue lists its part spec, its acceptance fixtures (ids such as `BU3`, `MA1`) as its definition of done, its dependencies and its declared files.
