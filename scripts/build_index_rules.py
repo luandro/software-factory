@@ -132,7 +132,7 @@ def rule_tables(spec_dir):
             key = (path.name, heading)
             if key in found:
                 raise BuildError(f"spec/{path.name}: two rule tables under '{heading}'")
-            found[key] = rows
+            found[key] = (header, rows)
     return found
 
 
@@ -149,13 +149,15 @@ def build_tables(spec_dir, tables=TABLES):
         if sem not in SEMANTICS:
             errors.append(f"table '{key}': unknown walking semantics '{sem}'")
         rows = []
-        for cells in found[(fname, heading)]:
+        header, table_rows = found[(fname, heading)]
+        for cells in table_rows:
             where = f"spec/{fname} '{heading}'"
             if not cells or not ID.fullmatch(cells[0]):
                 errors.append(f"{where}: row without a rule id: {cells}")
                 continue
-            if len(cells) > 3:
-                errors.append(f"{where}: row {cells[0]} has {len(cells)} cells; escape a pipe inside a cell as \\|")
+            if len(cells) != len(header) or len(cells) > 3:
+                errors.append(f"{where}: row {cells[0]} has {len(cells)} cells but the header has {len(header)}"
+                              " (at most 3; escape a pipe inside a cell as \\|)")
                 continue
             if cells[0] in seen:
                 errors.append(f"rule id {cells[0]} appears twice: in '{seen[cells[0]]}' and '{key}'")
@@ -234,6 +236,8 @@ class JsParser:
         while self.i < len(self.text):
             ch = self.text[self.i]
             if ch == "\\":
+                if self.i + 1 >= len(self.text):
+                    self.fail("a string ending in a backslash")
                 out.append(self.text[self.i + 1])
                 self.i += 2
                 continue
@@ -320,13 +324,20 @@ def check_page(page, tables, spec_dir):
         raise BuildError("index.html: const EX is not a non-empty object; update check_page")
     shown = {}
     for name, entry in stations.items():
-        tabs = entry[3] if isinstance(entry, list) and len(entry) > 3 and entry[3] else []
+        if not isinstance(entry, list):
+            raise BuildError(f"index.html: EX entry '{name}' is not a list; update check_page")
+        tabs = entry[3] if len(entry) > 3 and entry[3] else []
+        if not isinstance(tabs, list) or not all(isinstance(tk, str) for tk in tabs):
+            raise BuildError(f"index.html: EX entry '{name}' has tables {tabs!r}, not a list of names; update check_page")
         for tk in tabs:
             if tk not in keys:
                 errors.append(f"station '{name}' shows table '{tk}', which does not exist")
         shown[name] = [tk for tk in tabs if tk in keys]
 
     steps = story_steps(page)
+    for step in steps:
+        if not isinstance(step, dict) or not isinstance(step.get("m", []), list):
+            raise BuildError(f"index.html: story step {str(step)[:40]} is not an object with an m list; update check_page")
     lit = [s for s in steps if s.get("m")]
     if not lit:
         raise BuildError("index.html: found no story steps with m:[...]; the story format changed, update check_page")
@@ -344,20 +355,30 @@ def check_page(page, tables, spec_dir):
                 errors.append(f"{label}: lights {rule_id}, which no table of station '{at}' has")
 
     spec_map = js_const(page, "SPEC")
-    links = [v[1] for v in spec_map.values() if isinstance(v, list) and len(v) > 1] if isinstance(spec_map, dict) else []
-    if not links:
-        raise BuildError("index.html: const SPEC has no ['NN','file.md'] entries; update check_page")
-    for name in links:
-        if not (Path(spec_dir) / name).is_file():
+    if not isinstance(spec_map, dict) or not spec_map:
+        raise BuildError("index.html: const SPEC is not a non-empty object; update check_page")
+    links = 0
+    for station, entry in spec_map.items():
+        if not (isinstance(entry, list) and len(entry) == 2 and all(isinstance(x, str) for x in entry)):
+            raise BuildError(f"index.html: SPEC entry '{station}' is not ['NN','NN-part.md']; update check_page")
+        number, name = entry
+        links += 1
+        if station not in stations:
+            errors.append(f"SPEC entry '{station}' is not a station in EX")
+        if not re.fullmatch(r"\d\d-[\w-]+\.md", name) or not name.startswith(number + "-"):
+            errors.append(f"SPEC entry '{station}' says part {number} but links to {name}")
+        elif not (Path(spec_dir) / name).is_file():
             errors.append(f"SPEC links to spec/{name}, which does not exist")
     if errors:
         raise BuildError("\n".join(errors))
-    return len(lit), len(links)
+    return len(lit), links
 
 
 def write_atomic(path, text):
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".index-", suffix=".tmp")
     try:
+        os.chmod(tmp, mode)
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
             handle.write(text)
         os.replace(tmp, path)
@@ -383,9 +404,16 @@ def run(root, check, tables=TABLES):
     return f"Wrote {rows} rule rows to index.html ({steps} story steps, {links} part links checked)"
 
 
-def main():
+USAGE = "usage: build_index_rules.py [--check]"
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if any(a != "--check" for a in args):
+        print(USAGE, file=sys.stderr)
+        sys.exit(2)
     try:
-        print(run(ROOT, "--check" in sys.argv))
+        print(run(ROOT, "--check" in args))
     except BuildError as err:
         print(err, file=sys.stderr)
         sys.exit(1)

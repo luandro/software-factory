@@ -218,6 +218,44 @@ class BuildIndexRulesTest(unittest.TestCase):
         self.mutate("index.html", "const SPEC=", "const LINKS=")
         self.assertFails("const SPEC")
 
+    def test_row_with_too_few_cells_fails(self):
+        self.mutate("spec/02-triage.md", "| TR0 | Item written by a person | Skip triage ([part 01](01-intake.md)) |", "| TR0 | Item written by a person |")
+        self.assertFails("row TR0 has 2 cells but the header has 3")
+
+    def test_script_close_is_escaped_in_json(self):
+        self.assertNotIn("</", b.js_json(["</script>"]))
+
+    def test_string_ending_in_backslash_fails_cleanly(self):
+        with self.assertRaisesRegex(b.BuildError, "backslash"):
+            b.JsParser("'abc\\").value()
+
+    def test_spec_number_must_match_file(self):
+        self.mutate("index.html", "['02','02-triage.md']", "['03','02-triage.md']")
+        self.assertFails("says part 03 but links to 02-triage.md")
+
+    def test_spec_entry_must_be_a_station(self):
+        self.mutate("index.html", "const SPEC={triage:", "const SPEC={nowhere:")
+        self.assertFails("SPEC entry 'nowhere' is not a station")
+
+    def test_story_step_that_is_not_an_object_fails_cleanly(self):
+        self.mutate("index.html", "{at:'build',t:'build',m:['B1']}", "'oops'")
+        self.assertFails("is not an object")
+
+    def test_station_tables_that_are_not_a_list_fail_cleanly(self):
+        self.mutate("index.html", "['build'],'r']", "'build','r']")
+        self.assertFails("not a list of names")
+
+    def test_write_keeps_file_mode(self):
+        page = self.root / "index.html"
+        page.chmod(0o644)
+        self.run_build()
+        self.assertEqual(page.stat().st_mode & 0o777, 0o644)
+
+    def test_unknown_flag_exits_with_usage(self):
+        with self.assertRaises(SystemExit) as caught:
+            b.main(["--chek"])
+        self.assertEqual(caught.exception.code, 2)
+
     def test_missing_story_list_fails(self):
         self.mutate("index.html", "const ISS=", "const STORIES=")
         self.assertFails("const ISS")

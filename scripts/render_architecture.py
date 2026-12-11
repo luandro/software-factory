@@ -271,16 +271,16 @@ def render_docs(m, docs=None):
 
 def main():
     check = "--check" in sys.argv
-    m = json.loads(MODEL.read_text())
+    m = json.loads(MODEL.read_text(encoding="utf-8"))
     svg = render(m)
     docs = render_docs(m)
     if check:
         stale = False
-        if not OUT.exists() or OUT.read_text() != svg:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != svg:
             print(f"STALE: {OUT.relative_to(ROOT)}")
             stale = True
         for path, text in docs.items():
-            if not path.exists() or path.read_text() != text:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
                 print(f"STALE: {path.relative_to(ROOT)}")
                 stale = True
         if stale:
@@ -288,9 +288,9 @@ def main():
         print("OK: map and doc blocks are current")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(svg)
+    OUT.write_text(svg, encoding="utf-8")
     for path, text in docs.items():
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} and {len(docs)} doc block file(s)")
 
 
