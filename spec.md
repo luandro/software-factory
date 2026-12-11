@@ -3,7 +3,7 @@
 - **Status:** v3, authoritative. Merges v1 (this file, 30 Nov–2 Dec 2026), v2 ([Software Factory Specs](https://claude.ai/artifact/9RLW3A2M8D7nRXHRtwGTUW), 7–10 Dec) and the routing line (SPEC v3–v3.2, in [v2/reference/](v2/reference/)). Every difference was settled by the owner on 10 Dec 2026; see [v2/RECONCILE.md](v2/RECONCILE.md).
 - **Date:** 2026-12-10
 - **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; private local UI; incremental replacement of `transistir/skills`
-- **Executable module:** `~/Dev/AI/harness-manager` (Rust; planned, not implemented)
+- **Executable module:** Rust Cargo workspace in `transistir/factory-runtime`, CLI `factory` (planned, not implemented; decided 2026-12-11, see [docs/stack.md](docs/stack.md))
 - **Index/contract hub:** `~/Dev/AI/software-factory` (this repository)
 - **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
 - **Pilot repository:** `luandro/guia-la` (public, reports deploy events)
@@ -87,7 +87,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 `open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra` → `OhMyBug`: the ordered pool that review rules draw from. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
 <!-- END GENERATED:ladder -->
 
-Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
+Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it, or, for security, concurrency and data-loss problems, a reproducible analysis when no failing test is practical; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
 
 ## Repair and recovery
 

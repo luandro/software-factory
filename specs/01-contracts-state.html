@@ -168,7 +168,7 @@ payload</code></pre>
 
       <section id="diagnostics"><h2>10. Diagnostics</h2>
         <p>Errors use a stable namespace such as <code>AUTH_REVISION_MISMATCH</code>, <code>QUOTA_INCLUSION_AMBIGUOUS</code>, <code>LAUNCH_PERMIT_STALE</code>, <code>CLAIM_DOMAIN_UNKNOWN</code>, <code>EGRESS_DATA_CLASS_DENIED</code>, and <code>EFFECT_OUTCOME_UNKNOWN</code>. Each diagnostic includes code, entity, field/location, safe detail, retryability, and evidence reference.</p>
-        <p><code>harness-manager plan &lt;issue|lane|effect&gt;</code> is read-only and returns intended transitions, blockers, selected route, reservation/effect intents, and exit <code>0</code> (in sync), <code>2</code> (actionable changes), or <code>1</code> (error/blocked).</p>
+        <p><code>factory plan &lt;issue|lane|effect&gt;</code> is read-only and returns intended transitions, blockers, selected route, reservation/effect intents, and exit <code>0</code> (in sync), <code>2</code> (actionable changes), or <code>1</code> (error/blocked).</p>
       </section>
 
       <section id="acceptance"><h2>11. Acceptance tests</h2><ul>

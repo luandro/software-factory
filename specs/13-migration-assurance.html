@@ -45,7 +45,7 @@
 
       <section id="scope"><h2>1. Scope</h2>
         <p>This module protects the factory while the factory changes. It owns migration checkpoints, compatibility evidence, shadow comparison, promotion/rollback, documentation truth, and requirement-to-test traceability.</p>
-        <p><code>software-factory</code> remains the index/contract hub. <code>harness-manager</code> is the first executable module. <code>transistir/skills</code> is migrated by capability and eventually reduced to truthful skills-only content.</p>
+        <p><code>software-factory</code> remains the index/contract hub. <code>factory</code>, the Rust Cargo workspace in <code>transistir/factory-runtime</code>, is the first executable module. <code>transistir/skills</code> is migrated by capability and eventually reduced to truthful skills-only content.</p>
       </section>
 
       <section id="diagram"><h2>2. Migration flow</h2>
@@ -58,21 +58,21 @@
   "schema_version": 1,
   "generated_at": "RFC3339",
   "components": [{
-    "id": "harness-manager",
-    "repository": "~/Dev/AI/harness-manager",
+    "id": "factory-runtime",
+    "repository": "transistir/factory-runtime",
     "role": "control-plane",
     "status": "planned | active | deprecated",
     "owner": "software-factory",
     "contracts": ["contract-id@version"],
     "state_paths": ["~/.software-factory/state/current.json"],
-    "commands": ["harness-manager"],
+    "commands": ["factory"],
     "depends_on": [],
     "migration": {"replaces": [], "status": "not-started"}
   }],
   "contracts": [{
     "id": "factory-state",
     "version": 1,
-    "owner": "harness-manager",
+    "owner": "factory-runtime",
     "schema": "contracts/factory-state.schema.json"
   }]
 }</code></pre>
