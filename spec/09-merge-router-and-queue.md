@@ -1,0 +1,73 @@
+# 09 Merge router and queue
+
+Merge is where the lanes converge. The router decides whether each PR may land without a person, and the queue lands PRs one at a time, each re-tested on the newest main, so the parts are proven together.
+
+## Responsibility
+
+- **Owns:** the merge decision, merge approvals, the merge queue, docs and skills updates in the same PR, and merge reconciliation.
+- **Does not own:** watching production after merge (tab 10).
+
+## Inputs
+
+Issue type and its automation level for this repository; protected paths touched; diff size; all obligations and their status; review completion on the exact commit; human grants; the state of main and of the PR on GitHub.
+
+## Decision rules
+
+| Id | If | Then |
+| --- | --- | --- |
+| M0 | Any obligation open, or review not complete on this exact commit | Not eligible; back to the owning loop |
+| M1 | Type on autopilot for this repository, nothing protected, diff within the limit | Merge with no person |
+| M2 | A protected area is touched | The person's approval |
+| M3 | Type set to manual (feature, vulnerability, incident) | The person's approval |
+| M4 | Main moved since the checks | Update the branch, re-run the pinned checks, then merge |
+| M5 | Type in shadow for this repository | Record what autopilot would have done; the person merges |
+
+## Behaviour
+
+1. **One approval per issue.** For several lanes, one message covers all PRs, with what each does.
+2. **Queue.** Approved PRs enter the factory's own serial merge queue in plan order; on repositories where GitHub offers its native merge queue (organization-owned public repos or Enterprise Cloud), the factory hands off to it. Each is updated onto the newest main and re-verified before it lands; a failure sends only that task back to Build.
+3. **Destination guard.** The merge call binds the exact verified head (GitHub merge with expected SHA) and requires up-to-date branches or a merge queue; repositories without this are not eligible for autopilot.
+4. **Docs and skills.** The PR includes user-guide, changelog and skill updates the spec required; the merge router checks they are present.
+5. **Reconcile.** After any merge, the factory reads GitHub to confirm what landed: merged head equals verified candidate, merge result tree equals what was verified. Anything else is recorded as externally modified and verified again.
+
+## Outputs
+
+`merge.eligible`, `merge.queued`, `grant.requested`, `grant.merge`, `merge.done` (head, tree, by whom), `merge.shadow` (what autopilot would have done), `merge.reconciled`.
+
+## Who does the work
+
+Rules and scripts only.
+
+## People
+
+M2, M3 approvals and M5 shadow merges. Urgent issues (P0, P1) notify at once; the rest go in the digest.
+
+## Never
+
+- Autopilot-merge a protected area, a manual type, or a diff over the limit.
+- Merge anything not re-tested on the newest main.
+- Reuse a merge approval for a different commit.
+
+## Failure and recovery
+
+Merge call outcome unknown (timeout): record as unknown, block duplicates, reconcile from GitHub before any retry. Re-test fails after update: only that task returns to Build.
+
+## Dials
+
+Automation per type and repository (manual, shadow, autopilot); diff limit (150 lines); protected paths; whether shadow results are shown to the person per merge or weekly.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| MG1 | Maintenance, 64 lines, nothing protected, autopilot | M1 merge after M4 re-test |
+| MG2 | Reproduced bug touching src/auth | M2 approval required |
+| MG3 | Three feature PRs approved | One message; land in order, each re-tested |
+| MG4 | Approval given, then a new commit is pushed | Approval no longer applies; new grant needed |
+| MG5 | Merge request times out | State unknown; reconciled from GitHub; no double merge |
+| MG6 | Type in shadow | Person merges; shadow decision recorded and compared |
+
+## Decisions
+
+- The factory's serial merge queue lands PRs, handing off to GitHub's native merge queue where the repository supports it.
+- Every type spends 4 weeks in shadow in a repository before it may run on autopilot there.

@@ -1,0 +1,71 @@
+# 06 Planner router
+
+The planner splits an approved spec into the smallest independently testable tasks, declares the files each will touch, and orders them so that parallel lanes can never collide. This is where the route splits into lanes.
+
+## Responsibility
+
+- **Owns:** the task list, each task's acceptance subset and declared files, dependencies, and whether the issue needs a feature branch.
+- **Does not own:** lane assignment at run time (dispatcher, tab 03), how each task is built.
+
+## Inputs
+
+The approved WorkSpec and its acceptance tests; the repository's module map and ownership; recent change history; lanes per repository.
+
+## Decision rules
+
+| Id | If | Then |
+| --- | --- | --- |
+| P1 | The whole change fits one small, testable PR (under the diff limit, one module) | One task, one lane |
+| P2 | Several parts touch different files and contracts | One task per part, run in parallel lanes |
+| P3 | Parts share files or a contract | Order them: the later task waits until the earlier is approved in review |
+| P4 | The change cannot ship in pieces without breaking main | Feature branch: tasks merge into it, then one final combined check and merge to main |
+| P5 | A task's estimate exceeds the largest allowed task | Split again |
+
+## Behaviour
+
+1. Draft tasks from the acceptance tests: each test belongs to exactly one task, so every task is checkable on its own.
+2. Declare files per task (paths or globs), including tests and docs it will change.
+3. Detect overlaps; apply P3 ordering or merge the overlapping parts into one task.
+4. Prefer shipping straight to main in small PRs (P1, P2, P3). Use P4 only when partial shipping would break users; feature flags are not assumed.
+5. Record the plan; the dispatcher writes the lane plan file and board cards from it.
+
+## Outputs
+
+`plan.created` with tasks, declared files, dependencies, branch strategy; `plan.revised` with the reason.
+
+## Who does the work
+
+Rules for single-task issues (P1). A frontier model plans multi-part work, because a bad plan wastes everything after it. A cheap script checks overlaps.
+
+## People
+
+Feature plans are shown to the owner for information, with no approval needed. If a plan would change the spec, the spec loop is re-entered and asks.
+
+## Never
+
+- Put overlapping declared files into parallel tasks.
+- Change scope or acceptance criteria: the plan must cover the spec exactly.
+- Leave an acceptance test without an owning task.
+
+## Failure and recovery
+
+A task that keeps failing may be re-planned by Maestro (ladder rung 5): split, reorder or merge tasks. Re-planning keeps completed and approved tasks unless the spec changed.
+
+## Dials
+
+Largest allowed task (150 changed lines, one module); whether feature branches are allowed (on); feature-flag preference (off); whether feature plans are shown (on).
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| PN1 | One-file bug fix | P1, one task |
+| PN2 | Renderer, button, offline assets; assets share src/export/ with renderer | Three tasks; button parallel; assets after renderer |
+| PN3 | Database migration plus code that needs it | P3 order, or P4 if code cannot run before the migration |
+| PN4 | Draft leaves one acceptance test unassigned | Plan rejected; re-drafted |
+| PN5 | Task estimated at 600 lines | Split (P5) |
+
+## Decisions
+
+- Feature flags are not preferred; feature branches (P4) are used when a change cannot ship in pieces.
+- Plans for features are shown to the owner as information only.

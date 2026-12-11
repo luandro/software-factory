@@ -1,0 +1,86 @@
+# 14 Maestro
+
+Maestro is the watchdog that keeps every lane moving: it detects stuck or failed work from the ledger and climbs a fixed recovery ladder, cheapest rung first, resuming from checkpoints so no work is lost. It is the only part allowed to unstick work.
+
+## Responsibility
+
+- **Owns:** detecting stuck tasks, classifying the cause, choosing the ladder rung, resuming from checkpoints, and the final summary to a person.
+- **Does not own:** ordinary failures a station's router handles (a red test is Build's B5, not Maestro's).
+
+## What counts as stuck
+
+| Trigger | Example |
+| --- | --- |
+| No new ledger event past the stuck limit for the priority | Lane B silent for 30 minutes at P2 |
+| Provider fault | 429, 5xx, model removed from a free tier |
+| CI rounds exhausted | Third CI round needed (G4) |
+| Repair limit hit in review | Fourth repair on one task |
+| Grill rounds exceeded in spec | Fourth round of questions |
+| Budget exhausted | Issue's money or attempts used up |
+| Orphaned work after restart | Lane with no live worker |
+
+## The ladder
+
+| Rung | Action | Used when |
+| --- | --- | --- |
+| 1 Retry | Same model, from the last checkpoint | Transient failure, first time |
+| 2 Reroute | Equivalent model at the same tier | Provider fault only; skipped otherwise |
+| 3 Diagnose | A cheap read-only agent reads logs, compares with main, names the cause | Retry failed and cause unknown |
+| 4 Change approach | Different method, harness or a stronger model | Cause is the task's difficulty |
+| 5 Re-plan | Split, reorder or merge tasks (back to the planner) | Task shape is wrong |
+| 6 Call a person | Summary of what was tried, the evidence, and 2 or 3 options with a recommendation | Ladder exhausted or budget out |
+
+Rungs are skipped when they cannot help: a broken CI image is not fixed by rerouting; a rate limit is not fixed by retrying now. Diagnosis can also fix the environment (for example rebuild a warm image) when that is within its authority.
+
+## Behaviour
+
+1. Scan the ledger every minute for triggers.
+2. Classify the cause: provider, environment, task, or plan. Environment problems seen on main are baseline problems and fixed once for all lanes.
+3. Pick the lowest useful rung; record the rung, reason and expected effect.
+4. Resume from the task's last checkpoint; never restart from scratch unless the checkpoint is invalid.
+5. Count attempts against the priority's limit; at the limit, go to rung 6.
+
+## Outputs
+
+`maestro.detected` (trigger), `maestro.rung` (rung, reason), `maestro.resumed`, `maestro.fixed_env`, `maestro.escalated`.
+
+## Who does the work
+
+Rules for detection and rung choice; a cheap read-only agent for diagnosis; models chosen by the build ladder for retries.
+
+## People
+
+Rung 6 only, with a self-contained summary: what the task is, what was tried, what was found, options and a recommendation.
+
+## Never
+
+- Skip or weaken checks, merge, delete work, lower a priority, or edit the policy file.
+- Climb a model rung for a provider or environment fault.
+- Retry an external effect whose outcome is unknown; it reconciles first.
+
+## Failure and recovery
+
+Maestro itself is restarted by the host supervisor; its state is the ledger, so a restart loses nothing.
+
+## Dials
+
+Stuck limits per priority (P0 10 min, P1 15, P2 30, P3 2 h); attempts per priority (8, 8, 6, 4); which environment fixes diagnosis may apply.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| MA1 | Lane C gets 429 | Rung 2 reroute; retry skipped; resumes from checkpoint |
+| MA2 | Lane B silent 30 minutes at P2 | Rung 1 retry |
+| MA3 | Retry hangs again; same hang on main | Rung 3 diagnose; environment fixed; resume |
+| MA4 | Attempts exhausted | Rung 6 message with summary and options |
+| MA5 | Factory restarts mid-task | Orphaned lane resumed from checkpoint |
+
+## Decisions
+
+Maestro may, without asking:
+
+- Rebuild warm images and clear dependency and build caches.
+- Restart runners and sandboxes.
+- Bump a broken development tool version, through a normal PR with all checks, never directly to main.
+- Use a frontier model for P3 work at rung 4 (change approach).

@@ -1,0 +1,80 @@
+# 03 Issue pool and dispatcher
+
+The pool is one global ordered queue of accepted issues across all repositories; the dispatcher opens one lane per task in that order and guarantees that no two running tasks touch the same files.
+
+## Responsibility
+
+- **Owns:** queue order, priority aging, lane allocation, file claims, and the lane plan file; the Kanban is rendered from state files (tab 19).
+- **Does not own:** setting priority (classifier), splitting work into tasks (planner).
+
+## Inputs
+
+Issues with type and priority; tasks with declared files from the planner; plan quota left in each window and the reserve; host CPU and memory; time each item has waited.
+
+## Ordering rules
+
+| Id | Rule |
+| --- | --- |
+| Q1 | Higher priority first: P0, P1, P2, P3. |
+| Q2 | Within a priority, older first. |
+| Q3 | Aging: a waiting item rises one level every 72 hours, never above P1. Aging never raises frontier rights: only evidence-based P0 and P1 use the reserve. |
+| Q4 | Preemption is off: a P0 waits only for quota or host capacity, which the reserve keeps available. It can be turned on in the policy file. |
+| Q5 | Work already in a lane always finishes its current step before pausing. |
+
+## Dispatch rules
+
+| Id | If | Then |
+| --- | --- | --- |
+| D1 | An allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
+| D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
+| D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
+| D4 | A task's build touches files outside its claim | Scope judge vetoes in build (tab 07); claim is not widened silently |
+| D5 | A lane finishes or is paused | Release its claims in the same transaction |
+
+## Behaviour
+
+1. The ledger holds queue, claims and lanes; the board and lane plan file are written from it after every change.
+2. The Kanban is static and read-only. People change priority with a GitHub label or a chat command; the change is checked against policy and recorded with who made it.
+3. Claims are recorded per path or glob; generated and lock files are claimed by the task that changes their source.
+
+## Outputs
+
+`pool.enqueued`, `pool.aged`, `pool.dequeued`, `lane.assigned`, `lane.released`, `claim.granted`, `claim.blocked`, `pool.preempted`.
+
+## Who does the work
+
+Rules only.
+
+## People
+
+Never asked. People may reorder with labels or chat commands; the change is recorded as theirs.
+
+## Never
+
+- Run two tasks with overlapping claims.
+- Let aging unlock the frontier reserve.
+- Treat the board as state: if board and ledger disagree, the ledger wins and the board is rewritten.
+
+## Failure and recovery
+
+On restart, claims and lanes are rebuilt from the ledger; any lane whose worker is gone is resumed from its checkpoint by Maestro. A claim held past the stuck limit is a Maestro event.
+
+## Dials
+
+No lane cap; sandbox size (2 CPU, 4 GB); host headroom kept free; aging interval (72 hours) and ceiling (P1); preemption (off).
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| PL1 | P1 arrives behind two P3 items | P1 dispatched first |
+| PL2 | Task C shares src/export/ with running task A | C waits; another eligible task runs |
+| PL3 | P3 waits 150 hours | Becomes P2 after 72, P1 after 144, no frontier rights |
+| PL4 | A person adds the label priority: high | Recorded as their priority change; Kanban shows it on the next render |
+| PL5 | Factory restarts with two lanes busy | Claims rebuilt; both lanes resume from checkpoints |
+
+## Decisions
+
+- One global pool across repositories.
+- One lane per task with no fixed cap; lanes are limited only by plan quota, host capacity and file claims.
+- P0 preemption is off by default.

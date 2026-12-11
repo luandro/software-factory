@@ -1,0 +1,89 @@
+# 07 Build loop and checks
+
+In each lane, the build router picks who writes the code, and a set of independent checks proves the change works before any reviewer spends time on it. The builder never judges its own work.
+
+## Responsibility
+
+- **Owns:** choosing the builder per attempt, running attempts in the lane's sandbox, checkpoints, the verification plan, the scope judge, CI rounds, and climbing the ladder.
+- **Does not own:** outages and stuck work (Maestro, tab 14), review (tab 08), pushing or merging (permit gate and merge).
+
+## Inputs
+
+The task, its WorkSpec slice and acceptance tests; priority and whether it is evidence-based; test strength for the touched area; risk of the touched paths; qualified models and their health from the registry; attempts so far and their failure reasons; repository context (rule files, commands, tool set).
+
+## Decision rules: who builds
+
+| Id | If | Then |
+| --- | --- | --- |
+| B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
+| B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
+| B3 | Strong acceptance tests exist for this task | Cheapest qualified model first |
+| B4 | Weak tests or a risky area | Frontier first |
+| B5 | The same check failed twice for real | Move up one rung |
+| B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
+
+**Strong tests** means: the task's acceptance tests exist, fail on current main where they should, and line coverage of the declared files meets the policy threshold. Mutation score on changed files is added later, once it runs fast enough. Measured by the verifier, not claimed by the builder.
+
+## Decision rules: checks (all required, in order)
+
+| Id | Check | On failure |
+| --- | --- | --- |
+| G0 | Shift-left tools the builder may call any time: lint, type check, unit tests of touched files | Builder fixes; not counted as an attempt |
+| G1 | Bugs: the reproducing test fails before the fix and passes after | Attempt failed |
+| G2 | Full pinned suite passes; no test removed, skipped or weakened | Attempt failed |
+| G3 | Scope judge: the diff touches only declared files and only what the spec asked | Veto; builder undoes the extra changes |
+| G4 | At most 2 CI rounds on the fork | Maestro takes over |
+
+## Behaviour
+
+1. **Start** in a fresh sandbox from a warm image of the repository (dependencies installed, caches primed), on a branch from the current base.
+2. **Context:** the builder receives the WorkSpec slice, acceptance tests, repository rule files and a curated tool set, not the whole conversation history.
+3. **Checkpoint** after every meaningful step: a work-in-progress commit pushed by the control plane to the factory fork (`factory/wip/<task>`). Any attempt can resume from the last checkpoint.
+4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
+5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
+6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate (tab 17).
+7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault.
+
+## Outputs
+
+`build.dispatch` (rung, model, rule), `checkpoint.saved`, `verify.green` or `verify.red` with failing checks, `scope.veto`, `build.escalate`, `ci.round`.
+
+## Who does the work
+
+Scripts for B1 and all checks; free, cheap, mid or frontier builders by the ladder; a cheap model to phrase scope-judge findings.
+
+## People
+
+Never during build.
+
+## Never
+
+- Skip, delete, mark flaky or weaken a test to get green.
+- Let a candidate change CI, verifier or test configuration and be judged by its own changes (it is judged by the base's rules and needs a protected-change grant).
+- Give the builder push rights, secrets or the verifier's results before it submits.
+
+## Failure and recovery
+
+Red checks: retry with the failure attached, then climb (B5). Flaky test suspected: the verifier re-runs it on base; if it also fails on base, it is a baseline problem recorded for Maestro, not the task's failure. Crash: resume from the checkpoint.
+
+## Dials
+
+Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (2); test-strength thresholds; tool set per repository.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| BU1 | P1 evidence-based bug, reserve 12% used | Frontier first (B2) |
+| BU2 | Low-priority task with strong tests | Free model first (B3) |
+| BU3 | Free model fails the same test twice | Next rung (B5) |
+| BU4 | 429 from provider | Maestro event, no rung change |
+| BU5 | Diff renames variables in an undeclared file | Scope veto (G3) |
+| BU6 | Candidate deletes a failing test | G2 fails; attempt rejected |
+| BU7 | Candidate edits the CI workflow | Judged under base rules; held for protected-change grant |
+| BU8 | Worker killed mid-attempt | Resumes from last checkpoint |
+
+## Decisions
+
+- Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
+- The harness is part of each registry entry (tab 13) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
