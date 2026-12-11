@@ -25,7 +25,7 @@ Triage decides whether a machine-made item is real code work, a note, a duplicat
 | TR4 | Still unclear after one investigation | Create the issue marked needs-evidence; the spec loop must reproduce before building |
 | TR5 | Maintenance finding without evidence, or weekly cap reached | Drop and log |
 
-Security items never pass through TR1 to TR5 publicly: they go straight to the security track (tab 16) after deduplication.
+Security items never pass through TR1 to TR5 publicly: they go straight to the security track ([part 16](16-security-track.md)) after deduplication.
 
 ## Behaviour
 

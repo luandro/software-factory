@@ -9,7 +9,7 @@ The ledger is the factory's only source of truth: an append-only record of every
 
 ## Storage
 
-SQLite in WAL mode with a single writer process (the control plane), on the factory host, backed up continuously. Workers never write to it; they return observations that the control plane records.
+SQLite in WAL mode with a single writer process (the control plane), on the factory host, backed up nightly to Cloudflare R2. Workers never write to it; they return observations that the control plane records.
 
 ## Core records
 
@@ -30,7 +30,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 1. **Append only.** Corrections are new events that supersede old ones.
 2. **Intent before effect.** Every external action is written as an intent first; after a crash, intents without outcomes are reconciled from the destination (GitHub, Sentry) before anything is retried.
 3. **Fences.** Each running task has an owner fence; a stale owner's writes are refused.
-4. **Views.** After each change the ledger exports read-only state files (issues, lanes, stats, events) that the Kanban and the factory map read (tab 19), and rewrites GitHub labels and the lane plan file. Human label changes are read back as input events.
+4. **Views.** After each change the ledger exports read-only state files (issues, lanes, stats, events) that the Kanban and the factory map read ([part 19](19-visualizations.md)), and rewrites GitHub labels and the lane plan file. Human label changes are read back as input events.
 5. **Snapshots.** `next_action` reads a consistent snapshot; decisions record the snapshot hash so they can be replayed.
 6. **Data minimization.** Model transcripts are stored by reference with retention limits; secrets never enter the ledger.
 
@@ -73,4 +73,4 @@ Retention per record kind; backup frequency; which views are written.
 ## Decisions
 
 - Retention: events and decisions forever; model transcripts 90 days.
-- One SQLite ledger for the whole factory, on the factory host, with nightly offsite backup.
+- One SQLite ledger for the whole factory, on the factory host, with a nightly backup to Cloudflare R2.

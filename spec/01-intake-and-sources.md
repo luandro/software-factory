@@ -15,7 +15,7 @@ Intake is the single front door: every item from every source is written to the 
 | Person in chat (Hermes) | Message classified as a request | A GitHub issue created at once, marked as from chat; the person can edit or close it |
 | Sentry | Alert webhook per grouped issue | Machine work item with stack trace, counts, release |
 | Maintenance cron | Weekly scan per repository | Machine finding with attached evidence |
-| Security alerts | Dependency advisories, secret scanning | Security work item, stored privately (tab 16) |
+| Security alerts | Dependency advisories, secret scanning | Security work item, stored privately ([part 16](16-security-track.md)) |
 
 ## Inputs and the work item
 

@@ -42,6 +42,19 @@ People and their routing live in the factory repository (`people.yaml`): each pe
 | Maestro summary | Maestro rung 6 | Pick an option or reply |
 | Model promotion | Registry, unchecked roles | Approve or keep in canary |
 
+## When the factory calls a person
+
+| Moment | Why it is yours | Urgency |
+| --- | --- | --- |
+| Security incident (C1) | Breach response needs a person now | Page immediately |
+| Open product decision or preference (S1, S3) | Only you know intent and taste | Next digest, or now if it blocks a P1 |
+| Feature spec approval (S5, manual types) | Commits the team to building it | Next digest |
+| UI change QA (R3) | Look and feel needs human eyes | Next digest |
+| Merge in a protected area or of a manual type (M2, M3) | Policy reserves it | Immediately for P0 and P1, else digest |
+| Regression after merge (W2) | Revert is prepared; you confirm the follow-up | Immediately |
+| Maestro's last rung | Automatic recovery is exhausted | Per priority |
+| Promoting a model to an unchecked role | Mistakes could slip past tests | Weekly |
+
 ## Message rules
 
 1. **Self-contained:** what the issue is, why it matters now, what the factory already did, what is needed. Readable without opening anything.

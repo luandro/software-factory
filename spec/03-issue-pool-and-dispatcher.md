@@ -4,7 +4,7 @@ The pool is one global ordered queue of accepted issues across all repositories;
 
 ## Responsibility
 
-- **Owns:** queue order, priority aging, lane allocation, file claims, and the lane plan file; the Kanban is rendered from state files (tab 19).
+- **Owns:** queue order, priority aging, lane allocation, file claims, and the lane plan file; the Kanban is rendered from state files ([part 19](19-visualizations.md)).
 - **Does not own:** setting priority (classifier), splitting work into tasks (planner).
 
 ## Inputs
@@ -28,7 +28,7 @@ Issues with type and priority; tasks with declared files from the planner; plan 
 | D1 | An allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
 | D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
 | D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
-| D4 | A task's build touches files outside its claim | Scope judge vetoes in build (tab 07); claim is not widened silently |
+| D4 | A task's build touches files outside its claim | Scope judge vetoes in build ([part 07](07-build-loop-and-checks.md)); claim is not widened silently |
 | D5 | A lane finishes or is paused | Release its claims in the same transaction |
 
 ## Behaviour

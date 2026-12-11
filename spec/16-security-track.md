@@ -64,4 +64,4 @@ Whether dependency patches run on autopilot; which providers may see security wo
 ## Decisions
 
 - Vulnerability fixes are built in GitHub security advisory private forks.
-- Incidents page the owner on every configured channel, loudly, until acknowledged (tab 15).
+- Incidents page the owner on every configured channel, loudly, until acknowledged ([part 15](15-human-channel.md)).

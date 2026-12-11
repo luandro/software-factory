@@ -5,7 +5,7 @@ In each lane, the build router picks who writes the code, and a set of independe
 ## Responsibility
 
 - **Owns:** choosing the builder per attempt, running attempts in the lane's sandbox, checkpoints, the verification plan, the scope judge, CI rounds, and climbing the ladder.
-- **Does not own:** outages and stuck work (Maestro, tab 14), review (tab 08), pushing or merging (permit gate and merge).
+- **Does not own:** outages and stuck work (Maestro, [part 14](14-maestro.md)), review ([part 08](08-review-loop.md)), pushing or merging (permit gate and merge).
 
 ## Inputs
 
@@ -41,7 +41,7 @@ The task, its WorkSpec slice and acceptance tests; priority and whether it is ev
 3. **Checkpoint** after every meaningful step: a work-in-progress commit pushed by the control plane to the factory fork (`factory/wip/<task>`). Any attempt can resume from the last checkpoint.
 4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
 5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
-6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate (tab 17).
+6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate ([part 17](17-execution-environment.md)).
 7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault.
 
 ## Outputs
@@ -86,4 +86,4 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 ## Decisions
 
 - Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
-- The harness is part of each registry entry (tab 13) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
+- The harness is part of each registry entry ([part 13](13-model-registry-and-provider-cron.md)) and is shadow-tested together with its model; any harness must route model calls through the credential broker.

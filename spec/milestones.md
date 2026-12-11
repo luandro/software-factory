@@ -1,0 +1,76 @@
+# Milestones and gates
+
+The factory is built the way it will work. A **walking skeleton** comes first: every stage running end to end on `luandro/guia-la` in its thinnest form. Short releases then thicken one stage at a time. Each milestone proves itself in shadow before it is allowed to act, and moves on only when its gate is met, measured from the ledger.
+
+## Milestones
+
+| Milestone | Scope | Gate to move on |
+| --- | --- | --- |
+| M0 Foundations | Ledger, policy file + schema, repository profile, factory fork, effect log, credential broker, conformance fixtures | M0-scoped fixtures pass (every other fixture is assigned to the milestone that implements it); fork eligibility check green on guia-la |
+| M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Type and priority match the owner's labels on 90% of issues over 2 weeks |
+| M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
+| M3 Spec and review | Spec loop (grill, EGM), review loop, human channel with digest and Telegram adapter | 70% of PRs accepted without edits; under 5 human minutes per issue |
+| M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions |
+| M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each new type joins autopilot only after 4 weeks in shadow with no escaped regression |
+
+The walking skeleton sits at the start of this sequence; the development plan may resequence M0 to M2 around it. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
+
+## Dogfooding
+
+From M2 the factory builds its own low-risk issues. Changes to its safety code (policy, verifier, permits, merge) always need the owner's review.
+
+## Success measures
+
+Each gate uses these measures, read from the ledger.
+
+| Measure | Why it matters | Target at M5 |
+| --- | --- | --- |
+| Human minutes per merged issue | Respecting human time | Under 5 |
+| Share of each plan window used | Economic viability | 100%, with P0 and P1 never blocked by quota |
+| Share of model calls on free and cheap tiers | Saving frontier capacity | Over 70% |
+| PRs accepted without human edits | Quality | Over 70% |
+| Regressions escaping the watch | Safety of autopilot | Zero |
+| Median time from intake to merge, by priority | Throughput | P1 under 2 hours |
+| Stuck tasks resolved by Maestro without you | Autonomy | Over 80% |
+
+## Releases
+
+Every release goes **spec → build → QA → release**:
+
+- **Spec:** each release names the spec slice it implements; spec changes are proposed as pull requests to this repository and reviewed by the owner.
+- **Build:** test-driven, with the evidence attached; infrastructure code goes through a junior harness and a senior merge gate.
+- **QA:** automated (acceptance fixtures, replay of recorded ledgers, shadow runs on guia-la) and a short human checklist.
+- **Release:** a release note a person who did not follow development can test from.
+
+### Release note format
+
+One entry per change; plain words; jargon explained on first use.
+
+```markdown
+## v0.3.0: Build loop runs one lane on guia-la (2027-01-15)
+
+**In one sentence:** the factory can now fix a reproduced bug in guia-la and open a verified pull request on its fork, which you merge.
+
+### What changed
+1. **Build loop (one lane).** Picks the cheapest qualified model when tests are strong, climbs to a stronger one after two real failures.
+   - Why: saves frontier quota for urgent work.
+   - Spec: part 07, rules B1–B6. Fixtures: BU1–BU8.
+
+### How to test (about 10 minutes)
+1. Open a guia-la issue with the label `bug` and steps to reproduce.
+   Expect: within 5 minutes the Kanban shows it in Build, lane A.
+2. Wait for the PR on `factory-fork/guia-la`.
+   Expect: a failing-then-passing test in the PR, the rule ids in its description, no changes outside the declared files.
+3. Kill the worker container mid-build (`docker kill <lane>`).
+   Expect: Maestro resumes from the last checkpoint within 30 minutes; no work lost.
+
+### What you might notice
+- A new "Stuck (Maestro)" column on the Kanban.
+
+### Risk and rollback
+- Risk: a model may produce a large diff; the scope judge vetoes it.
+- Rollback: `factory release rollback v0.2.1` restores the previous version; the ledger is untouched.
+
+### Known limits
+- Only one lane; review is still manual.
+```

@@ -5,11 +5,11 @@ Two read-only views let anyone see the factory at a glance: a static Kanban of e
 ## Responsibility
 
 - **Owns:** the state-file format, the Kanban page, the zoomable factory map, and redaction of sensitive items.
-- **Does not own:** any state or decision. Changes are made through GitHub labels or chat commands (tab 15).
+- **Does not own:** any state or decision. Changes are made through GitHub labels or chat commands ([part 15](15-human-channel.md)).
 
 ## State files
 
-The ledger (tab 11) exports these after every change, atomically (write to a temporary file, then rename):
+The ledger ([part 11](11-ledger.md)) exports these after every change, atomically (write to a temporary file, then rename):
 
 | File | Holds |
 | --- | --- |

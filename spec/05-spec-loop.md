@@ -32,7 +32,7 @@ The router picks one activity at a time, in this fixed order. The first row that
 3. **Critique.** The critic sees only the draft WorkSpec and the repository, never the conversation, so it reads cold. Its findings are applied when the repository proves them; otherwise they become questions.
 4. **Tests.** Acceptance criteria become executable tests or a pinned verification plan. Bugs need a test that fails on current main.
 5. **Approval.** Policy decides who approves: autopilot and shadow types are approved by policy once S7 holds; manual types (features, vulnerabilities) need the person's approval.
-6. **Binding.** The approved WorkSpec is hashed; any later edit invalidates the approval and everything built on it. The ledger holds the truth; a readable copy is written to specs/\<issue>.md and lands with the first PR, for people and agents.
+6. **Binding.** The approved WorkSpec is hashed; any later edit invalidates the approval and everything built on it. The ledger holds the truth; a readable copy is written to `specs/<issue>.md` and lands with the first PR, for people and agents.
 
 ## Outputs
 
@@ -74,5 +74,5 @@ Which types need human spec approval; risk triggers for EGM Lite and full EGM; m
 
 ## Decisions
 
-- Specs live in the ledger, with a copy in the repository at specs/\<issue>.md.
+- Specs live in the ledger, with a copy in the repository at `specs/<issue>.md`.
 - Only the owner approves specs for now; the product manager role can be granted spec approval in the policy file later.

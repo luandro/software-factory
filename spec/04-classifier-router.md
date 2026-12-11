@@ -21,7 +21,7 @@ Type and priority are separate tables; both are walked.
 
 | Id | If | Then |
 | --- | --- | --- |
-| C1 | Breach or leaked secret | Security incident, P0 (emergency), page a person (tab 16) |
+| C1 | Breach or leaked secret | Security incident, P0 (emergency), page a person ([part 16](16-security-track.md)) |
 | C2 | Sentry: 20 or more users affected per hour | P1 (users affected now), evidence-based |
 | C3 | Stack trace or reproducible broken behaviour | Type bug |
 | C4 | Found by the maintenance cron | Type maintenance, P3 (whenever capacity is spare) |

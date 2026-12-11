@@ -5,7 +5,7 @@ Merge is where the lanes converge. The router decides whether each PR may land w
 ## Responsibility
 
 - **Owns:** the merge decision, merge approvals, the merge queue, docs and skills updates in the same PR, and merge reconciliation.
-- **Does not own:** watching production after merge (tab 10).
+- **Does not own:** watching production after merge ([part 10](10-watch.md)).
 
 ## Inputs
 
@@ -44,7 +44,7 @@ M2, M3 approvals and M5 shadow merges. Urgent issues (P0, P1) notify at once; th
 
 ## Never
 
-- Autopilot-merge a protected area, a manual type, or a diff over the limit.
+- Autopilot-merge a protected area, a manual type, a diff over the limit, or a change to the factory's own safety code (policy, verifier, permits, merge).
 - Merge anything not re-tested on the newest main.
 - Reuse a merge approval for a different commit.
 
@@ -71,3 +71,4 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 
 - The factory's serial merge queue lands PRs, handing off to GitHub's native merge queue where the repository supports it.
 - Every type spends 4 weeks in shadow in a repository before it may run on autopilot there.
+- Changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner's review, whatever their type.

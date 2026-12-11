@@ -5,7 +5,7 @@ The repository profile is what makes the factory general: everything specific to
 ## Responsibility
 
 - **Owns:** the facts about each repository that routers and workers need, and the curated context each worker receives.
-- **Does not own:** policy (tab 12); the profile describes, the policy decides.
+- **Does not own:** policy ([part 12](12-policy-file.md)); the profile describes, the policy decides.
 
 ## Profile contents
 
@@ -23,7 +23,7 @@ The repository profile is what makes the factory general: everything specific to
 
 ## Behaviour
 
-1. **Onboarding.** A cheap read-only agent drafts the profile from the repository; a person reviews it in a PR to the factory repository. The eligibility check (tab 17) must pass.
+1. **Onboarding.** A cheap read-only agent drafts the profile from the repository; a person reviews it in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
 2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
 3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings.
 4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.

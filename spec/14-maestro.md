@@ -32,6 +32,20 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 
 Rungs are skipped when they cannot help: a broken CI image is not fixed by rerouting; a rate limit is not fixed by retrying now. Diagnosis can also fix the environment (for example rebuild a warm image) when that is within its authority.
 
+## Kinds of failure and who handles them
+
+Failures are expected and handled by three mechanisms: checkpoints so no work is lost, Maestro so nothing waits silently, and the watch ([part 10](10-watch.md)) so a bad merge is caught and reverted.
+
+| Failure | Detected by | Handled by |
+| --- | --- | --- |
+| A check fails for real (test, scope, review finding) | The station's checks | The station's own router: repair, or climb a rung (B5, R4) |
+| Provider outage or rate limit | Adapter error | Maestro: reroute to an equivalent model, or wait (B6) |
+| No progress past the stuck limit for the priority | Maestro watching ledger timestamps | Maestro ladder |
+| CI rounds exhausted (more than 2) | Build checks (G4) | Maestro ladder |
+| Budget exhausted | Permit gate | Maestro: summarize and ask for an extension or stop |
+| Factory crash or restart | Startup reconciliation | Resume every task from its last checkpoint; unknown external effects are reconciled from GitHub before anything is retried |
+| Regression after merge | Watch (W2) | Revert PR, a new linked issue, and a message to you |
+
 ## Behaviour
 
 1. Scan the ledger every minute for triggers.

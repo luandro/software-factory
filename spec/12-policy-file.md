@@ -5,7 +5,7 @@ The policy file holds every dial and every rule table in one versioned, reviewed
 ## Responsibility
 
 - **Owns:** rule tables for every router, automation levels per type and repository, thresholds, budgets, limits, protected paths, message templates, and data rules.
-- **Does not own:** repository facts (commands, module map), which live in the repository profile (tab 18).
+- **Does not own:** repository facts (commands, module map), which live in the repository profile ([part 18](18-repository-profile-and-context.md)).
 
 ## Where it lives and how it changes
 
@@ -13,6 +13,29 @@ The policy file holds every dial and every rule table in one versioned, reviewed
 2. Changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
 3. Each merged version gets a number; every decision records the version it used.
 4. A new version is validated (schema, fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
+
+## Default dials
+
+All behaviour that a team might reasonably disagree with is a dial in the policy file, changed by a reviewed PR. These are the defaults for the first repository.
+
+| Dial | Default | Where it acts |
+| --- | --- | --- |
+| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; every type spends 4 weeks in shadow in a repository before autopilot | Merge |
+| Autopilot diff limit | 150 changed lines | Merge |
+| Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
+| Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
+| Priority aging | One level per 72 hours waiting, never above P1 | Pool |
+| Lanes | One per task, no fixed cap; limited only by plan quota, host capacity and file claims | Pool, Planner |
+| Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3 and shadow work | Build, Pool |
+| CI rounds per task | 2 | Build |
+| Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
+| Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
+| Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake, Triage |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on | Watch |
+| Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
+| Low-stakes default deadline | 48 hours | Human channel |
+| Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
+| Retention | Events forever; model transcripts 90 days | Ledger |
 
 ## Schema sketch
 
@@ -67,7 +90,7 @@ Each router row has an id, a condition over named facts, an action, and optional
 
 Which model may see which work is fully configurable, and nothing about it is hard-coded.
 
-1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items (tab 16) are always class security.
+1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
 2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
 3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
 4. The build, review and spec routers only consider models whose provider allows the task's class. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed.

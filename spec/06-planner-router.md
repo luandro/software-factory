@@ -5,7 +5,7 @@ The planner splits an approved spec into the smallest independently testable tas
 ## Responsibility
 
 - **Owns:** the task list, each task's acceptance subset and declared files, dependencies, and whether the issue needs a feature branch.
-- **Does not own:** lane assignment at run time (dispatcher, tab 03), how each task is built.
+- **Does not own:** lane assignment at run time (dispatcher, [part 03](03-issue-pool-and-dispatcher.md)), how each task is built.
 
 ## Inputs
 

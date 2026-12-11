@@ -20,6 +20,18 @@ The registry knows which model may do which role right now; the provider cron ke
 | `cost` | Price per token or per call, measured |
 | `stats` | Pass rate, cost and time per task type, from shadow and real work |
 
+## Tiers
+
+Tiers are classes of capability, not vendors; which models fill them changes weekly and lives in the registry.
+
+| Tier | Typical use | Data allowed |
+| --- | --- | --- |
+| Rules or script | Routing, mechanical changes, checks, merges | Everything |
+| Free | Builder where tests are strong, locked-in tests, bot-comment fixes | Whatever the policy's data rules allow for that provider, including providers that train on inputs |
+| Cheap | Triage investigation, fact gathering, scope judge, diagnosis | Per the policy's data rules |
+| Mid | Spec interview and drafting, general review | Per the policy's data rules |
+| Frontier | Planning multi-part work, risky or urgent builds, critique, security review | Per the policy's data rules; usually all classes including security |
+
 ## Promotion ladder per role
 
 | Stage | Entry | What it may do |

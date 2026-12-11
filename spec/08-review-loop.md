@@ -5,7 +5,7 @@ Review adds independent coverage on top of the checks: the right reviewers see t
 ## Responsibility
 
 - **Owns:** choosing reviewers, running them independently, judging findings, sending repairs, auto-fixing bot and CI comments, and requesting human QA for UI changes.
-- **Does not own:** the decision to merge (tab 09); verification (tab 07).
+- **Does not own:** the decision to merge ([part 09](09-merge-router-and-queue.md)); verification ([part 07](07-build-loop-and-checks.md)).
 
 ## Inputs
 
@@ -18,7 +18,7 @@ The verified candidate (exact commit), the WorkSpec slice, the diff, check resul
 | R1 | Any code change | One independent general reviewer |
 | R2 | Protected area touched (auth, payments, data, CI) or obligation present | Add a specialist reviewer, frontier tier |
 | R3 | UI change | Short QA checklist for a person |
-| R4 | A finding is credible (reproduced by a failing test, a clear spec violation, or a reproducible analysis of a security, concurrency or data-loss problem) | Send the lane back to Build with the finding attached; review again after |
+| R4 | A finding is credible (reproduced by a failing test, a clear spec violation, or, for a security, concurrency or data-loss problem, a reproducible analysis when no failing test is practical) | Send the lane back to Build with the finding attached; review again after |
 | R5 | Bot or CI comment (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
 | R6 | A finding is disputed and evidence cannot settle it | Ask a person, with both positions |
 
@@ -72,4 +72,4 @@ Areas that need specialists; which types need QA; repair limit (3); reviewer ind
 
 - Advice findings are filed automatically as P3 follow-up issues.
 - Only the owner does QA for now; the product manager role can be granted QA in the policy file later.
-- A reviewer may block on a reproducible non-test analysis for security, concurrency and data-loss findings (owner decision, 2026-12-11).
+- A reviewer may block on a reproducible non-test analysis for security, concurrency and data-loss findings when no failing test is practical.
