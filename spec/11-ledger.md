@@ -19,7 +19,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Work item and issue | Source, content revision, type, priority, evidence-based flag, state |
 | Obligation | Required check, who added it and why, status; never deleted, only satisfied or reassessed |
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
-| Attempt | Task, rung, model and harness versions, checkpoint, result, tokens and money |
+| Attempt | Task, rung, model and harness versions, checkpoint, result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
 | Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed or unknown |
 | Claim and lane | Declared files held by a running task; lane state |

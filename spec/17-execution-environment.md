@@ -1,6 +1,6 @@
 # 17 Execution environment
 
-The execution environment runs every worker in an isolated sandbox with no push rights and no secrets, and lets only the control plane cause external effects, each through a one-time permit that is rechecked right before it happens.
+The execution environment runs every worker in an isolated sandbox with no push rights and no secrets, and lets only the control plane cause external effects, each through a one-time permit that is rechecked right before it happens, from the first external effect onwards.
 
 ## Responsibility
 
@@ -11,12 +11,12 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 | Component | Role |
 | --- | --- |
-| Worker sandbox | One per attempt: a container from the repository's warm image, the task branch checked out, a curated tool set, no secrets, allowlisted egress (package registries, model endpoints) |
+| Worker sandbox | One fresh sandbox per attempt, started from the repository's warm image, with the task branch checked out, a curated tool set, no secrets and no direct network. Egress goes only through the broker and its proxy: model calls through the credential broker, package registries through the proxy |
 | Warm image | Per repository: dependencies installed, caches primed, rebuilt nightly and on lockfile change |
-| Verifier sandbox | Separate container that runs the pinned plan on the exact candidate; read-only access to the candidate |
+| Verifier sandbox | A separate sandbox that runs the pinned plan on the exact candidate; read-only access to the candidate; the same network rule as workers |
 | Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; CI on fork PRs gets no repository secrets |
 | Permit gate | Turns a proposed action into a one-time permit after checking authority, revisions, budget and fences |
-| Credential broker | Holds provider and GitHub credentials; workers call models through it and never see keys |
+| Credential broker | Holds provider and GitHub credentials; workers call models only through it and never see keys or reach a model endpoint directly |
 
 ## Permit gate
 
@@ -24,7 +24,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 2. Check action-specific authority and that bindings (spec hash, base, candidate commit) are current.
 3. Check budget and reservations, and the owner fence.
 4. Persist the intent and consume any single-use grant in the same transaction.
-5. Issue the permit; recheck immediately before the external effect (push, comment, merge).
+5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it.
 
 ## Repository eligibility (checked before every push)
 
@@ -58,9 +58,18 @@ When a repository fails eligibility, with the failing check and how to fix it.
 
 Sandbox crash: Maestro resumes from the checkpoint. Broken warm image: diagnosed by Maestro and rebuilt for all lanes. Unknown effect outcome: reconcile from the destination before any retry.
 
+## Sandbox backend
+
+The backend is open. The M2-04 sandbox spike chooses between rootless Bubblewrap, a Docker container per attempt, and a microVM, and the choice lands here through a reviewed pull request. Whatever wins must keep these requirements:
+
+- One fresh sandbox per attempt; nothing carries over from an earlier attempt except the checkpoint commit.
+- No direct network. Egress goes only through the broker and its proxy; model calls go through the credential broker.
+- No host credentials, SSH agent, container socket or repository secrets inside the sandbox.
+- CPU, memory, process, disk, time and output limits, and teardown of the whole process tree on cancel.
+
 ## Dials
 
-Egress allowlist; sandbox CPU, memory and time limits; warm image rebuild schedule; tool sets per repository.
+Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm image rebuild schedule; tool sets per repository.
 
 ## Acceptance fixtures
 
@@ -74,5 +83,8 @@ Egress allowlist; sandbox CPU, memory and time limits; warm image rebuild schedu
 
 ## Decisions
 
-- One factory host runs the control plane, the ledger and Docker sandboxes (about 2 CPU and 4 GB each); lanes open while the host has headroom.
+- One factory host runs the control plane, the ledger and the sandboxes (about 2 CPU and 4 GB each); lanes open while the host has headroom.
+- The sandbox backend is open until the M2-04 spike decides it; the requirements above hold for every backend.
+- Workers have broker-only egress: they never reach a model endpoint, package registry or any other host directly.
+- Every external effect is rechecked by the permit gate right before it happens, from the first one; it does not wait until merges run without the owner.
 - Harnesses are chosen per registry entry; a harness qualifies only if it sends model calls through the credential broker, so no worker ever holds a key.

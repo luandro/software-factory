@@ -17,7 +17,7 @@ Issue type and its automation level for this repository; protected paths touched
 | --- | --- | --- |
 | M0 | Any obligation open, or review not complete on this exact commit | Not eligible; back to the owning loop |
 | M1 | Type on autopilot for this repository, nothing protected, diff within the limit | Merge with no person |
-| M2 | A protected area is touched | The person's approval |
+| M2 | A protected area is touched, the diff is over the autopilot limit (150 lines), or the change touches the factory's own safety code (policy, verifier, permits, merge) | The person's approval |
 | M3 | Type set to manual (feature, vulnerability, incident) | The person's approval |
 | M4 | Main moved since the checks | Update the branch, re-run the pinned checks, then merge |
 | M5 | Type in shadow for this repository | Record what autopilot would have done; the person merges |
@@ -66,6 +66,8 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 | MG4 | Approval given, then a new commit is pushed | Approval no longer applies; new grant needed |
 | MG5 | Merge request times out | State unknown; reconciled from GitHub; no double merge |
 | MG6 | Type in shadow | Person merges; shadow decision recorded and compared |
+| MG7 | Maintenance on autopilot, 180 changed lines | M2 approval required |
+| MG8 | Reproduced bug on autopilot that edits the verifier | M2 approval required |
 
 ## Decisions
 

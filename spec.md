@@ -15,12 +15,13 @@ Build an autonomous software factory that turns issues from people, Sentry, a ma
 
 ## Goals (the tie-breakers)
 
-1. **As simple as possible.** One host, one writer, one authority. Add machinery only when the step it protects is built.
-2. **Easy for humans to understand.** One person holds the whole loop; every decision names the rule that made it.
-3. **As economic as possible.** Free and cheap models first; seniors spent sparingly but they gate. Use 100% of every plan window.
-4. **As autonomous as possible.** Routine work runs end to end; people decide intent and risky approvals.
-5. **Never sacrifice quality.** Escalate or wait; never downgrade. Nothing certifies its own work.
-6. **Small pull requests, always.** The smallest reviewable, independently testable change.
+When a design choice is unclear, the higher goal wins.
+
+1. **Safe.** Never sacrifice quality: escalate or wait, never downgrade. Nothing certifies its own work. Every change is a small pull request, the smallest reviewable and independently testable one, bound to the exact commit that was checked.
+2. **Autonomous.** Routine work runs end to end without a person in each turn; people decide intent, taste and risky approvals.
+3. **Economical.** Plans, not money: free and cheap models first, seniors spent sparingly but they gate, and 100% of every plan window used.
+4. **Respectful of human time.** Few, batched, self-contained messages, each with a recommendation. The factory stays simple enough for one person to hold the whole loop: one host, one writer, one authority, and every decision names the rule that made it.
+5. **General.** Any repository joins with a profile and a policy entry and no code changes; models, harnesses, channels and sandbox backends sit behind adapters and can be swapped.
 
 Full list in [GOALS.md](GOALS.md).
 
@@ -53,12 +54,12 @@ Each station's router is one rule table inside `next_action`. There is no routin
 
 ### The router pattern, the same at every station
 
-1. Read a snapshot: the issue, its obligations, attempts, evidence, budgets and the policy version.
+1. Read a snapshot: the issue, its obligations, attempts, evidence, plan quota and the policy version.
 2. If a fact the table needs is missing, return a `gather` action naming the fact and the cheapest gatherer allowed (a script, then a read-only cheap model). Gathering never changes state beyond recording the fact.
-3. Walk the table top to bottom. The first row whose condition holds decides.
+3. Walk the table top to bottom. The first row whose condition holds decides. After the action's result is recorded, the table is walked again; a row whose work is already done no longer matches.
 4. Merge any new obligations into the issue's sticky set; never remove one.
 5. Return the action with its reason code (the row id, for example `B5`), which the ledger records.
-6. The permit gate checks authority, budget and fences before anything runs.
+6. The permit gate checks authority, plan quota and fences before anything runs.
 
 ### What models may and may not do
 
@@ -73,21 +74,21 @@ Each station's router is one rule table inside `next_action`. There is no routin
 
 - Every decision is reproducible from the ledger and testable with fixtures.
 - Changing behaviour means editing one row in a reviewed file, not prompting a model.
-- Cheap models cannot quietly spend frontier budget or relax safety.
+- Cheap models cannot quietly spend frontier quota or relax safety.
 
 The rule tables for every router are in their part specs and live in the policy file ([spec/12-policy-file.md](spec/12-policy-file.md)).
 
 ## Classification (hybrid)
 
 - **clairic** extracts typed fields (severity, component, error class, affected files, confidence) from an issue, Sentry event or maintenance finding.
-- **clef** answers narrow typed questions (size S/M/L, risk, touches a protected area) with a probability per option.
-- **Rule tables decide** from those facts plus hard data: **type** (bug, maintenance, feature, dependency, security incident, vulnerability) sets how much automation is allowed; **priority** sets urgency, always shown with its meaning: P0 emergency, P1 users affected now (20 affected users per hour in Sentry, or the owner's label), P2 normal, P3 whenever capacity is spare.
+- **clef** answers narrow typed questions (size S/M/L, risk, touches a protected area) with a probability per option. Its answers are facts with a probability, never the decision.
+- **Rule tables decide** from those facts plus hard data: **size** (S/M/L, from the size table in [part 04](spec/04-classifier-router.md)), **risk** (protected paths and obligations), **type** (bug, maintenance, feature, dependency, security incident, vulnerability) sets how much automation is allowed; **priority** sets urgency, always shown with its meaning: P0 emergency, P1 users affected now (20 affected users per hour in Sentry, or the owner's label), P2 normal, P3 whenever capacity is spare.
 - **Low confidence is a missing fact**: the work goes up a level, never down. A model-proposed priority never unlocks the urgent reserve.
 - Machine-made items pass **triage** first: duplicates are linked, noise becomes a note, and only evidence-backed findings become issues. Issues written by people skip triage.
 
 ## Tiered flows
 
-Size (from classification) and type choose the path, so small work never pays the large-task tax.
+Size (an output of the classifier's size rules) and type choose the path, so small work never pays the large-task tax.
 
 | Size | Spec creator (EGM) | Build | Review | Merge |
 |---|---|---|---|---|
@@ -106,7 +107,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 ## Routing, quota and the eval map
 
 - The router picks the **cheapest model that clears the role's eval and risk bar**, and climbs one rung after the same check fails twice for real. Urgent, evidence-based P0/P1 work and weak-test or risky areas start at a senior.
-- **Plans, not money.** Anthropic, OpenAI and z.ai plan windows are read with CodexBar; free routes come from `free-models` (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM and others). 30% of each window is reserved for evidence-based P0/P1; after 80% of a window has elapsed, unused quota runs maintenance, P3 and shadow evaluation.
+- **Plans, not money.** Spend limits are subscription plan quotas, never money. Anthropic, OpenAI and z.ai plan windows are read with CodexBar; free routes come from `free-models` (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM and others). 30% of each window is reserved for evidence-based P0/P1; after 80% of a window has elapsed, unused quota runs maintenance, P3 and shadow evaluation.
 - **Data rules** are configurable per provider and per repository data class (public, internal, private, security); providers that train on inputs are allowed for public work.
 - **Every stage has an eval.** A model plays a role only after its eval (and shadow runs on real tasks) proves it clears the floor. Promotion is automatic only for roles tests can check; reviewers, critics and planners need the owner. Each registry entry pairs a model with its harness.
 - If no qualified model is free, work **waits** and the dashboard says why.
@@ -132,6 +133,8 @@ Automation is set **per type and repository** in the policy file:
 - features, vulnerabilities and security incidents: **owner approves**;
 - any protected area, or a diff over 150 lines: **owner approves**. Changes to the factory's own safety code (policy, verifier, permits, merge) always need owner review.
 
+No other rule merges without the owner.
+
 Merges go through the factory's own serial merge queue (GitHub's native merge queue where the repository offers it), one at a time, each re-tested on the newest main, bound to the exact verified head.
 
 ## After merge: watch, reflection, observe
@@ -146,20 +149,24 @@ The factory calls the owner for: security incidents (paged on every channel unti
 
 ## Views
 
-A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The map's structure is generated from `architecture/model.json`, so diagrams never drift. Served privately from the factory host (loopback or Tailscale).
+A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable, animated factory map** (factory → station → one issue's replay, with live statistics) both read only the state files the ledger exports. The map's structure is generated from `architecture/model.json`, so diagrams never drift. Served privately from the factory host over loopback or Tailscale only; there is no public mode and no password login.
 
 ## Safety, staged with releases
 
 Safety arrives when the step it protects is first built, so development can run in quick release cycles from day one.
 
+Every attempt runs in one fresh sandbox with no direct network. All egress goes through the broker and its proxy; model calls go through the credential broker, so workers never reach a model endpoint directly. The sandbox backend (rootless Bubblewrap, a Docker container per attempt, or a microVM) is open and is decided by the M2-04 sandbox spike; these requirements hold whichever backend wins ([part 17](spec/17-execution-environment.md)).
+
 | Safety piece | Protects against | Arrives |
 |---|---|---|
-| Workers without credentials, inspected egress, credential broker | Leaked keys, data sent where policy forbids | First worker launch |
+| Workers without credentials, broker-only egress, credential broker | Leaked keys, data sent where policy forbids | First worker launch |
 | Factory-owned fork for candidate code | CI running candidate code with repository secrets | First push |
-| Effect log and destination reconciliation | Not knowing whether a push or merge happened; doing it twice | First push |
-| Recheck before every external effect | Merging code that changed after review, or an expired approval | When merges stop needing the owner |
+| Effect log and destination reconciliation | Not knowing whether a push or merge happened; doing it twice | First external effect (M0) |
+| Recheck before every external effect | Merging code that changed after review, or an expired approval | First external effect (M0) |
 | Fences on task ownership | Two workers owning one task after a restart | Parallel lanes |
 | Generic outbox and replay | Lost actions in complex failure chains | Only if a real failure shows the need |
+
+The effect log and the recheck are the only outbox the factory has from M0: each external effect is written as an intent, rechecked immediately before it is sent, and reconciled against the destination when its outcome is unknown. A generic outbox that queues and resends effects, and replay cursors, wait until a real failure shows the need ([part 11](spec/11-ledger.md)).
 
 ## Development loop
 

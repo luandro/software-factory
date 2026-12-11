@@ -6,7 +6,7 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 
 | Milestone | Scope | Gate to move on |
 | --- | --- | --- |
-| M0 Foundations | Ledger, policy file + schema, repository profile, factory fork, effect log, credential broker, conformance fixtures | M0-scoped fixtures pass (every other fixture is assigned to the milestone that implements it); fork eligibility check green on guia-la |
+| M0 Foundations | Ledger, policy file + schema, repository profile, factory fork, effect log, permit gate with a recheck before every external effect, credential broker, conformance fixtures | M0-scoped fixtures pass (every other fixture is assigned to the milestone that implements it); fork eligibility check green on guia-la |
 | M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Type and priority match the owner's labels on 90% of issues over 2 weeks |
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
 | M3 Spec and review | Spec loop (grill, EGM), review loop, human channel with digest and Telegram adapter | 70% of PRs accepted without edits; under 5 human minutes per issue |
@@ -61,7 +61,7 @@ One entry per change; plain words; jargon explained on first use.
    Expect: within 5 minutes the Kanban shows it in Build, lane A.
 2. Wait for the PR on `factory-fork/guia-la`.
    Expect: a failing-then-passing test in the PR, the rule ids in its description, no changes outside the declared files.
-3. Kill the worker container mid-build (`docker kill <lane>`).
+3. Kill the lane's sandbox mid-build.
    Expect: Maestro resumes from the last checkpoint within 30 minutes; no work lost.
 
 ### What you might notice

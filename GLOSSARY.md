@@ -52,8 +52,8 @@ the spec or the diagram, it is defined here. No acronyms.
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
 - **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
-  after 4 weeks in shadow; features, vulnerabilities, protected areas and the factory's own safety code
-  (policy, verifier, permits, merge) need the owner.
+  after 4 weeks in shadow; features, vulnerabilities, security incidents, protected areas, diffs over
+  150 lines and the factory's own safety code (policy, verifier, permits, merge) always need the owner.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to
@@ -81,7 +81,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
-| **Policy file** | Every dial and rule table, in YAML validated by JSON Schema, changed only by reviewed PR. |
+| **Policy file** | Every dial and rule table, in TOML validated by JSON Schema, changed only by reviewed PR. |
 | **Plan window** | A subscription's usage period (for example 5 hours or a week), read with CodexBar. |
 | **Shadow** | The factory does the work and records what it would decide, but a person acts. |
 | **Checkpoint** | A work-in-progress commit on the factory fork, so a task resumes without losing work. |

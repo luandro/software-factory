@@ -107,7 +107,7 @@
   ],
   "rules": [
     "Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.",
-    "Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas need the owner.",
+    "Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas, diffs over 150 lines and safety code need the owner.",
     "Evidence binds to the exact commit; any change resets checks and review.",
     "Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro."
   ]

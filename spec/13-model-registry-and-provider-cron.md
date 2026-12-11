@@ -17,7 +17,7 @@ The registry knows which model may do which role right now; the provider cron ke
 | `data_ceiling` | data classes it may receive, whether it trains on inputs, retention; all set in the policy file's data rules |
 | `health` | Last check, error rate, rate-limit state |
 | `quota` | Remaining requests or tokens, reset time |
-| `cost` | Price per token or per call, measured |
+| `cost` | Plan-window share or free-tier allowance each call uses, measured |
 | `stats` | Pass rate, cost and time per task type, from shadow and real work |
 
 ## Tiers

@@ -66,7 +66,7 @@ Stale state files (export older than 2 minutes): both views show a visible "data
 
 ## Dials
 
-Refresh interval (10 seconds); windows offered; repositories shown; redaction rules per data class; who may open the views.
+Refresh interval (10 seconds); windows offered; repositories shown; redaction rules per data class; which Tailscale identities may open the views.
 
 ## Acceptance fixtures
 
@@ -81,5 +81,5 @@ Refresh interval (10 seconds); windows offered; repositories shown; redaction ru
 
 ## Decisions
 
-- Both views are served privately from the factory host behind a login (for example Tailscale or basic authentication); only the owner opens them for now.
+- Both views are served privately from the factory host over loopback or Tailscale only. There is no public mode and no password login; only the owner opens them for now.
 - Later, roles can be given their own filtered views; community reporters see only their own items' status.

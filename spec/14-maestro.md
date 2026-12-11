@@ -16,7 +16,7 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 | CI rounds exhausted | Third CI round needed (G4) |
 | Repair limit hit in review | Fourth repair on one task |
 | Grill rounds exceeded in spec | Fourth round of questions |
-| Budget exhausted | Issue's money or attempts used up |
+| Attempts exhausted | The issue's attempts for its priority are used up |
 | Orphaned work after restart | Lane with no live worker |
 
 ## The ladder
@@ -28,7 +28,7 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 | 3 Diagnose | A cheap read-only agent reads logs, compares with main, names the cause | Retry failed and cause unknown |
 | 4 Change approach | Different method, harness or a stronger model | Cause is the task's difficulty |
 | 5 Re-plan | Split, reorder or merge tasks (back to the planner) | Task shape is wrong |
-| 6 Call a person | Summary of what was tried, the evidence, and 2 or 3 options with a recommendation | Ladder exhausted or budget out |
+| 6 Call a person | Summary of what was tried, the evidence, and 2 or 3 options with a recommendation | Ladder exhausted or attempts used up |
 
 Rungs are skipped when they cannot help: a broken CI image is not fixed by rerouting; a rate limit is not fixed by retrying now. Diagnosis can also fix the environment (for example rebuild a warm image) when that is within its authority.
 
@@ -42,7 +42,7 @@ Failures are expected and handled by three mechanisms: checkpoints so no work is
 | Provider outage or rate limit | Adapter error | Maestro: reroute to an equivalent model, or wait (B6) |
 | No progress past the stuck limit for the priority | Maestro watching ledger timestamps | Maestro ladder |
 | CI rounds exhausted (more than 2) | Build checks (G4) | Maestro ladder |
-| Budget exhausted | Permit gate | Maestro: summarize and ask for an extension or stop |
+| Attempts exhausted | Permit gate | Maestro: summarize and ask for more attempts or stop |
 | Factory crash or restart | Startup reconciliation | Resume every task from its last checkpoint; unknown external effects are reconciled from GitHub before anything is retried |
 | Regression after merge | Watch (W2) | Revert PR, a new linked issue, and a message to you |
 

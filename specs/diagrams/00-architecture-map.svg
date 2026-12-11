@@ -218,7 +218,7 @@
 <rect x="1000" y="1684" width="22" height="16" rx="3" fill="#eef1f5" stroke="#5d6875" stroke-width="2"/>
 <text x="1030" y="1698" font-size="13" fill="#374151">External authorities</text>
 <text x="40" y="1728" font-size="13" fill="#4b5563">• Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.</text>
-<text x="40" y="1750" font-size="13" fill="#4b5563">• Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas need the owner.</text>
+<text x="40" y="1750" font-size="13" fill="#4b5563">• Merge automation per type and repo: autopilot only after 4 weeks in shadow; protected areas, diffs over 150 lines and safety code need the owner.</text>
 <text x="40" y="1772" font-size="13" fill="#4b5563">• Evidence binds to the exact commit; any change resets checks and review.</text>
 <text x="40" y="1794" font-size="13" fill="#4b5563">• Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro.</text>
 </svg>

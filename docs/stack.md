@@ -13,11 +13,10 @@ Decided means the specification or the owner already chose it. Recommended means
 | Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe sets the lane ceiling; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
-| Config | Policy and repository profiles as YAML validated by JSON Schema | Decided |
+| Config | Policy file, model registry, repository profiles and people routing as TOML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
-| Sandbox (baseline) | One isolated sandbox per attempt behind the sandbox adapter. The specification names two backends: rootless Bubblewrap ([09 Sandbox and egress](../specs/09-sandbox-egress.html)) and a container from the repository's warm image ([17 Execution environment](../spec/17-execution-environment.md)); the owner settles which is the baseline | Open |
-| Sandbox (microVM) | microsandbox microVMs behind the sandbox adapter, rootless Docker as fallback on hosts without KVM; adopted only if the M2-04 spike passes and the specification changes | Proposed |
-| Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; workers hold no credentials | Decided |
+| Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. Backend open between rootless Bubblewrap, a Docker container per attempt, and a microVM (microsandbox); the M2-04 spike decides ([17 Execution environment](../spec/17-execution-environment.md)) | Open (M2-04) |
+| Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; broker-only egress, so workers hold no credentials and never reach a model endpoint directly | Decided |
 | Coding harnesses | Production: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
 | Quota | CodexBar read every 5 minutes; 30% reserve; soak the rest | Decided |
@@ -25,7 +24,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
 | Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
-| Views | Static HTML pages built from ledger exports, served privately (Tailscale) | Decided |
+| Views | Static HTML pages built from ledger exports, served over loopback or Tailscale only | Decided |
 | Backup | Nightly encrypted backup to Cloudflare R2 (decided); SQLite online backup API, restic and a restore drill as the tooling (recommended) | Decided (R2) |
 
 ## Control plane and data
@@ -40,16 +39,15 @@ The control plane is one Rust service: a Cargo workspace in transistir/factory-r
 
 ## Sandboxes and execution
 
-Workers run in disposable sandboxes behind one sandbox adapter, so the backend can change per host. The verifier and the simulated user run in a separate sandbox from the builder.
+Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbox per attempt. The verifier and the simulated user run in a separate sandbox from the builder. The backend is open; the M2-04 spike chooses one of these candidates and the choice lands in [17 Execution environment](../spec/17-execution-environment.md) through a reviewed pull request.
 
-| Backend | When | Notes |
+| Candidate | Fits | Notes |
 | --- | --- | --- |
-| Rootless Bubblewrap | Baseline in [09 Sandbox and egress](../specs/09-sandbox-egress.html); [17 Execution environment](../spec/17-execution-environment.md) describes a container per attempt instead, and the owner settles which applies | The backends below are proposals the M2-04 spike must justify first |
-| [microsandbox](https://github.com/superradcompany/microsandbox) | Hosts with KVM, after the M2-04 spike | microVM isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version. |
-| Rootless Docker | Hosts without KVM, and the first fallback | Reuses the skills boundary Dockerfile; weaker than a VM |
-| gVisor | Only if a workload needs more than Docker and the host lacks KVM | Qualify before use |
+| Rootless Bubblewrap | Any host with unprivileged user namespaces, seccomp and cgroup v2 delegation | Lightest; namespaces plus cgroups |
+| Docker container per attempt (rootless) | Any host with rootless Docker | Reuses the skills boundary Dockerfile; weaker than a VM |
+| microVM ([microsandbox](https://github.com/superradcompany/microsandbox)) | Hosts with KVM | Strongest isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version |
 
-Every backend must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and egress only through the credential broker and its egress proxy, as [09 Sandbox and egress](../specs/09-sandbox-egress.html) requires (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
+Every candidate must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and no direct network, with egress only through the credential broker and its egress proxy (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
 
 The credential broker hands each attempt a short-lived, scoped token and checks provider, model, data class and limits. It never exposes OAuth tokens or provider keys to workers. LiteLLM may serve as a transport behind it, never as the router.
 
@@ -124,7 +122,7 @@ Merge: the factory runs its own small queue in the effects runner. It takes one 
 
 - **Deploy.** A pinned release installed as systemd services with their own service accounts; rollback to the previous release, never against an incompatible ledger migration.
 - **Host capacity.** At startup and hourly, a probe records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
-- **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served privately over Tailscale. They never write state.
+- **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served over loopback or Tailscale only. They never write state.
 - **Logs and metrics.** Structured JSONL logs to journald first; OpenTelemetry export later with sensitive content left out. Cost and time are recorded per job from M1.
 - **Backup.** SQLite online backup API, restic to Cloudflare R2 (encrypted) nightly, and a scripted restore drill that replays GitHub reconciliation.
 - **Break glass.** A manual CLI and an emergency stop that work without Hermes or the running daemon.
