@@ -61,7 +61,7 @@ Missing `done_when`, a path that maps to no module, a migration without an oracl
 
 ## Who does the work
 
-Cheap read-only agent for grounding; mid model for interviewing and drafting; frontier model for critique; scripts for test scaffolding.
+Cheap read-only agent for grounding; mid model for interviewing and drafting; frontier model for critique; scripts for test scaffolding. For size L the senior-tier writer is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior.
 
 ## People
 

@@ -44,7 +44,7 @@
     { "id": "models",     "col": "external", "row": 1,   "zone": "external", "label": "clairic · clef (intake models)" },
     { "id": "discovery",  "col": "external", "row": 2,   "zone": "external", "label": "free-models · model-state · CodexBar" },
     { "id": "freeroutes", "col": "external", "row": 3,   "zone": "external", "label": "free routes (build targets)" },
-    { "id": "reviewers",  "col": "external", "row": 5,   "zone": "external", "label": "Review services", "items": ["open-code-review", "sol", "opus", "fable", "astra", "OhMyBug"] },
+    { "id": "reviewers",  "col": "external", "row": 5,   "zone": "external", "label": "Review services", "items": ["open-code-review", "sol", "opus", "fable", "astra (Astra 6.3)", "OhMyBug"] },
     { "id": "github",     "col": "external", "row": 7.5, "zone": "external", "label": "GitHub merge host" }
   ],
   "edges": [

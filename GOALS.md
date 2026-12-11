@@ -22,7 +22,7 @@ Never sacrifice quality. Speed is the release valve, not quality.
   means re-verify and re-review; a prior approval cannot carry a different commit.
 - **Review rules decide who reviews.** An independent reviewer always, a specialist for
   protected areas, the owner for UI QA; the ladder open-code-review → sol → opus → fable →
-  astra → OhMyBug is the ordered pool they draw from. clef answers questions at intake; it is
+  astra (Astra 6.3, the top-tier senior) → OhMyBug is the ordered pool they draw from. clef answers questions at intake; it is
   not a reviewer.
 - **Workers never touch the host.** A worker gets one fresh sandbox per attempt: its own
   checkout, a throwaway HOME, time and memory caps, no direct network (egress only through

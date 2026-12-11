@@ -58,7 +58,7 @@ A harness is one entry in the model registry: model, harness, settings and envir
 | Harness | Role | Status |
 | --- | --- | --- |
 | [Claude Code](https://github.com/anthropics/claude-code) | Spec, planning, hard builds, independent review | Production, existing adapter (headless mode) |
-| [Codex](https://github.com/openai/codex) | Senior builds and critique | Production, existing adapter |
+| [Codex](https://github.com/openai/codex) | Senior builds and critique; runs Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior | Production, existing adapter |
 | [OpenCode](https://opencode.ai/) | Junior builds on free and cheap routes | Production baseline, existing adapter |
 | [Pi](https://pi.dev/) | Light local or cheap builds; has an RPC mode for process integration | Challenger in shadow from M2 |
 | [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) v2 | Small bug fixes and maintenance; shell only, about 100 lines of core | Challenger in shadow from M2 |
@@ -77,7 +77,7 @@ The router picks the cheapest qualified way to do each step, and climbs only on 
 2. Narrow observation models: [Clef](https://developers.cloudflare.com/changelog/post/2026-10-01-clef-workers-ai/) for typed decisions with confidence, Clairic for extraction, Jev for calibrated judgments. They are advisory inputs to the rules, never the rule.
 3. Free and cheap coding routes for junior work.
 4. Plan-based senior harnesses for hard builds and mandatory review.
-5. Frontier models only when risk, capability or repeated failure calls for it.
+5. Frontier models only when risk, capability or repeated failure calls for it. Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort) is the top of the tier, reserved for the hardest work: size L, security, repeated failure and senior disagreement.
 
 Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, with a target of using 100% of every window. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
 

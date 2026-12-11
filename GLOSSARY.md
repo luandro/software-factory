@@ -13,7 +13,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **sol** | `gpt-6.2-sol` via Codex — first senior reviewer. | Review ladder, rung 1. |
 | **opus** | Anthropic Opus — senior escalation reviewer. | Review ladder, rung 2. |
 | **fable** | Deeper senior review model. | Review ladder, rung 3. |
-| **astra** | Final senior review model. | Review ladder, rung 4. |
+| **astra** | Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort): the top-tier senior model, reserved for the hardest work (size L, security, repeated failure, senior disagreement). | Review ladder, rung 4, the top; top of the frontier tier. |
 | **specialized services** | Purpose-built reviewers (below). | Review ladder, last resort. |
 | **EGM** | Elephant-Goldfish Model — the spec-creation method the Spec creator uses to turn an issue into a specification. | Spec creator (stage 2). |
 

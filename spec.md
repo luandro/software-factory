@@ -115,7 +115,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 ## Review ladder
 
 <!-- BEGIN GENERATED:ladder -->
-`open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra` → `OhMyBug`: the ordered pool that review rules draw from. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
+`open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra (Astra 6.3)` → `OhMyBug`: the ordered pool that review rules draw from. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
 <!-- END GENERATED:ladder -->
 
 Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it, or, for security, concurrency and data-loss problems, a reproducible analysis when no failing test is practical; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.

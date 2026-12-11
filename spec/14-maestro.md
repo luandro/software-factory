@@ -26,7 +26,7 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 | 1 Retry | Same model, from the last checkpoint | Transient failure, first time |
 | 2 Reroute | Equivalent model at the same tier | Provider fault only; skipped otherwise |
 | 3 Diagnose | A cheap read-only agent reads logs, compares with main, names the cause | Retry failed and cause unknown |
-| 4 Change approach | Different method, harness or a stronger model | Cause is the task's difficulty |
+| 4 Change approach | Different method, harness or a stronger model; the strongest is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), for repeated failure on hard work | Cause is the task's difficulty |
 | 5 Re-plan | Split, reorder or merge tasks (back to the planner) | Task shape is wrong |
 | 6 Call a person | Summary of what was tried, the evidence, and 2 or 3 options with a recommendation | Ladder exhausted or attempts used up |
 

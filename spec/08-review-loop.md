@@ -49,7 +49,7 @@ When no row matches, every required reviewer has reviewed the exact commit and n
 
 ## Who does the work
 
-Mid model for general review; frontier model for specialist and security review; free or cheap model for bot-comment fixes; a person for QA.
+Mid model for general review; frontier model for specialist and security review; free or cheap model for bot-comment fixes; a person for QA. The top rung is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior, used for the hardest reviews: size L, security, repeated failure, or senior reviewers who disagree.
 
 ## People
 

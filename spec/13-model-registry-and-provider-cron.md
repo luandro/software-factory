@@ -86,7 +86,7 @@ Tiers are classes of capability, not vendors; which models fill them changes wee
 | Free | Builder where tests are strong, locked-in tests, bot-comment fixes | Whatever the policy's data rules allow for that provider, including providers that train on inputs |
 | Cheap | Triage investigation, fact gathering, scope judge, diagnosis | Per the policy's data rules |
 | Mid | Spec interview and drafting, general review | Per the policy's data rules |
-| Frontier | Planning multi-part work, risky or urgent builds, critique, security review | Per the policy's data rules; usually all classes including security |
+| Frontier | Planning multi-part work, risky or urgent builds, critique, security review. The top of the tier is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior, reserved for the hardest work (size L, security, repeated failure, senior disagreement); the cheapest qualified frontier model goes first otherwise | Per the policy's data rules; usually all classes including security |
 
 ## Promotion ladder per role
 
