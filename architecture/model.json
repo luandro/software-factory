@@ -85,7 +85,7 @@
 
     { "from": "effect", "to": "github", "label": "merge" },
     { "from": "github", "to": "effect", "label": "outcome (uncertain → reconcile)", "dashed": true },
-    { "from": "merge",  "to": "route",  "label": "base moved → rebase", "dashed": true, "route": "side" },
+    { "from": "merge",  "to": "route",  "label": "base moved → update (unattended only)", "dashed": true, "route": "side" },
 
     { "from": "verify", "to": "repair", "label": "repairable" },
     { "from": "review", "to": "repair", "label": "findings" },

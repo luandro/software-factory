@@ -192,7 +192,7 @@
 <text x="540" y="1311" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">hold</text>
 <text x="890" y="1296" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">merge</text>
 <text x="890" y="1296" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">outcome (uncertain → reconcile)</text>
-<text x="722" y="806" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">base moved → rebase</text>
+<text x="722" y="806" font-size="10.5" fill="#6b7280" paint-order="stroke" stroke="#ffffff" stroke-width="3">base moved → update (unattended only)</text>
 <text x="730" y="1071" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">repairable</text>
 <text x="730" y="1146" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">findings</text>
 <text x="730" y="921" font-size="10.5" fill="#6b7280" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">new candidate</text>

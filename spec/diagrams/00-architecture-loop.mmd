@@ -22,7 +22,7 @@ flowchart TB
   mergeq -->|autopilot types after 4 weeks in shadow| effects["Effects: reconcile the merge with GitHub"]
   mergeq -->|protected area or manual type| owner["Owner gates (rare): feature specs, UI QA, protected merges, regressions"]
   spec -.->|feature specs| owner
-  owner -->|approves the exact candidate| effects
+  owner -->|approves; lands through the queue (M6)| effects
   effects --> watch["Watch 24 h after deploy: revert on regression"]
   watch --> reflection["Reflection: docs, context and skills, cleanup"]
   reflection --> observe["Observe: scorecard feeds the eval map"]
