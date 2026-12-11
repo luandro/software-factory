@@ -14,7 +14,7 @@ Decided means the owner or the Specs doc already chose it. Recommended means thi
 | Language | Rust (stable, Cargo workspace) for the control plane; existing Python kept as adapters; TypeScript for views and target test drivers | Decided |
 | Host | Any Linux host; capacity probe sets the lane ceiling; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
-| Ledger | SQLite in WAL mode, one writer, append-only events, nightly offsite backup | Decided |
+| Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
 | Config | Policy and repository profiles as YAML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
 | Sandbox | microsandbox microVMs behind a sandbox adapter, after a spike; rootless Docker as fallback on hosts without KVM | Recommended (spike in M2-04) |
@@ -27,7 +27,7 @@ Decided means the owner or the Specs doc already chose it. Recommended means thi
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Decided (M2-18) |
 | Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
 | Views | Static HTML pages built from ledger exports, served privately (Tailscale) | Decided |
-| Backup | SQLite online backup API, restic to an encrypted offsite store, restore drill | Recommended |
+| Backup | Nightly encrypted backup to Cloudflare R2 (decided); SQLite online backup API, restic and a restore drill as the tooling (recommended) | Decided (R2) |
 
 ## Control plane and data
 
@@ -118,7 +118,7 @@ The factory acts on GitHub through a GitHub App with scoped installation tokens,
 
 Before the first push to a repo, an admission check reads its CI: required checks, whether `merge_group` is handled, and risky patterns such as `pull_request_target` or `issue_comment` workflows with secrets (guia-la's `review.yml` is one).
 
-Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, updates it on the newest main, runs the required checks, and merges only if the exact verified candidate still passes. On repos where GitHub's native merge queue is offered (organization-owned public repos or Enterprise Cloud), the same queue step hands off to it instead. Each type spends 4 weeks in shadow before autopilot. No autonomous deploys.
+Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, updates it on the newest main, runs the required checks, and merges only if the exact verified candidate still passes. On repos where GitHub's native merge queue is offered (organization-owned public repos or Enterprise Cloud), the same queue step hands off to it instead. Only maintenance, reproduced bugs and dependency patches can reach autopilot, each after 4 weeks in shadow in that repository. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
 
 ## Operations, views and backup
 
@@ -126,7 +126,7 @@ Merge: the factory runs its own small queue in the effects runner. It takes one 
 - **Host capacity.** At startup and hourly, a probe records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
 - **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served privately over Tailscale. They never write state.
 - **Logs and metrics.** Structured JSONL logs to journald first; OpenTelemetry export later with sensitive content left out. Cost and time are recorded per job from M1.
-- **Backup.** SQLite online backup API, restic to an encrypted offsite store nightly, and a scripted restore drill that replays GitHub reconciliation.
+- **Backup.** SQLite online backup API, restic to Cloudflare R2 (encrypted) nightly, and a scripted restore drill that replays GitHub reconciliation.
 - **Break glass.** A manual CLI and an emergency stop that work without Hermes or the running daemon.
 
 ## Left out on purpose
