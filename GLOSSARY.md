@@ -39,11 +39,11 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is chosen by the M2-04 spike. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
-| **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow; owner for protected and manual types. |
+| **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow and the owner's grant; owner for protected and manual types. |
 | **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. A window with no telemetry is **unobserved**, not clear. |
-| **Reflection** | Updates AGENTS.md and skills (context), improves documentation, and cleans up worktrees and sandboxes. |
+| **Reflection** | Proposes updates to AGENTS.md and skills (context) and documentation, and cleans up worktrees and sandboxes; a docs- or context-only PR makes no further proposals. |
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
-| **Backlog grooming** | Weekly cron over self-generated low-priority work: merges duplicates into one issue and closes what is not worth pursuing (clairic facts, clef score, policy thresholds); never creates work. |
+| **Backlog grooming** | Weekly cron over open, unstarted, self-generated P3 work with no defect evidence, security status or owner commitment: merges duplicates into one issue, parks or closes what is not worth pursuing (clairic facts, clef score, policy thresholds); uncertain items stay unchanged; every change can be undone; never creates work. |
 | **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
 | **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
@@ -53,8 +53,9 @@ the spec or the diagram, it is defined here. No acronyms.
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
 - **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
-  after 4 weeks and at least 10 shadow decisions with no unsafe call, and return to shadow
-  after any regression; features, vulnerabilities, security incidents, protected areas, diffs over
+  after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call and the owner's
+  grant, and return to shadow at once after an attributed regression (reactivation: 2 fresh
+  weeks, 10 new clean decisions, a fresh grant); features, vulnerabilities, security incidents, protected areas, diffs over
   150 lines and the factory's own safety code (policy, verifier, permits, merge) always need the owner.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
@@ -79,7 +80,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Frontier reserve** | 30% of each plan window, kept for evidence-based P0 and P1 work. |
 | **Obligation** | A check that must pass for this issue, for example a security review. Obligations only accumulate. |
 | **Scope judge** | A check that the diff only touches what the spec asked for. |
-| **Autopilot / shadow / manual** | Automation levels per type and repository. Autopilot merges without a person; shadow records what autopilot would do while the person merges; manual asks a person at each gate. |
+| **Autopilot / shadow / manual** | Automation levels per type and repository. The policy sets the ceiling (manual or autopilot); the ledger holds the effective level. Autopilot merges without a person, only under the owner's grant; shadow records what autopilot would do while the person merges; manual asks a person at each gate and never enters shadow. |
 | **EGM Lite** | EGM with one critic instead of two. |
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; parallel lanes are earned at M4. |

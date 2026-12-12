@@ -11,7 +11,7 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
 | M3 Spec and review | Spec loop (grill, EGM), review loop, human channel with digest and Telegram adapter | 70% of PRs accepted without edits; under 5 human minutes per issue |
 | M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions; parallel lanes switch on per repository only when measured queue wait behind independent tasks costs more than the rebases, repeated reviews and integration failures they add |
-| M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each new type joins autopilot only after 4 weeks in shadow with no escaped regression |
+| M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each type joins autopilot only through an owner grant after 4 weeks in shadow, 10 qualifying decisions and no unsafe call; a demotion is shown to work: an attributed regression returns the type to shadow at once, holds its queued autonomous merges, and reactivation is refused without 2 fresh weeks, 10 new clean decisions and a fresh grant |
 
 Work items are named by milestone and number (for example M2-04); the development plan numbers them all. These are already referenced by the spec:
 
@@ -81,7 +81,7 @@ Each gate uses these measures, read from the ledger.
 | Measure | Why it matters | Target at M5 |
 | --- | --- | --- |
 | Human minutes per merged issue | Respecting human time | Under 5 |
-| Share of each plan window used | Economic viability | 100%, with P0 and P1 never blocked by quota |
+| Share of each plan window used | Economic viability | All of it that eligible work can use, never made-up work; P0 and P1 never blocked by quota |
 | Share of model calls on free and cheap tiers | Saving frontier capacity | Over 70% |
 | PRs accepted without human edits | Quality | Over 70% |
 | Regressions escaping the watch | Safety of autopilot | Zero |

@@ -46,16 +46,19 @@ turn.
 - **Human gates are few and named.** Feature ideas and specs, UI QA, protected or
   manual-type merges, regressions, and whatever Maestro cannot recover.
 - **Autopilot earned per type.** Maintenance, reproduced bugs and dependency patches merge
-  themselves after 4 weeks and at least 10 shadow decisions of that type per repository, with
-  no unsafe call (would have merged what the owner rejected), through the merge queue,
-  re-tested on the newest main. A regression after an autopilot merge sends that type back
-  to shadow at once. Features, vulnerabilities, incidents, protected areas, diffs over 150
+  themselves only after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call
+  (would have merged what the owner rejected) and the owner's grant, per repository and type,
+  through the merge queue, re-tested on the newest main. Only dependency patches may pool up
+  to half their decisions from the owner's other repositories. An attributed regression
+  returns that type to shadow at once; reactivation needs 2 fresh weeks, 10 new clean
+  decisions and a fresh grant. Features, vulnerabilities, incidents, protected areas, diffs over 150
   lines and the factory's own safety code always need the owner. A 24-hour watch reverts
   regressions.
 - **Bounded loops.** Up to 3 repairs with the same criteria, at most 2 CI rounds, then
   Maestro: retry, reroute, diagnose, change approach, re-plan, call the owner, always resuming
   from the last checkpoint. Each issue has one budget, set by the owner at spec approval or
-  by policy default, that covers every attempt; when it runs out, the issue parks and asks.
+  by policy default, that covers every attempt and is never refilled; when it runs out, the
+  issue parks and asks (evidence-based P1 gets one grace extension; P0 and security continue).
 - **Evals for every part.** Every stage has an eval that maps which model can do it safely.
   No model plays a role until its eval proves it clears the quality floor.
 - **Only act when a good-enough model is available.** A task starts only when a model that
@@ -66,11 +69,11 @@ turn.
 
 Least plan quota per accepted change.
 
-- **Plans, not money.** Spend limits are subscription plan quotas. Use 100% of every plan
-  window: 30% reserved for urgent, evidence-based work, the rest soaked by maintenance and
-  shadow evaluation near the window's end.
-  The queue is assumed never empty; a weekly grooming cron keeps self-generated work worth
-  doing.
+- **Plans, not money.** Spend limits are subscription plan quotas. 30% of every plan window
+  is reserved for urgent, evidence-based work; spare quota near the window's end may run
+  eligible maintenance, security scans and shadow evaluation, or go unused. Keeping capacity
+  busy never justifies making up work or weakening admission; a weekly grooming cron keeps
+  self-generated work worth doing.
 - **Cheapest qualified first.** Free and cheap models first (clef, clairic, free routes);
   frontier spent sparingly, but seniors gate, guide and decide where the rules require them.
 - **Cost per accepted change is the metric.** A change counts as accepted only after its
@@ -88,8 +91,8 @@ Least plan quota per accepted change.
 - **As simple as possible.** Fewest moving parts that still work: one host, one writer, one
   authority. Cut anything that no observed failure has justified.
 - **The human's queue is a first-class screen.** PRs waiting, comments flowing back, blocked
-  questions, parked work: one place, with backpressure. Senior reviewers pre-check what
-  waits; at 5 pending owner decisions no new owner-bound work starts.
+  questions, parked work: one place, with backpressure. One senior pre-check per waiting
+  question; at 5 unresolved owner decisions new owner-bound work is deferred until fewer wait.
 
 ## 5. General
 
