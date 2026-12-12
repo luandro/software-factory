@@ -203,8 +203,8 @@ def replace_block(page, block):
 class JsParser:
     """Reads the JavaScript literals index.html uses: objects, arrays, strings, numbers, null."""
 
-    def __init__(self, text):
-        self.text, self.i = text, 0
+    def __init__(self, text, refs=False):
+        self.text, self.i, self.refs = text, 0, refs
 
     def fail(self, what):
         raise BuildError(f"index.html: cannot read {what} near: {self.text[self.i:self.i + 40]!r}")
@@ -223,6 +223,11 @@ class JsParser:
         if ch in ("'", '"', "\x60"):
             return self.string()
         m = re.compile(r"-?\d+(\.\d+)?|null|true|false").match(self.text, self.i)
+        if not m and self.refs:
+            ref = re.compile(r"[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*").match(self.text, self.i)
+            if ref:
+                self.i = ref.end()
+                return {"ref": ref.group(0)}
         if not m:
             self.fail("a value")
         self.i = m.end()
@@ -292,12 +297,12 @@ class JsParser:
                 self.fail("an object")
 
 
-def js_const(page, name):
-    """The literal assigned by 'const NAME=' in index.html."""
+def js_const(page, name, refs=False):
+    """The literal assigned by 'const NAME=' in index.html; refs=True reads names like STX.src as references."""
     m = re.search(r"\bconst " + re.escape(name) + r"\s*=\s*", page)
     if not m:
         raise BuildError(f"index.html: const {name}=... not found; update check_page")
-    return JsParser(page[m.end():]).value()
+    return JsParser(page[m.end():], refs).value()
 
 
 def story_steps(page):
@@ -334,6 +339,17 @@ def check_page(page, tables, spec_dir):
                 errors.append(f"station '{name}' shows table '{tk}', which does not exist")
         shown[name] = [tk for tk in tabs if tk in keys]
 
+    stories = js_const(page, "ISS")
+    examples = js_const(page, "EXS", refs=True)
+    if not isinstance(examples, list):
+        raise BuildError("index.html: const EXS is not a list; update check_page")
+    # EXS[0] belongs to the tour, which is added in front of ISS at run time.
+    if len(examples) != len(stories) + 1:
+        errors.append(f"EXS has {len(examples)} entries; expected {len(stories) + 1} (the tour, then one per story)")
+    for k, story in enumerate(stories):
+        ex = examples[k + 1] if k + 1 < len(examples) else None
+        if ex is not None and len(ex) != len(story.get("steps", [])):
+            errors.append(f"EXS[{k + 1}] has {len(ex)} example artifacts but story '{story.get('title')}' has {len(story.get('steps', []))} steps; they pair by position")
     steps = story_steps(page)
     for step in steps:
         if not isinstance(step, dict) or not isinstance(step.get("m", []), list):
@@ -378,8 +394,8 @@ def write_atomic(path, text):
     mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".index-", suffix=".tmp")
     try:
-        os.chmod(tmp, mode)
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            os.fchmod(handle.fileno(), mode)
             handle.write(text)
         os.replace(tmp, path)
     except BaseException:

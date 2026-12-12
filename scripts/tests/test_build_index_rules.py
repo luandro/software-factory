@@ -51,6 +51,7 @@ const ISS=[{{title:'One',steps:[
 {{at:'src',sig:['a {{brace}} in a string'],d:'x'}},
 {{at:'triage',g:1,t:'triage',m:['TR1'],ln:{{A:['x']}},d:'it\\'s fine'}},
 {{at:'build',t:'build',m:['B1']}}]}}];
+const EXS=[null,[STX.src,{{h:['t','x'],b:[]}},null]];
 </script>
 """.format(begin=b.BEGIN, end=b.END)
 
@@ -259,6 +260,10 @@ class BuildIndexRulesTest(unittest.TestCase):
     def test_missing_story_list_fails(self):
         self.mutate("index.html", "const ISS=", "const STORIES=")
         self.assertFails("const ISS")
+
+    def test_example_artifacts_must_match_story_steps(self):
+        self.mutate("index.html", "[STX.src,", "[")
+        self.assertFails("EXS\\[1\\] has 2 example artifacts")
 
 
 if __name__ == "__main__":
