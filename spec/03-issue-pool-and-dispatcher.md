@@ -9,7 +9,7 @@ The pool is one global ordered queue of accepted issues across all repositories;
 
 ## Inputs
 
-Issues with type and priority; tasks with declared files from the planner; plan quota left in each window and the reserve; host CPU and memory; time each item has waited.
+Issues with type and priority; each issue's remaining budget; owner decisions pending; tasks with declared files from the planner; plan quota left in each window and the reserve; host CPU and memory; time each item has waited.
 
 ## Ordering rules
 
@@ -25,15 +25,17 @@ These are sort keys for the queue, applied together; they are not a router and p
 
 ## Dispatch rules
 
-First match wins, walked in the order below each time the dispatcher runs ([part 12](12-policy-file.md)): releases and scope problems first, then dependencies and overlaps, and only then a new lane.
+First match wins, walked in the order below each time the dispatcher runs ([part 12](12-policy-file.md)): releases and scope problems first, then the issue's budget and the owner's backlog, then dependencies and overlaps, and only then a new lane.
 
 | Id | If | Then |
 | --- | --- | --- |
 | D5 | A lane finishes or is paused | Release its claims in the same transaction |
 | D4 | A task's build touches files outside its claim | Scope judge vetoes in build ([part 07](07-build-loop-and-checks.md)); claim is not widened silently |
+| D6 | The issue's budget is used up, and it is not P0, a security incident, or an evidence-based P1 within its one grace extension ([part 14](14-maestro.md)) | Park the issue and ask once for a budget increase; consider the next eligible item |
+| D7 | 5 or more distinct owner decisions are unresolved across all repositories (undelivered asks included), the item will need the owner, and it is not an evidence-based P0 or P1 or a security incident | Defer it before it spends anything; consider the next eligible item; it resumes by itself below 5 |
 | D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
 | D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
-| D1 | The repository is below its lane limit ([part 12](12-policy-file.md); 1 until parallel lanes are earned), an allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
+| D1 | The repository is below its lane limit ([part 12](12-policy-file.md); 1 until parallel lanes are earned), an allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Reserve the issue's and the window's allowance ([part 11](11-ledger.md)), open a new lane for the task and claim its files |
 
 ## Behaviour
 
@@ -68,7 +70,7 @@ On restart, claims and lanes are rebuilt from the ledger; any lane whose worker 
 
 ## Dials
 
-No lane cap; sandbox size (2 CPU, 4 GB); host headroom kept free; aging interval (72 hours) and ceiling (P1); preemption (off).
+Lane limit per repository (1 until parallel lanes are earned); pending owner decisions limit (5); sandbox size (2 CPU, 4 GB); host headroom kept free; aging interval (72 hours) and ceiling (P1); preemption (off).
 
 ## Acceptance fixtures
 
@@ -81,9 +83,11 @@ No lane cap; sandbox size (2 CPU, 4 GB); host headroom kept free; aging interval
 | PL5 | Factory restarts with two lanes busy | Claims rebuilt; both lanes resume from checkpoints |
 | PL6 | Two tasks touch different files but both edit package.json dependencies | Conflict on the dependency manifest; second task waits |
 | PL7 | A task declares a glob that matches nothing on base | Wildcard claim; the task runs alone in its repository |
+| PL8 | Two lanes of one evidence-based P1 reach the end of its budget at the same moment | One reservation succeeds; the other parks; only one grace extension is recorded and nothing is spent twice |
+| PL9 | 5 owner asks pending, one not yet delivered; next is a maintenance change to a protected path, a type with an autopilot ceiling | Deferred before spending (D7), because M2 needs the owner; admitted automatically when pending falls to 4 |
 
 ## Decisions
 
 - One global pool across repositories.
-- One lane per task with no fixed cap; lanes are limited only by plan quota, host capacity and file claims.
+- One lane per repository until parallel lanes are earned at milestone M4; then one lane per task with no fixed cap, limited by plan quota, host capacity and file claims.
 - P0 preemption is off by default.

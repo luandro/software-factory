@@ -9,14 +9,15 @@ In each lane, the build router picks who writes the code, and a set of independe
 
 ## Inputs
 
-The task, its WorkSpec slice and acceptance tests; priority and whether it is evidence-based; the issue's size ([part 04](04-classifier-router.md)); test strength for the touched area; risk of the touched paths; qualified models and their health from the registry; attempts so far and their failure reasons; repository context (rule files, commands, tool set).
+The task, its WorkSpec slice and acceptance tests; priority and whether it is evidence-based; the issue's remaining budget; the issue's size ([part 04](04-classifier-router.md)); test strength for the touched area; risk of the touched paths; qualified models and their health from the registry; attempts so far and their failure reasons; repository context (rule files, commands, tool set).
 
 ## Decision rules: who builds
 
-First match wins, walked in the order below ([part 12](12-policy-file.md)): faults and real failures are checked before the starting rung is chosen, and risk before cheapness.
+First match wins, walked in the order below ([part 12](12-policy-file.md)): the budget first, then faults and real failures before the starting rung is chosen, and risk before cheapness.
 
 | Id | If | Then |
 | --- | --- | --- |
+| B7 | The issue's budget is used up, the next attempt spends quota, and it is not P0, a security incident, or an evidence-based P1 within its one grace extension | Hand to Maestro to park the issue and ask; no retry, diagnosis or re-plan |
 | B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
 | B5 | The same check failed twice for real | Move up one rung |
 | B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |

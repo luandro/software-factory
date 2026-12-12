@@ -17,7 +17,7 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 | Repair limit hit in review | Fourth repair on one task |
 | Grill rounds exceeded in spec | Fourth round of questions |
 | Attempts exhausted | The issue's attempts for its priority are used up |
-| Budget exhausted | The issue's plan-window budget (set at spec approval or by policy default) is used up; it covers every repair, rung and re-planned task, so re-planning never resets it |
+| Budget exhausted | The issue's plan-window budget (set at spec approval or by policy default) is used up; it covers every repair, rung and re-planned task, and window resets, model switches, aging and re-planning never refill it |
 | Orphaned work after restart | Lane with no live worker |
 
 ## The ladder
@@ -44,6 +44,7 @@ Failures are expected and handled by three mechanisms: checkpoints so no work is
 | No progress past the stuck limit for the priority | Maestro watching ledger timestamps | Maestro ladder |
 | CI rounds exhausted (more than 2) | Build checks (G4) | Maestro ladder |
 | Attempts exhausted | Permit gate | Maestro: summarize and ask for more attempts or stop |
+| Budget exhausted | Permit gate (D6, B7) | Maestro: straight to rung 6, asking once to raise the budget; no retry, diagnosis or re-plan. An evidence-based P1 asks at once and gets one automatic extension of its original budget from the reserve while the ask is pending, then parks; aging earns no extension; P0 and security incidents continue under their emergency limits |
 | Factory crash or restart | Startup reconciliation | Resume every task from its last checkpoint; unknown external effects are reconciled from GitHub before anything is retried |
 | Regression after merge | Watch (W2) | Revert PR, a new linked issue, and a message to you |
 
@@ -99,6 +100,7 @@ Stuck limits per priority (P0 10 min, P1 15, P2 30, P3 2 h); attempts per priori
 | MA5 | Factory restarts mid-task | Orphaned lane resumed from checkpoint |
 | MA6 | Harness returns no reply to a start request | Outcome unknown; reconciled before any retry |
 | MA7 | Attempt prints output but makes no progress past the inactivity limit | Stalled; fenced, then rung 1 |
+| MA8 | Budgets run out on an evidence-based P1, a P1 reached by aging, and a P0 | Evidence-based P1: owner asked at once, one grace extension, then parks; aged P1: parks with no grace; P0: continues under its emergency limits |
 
 ## Decisions
 

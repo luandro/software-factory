@@ -18,7 +18,7 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | Id | If | Then |
 | --- | --- | --- |
 | R4 | A credible finding is open (reproduced by a failing test, a clear spec violation, or, for a security, concurrency or data-loss problem, a reproducible analysis when no failing test is practical) | Send the lane back to Build with the finding attached; review again after |
-| R6 | A finding is disputed and evidence cannot settle it | Ask a person, with both positions |
+| R6 | A finding is disputed and evidence cannot settle it, even after one senior pre-check ([part 15](15-human-channel.md)) | Ask a person, with both positions |
 | R5 | A bot or CI comment is open (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
 | R1 | Any code change, and no independent general review yet on this exact commit | One independent general reviewer |
 | R2 | A protected path in the policy file touched (auth, payments, data migrations, CI workflows, infrastructure by default) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
@@ -84,6 +84,6 @@ Areas that need specialists; which types need QA; repair limit (3); reviewer ind
 
 ## Decisions
 
-- Advice findings are filed automatically as P3 follow-up issues, and the weekly backlog grooming cron ([part 01](01-intake-and-sources.md)) merges or closes them.
+- Advice findings are filed automatically as P3 follow-up issues; the weekly backlog grooming cron ([part 01](01-intake-and-sources.md)) may keep, park, merge or close them while they stay unstarted and carry no defect evidence, security status or owner commitment.
 - Only the owner does QA for now; the product manager role can be granted QA in the policy file later.
 - A reviewer may block on a reproducible non-test analysis for security, concurrency and data-loss findings when no failing test is practical.

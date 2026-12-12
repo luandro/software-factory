@@ -27,6 +27,8 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
 | Route decision | Chosen registry entry, every rejected candidate with its reason code, and the hash of the inputs, so the same inputs give the same decision ([part 13](13-model-registry-and-provider-cron.md)) |
 | Evidence manifest | What ran on which candidate and with what result ([part 07](07-build-loop-and-checks.md)) |
+| Automation authority | Per repository and type: the effective level, `automation.granted` (by the authenticated owner) and `automation.demoted` (the confirmed regression); the qualifying shadow decisions, each for one distinct PR on its exact candidate and recorded before the owner's comparable outcome; and the clean count, which an unsafe call resets ([part 09](09-merge-router-and-queue.md)) |
+| Issue budget | The original allowance, each explicit increase and grace extension as separate entries, and reserved and actual use per provider window, cumulative across every attempt |
 
 ## Behaviour
 
@@ -36,6 +38,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 4. **Views.** After each change the ledger exports read-only state files (issues, lanes, stats, events) that the Kanban and the factory map read ([part 19](19-visualizations.md)), and rewrites GitHub labels and the lane plan file. Human label changes are read back as input events.
 5. **Snapshots.** `next_action` reads a consistent snapshot; decisions record the snapshot hash so they can be replayed.
 6. **Data minimization.** Model transcripts are stored by reference with retention limits; secrets never enter the ledger.
+7. **Reserve before spend.** Before every permit that consumes quota, grace extensions included, the issue's allowance and the plan window's quota are reserved in one transaction, so parallel lanes cannot spend the same allowance twice; actual use is reconciled afterwards. Authorized actions that spend no quota stay allowed when a budget is used up.
 
 ## Storage details
 

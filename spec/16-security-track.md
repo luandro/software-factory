@@ -26,6 +26,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): a le
 3. **Obligations.** Every security item carries a specialist security review and a regression test that demonstrates the flaw is closed.
 4. **Release.** The fix merges through the normal queue after manual approval; disclosure text is drafted for the person to publish.
 5. **Secrets.** Rotation is a person's action; the factory prepares the steps and verifies afterwards.
+6. **Emergency limits.** A security incident whose issue budget is used up keeps working under the emergency limits (reserve, attempts, data rules), and the owner is told.
 
 ## Outputs
 

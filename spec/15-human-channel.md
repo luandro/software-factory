@@ -42,6 +42,8 @@ People and their routing live in the factory repository (`people.toml`): each pe
 | Repository approval | Onboarding: profile and fork-safety ([parts 17](17-execution-environment.md) and [18](18-repository-profile-and-context.md)) | Approve, or edit first |
 | Regression | Watch W2, W4 | Merge revert, investigate, ignore with reason |
 | Maestro summary | Maestro rung 6 | Pick an option or reply |
+| Budget increase | Issue budget used up (D6, B7) | Raise it by an amount, or stop |
+| Autopilot grant | A type qualifies in a repository ([part 09](09-merge-router-and-queue.md)) | Grant, or keep in shadow |
 | Model promotion | Registry, unchecked roles | Approve or keep in canary |
 
 ## When the factory calls a person
@@ -58,6 +60,7 @@ People and their routing live in the factory repository (`people.toml`): each pe
 | New repository profile and fork-safety result (parts 17, 18) | Nothing runs on a repository until you approve | Next digest |
 | Regression after merge (W2, W4) | Revert is prepared; you confirm the follow-up | Immediately |
 | Maestro's last rung | Automatic recovery is exhausted | Per priority |
+| Issue budget used up (D6, B7) | Only you decide to spend more | Immediately for evidence-based P1, else digest |
 | Promoting a model to an unchecked role | Mistakes could slip past tests | Weekly |
 
 ## Message rules
@@ -73,17 +76,17 @@ People and their routing live in the factory repository (`people.toml`): each pe
 
 When decisions pile up, waiting gets worse: PRs go stale as main moves, re-tests and re-reviews cost quota, and a wall of requests gets rushed approvals.
 
-1. While items wait on a person, the factory adds the next senior reviewers from the ladder to them, so each arrives pre-checked, with a short summary and a recommendation.
+1. Before a question goes to the owner, the cheapest qualified senior reviewer checks it once per candidate and question, charged to the issue's budget and repeated only on material new evidence; it may settle a blocker only through evidence, never delays an urgent notification, and leaves a short summary and a recommendation.
 2. Items that wait only because reviewers disagreed or were unsure may be settled by the stronger reviewers.
 3. Hard owner gates still wait: feature specs, UI QA, protected or manual-type merges, releases. No model approves on a person's behalf.
-4. At 5 pending owner decisions (policy dial), the factory stops starting new work that will need the owner. Autopilot work and evidence-based P0 and P1 continue.
+4. At 5 distinct unresolved owner decisions across all repositories (policy dial), asks not yet delivered included, new work that will need the owner is deferred before it spends anything (D7, [part 03](03-issue-pool-and-dispatcher.md)) and resumes automatically below 5. Work that needs no owner decision, evidence-based P0 and P1 and security incidents continue.
 
 ## Behaviour
 
 1. Urgent kinds (pages, P0 and P1 approvals, regressions) send at once; the rest queue for the digest at 09:00 local.
 2. Quiet hours hold non-urgent messages.
 3. Answers are parsed into `decision.recorded` or a grant bound to exact revisions; ambiguous answers get one clarifying follow-up.
-4. Only authorized people can grant; who may approve what is in the policy file.
+4. Only authorized people can grant; who may approve what is in the policy file. Only the authenticated owner grants autopilot for a type (`automation.granted`).
 
 ## Command line
 
@@ -150,7 +153,7 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 | HC7 | `factory resume` with a merge intent held | Merge stays held until rechecked |
 | HC8 | Approval given for a commit that is no longer the candidate | Refused visibly; a new approval is requested |
 | HC9 | 5 owner decisions pending; a new feature reaches spec approval | Feature parks before spec; autopilot maintenance keeps running |
-| HC10 | Merge waits only because two reviewers disagreed | Next senior reviewer settles it; the owner sees it only if still unresolved |
+| HC10 | Merge waits only because two reviewers disagreed | One pre-check by the cheapest qualified senior, charged to the issue; the owner sees it only if evidence does not settle it; not repeated without new evidence |
 
 ## Decisions
 
