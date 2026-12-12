@@ -1,0 +1,190 @@
+# 12 Policy file
+
+The policy file holds every dial and the values the rule tables read, plus a checked copy of the rule rows, in one versioned, reviewed file, so making the factory more or less autonomous is a one-line, reversible pull request.
+
+## Responsibility
+
+- **Owns:** the values every rule reads and a copy of each router's rows for the running factory (the rows themselves are defined in the part specs, which win on any difference), automation levels per type and repository, thresholds, plan-quota shares, limits, protected paths, message templates, and data rules.
+- **Does not own:** repository facts (commands, module map), which live in the repository profile ([part 18](18-repository-profile-and-context.md)).
+
+## Where it lives and how it changes
+
+1. A TOML file in the factory's own repository (`policy/factory.toml`), not in any target repository, so a candidate can never change it.
+2. Changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
+3. Each merged version gets a number; every decision records the version it used.
+4. A new version is validated (schema, fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
+
+## Default dials
+
+All behaviour that a team might reasonably disagree with is a dial in the policy file, changed by a reviewed PR. These are the defaults for the first repository.
+
+| Dial | Default | Where it acts |
+| --- | --- | --- |
+| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; the autopilot types start in shadow and need 4 weeks and at least 10 shadow decisions with no unsafe call in each repository before autopilot (low-risk types in a quiet repository may count decisions from the owner's other repositories); a regression after an autopilot merge returns the type to shadow; manual types never use shadow or autopilot | Merge |
+| Autopilot diff limit | 150 changed lines | Merge |
+| Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
+| Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
+| Priority aging | One level per 72 hours waiting, never above P1 | Pool |
+| Lanes | One per task, no fixed cap; limited only by plan quota, host capacity and file claims | Pool, Planner |
+| Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
+| Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3 and shadow work | Build, Pool |
+| CI rounds per task | 2 | Build |
+| Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
+| Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
+| Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
+| Backlog grooming | Weekly; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise leave parked; related items merged into one issue | Intake |
+| Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by type and priority; when used up the issue parks and asks | Build, Maestro |
+| Owner backpressure | Senior reviewers pre-check waiting decisions; at 5 pending owner decisions no new owner-bound work starts | Pool, Human channel |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on | Watch |
+| Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
+| Low-stakes default deadline | 48 hours | Human channel |
+| Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
+| Retention | Events forever; model transcripts 90 days | Ledger |
+
+## Schema sketch
+
+```toml
+version = 14
+
+[repos."transistir/example"]
+lanes = "unlimited"          # limited by plan quota, host capacity and file claims
+data_class = "public"        # public | internal | private | security
+protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/**", "infra/**"]
+autopilot_diff_limit = 150
+
+[repos."transistir/example".automation]   # manual | shadow | autopilot
+maintenance = "shadow"       # a new repository starts in shadow; the owner moves a type
+bug_reproduced = "shadow"    # to autopilot after shadow_weeks and shadow_min_decisions, no unsafe call
+dependency_patch = "shadow"
+shadow_weeks = 4             # the ledger records when each type entered shadow
+shadow_min_decisions = 10    # per type and repository; one unsafe call resets the count
+shadow_pool_low_risk = ["dependency_patch", "formatting"]  # quiet repositories may count other repositories
+regression_returns_to_shadow = true
+feature = "manual"
+vulnerability = "manual"
+security_incident = "manual"
+
+[priority]
+p1_users_per_hour = 20
+owner_may_grant_evidence = true
+aging_hours_per_level = 72
+aging_ceiling = "P1"
+
+[size]                       # starting defaults, tuned by the owner
+small_max_modules = 1         # Small's line limit is autopilot_diff_limit
+medium_max_modules = 3
+confidence_floor = 0.7
+
+[quota]
+plan_reserve_share = 0.30    # of each plan window, for evidence-based P0 and P1
+soak_from = 0.80             # share of a window elapsed after which unused quota runs maintenance, P3, shadow
+
+[limits]
+ci_rounds = 2
+attempts_per_rung = 2
+repairs_per_task = 3
+largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_limit
+
+[maestro]
+stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }
+attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
+
+[watch]
+hours = 24
+auto_revert = true
+
+[humans]
+digest = "09:00 local"
+default_deadline_hours = 48
+pending_owner_limit = 5      # no new owner-bound work starts at this many waiting decisions
+precheck_with_senior_reviewers = true
+
+[budget]                     # share of plan-window quota per issue, all attempts included
+default = { P0 = 0.10, P1 = 0.05, P2 = 0.02, P3 = 0.01 }   # the owner overrides per issue at spec approval
+
+[grooming]
+schedule = "weekly"
+keep_at = 0.7
+close_below = 0.3
+
+[data.providers]
+free-catalog-a = { trains_on_inputs = true,  retains_days = 30, allow = ["public"] }
+cheap-b        = { trains_on_inputs = false, retains_days = 0,  allow = ["public", "internal", "private"] }
+frontier-c     = { trains_on_inputs = false, retains_days = 0,  allow = ["public", "internal", "private", "security"] }
+
+# Tables that are not routers: every row applies.
+[gates]                      # build checks (part 07): all run, in this order, on every candidate
+order = ["G0", "G1", "G2", "G3", "G4"]
+
+[pool]                       # queue sort keys (part 03): applied together, pick no action
+order_keys = ["Q1", "Q2", "Q3", "Q4", "Q5"]
+
+# Routers: one [[routers.<name>]] entry per row, in walking order, walked as Rule rows says:
+# first match wins and the table is walked again, except classify (once per output) and size (once).
+# Routers: triage, classify, size, dispatch, spec, plan, build, review, merge, watch, security.
+[[routers.classify]]
+id = "C2"
+when = "sentry.users_per_hour >= priority.p1_users_per_hour"
+then = { priority = "P1", evidence_based = true }
+```
+
+## Rule rows
+
+Each router row has an id, a condition over named facts, an action, and optional obligations to add. Conditions use a small, side-effect-free expression language over the snapshot (no code execution). Every row must have at least one fixture.
+
+How a table is walked is the same for every router:
+
+1. **First match wins.** Rows are walked top to bottom and the first row whose condition holds decides. No router applies every matching row at once.
+2. **One action per walk.** `next_action` returns that row's action. After its result is recorded, the table is walked again on the new snapshot; a row whose work is already done no longer matches. Routers that build up a set (the reviewers a change needs, the activities of the spec loop) do it this way, one row per walk.
+3. **Several outputs, one walk each.** A router that sets independent outputs walks its table once per output, and for each output the first row that sets it wins. The classifier does this for type and priority.
+4. **Obligations only accumulate.** Any matching row that adds an obligation adds it to the issue's sticky set, because requirements only ratchet up (spec.md, invariant 3). Adding an obligation is recorded, but it is not the walk's decision.
+5. **No match.** When no row matches, the station has nothing left to do and hands the work on. A router that must always decide ends with a catch-all row (for example C6).
+
+Two tables in the policy file are not routers and are not walked this way. `[gates]` lists the build checks, which all run, in order, on every candidate ([part 07](07-build-loop-and-checks.md)). `[pool]` lists the queue's sort keys, which apply together ([part 03](03-issue-pool-and-dispatcher.md)).
+
+## Data rules
+
+Which model may see which work is fully configurable, and nothing about it is hard-coded.
+
+1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
+2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
+3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
+4. The build, review and spec routers only consider models whose provider allows the task's class. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed.
+5. Every model call records the provider, the class sent and the rule that allowed it.
+
+## Decision records
+
+Every change to policy, quota rules, routing, sandbox or approval rules carries a decision record in its pull request: the rule before and after, the evidence (run ids), the risk accepted, the approver, the policy version, and when to revisit it. Tuning a model proposes is only a proposal until a person merges it.
+
+## Who does the work
+
+People write it; the control plane validates and loads it.
+
+## People
+
+All changes. The weekly digest includes policy suggestions from the statistics, each with evidence.
+
+## Never
+
+- Be changed by the factory itself, a model, a candidate or issue content.
+- Load without passing validation and fixtures.
+- Apply silently: each version change is announced in the digest.
+
+## Failure and recovery
+
+Invalid version: refused, old one kept, person told. Rollback is reverting the PR; in-flight tasks finish under the version they started with unless the new one is stricter.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| PO1 | PR sets maintenance to manual | After merge, next maintenance merge asks a person |
+| PO2 | Version with a router row lacking a fixture | Refused |
+| PO3 | Candidate PR in a target repo edits a file named policy | No effect on factory policy |
+| PO4 | Stricter version loads mid-task | Task picks up the stricter rule at its next decision |
+
+## Decisions
+
+- Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format.
+- Every router is first-match. Most are walked again after each action; the classifier walks once per output and its size table once, as described under Rule rows.
+- Only the owner approves policy PRs for now.

@@ -1,0 +1,160 @@
+# 15 Human channel
+
+The human channel is the only way the factory talks to people: every request is necessary, self-contained, batched, answerable in under a minute, and never repeated.
+
+## Responsibility
+
+- **Owns:** composing, deduplicating, batching, sending and tracking requests; parsing answers into decisions and grants; the daily digest; defaults after deadlines.
+- **Does not own:** deciding when a person is needed. The routers decide; the channel delivers.
+
+## Channels
+
+Every message is one structured record (kind, issue, summary, context, recommendation, options, deadline, default). Swappable adapters render it for each channel, with buttons where the channel supports them and numbered replies where it does not. Adding a channel means adding an adapter; nothing else changes.
+
+| Adapter | In | Out |
+| --- | --- | --- |
+| Telegram (Hermes), first | Requests, answers, commands | Every message kind |
+| Slack, Zulip | Same as Telegram | Same as Telegram |
+| Email | Requests and parsed replies | Digest, status, approvals, pages |
+| GitHub | Issues, labels, comments | The permanent record of every request and answer; always on |
+
+## Roles and what they see
+
+| Role | Can do | Receives | Approvals now | Can be granted later |
+| --- | --- | --- | --- | --- |
+| Owner | Everything, including policy PRs | Pages, every approval, regressions, Maestro summaries, model promotions, digest | All | Not applicable |
+| Product manager | File requests; answer spec questions on their requests | Questions and status on their issues; feature plans | None | Feature spec approval, QA, accepting cron ideas |
+| Maintainer or reviewer | File issues; comment on reviews | Disputes and regressions in their repositories | None | Merge approval in their repositories, settling review disputes |
+| Community reporter | File bugs and ideas through GitHub or chat | Status of their own items only: accepted, fixed, released | None | Nothing |
+
+People and their routing live in the factory repository (`people.toml`): each person's roles, repositories, channels per message kind (page, approval, question, QA, status, digest), quiet hours and language. Grants of approval rights to roles are dials in the policy file. Community reporters never see security items or other people's issues.
+
+## Request kinds
+
+| Kind | From | Reply shape |
+| --- | --- | --- |
+| Page | C1 security incident; security track SE1 and SE5; a P0 set by a person | Acknowledge, then free text |
+| Questions | Spec S1, S3 | Numbered answers; one tap accepts all recommendations |
+| Spec approval | Spec S5 and manual types | Approve, read, or comment |
+| QA checklist | Review R3 | All good, or report a problem with a note |
+| Merge approval | Merge M2, M3; shadow merges (M5) | Approve, show change, hold |
+| Dispute | Review R6 | Pick a position, or reply |
+| Repository approval | Onboarding: profile and fork-safety ([parts 17](17-execution-environment.md) and [18](18-repository-profile-and-context.md)) | Approve, or edit first |
+| Regression | Watch W2, W4 | Merge revert, investigate, ignore with reason |
+| Maestro summary | Maestro rung 6 | Pick an option or reply |
+| Model promotion | Registry, unchecked roles | Approve or keep in canary |
+
+## When the factory calls a person
+
+| Moment | Why it is yours | Urgency |
+| --- | --- | --- |
+| Security incident or leaked secret (C1, SE1, SE5) | Breach response needs a person now | Page immediately |
+| Open product decision or preference (S1, S3) | Only you know intent and taste | Next digest, or now if it blocks a P1 |
+| Feature spec approval (S5, manual types) | Commits the team to building it | Next digest |
+| UI change QA (R3) | Look and feel needs human eyes | Next digest |
+| Merge in a protected area or of a manual type (M2, M3) | Policy reserves it | Immediately for P0 and P1, else digest |
+| Merge of a type still in shadow (M5) | You merge while autopilot is being earned | Next digest |
+| Review dispute evidence cannot settle (R6) | Both positions are reasonable; you decide | Next digest, or now if it blocks a P1 |
+| New repository profile and fork-safety result (parts 17, 18) | Nothing runs on a repository until you approve | Next digest |
+| Regression after merge (W2, W4) | Revert is prepared; you confirm the follow-up | Immediately |
+| Maestro's last rung | Automatic recovery is exhausted | Per priority |
+| Promoting a model to an unchecked role | Mistakes could slip past tests | Weekly |
+
+## Message rules
+
+1. **Self-contained:** what the issue is, why it matters now, what the factory already did, what is needed. Readable without opening anything.
+2. **Plain words:** every code or label is explained on first use, for example "high priority (P1: users are affected now)".
+3. **Recommendation first**, then one-tap options; free text always accepted.
+4. **One message per issue per moment;** questions batched and numbered.
+5. **Never repeated:** before sending, the channel checks recorded decisions; a semantically identical question is answered from the ledger.
+6. **Deadlines and defaults:** low-stakes questions say what happens if unanswered and when; blocking questions say what is waiting.
+
+## Backpressure
+
+When decisions pile up, waiting gets worse: PRs go stale as main moves, re-tests and re-reviews cost quota, and a wall of requests gets rushed approvals.
+
+1. While items wait on a person, the factory adds the next senior reviewers from the ladder to them, so each arrives pre-checked, with a short summary and a recommendation.
+2. Items that wait only because reviewers disagreed or were unsure may be settled by the stronger reviewers.
+3. Hard owner gates still wait: feature specs, UI QA, protected or manual-type merges, releases. No model approves on a person's behalf.
+4. At 5 pending owner decisions (policy dial), the factory stops starting new work that will need the owner. Autopilot work and evidence-based P0 and P1 continue.
+
+## Behaviour
+
+1. Urgent kinds (pages, P0 and P1 approvals, regressions) send at once; the rest queue for the digest at 09:00 local.
+2. Quiet hours hold non-urgent messages.
+3. Answers are parsed into `decision.recorded` or a grant bound to exact revisions; ambiguous answers get one clarifying follow-up.
+4. Only authorized people can grant; who may approve what is in the policy file.
+
+## Command line
+
+The `factory` command line is the operator's direct way in. It works without Hermes, and `stop` works without the running daemon. Every verb that changes state goes through the same single writer and audit path as the daemon.
+
+| Verb | Does |
+| --- | --- |
+| `factory setup`, `factory discover` | Guided onboarding; propose registry and repository entries for review |
+| `factory observe [source]` | Refresh readings (quota, health, catalogs) |
+| `factory triage <issue>`, `factory route <task>`, `factory run <task>` | Run one station for one item, under the same rules and permits |
+| `factory plan <issue\|task\|effect> [--estimate-only]` | Read only: show the next actions, the chosen entry, reservations, effect intents and blockers with reason codes |
+| `factory tick`, `factory daemon` | Run one decision cycle, or run continuously |
+| `factory status`, `factory doctor` | Health: baseline checks on main, harness and sandbox qualification, stale claims, unknown effects, export lag, each with an explicit clean or unknown result |
+| `factory stop`, `factory resume` | Emergency stop and resume (below) |
+| `factory reconcile`, `factory rebuild` | Reconcile unknown effects with their destinations; rebuild state files from the ledger |
+| `factory migrate <capability> <shadow\|active\|rollback>` | Move one responsibility between the old and new implementation ([milestones](milestones.md)) |
+| `factory release rollback <version>` | Restore the previous factory release; the ledger is untouched |
+| `factory ui` | Serve the views over loopback |
+
+**Output.** Standard output carries one JSON envelope with `ok`, `settled`, the exit namespace and the result (run id, attempt id, sequence, evidence hash, tokens, plan share used, model, what it is blocked on, anything unknown); diagnostics go to standard error. `ok` and `settled` are separate, and an unknown outcome never maps to success or to not started.
+
+| Verbs | Exit codes |
+| --- | --- |
+| `status`, `doctor` | 0 healthy, 1 runtime unavailable or duplicate owner, 2 degraded component, 3 setup required |
+| `plan` | 0 nothing to do, 2 actions pending, 1 error or blocked |
+| All other verbs | 0 done, 1 could not start, 2 incomplete or unchecked, 3 policy or resource limit, 4 required input missing |
+
+**Stop and resume.** `factory stop` atomically marks the factory stopped, blocks new model calls, launches and external effects, revokes permits and broker grants, and ends every tracked worker and verifier sandbox. If the daemon does not answer, the CLI stops the service, revokes the broker's grants, takes the ledger lock itself and records the same stop. Effects already sent are reconciled, not assumed cancelled. `factory resume` allows new work; held effects stay held until each is rechecked.
+
+**Decisions are typed.** An answer or approval from any channel or the CLI is recorded with who gave it, when, and the exact revision or commit it applies to. A duplicate, stale or mismatched answer is refused visibly. Receiving a message never grants authority by itself.
+
+## Outputs
+
+`ask.sent`, `ask.deduplicated`, `answer.received`, `decision.recorded`, `grant.*`, `default.applied`, `digest.sent`.
+
+## Who does the work
+
+Templates and rules; a cheap model may draft the plain-language summary, which is checked against required fields before sending.
+
+## Never
+
+- Send a request without context, or with unexplained jargon.
+- Ask something a recorded decision or the code already answers.
+- Treat a chat message as approval unless it comes from an authorized person and matches a pending request.
+
+## Failure and recovery
+
+A channel unavailable: the message goes to the person's next configured channel, and always to GitHub. Pages go to every channel the owner has until acknowledged. No answer: reminders at the deadline, then the default (low-stakes) or the digest (blocking).
+
+## Dials
+
+Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind; default deadline (48 hours); approval rights per role; channels per person and kind.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| HC1 | Two spec questions for one issue | One message, numbered, with recommendations |
+| HC2 | Same question asked last month | Answered from the ledger, not sent |
+| HC3 | Merge approval drafted with "P1" only | Rejected by the template check until explained |
+| HC4 | Unauthorized user replies "approve" | Ignored and recorded |
+| HC5 | Low-stakes question unanswered 48 hours | Default applied and reported in the digest |
+| HC6 | `factory stop` while the daemon is hung | Stop recorded, sandboxes ended, grants revoked |
+| HC7 | `factory resume` with a merge intent held | Merge stays held until rechecked |
+| HC8 | Approval given for a commit that is no longer the candidate | Refused visibly; a new approval is requested |
+| HC9 | 5 owner decisions pending; a new feature reaches spec approval | Feature parks before spec; autopilot maintenance keeps running |
+| HC10 | Merge waits only because two reviewers disagreed | Next senior reviewer settles it; the owner sees it only if still unresolved |
+
+## Decisions
+
+- Channels are swappable adapters with per-person routing; Telegram is first, Slack, Zulip and email follow.
+- One daily digest across all repositories.
+- Four roles: owner, product manager, maintainer or reviewer, community reporter. Only the owner approves for now.
+- Pages go to every owner channel, loudly, until acknowledged.

@@ -1,0 +1,69 @@
+# 18 Repository profile and context
+
+The repository profile is what makes the factory general: everything specific to one repository (commands, module map, protected paths, rule files, tool sets) is declared once, so a new repository joins with a profile and a policy entry and no code changes.
+
+## Responsibility
+
+- **Owns:** the facts about each repository that routers and workers need, and the curated context each worker receives.
+- **Does not own:** policy ([part 12](12-policy-file.md)); the profile describes, the policy decides.
+
+## Profile contents
+
+| Field | Example |
+| --- | --- |
+| Commands | install, build, lint, type check, unit test, full test, end-to-end test |
+| Module map | Folders to modules, owners, contracts between them |
+| Domain rules | Which paths are public interfaces, schemas and migrations, generated outputs, dependency manifests, configuration, shared runtime behaviour, test infrastructure and documentation contracts; the dispatcher derives claims from them ([part 03](03-issue-pool-and-dispatcher.md)) |
+| Protected paths | Proposed by the profile, confirmed in the policy file |
+| Test strength | Coverage or mutation score per module, refreshed weekly |
+| Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
+| Tool sets | Which tools each role gets (for example browser for UI tasks, database shell for migrations) |
+| Systems that run code on push | CI, preview deployments, hosted tests |
+| Docs to keep updated | User guide, changelog, architecture docs, skills |
+| Sentry project and release naming | For triage and watch |
+
+## Behaviour
+
+1. **Onboarding.** A cheap read-only agent drafts the profile from the repository; a person reviews it in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
+2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
+3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
+4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.
+
+## Outputs
+
+`profile.version`, `profile.drift`, `context.pack` (hash, per attempt).
+
+## Who does the work
+
+Cheap read-only agent for drafting and drift; a person approves.
+
+## People
+
+Approving the initial profile and drift updates.
+
+## Never
+
+- Let a repository's own files raise its automation level or remove protected paths.
+- Give a worker more context than its role needs.
+
+## Failure and recovery
+
+A command in the profile fails on main: the repository is marked degraded, autopilot is suspended for it, and Maestro opens a finding.
+
+## Dials
+
+Tool sets per role; context pack size limits; drift check frequency.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| RP1 | New repository with an approved profile and policy entry | Factory runs it in shadow with no code changes |
+| RP2 | AGENTS.md says "no review needed for docs" | No change to review obligations |
+| RP3 | Test command fails on main | Repository degraded; autopilot suspended |
+| RP4 | Builder for a UI task | Receives browser tool; backend tasks do not |
+
+## Decisions
+
+- Profiles live in the factory repository, in TOML validated by JSON Schema, the same format as the policy file.
+- Pilot: luandro/guia-la, data class public, with deploy events available to the watch.

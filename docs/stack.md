@@ -1,12 +1,10 @@
 # Software Factory stack
 
-2026-12-11 · luandro · Living copy: [Software Factory stack](https://claude.ai/artifact/PEsdDtVLoHaVVb21y9QVwY)
-
-The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier that also drives the app like a user, and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
+The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier (proposed: one that also drives the app like a user), and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
 
 ## Stack at a glance
 
-Decided means the specification or the owner already chose it. Recommended means this doc proposes it and it waits on a spike or an answer. Open means the owner must choose.
+Decided means the specification or the owner already chose it. Recommended means this doc proposes a tool within what the specification allows, and it waits on a spike or an answer. Proposed means this doc suggests a change to the specification itself; it is not adopted until its spike passes and the specification changes through a pull request the owner reviews. Open means the owner must choose.
 
 | Layer | Choice | Status |
 | --- | --- | --- |
@@ -15,18 +13,18 @@ Decided means the specification or the owner already chose it. Recommended means
 | Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe sets the lane ceiling; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
-| Config | Policy and repository profiles as YAML validated by JSON Schema | Decided |
+| Config | Policy file, model registry, repository profiles and people routing as TOML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
-| Sandbox | Baseline per the spec: rootless Bubblewrap ([09 Sandbox and egress](../specs/09-sandbox-egress.html)). Proposed: microsandbox microVMs behind the sandbox adapter, rootless Docker as fallback on hosts without KVM; adopted only if the M2-04 spike passes and the spec changes | Decided (baseline); Proposed (microsandbox) |
-| Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; workers hold no credentials | Decided |
+| Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. Backend open between rootless Bubblewrap, a Docker container per attempt, and a microVM (microsandbox); the M2-04 spike decides ([17 Execution environment](../spec/17-execution-environment.md)) | Open (M2-04) |
+| Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; broker-only egress, so workers hold no credentials and never reach a model endpoint directly | Decided |
 | Coding harnesses | Production: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
 | Quota | CodexBar read every 5 minutes; 30% reserve; soak the rest | Decided |
-| Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles (product manager, developer) | Decided (profiles recommended) |
+| Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles now (product manager, developer); a third for end-user support is deferred until v1.0 | Decided (profiles recommended) |
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
 | Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
-| Views | Static HTML pages built from ledger exports, served privately (Tailscale) | Decided |
+| Views | Static HTML pages built from ledger exports, served over loopback or Tailscale only | Decided |
 | Backup | Nightly encrypted backup to Cloudflare R2 (decided); SQLite online backup API, restic and a restore drill as the tooling (recommended) | Decided (R2) |
 
 ## Control plane and data
@@ -41,36 +39,35 @@ The control plane is one Rust service: a Cargo workspace in transistir/factory-r
 
 ## Sandboxes and execution
 
-Workers run in disposable sandboxes behind one sandbox adapter, so the backend can change per host. The verifier and the simulated user run in a separate sandbox from the builder.
+Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbox per attempt. The verifier and the simulated user run in a separate sandbox from the builder. The backend is open; the M2-04 spike chooses one of these candidates and the choice lands in [17 Execution environment](../spec/17-execution-environment.md) through a reviewed pull request.
 
-| Backend | When | Notes |
+| Candidate | Fits | Notes |
 | --- | --- | --- |
-| Rootless Bubblewrap | The spec baseline ([09 Sandbox and egress](../specs/09-sandbox-egress.html)) on every host until the spec changes | The backends below are proposals the M2-04 spike must justify first |
-| [microsandbox](https://github.com/superradcompany/microsandbox) | Hosts with KVM, after the M2-04 spike | microVM isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version. |
-| Rootless Docker | Hosts without KVM, and the first fallback | Reuses the skills boundary Dockerfile; weaker than a VM |
-| gVisor | Only if a workload needs more than Docker and the host lacks KVM | Qualify before use |
+| Rootless Bubblewrap | Any host with unprivileged user namespaces, seccomp and cgroup v2 delegation | Lightest; namespaces plus cgroups |
+| Docker container per attempt (rootless) | Any host with rootless Docker | Reuses the skills boundary Dockerfile; weaker than a VM |
+| microVM ([microsandbox](https://github.com/superradcompany/microsandbox)) | Hosts with KVM | Strongest isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version |
 
-Every backend must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and egress only to package registries and the broker. Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
+Every candidate must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and no direct network, with egress only through the credential broker and its egress proxy (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
 
 The credential broker hands each attempt a short-lived, scoped token and checks provider, model, data class and limits. It never exposes OAuth tokens or provider keys to workers. LiteLLM may serve as a transport behind it, never as the router.
 
 ## Coding harnesses
 
-A harness is one entry in the model registry: model, harness, settings and environment together, qualified by smoke, then shadow, then production. The factory owns routing and evidence; harnesses only do bounded work.
+A harness is one entry in the model registry: model, harness, settings and environment together, qualified through the registry's stages: discovered, smoke (with shadow runs), canary, then production ([part 13](../spec/13-model-registry-and-provider-cron.md)). The factory owns routing and evidence; harnesses only do bounded work.
 
 | Harness | Role | Status |
 | --- | --- | --- |
 | [Claude Code](https://github.com/anthropics/claude-code) | Spec, planning, hard builds, independent review | Production, existing adapter (headless mode) |
-| [Codex](https://github.com/openai/codex) | Senior builds and critique | Production, existing adapter |
+| [Codex](https://github.com/openai/codex) | Senior builds and critique; runs Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior | Production, existing adapter |
 | [OpenCode](https://opencode.ai/) | Junior builds on free and cheap routes | Production baseline, existing adapter |
 | [Pi](https://pi.dev/) | Light local or cheap builds; has an RPC mode for process integration | Challenger in shadow from M2 |
 | [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) v2 | Small bug fixes and maintenance; shell only, about 100 lines of core | Challenger in shadow from M2 |
 | [fabro](https://github.com/fabro-sh/fabro) | A build loop with fix cycles inside one lane | Time-boxed spike; never the control plane, its graph engine would compete with the rules |
 | Goose, OpenHands, Aider | General or larger agents | Research only |
 
-All harnesses plug in through one adapter contract: `probe`, `start`, `observe`, `cancel`, `collect`, `usage`. Use ACP through the existing ACPX integration where it covers what is needed, the native RPC or a structured CLI otherwise. A worker's report is an untrusted claim; the verifier recomputes the evidence. Resume uses Git checkpoints, not a harness's own session.
+All harnesses plug in through one adapter contract: `probe`, `start`, `observe`, `cancel`, `collect`, `usage`, `reconcile` ([13 Model registry](../spec/13-model-registry-and-provider-cron.md)). Use ACP through the existing ACPX integration where it covers what is needed, the native RPC or a structured CLI otherwise. A worker's report is an untrusted claim; the verifier recomputes the evidence. Resume uses Git checkpoints, not a harness's own session.
 
-The first harness experiment (H1) runs Pi and mini-swe-agent against OpenCode on the same model, tasks, sandbox, budget and verifier, and compares tokens, time and acceptance per accepted change. Forge stays retired.
+The first harness experiment (H1) runs Pi and mini-swe-agent against OpenCode on the same model, tasks, sandbox, token limit and verifier, and compares tokens, time and acceptance per accepted change. Forge stays retired.
 
 ## Models, routing and quota
 
@@ -80,9 +77,9 @@ The router picks the cheapest qualified way to do each step, and climbs only on 
 2. Narrow observation models: [Clef](https://developers.cloudflare.com/changelog/post/2026-10-01-clef-workers-ai/) for typed decisions with confidence, Clairic for extraction, Jev for calibrated judgments. They are advisory inputs to the rules, never the rule.
 3. Free and cheap coding routes for junior work.
 4. Plan-based senior harnesses for hard builds and mandatory review.
-5. Frontier models only when risk, capability or repeated failure calls for it.
+5. Frontier models only when risk, capability or repeated failure calls for it. Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort) is the top of the tier, reserved for the hardest work: size L, security, repeated failure and senior disagreement.
 
-Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, with a target of using 100% of every window. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes smoke, shadow, production, and the owner approves roles that cannot be checked automatically (reviewers, planners). No paid fallback happens silently.
+Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, with a target of using 100% of every window. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
 
 Local inference (llama.cpp with llama-swap) is optional and best kept on a separate machine so it does not compete with builds.
 
@@ -106,10 +103,10 @@ Nothing certifies its own work. The trusted verifier runs a pinned plan on the e
 | --- | --- |
 | Factory code (Rust) | cargo nextest, Clippy, rustfmt; the evidence gate needs a Rust runner adapter for its red then green runs (pytest stays for the Python adapters) |
 | guia-la (TypeScript, pnpm, Expo) | `pnpm check`, Vitest through a new runner adapter (M2-06), ESLint, `tsc`, plus the repo's own CI |
-| Simulated user (M2-18) | A Playwright CLI driver starts the Expo web build and walks every flow in the profile feature map that the change touches, plus the WorkSpec flows |
+| Simulated user (proposed, M2-18) | A Playwright CLI driver starts the Expo web build and walks every flow in the profile feature map that the change touches, plus the WorkSpec flows |
 | Cross-cutting, where the repo already has them | CodeQL, TruffleHog or Gitleaks, OSV-Scanner, axe for accessibility |
 
-The simulated user produces the proof-of-work bundle: a video, screenshots at 390 px width, a Playwright trace and console errors, listed in a manifest with content hashes and stored by reference like transcripts. The bundle is linked from the PR and the Kanban card, and reviewers and the owner look at it first. Proposed, pending a spec change: a failed flow, a console error, or a UI change with no bundle blocks the review route. Until then the owner's short QA checklist on every UI change still applies.
+Proposed until M2-18 is adopted. The simulated user would produce the proof-of-work bundle: a video, screenshots at 390 px width, a Playwright trace and console errors, listed in a manifest with content hashes and stored by reference like transcripts. The bundle would be linked from the PR and the Kanban card, and reviewers and the owner would look at it first. With the matching spec change, a failed flow, a console error, or a UI change with no bundle would block the review route. Until then the owner's short QA checklist on every UI change still applies.
 
 Review follows the specification's ordered reviewer pool, mapped to registry entries rather than model names. Reviewers see the spec, the diff and the evidence, never the builder's reasoning. A reviewer may block on a reproducible analysis of a security, concurrency or data-loss problem when no failing test is practical (see `spec.md`, Review).
 
@@ -119,13 +116,13 @@ The factory acts on GitHub through a GitHub App with scoped installation tokens,
 
 Before the first push to a repo, an admission check reads its CI: required checks, whether `merge_group` is handled, and risky patterns such as `pull_request_target` or `issue_comment` workflows with secrets (guia-la's `review.yml` is one).
 
-Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, updates it on the newest main, runs the required checks, and merges only if the exact verified candidate still passes. On repos where GitHub's native merge queue is offered (organization-owned public repos or Enterprise Cloud), the same queue step hands off to it instead. Only maintenance, reproduced bugs and dependency patches can reach autopilot, each after 4 weeks in shadow in that repository. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
+Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, tests it merged onto the newest main without changing the approved commit, and merges only if the exact verified candidate still passes. Only merges that need no person update the branch first (rule M4), because an update makes a new commit and would void an approval. On repos where GitHub's native merge queue is offered (organization-owned public repos or Enterprise Cloud), the same queue step hands off to it instead. Only maintenance, reproduced bugs and dependency patches can reach autopilot, each after 4 weeks in shadow in that repository. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
 
 ## Operations, views and backup
 
 - **Deploy.** A pinned release installed as systemd services with their own service accounts; rollback to the previous release, never against an incompatible ledger migration.
 - **Host capacity.** At startup and hourly, a probe records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
-- **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served privately over Tailscale. They never write state.
+- **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served over loopback or Tailscale only. They never write state.
 - **Logs and metrics.** Structured JSONL logs to journald first; OpenTelemetry export later with sensitive content left out. Cost and time are recorded per job from M1.
 - **Backup.** SQLite online backup API, restic to Cloudflare R2 (encrypted) nightly, and a scripted restore drill that replays GitHub reconciliation.
 - **Break glass.** A manual CLI and an emergency stop that work without Hermes or the running daemon.

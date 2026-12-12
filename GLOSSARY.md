@@ -13,7 +13,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **sol** | `gpt-6.2-sol` via Codex — first senior reviewer. | Review ladder, rung 1. |
 | **opus** | Anthropic Opus — senior escalation reviewer. | Review ladder, rung 2. |
 | **fable** | Deeper senior review model. | Review ladder, rung 3. |
-| **astra** | Final senior review model. | Review ladder, rung 4. |
+| **astra** | Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort): the top-tier senior model, reserved for the hardest work (size L, security, repeated failure, senior disagreement). | Review ladder, rung 4, the top; top of the frontier tier. |
 | **specialized services** | Purpose-built reviewers (below). | Review ladder, last resort. |
 | **EGM** | Elephant-Goldfish Model — the spec-creation method the Spec creator uses to turn an issue into a specification. | Spec creator (stage 2). |
 
@@ -36,13 +36,14 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Intake and triage** | Authorizes the exact issue revision; triage turns machine signals into issues only with evidence; clairic + clef gather facts and rules set type, priority and size. |
 | **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
 | **Planner and router** | Splits work into tasks, one lane each; picks the cheapest qualified model; climbs on real failure; waits if none qualify. |
-| **Sandbox** | Runs the build in isolation — worktree, throwaway home, time and memory caps, no host credentials. |
+| **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is chosen by the M2-04 spike. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
 | **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow; owner for protected and manual types. |
 | **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. |
 | **Reflection** | Updates AGENTS.md and skills (context), improves documentation, and cleans up worktrees and sandboxes. |
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
+| **Backlog grooming** | Weekly cron over self-generated low-priority work: merges duplicates into one issue and closes what is not worth pursuing (clairic facts, clef score, policy thresholds); never creates work. |
 | **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
 | **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
@@ -52,25 +53,38 @@ the spec or the diagram, it is defined here. No acronyms.
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
 - **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
-  after 4 weeks in shadow; features, vulnerabilities, protected areas and the factory's own safety code
-  (policy, verifier, permits, merge) need the owner.
+  after 4 weeks and at least 10 shadow decisions with no unsafe call, and return to shadow
+  after any regression; features, vulnerabilities, security incidents, protected areas, diffs over
+  150 lines and the factory's own safety code (policy, verifier, permits, merge) always need the owner.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to
   the candidate resets both.
 - **Up to 3 repairs, then Maestro.** Same criteria each time; no unbounded retry.
 
-## Terms added in v3
+## Process terms
 
 | Term | Meaning |
 |---|---|
 | **Type** | What kind of work: bug, maintenance, feature, dependency, security incident, vulnerability. Sets how much automation is allowed. |
 | **Priority** | P0 emergency (outage or breach), P1 users affected now, P2 normal, P3 whenever capacity is spare. Always shown with its meaning. |
+| **Size** | S, M or L, set by the classifier's size rules from facts; picks the light or heavy flow. Uncertain facts move work up a size, never down. |
 | **Evidence-based** | A priority proven by hard facts (Sentry counts) or granted by the owner's label; only these use the urgent reserve. |
 | **Router** | The rule table before a stage; first matching row wins. |
+| **Work item** | Anything that enters the factory: an alert, a finding or a request. Becomes an issue if triage accepts it. |
+| **Issue** | One unit of intent, with a type, a priority and a spec. May produce several tasks. |
+| **Task** | The smallest testable change, delivered as one small PR. |
+| **Station** | A stop on the main route of index.html: onboard, sources, triage, issue pool, classify, spec, plan, build, review, merge, watch, reflection, done. The ones with rule tables are routers. |
+| **Model tier** | Free, cheap, mid or frontier. Tiers are capability classes, not vendors. |
+| **Frontier reserve** | 30% of each plan window, kept for evidence-based P0 and P1 work. |
+| **Obligation** | A check that must pass for this issue, for example a security review. Obligations only accumulate. |
+| **Scope judge** | A check that the diff only touches what the spec asked for. |
+| **Autopilot / shadow / manual** | Automation levels per type and repository. Autopilot merges without a person; shadow records what autopilot would do while the person merges; manual asks a person at each gate. |
+| **EGM Lite** | EGM with one critic instead of two. |
+| **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
-| **Policy file** | Every dial and rule table, in YAML validated by JSON Schema, changed only by reviewed PR. |
+| **Policy file** | Every dial and data rule, plus a checked copy of the rule rows (the part specs own the rules), in TOML validated by JSON Schema, changed only by reviewed PR. |
 | **Plan window** | A subscription's usage period (for example 5 hours or a week), read with CodexBar. |
 | **Shadow** | The factory does the work and records what it would decide, but a person acts. |
 | **Checkpoint** | A work-in-progress commit on the factory fork, so a task resumes without losing work. |

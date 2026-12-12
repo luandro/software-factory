@@ -1,0 +1,108 @@
+# 07 Build loop and checks
+
+In each lane, the build router picks who writes the code, and a set of independent checks proves the change works before any reviewer spends time on it. The builder never judges its own work.
+
+## Responsibility
+
+- **Owns:** choosing the builder per attempt, running attempts in the lane's sandbox, checkpoints, the verification plan, the scope judge, CI rounds, and climbing the ladder.
+- **Does not own:** outages and stuck work (Maestro, [part 14](14-maestro.md)), review ([part 08](08-review-loop.md)), pushing or merging (permit gate and merge).
+
+## Inputs
+
+The task, its WorkSpec slice and acceptance tests; priority and whether it is evidence-based; the issue's size ([part 04](04-classifier-router.md)); test strength for the touched area; risk of the touched paths; qualified models and their health from the registry; attempts so far and their failure reasons; repository context (rule files, commands, tool set).
+
+## Decision rules: who builds
+
+First match wins, walked in the order below ([part 12](12-policy-file.md)): faults and real failures are checked before the starting rung is chosen, and risk before cheapness.
+
+| Id | If | Then |
+| --- | --- | --- |
+| B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
+| B5 | The same check failed twice for real | Move up one rung |
+| B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
+| B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
+| B4 | Weak tests, a risky area, or size L | Frontier first |
+| B3 | Strong acceptance tests exist for this task | Cheapest qualified model first |
+
+**Strong tests** means: the task's acceptance tests exist, fail on current main where they should, and line coverage of the declared files meets the policy threshold. Mutation score on changed files is added later, once it runs fast enough. Measured by the verifier, not claimed by the builder.
+
+## Decision rules: checks (all required, in order)
+
+These are gates, not a router: every check runs, in this order, on every candidate.
+
+| Id | Check | On failure |
+| --- | --- | --- |
+| G0 | Shift-left tools the builder may call any time: lint, type check, unit tests of touched files | Builder fixes; not counted as an attempt |
+| G1 | Bugs: the reproducing test fails before the fix and passes after | Attempt failed |
+| G2 | Full pinned suite passes; no test removed, skipped or weakened | Attempt failed |
+| G3 | Scope judge: the diff touches only declared files and only what the spec asked | Veto; builder undoes the extra changes |
+| G4 | At most 2 CI rounds on the fork | Maestro takes over |
+
+## Behaviour
+
+1. **Start** in a fresh sandbox from a warm image of the repository (dependencies installed, caches primed), on a branch from the current base.
+2. **Context:** the builder receives the WorkSpec slice, acceptance tests, repository rule files and a curated tool set, not the whole conversation history.
+3. **Checkpoint** after every meaningful step: a work-in-progress commit pushed by the control plane to the factory fork (`factory/wip/<task>`). Any attempt can resume from the last checkpoint.
+4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
+5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
+6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate ([part 17](17-execution-environment.md)).
+7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault.
+
+## Evidence formats
+
+**Verification plan.** Pinned before the candidate runs and reused after it, so the candidate cannot change it: the command, working directory, test runner and parser, scope, base commit, hash of the repository's configuration, sandbox profile, the checks selected and the list of tests that existed before. The verifier finds the real test runner and parses its machine output; a project script is not assumed to be comparable. If the command, runner, parser, scope or configuration differs between before and after, the evidence is not comparable and the candidate is not accepted.
+
+**Test list rule.** Every test in scope before the change must still run and pass after it. A missing, skipped, newly ignored or edited baseline test without approval fails G2. A new test that fails is a new failure, not a regression.
+
+**Gate report.** For every candidate: the required checks, the ones attempted and any skipped, each command with its environment and toolchain hashes and exit status, and one result: GREEN, RED or MISCONFIGURED. A required check with no verdict, or a skipped or neutral status, is MISCONFIGURED, never a pass.
+
+**Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
+
+**Evidence manifest.** One per attempt, hashed and bound to the exact candidate: task, plan and policy versions; base, candidate and diff hashes; registry entry and served model; sandbox and verifier identities; prompt, spec and acceptance hashes; commands, times and exit statuses; gate and proof reports with test lists; review verdicts; artifact hashes and sizes; the usage receipt. Artifacts are read only from inside the run's directory: symlinks, hard links, special files, oversize archives and hash mismatches are quarantined and block acceptance.
+
+## Outputs
+
+`build.dispatch` (rung, model, rule), `checkpoint.saved`, `verify.green` or `verify.red` with failing checks, `scope.veto`, `build.escalate`, `ci.round`.
+
+## Who does the work
+
+Scripts for B1 and all checks; free, cheap, mid or frontier builders by the ladder; a cheap model to phrase scope-judge findings.
+
+## People
+
+Never during build.
+
+## Never
+
+- Skip, delete, mark flaky or weaken a test to get green.
+- Let a candidate change CI, verifier or test configuration and be judged by its own changes (it is judged by the base's rules and needs a protected-change grant).
+- Give the builder push rights, secrets or the verifier's results before it submits.
+
+## Failure and recovery
+
+Red checks: retry with the failure attached, then climb (B5). Flaky test suspected: the verifier re-runs it on base; if it also fails on base, it is a baseline problem recorded for Maestro, not the task's failure. Crash: resume from the checkpoint.
+
+## Dials
+
+Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (2); test-strength thresholds; tool set per repository.
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| BU1 | P1 evidence-based bug, reserve 12% used | Frontier first (B2) |
+| BU2 | Low-priority task with strong tests | Free model first (B3) |
+| BU3 | Free model fails the same test twice | Next rung (B5) |
+| BU4 | 429 from provider | Maestro event, no rung change |
+| BU5 | Diff renames variables in an undeclared file | Scope veto (G3) |
+| BU6 | Candidate deletes a failing test | G2 fails; attempt rejected |
+| BU7 | Candidate edits the CI workflow | Judged under base rules; held for protected-change grant |
+| BU8 | Worker killed mid-attempt | Resumes from last checkpoint |
+| BU9 | Candidate changes the test command in package.json | Verifier uses the pinned plan; evidence not comparable; not accepted |
+| BU10 | Required check reports neutral | Gate report MISCONFIGURED; not a pass |
+| BU11 | Reproducing test fails on base with an import error | Proof report UNPROVEN; G1 not met |
+
+## Decisions
+
+- Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
+- The harness is part of each registry entry ([part 13](13-model-registry-and-provider-cron.md)) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
