@@ -27,14 +27,14 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 
 1. **Link incidents.** Every new Sentry issue during any watch window is matched to merged PRs by release and by the files in its stack trace; the match and its confidence are recorded.
 2. **Revert.** A revert PR is generated, verified and, for autopilot types, merged automatically when the policy allows it. Otherwise the person is asked, with the revert ready.
-3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A regression from an autopilot merge returns that type in that repository to shadow ([part 09](09-merge-router-and-queue.md)).
+3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A confirmed regression from an autopilot merge records `automation.demoted`: that type in that repository returns to shadow at once and its queued autonomous merges are held; a suspected link holds them until the owner decides ([part 09](09-merge-router-and-queue.md)). An explicitly authorized revert still merges, through the normal checks, protections and queue.
 4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
 5. **Unobserved is not healthy.** "No new errors" counts only when telemetry shows it was working: events or a Sentry heartbeat received during the window, and the deploy event where the repository requires one. A window without that evidence is unobserved: the issue stays open, and shadow and autopilot records count a merge only once its watch closed clear.
 6. **Independent heartbeat.** The factory checks in every 10 minutes with a scheduled check that runs off the factory host; a missed check-in pages the person, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
 
 ## Outputs
 
-`watch.started`, `watch.unobserved`, `incident.linked`, `revert.opened`, `revert.merged`, `watch.clear`, `issue.closed`, `issue.reopened`, `route.outcome`.
+`watch.started`, `watch.unobserved`, `incident.linked`, `revert.opened`, `revert.merged`, `automation.demoted`, `watch.clear`, `issue.closed`, `issue.reopened`, `route.outcome`.
 
 ## Who does the work
 

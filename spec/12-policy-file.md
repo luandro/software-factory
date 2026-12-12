@@ -20,7 +20,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 
 | Dial | Default | Where it acts |
 | --- | --- | --- |
-| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; the autopilot types start in shadow and need 4 weeks and at least 10 shadow decisions with no unsafe call in each repository before autopilot (low-risk types in a quiet repository may count decisions from the owner's other repositories); a regression after an autopilot merge returns the type to shadow; manual types never use shadow or autopilot | Merge |
+| Automation per type | Ceiling: maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
 | Autopilot diff limit | 150 changed lines | Merge |
 | Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
@@ -32,9 +32,9 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
 | Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
-| Backlog grooming | Weekly; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise leave parked; related items merged into one issue | Intake |
-| Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by type and priority; when used up the issue parks and asks | Build, Maestro |
-| Owner backpressure | Senior reviewers pre-check waiting decisions; at 5 pending owner decisions no new owner-bound work starts | Pool, Human channel |
+| Backlog grooming | Weekly, only over open, unstarted, factory-generated P3 advice, reflection proposals and maintenance findings with no defect evidence, security status or owner commitment; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise park; uncertain items stay unchanged; related items merged into one issue, keeping every reference | Intake |
+| Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by priority, cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
+| Owner backpressure | One senior pre-check per waiting question; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
 | Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; factory heartbeat every 10 minutes, checked off the host | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
@@ -52,14 +52,15 @@ data_class = "public"        # public | internal | private | security
 protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/**", "infra/**"]
 autopilot_diff_limit = 150
 
-[repos."transistir/example".automation]   # manual | shadow | autopilot
-maintenance = "shadow"       # a new repository starts in shadow; the owner moves a type
-bug_reproduced = "shadow"    # to autopilot after shadow_weeks and shadow_min_decisions, no unsafe call
-dependency_patch = "shadow"
-shadow_weeks = 4             # the ledger records when each type entered shadow
-shadow_min_decisions = 10    # per type and repository; one unsafe call resets the count
-shadow_pool_low_risk = ["dependency_patch", "formatting"]  # quiet repositories may count other repositories
-regression_returns_to_shadow = true
+[repos."transistir/example".automation]   # ceiling: manual | autopilot; the ledger holds the effective level
+maintenance = "autopilot"    # ceiling; starts in shadow, autopilot only after an owner grant
+bug_reproduced = "autopilot" # a confirmed regression always returns the type to shadow
+dependency_patch = "autopilot"
+shadow_weeks = 4             # local weeks in shadow before the first grant
+reactivation_weeks = 2       # fresh local weeks after a demotion
+shadow_min_decisions = 10    # qualifying decisions per type and repository; one unsafe call resets the count
+shadow_pool_low_risk = ["dependency_patch"]  # may count the same owner's other repositories
+shadow_pool_max_fraction = 0.5               # at most half the required decisions are pooled
 feature = "manual"
 vulnerability = "manual"
 security_incident = "manual"
@@ -98,16 +99,17 @@ heartbeat_minutes = 10         # checked by a scheduled job off the factory host
 [humans]
 digest = "09:00 local"
 default_deadline_hours = 48
-pending_owner_limit = 5      # no new owner-bound work starts at this many waiting decisions
-precheck_with_senior_reviewers = true
+pending_owner_limit = 5      # distinct unresolved owner decisions, all repositories, undelivered asks included
+precheck_with_senior_reviewers = true   # one cheapest qualified senior check per question, charged to the issue
 
-[budget]                     # share of plan-window quota per issue, all attempts included
-default = { P0 = 0.10, P1 = 0.05, P2 = 0.02, P3 = 0.01 }   # the owner overrides per issue at spec approval
+[budget]                     # cumulative share of plan-window quota per issue, all quota-consuming attempts included
+default = { P0 = 0.10, P1 = 0.05, P2 = 0.02, P3 = 0.01 }   # by priority; the owner overrides per issue at spec approval
+p1_grace_extensions = 1      # evidence-based P1: one extension of the original budget, from the reserve, while the ask is pending
 
 [grooming]
 schedule = "weekly"
 keep_at = 0.7
-close_below = 0.3
+close_below = 0.3            # in between: park; uncertain or ineligible items stay unchanged
 
 [data.providers]
 free-catalog-a = { trains_on_inputs = true,  retains_days = 30, allow = ["public"] }
@@ -151,7 +153,7 @@ Which model may see which work is fully configurable, and nothing about it is ha
 1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
 2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
 3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
-4. The build, review and spec routers only consider models whose provider allows the task's class. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed.
+4. Every model call, including grooming, reflection and pre-checks, only considers models qualified for the role whose provider allows the task's class; with no permitted qualified provider, the item is left unchanged. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed.
 5. Every model call records the provider, the class sent and the rule that allowed it.
 
 ## Decision records

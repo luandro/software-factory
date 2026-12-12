@@ -9,7 +9,7 @@ Merge is where the lanes converge. The router decides whether each PR may land w
 
 ## Inputs
 
-Issue type and its automation level for this repository; protected paths touched; diff size; all obligations and their status; review completion on the exact commit; human grants; the state of main and of the PR on GitHub.
+Issue type, its automation ceiling from the policy file and its effective level in the ledger for this repository (shadow, or autopilot under an owner grant); protected paths touched; diff size; all obligations and their status; review completion on the exact commit; human grants; the state of main and of the PR on GitHub.
 
 ## Decision rules
 
@@ -18,12 +18,12 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | Id | If | Then |
 | --- | --- | --- |
 | M0 | Any obligation open, or review not complete on this exact commit | Not eligible; back to the owning loop |
-| M5 | Type in shadow for this repository | Record what autopilot would have done; the person merges |
+| M5 | Type's effective level in this repository is shadow (autopilot ceiling, no active owner grant) | Record what autopilot would have done; the person merges |
 | M6 | The owner approved this exact commit, and every check and review on it is still valid | Merge through the queue |
 | M3 | Type set to manual (feature, vulnerability, incident) | The person's approval |
 | M2 | A protected area is touched, the diff is over the autopilot limit (150 lines), or the change touches the factory's own safety code (policy, verifier, permits, merge) | The person's approval |
 | M4 | Main moved since the checks | Update the branch, re-run the pinned checks, then walk again |
-| M1 | Type on autopilot for this repository, nothing protected, diff within the limit, no safety code | Merge with no person |
+| M1 | Type has an active owner grant for autopilot in this repository, rechecked right before the merge call; nothing protected, diff within the limit, no safety code | Merge with no person |
 
 No other row merges without a person.
 
@@ -38,7 +38,7 @@ No other row merges without a person.
 
 ## Outputs
 
-`merge.eligible`, `merge.queued`, `grant.requested`, `grant.merge`, `merge.done` (head, tree, by whom), `merge.shadow` (what autopilot would have done), `merge.reconciled`.
+`merge.eligible`, `merge.queued`, `automation.granted`, `grant.requested`, `grant.merge`, `merge.done` (head, tree, by whom), `merge.shadow` (what autopilot would have done), `merge.reconciled`.
 
 ## Who does the work
 
@@ -53,6 +53,7 @@ M2, M3 approvals and M5 shadow merges. Urgent issues (P0, P1) notify at once; th
 - Autopilot-merge a protected area, a manual type, a diff over the limit, or a change to the factory's own safety code (policy, verifier, permits, merge).
 - Merge anything not re-tested on the newest main.
 - Reuse a merge approval for a different commit.
+- Merge on autopilot without an owner grant that is still active at the merge call.
 
 ## Failure and recovery
 
@@ -60,7 +61,7 @@ Merge call outcome unknown (timeout): record as unknown, block duplicates, recon
 
 ## Dials
 
-Automation per type and repository (manual, shadow, autopilot); diff limit (150 lines); protected paths; whether shadow results are shown to the person per merge or weekly.
+Automation ceiling per type and repository (manual or autopilot; the effective level and grants live in the ledger); diff limit (150 lines); protected paths; whether shadow results are shown to the person per merge or weekly.
 
 ## Acceptance fixtures
 
@@ -79,10 +80,17 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 | MG11 | Maintenance in shadow 5 weeks with 6 decisions | Stays in shadow: fewer than 10 decisions |
 | MG12 | 12 shadow decisions; one would have merged a change the owner rejected | Stays in shadow: an unsafe call resets the count |
 | MG13 | Autopilot maintenance merge later linked to a regression | That type returns to shadow in that repository; the owner is told |
+| MG14 | Shadow log holds two decisions on one PR, one on a protected-path candidate and one abstention; later an unsafe call | None of the four earns a qualifying decision; the unsafe call resets the clean count to zero |
+| MG15 | Dependency patches with 4 local and 6 pooled decisions; others with 5 local and 5 pooled from repositories with equivalent rules | 4 + 6 stays in shadow; 5 + 5 qualifies; maintenance or bugs with pooled decisions never qualify |
+| MG16 | A type qualifies, runs on autopilot, then is demoted by a regression | First grant after 4 local weeks; after demotion, 2 fresh weeks; both need 10 new clean decisions and an owner grant; no type grants itself |
+| MG17 | Autopilot merge queued when a regression of that type is confirmed; the owner authorized a corrective revert | The queued merge fails its authority recheck and is held; the revert stays eligible through the normal checks and queue |
 
 ## Decisions
 
 - The factory's serial merge queue lands PRs, handing off to GitHub's native merge queue where the repository supports it.
-- Maintenance, reproduced bugs and dependency patches may run on autopilot in a repository only after 4 weeks in shadow there **and** at least 10 shadow decisions of that type, with zero unsafe calls (the factory would have merged a change the owner rejected). In a quiet repository, low-risk types (dependency patches, formatting) may count shadow decisions of the same type from the owner's other repositories. Features, vulnerabilities and security incidents stay manual.
-- A regression found after an autopilot merge (watch W2, W3 or W4, or a later linked incident) moves that type in that repository back to shadow at once. The owner re-enables it with one click, or it earns its way back with 10 new clean shadow decisions.
+- **Authority.** The policy file sets each type's ceiling; the ledger records its effective level. Maintenance, reproduced bugs and dependency patches have an autopilot ceiling and start in shadow; features, vulnerabilities and security incidents stay manual and never enter shadow. Only an authenticated owner grant (`automation.granted`) moves a type in a repository to autopilot.
+- **Qualification.** The first grant needs 4 local weeks in shadow, 10 qualifying decisions and zero unsafe calls (the factory would have merged a change the owner rejected). After a demotion, a fresh grant needs 2 fresh local weeks and 10 new clean decisions; nothing from before the regression carries over.
+- **Counting.** A qualifying decision is one per distinct PR, on the exact candidate, for a change that would otherwise be eligible for autopilot, recorded before the owner's comparable outcome. Abstentions, cases the owner had to decide anyway, unresolved outcomes and duplicates earn nothing. An unsafe call resets the clean count.
+- **Pooling.** Only dependency patches may count up to half the required decisions from the same owner's other repositories, under equivalent rules and the same evidence period; pooled decisions never offset an unsafe call.
+- **Demotion.** A confirmed regression after an autopilot merge (watch W2, W3 or W4, or a later linked incident) at once records `automation.demoted`: the grant ends and queued autonomous merges of that type in that repository are held. A suspected, unconfirmed link holds them until the owner decides. A revert the policy or the owner explicitly authorized stays eligible, through the normal checks, protections and queue.
 - Changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner's review, whatever their type.
