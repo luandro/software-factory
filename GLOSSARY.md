@@ -40,7 +40,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
 | **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow; owner for protected and manual types. |
-| **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. |
+| **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. A window with no telemetry is **unobserved**, not clear. |
 | **Reflection** | Updates AGENTS.md and skills (context), improves documentation, and cleans up worktrees and sandboxes. |
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
 | **Backlog grooming** | Weekly cron over self-generated low-priority work: merges duplicates into one issue and closes what is not worth pursuing (clairic facts, clef score, policy thresholds); never creates work. |
@@ -82,7 +82,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Autopilot / shadow / manual** | Automation levels per type and repository. Autopilot merges without a person; shadow records what autopilot would do while the person merges; manual asks a person at each gate. |
 | **EGM Lite** | EGM with one critic instead of two. |
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
-| **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. |
+| **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; parallel lanes are earned at M4. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
 | **Policy file** | Every dial and data rule, plus a checked copy of the rule rows (the part specs own the rules), in TOML validated by JSON Schema, changed only by reviewed PR. |
 | **Plan window** | A subscription's usage period (for example 5 hours or a week), read with CodexBar. |

@@ -9,18 +9,19 @@ The watch observes production and CI for 24 hours after each merge, links any ne
 
 ## Inputs
 
-Merged PRs with their files and merge time; deploy events if the project reports them; Sentry issues and their first-seen release; CI on main; the original issue's error fingerprint, for bugs.
+Merged PRs with their files and merge time; deploy events if the project reports them; Sentry issues and their first-seen release; CI on main; the original issue's error fingerprint, for bugs; telemetry health: whether the project's Sentry and deploy feed sent anything during the window, and whether the factory's own heartbeat was received.
 
 ## Decision rules
 
-First match wins, walked in the order below ([part 12](12-policy-file.md)): every regression is checked before the window may close.
+First match wins, walked in the order below ([part 12](12-policy-file.md)): every regression is checked before the window may close, and silence is checked before it counts as clear.
 
 | Id | If | Then |
 | --- | --- | --- |
 | W2 | A new error's top frames fall in files this PR changed, first seen after its deploy | Open a revert PR, open a linked issue, tell the person |
 | W4 | Main CI goes red after the merge | Bisect the queue's recent merges; revert the culprit as in W2 |
 | W3 | The original bug's error returns | Reopen the issue at its old priority with the new evidence |
-| W1 | Window ended, no new error linked to this PR, original error (for bugs) not seen again | Close the issue and its incident |
+| W5 | Window ended without positive evidence: the project's telemetry sent nothing during it, a required deploy event is missing, or the factory host was down during it | Mark unobserved; extend the window once; if still unobserved, ask the person; never close as clear |
+| W1 | Window ended with healthy telemetry, no new error linked to this PR, original error (for bugs) not seen again | Close the issue and its incident |
 
 ## Behaviour
 
@@ -28,10 +29,12 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 2. **Revert.** A revert PR is generated, verified and, for autopilot types, merged automatically when the policy allows it. Otherwise the person is asked, with the revert ready.
 3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A regression from an autopilot merge returns that type in that repository to shadow ([part 09](09-merge-router-and-queue.md)).
 4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
+5. **Unobserved is not healthy.** "No new errors" counts only when telemetry shows it was working: events or a Sentry heartbeat received during the window, and the deploy event where the repository requires one. A window without that evidence is unobserved: the issue stays open, and shadow and autopilot records count a merge only once its watch closed clear.
+6. **Independent heartbeat.** The factory checks in every 10 minutes with a scheduled check that runs off the factory host; a missed check-in pages the person, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
 
 ## Outputs
 
-`watch.started`, `incident.linked`, `revert.opened`, `revert.merged`, `watch.clear`, `issue.closed`, `issue.reopened`, `route.outcome`.
+`watch.started`, `watch.unobserved`, `incident.linked`, `revert.opened`, `revert.merged`, `watch.clear`, `issue.closed`, `issue.reopened`, `route.outcome`.
 
 ## Who does the work
 
@@ -49,21 +52,23 @@ W2 and W4 immediately, with the revert prepared, what broke and since when. W1 a
 
 ## Failure and recovery
 
-Sentry unavailable: the window is extended until data is available. If attribution is uncertain, the person gets the candidates and the evidence rather than an automatic revert.
+Sentry unavailable: the window is extended until data is available. Factory host down: the outside heartbeat pages the person; on return, effects are reconciled from GitHub ([part 11](11-ledger.md)) before dispatch resumes, and overlapping windows are unobserved (W5). If attribution is uncertain, the person gets the candidates and the evidence rather than an automatic revert.
 
 ## Dials
 
-Window length (24 hours); automatic revert on or off per type; match confidence needed for an automatic revert; whether deploy events are required.
+Window length (24 hours); automatic revert on or off per type; match confidence needed for an automatic revert; whether deploy events are required; the minimum telemetry evidence; heartbeat interval (10 minutes); unobserved extension (24 hours).
 
 ## Acceptance fixtures
 
 | Id | Given | Then |
 | --- | --- | --- |
-| WA1 | No new errors for 24 hours | Issue closed (W1) |
+| WA1 | No new errors for 24 hours, telemetry healthy | Issue closed (W1) |
 | WA2 | New error in a changed file, after deploy | Revert PR plus linked issue; person told (W2) |
 | WA3 | Original fingerprint returns | Issue reopened (W3) |
 | WA4 | New error in an unchanged file | Not linked; watch continues |
 | WA5 | Main CI red after two queued merges | Culprit found by bisect; reverted |
+| WA6 | Window ends; the project sent no events and no Sentry heartbeat | Unobserved (W5); window extended once, then the person is asked; issue not closed |
+| WA7 | Factory host down for 3 hours during a window | Outside heartbeat pages the person; effects reconciled before dispatch; the window is unobserved (W5) |
 
 ## Decisions
 

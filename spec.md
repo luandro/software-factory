@@ -102,7 +102,7 @@ The code and past decisions answer first; the owner answers only what is theirs,
 
 ## Planning and lanes
 
-The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. One lane per task, no fixed cap: lanes are limited only by plan quota, host capacity (about 2 CPU and 4 GB per sandbox) and file claims, since tasks touching the same files run in order. Feature branches only when a change cannot ship in pieces.
+The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. Each repository starts with one lane: tasks run in plan order. Parallel lanes are earned at milestone M4, once the ledger shows that waiting behind independent tasks costs more than the rebases, repeated reviews and integration failures lanes add. After that, one lane per task, no fixed cap: lanes are limited only by plan quota, host capacity (about 2 CPU and 4 GB per sandbox) and file claims, since tasks touching the same files run in order. Feature branches only when a change cannot ship in pieces.
 
 ## Routing, quota and the eval map
 
@@ -140,7 +140,7 @@ Merges go through the factory's own serial merge queue (GitHub's native merge qu
 
 ## After merge: watch, reflection, observe
 
-- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by release and files opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types.
+- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by release and files opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types. Silence is not health: a window with no telemetry, or one that overlapped a factory outage, is unobserved and extended, never closed as clear; a heartbeat checked off the factory host pages the person when the host goes quiet.
 - **Reflection:** propose context and doc updates (user guide, changelog, skills, architecture artifacts) and clean up. A PR that only updates docs or context triggers no further reflection.
 - **Backlog grooming (weekly cron):** gathers the low-priority work the factory generated itself (review advice, reflection proposals, maintenance findings), merges duplicates and related items into one issue, and closes items not worth pursuing. clairic extracts the facts, clef scores how worth pursuing each item is, and policy thresholds decide keep, merge or close. Every close is recorded in the ledger with its reason and can be reopened. Grooming never creates work; the weekly cap on self-generated issues stays as a safety net ([part 01](spec/01-intake-and-sources.md)).
 - **Observe:** the scorecard (cost per accepted change, human minutes, plan-window use, escaped regressions) feeds the eval map and shadow evaluation.

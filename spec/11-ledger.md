@@ -94,7 +94,7 @@ Never asked. People read it through the digest and dashboards.
 
 ## Failure and recovery
 
-Crash: restart from the database; reconcile open intents; resume tasks from checkpoints. Corruption: restore from backup and replay GitHub and Sentry reconciliation. Disk full: stop dispatching, page the person.
+Crash: restart from the database; reconcile open intents; resume tasks from checkpoints. Corruption: restore from backup, then reconcile every effect since the backup from GitHub and Sentry (merges, PRs, comments, labels, reverts) before any dispatch or new effect resumes; watch windows that overlapped the gap are unobserved ([part 10](10-watch.md)). Disk full: stop dispatching, page the person.
 
 ## Dials
 

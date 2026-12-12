@@ -73,7 +73,8 @@ Least plan quota per accepted change.
   doing.
 - **Cheapest qualified first.** Free and cheap models first (clef, clairic, free routes);
   frontier spent sparingly, but seniors gate, guide and decide where the rules require them.
-- **Cost per accepted change is the metric.** Count failed attempts, repair and review, not
+- **Cost per accepted change is the metric.** A change counts as accepted only after its
+  watch closed clear. Count failed attempts, repair and review, not
   coverage, benchmark rank, or a model's assertion.
 - **Reuse the modules we already run.** Consume `free-models`, model-state, `clef`,
   `clairic`, `codexbar`, `ocr`, and the senior/junior skills as adapters. Rebuild nothing.

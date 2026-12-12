@@ -25,7 +25,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
-| Lanes | One per task, no fixed cap; limited only by plan quota, host capacity and file claims | Pool, Planner |
+| Lanes | One per repository until parallel lanes are earned (gate of milestone M4: measured queue wait behind independent tasks costs more than the rebases, repeated reviews and integration failures lanes add); then one per task, no fixed cap, limited by plan quota, host capacity and file claims | Pool, Planner |
 | Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
 | Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3 and shadow work | Build, Pool |
 | CI rounds per task | 2 | Build |
@@ -35,7 +35,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Backlog grooming | Weekly; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise leave parked; related items merged into one issue | Intake |
 | Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by type and priority; when used up the issue parks and asks | Build, Maestro |
 | Owner backpressure | Senior reviewers pre-check waiting decisions; at 5 pending owner decisions no new owner-bound work starts | Pool, Human channel |
-| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on | Watch |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; factory heartbeat every 10 minutes, checked off the host | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
@@ -47,7 +47,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 version = 14
 
 [repos."transistir/example"]
-lanes = "unlimited"          # limited by plan quota, host capacity and file claims
+lanes = 1                    # "unlimited" only after the M4 lanes gate; then limited by plan quota, host capacity and file claims
 data_class = "public"        # public | internal | private | security
 protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/**", "infra/**"]
 autopilot_diff_limit = 150
@@ -92,6 +92,8 @@ attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
 [watch]
 hours = 24
 auto_revert = true
+unobserved_extend_hours = 24   # silence is not health: no telemetry means unobserved, never clear
+heartbeat_minutes = 10         # checked by a scheduled job off the factory host
 
 [humans]
 digest = "09:00 local"

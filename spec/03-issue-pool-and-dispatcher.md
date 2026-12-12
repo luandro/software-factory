@@ -33,7 +33,7 @@ First match wins, walked in the order below each time the dispatcher runs ([part
 | D4 | A task's build touches files outside its claim | Scope judge vetoes in build ([part 07](07-build-loop-and-checks.md)); claim is not widened silently |
 | D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
 | D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
-| D1 | An allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
+| D1 | The repository is below its lane limit ([part 12](12-policy-file.md); 1 until parallel lanes are earned), an allowed plan window has quota for the task's tier, the host has capacity (about 2 CPU and 4 GB per sandbox), and the task's declared files are unclaimed | Open a new lane for the task and claim its files |
 
 ## Behaviour
 

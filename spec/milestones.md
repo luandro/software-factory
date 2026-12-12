@@ -10,7 +10,7 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 | M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Type and priority match the owner's labels on 90% of issues over 2 weeks |
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
 | M3 Spec and review | Spec loop (grill, EGM), review loop, human channel with digest and Telegram adapter | 70% of PRs accepted without edits; under 5 human minutes per issue |
-| M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions |
+| M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions; parallel lanes switch on per repository only when measured queue wait behind independent tasks costs more than the rebases, repeated reviews and integration failures they add |
 | M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each new type joins autopilot only after 4 weeks in shadow with no escaped regression |
 
 Work items are named by milestone and number (for example M2-04); the development plan numbers them all. These are already referenced by the spec:
@@ -87,6 +87,10 @@ Each gate uses these measures, read from the ledger.
 | Regressions escaping the watch | Safety of autopilot | Zero |
 | Median time from intake to merge, by priority | Throughput | P1 under 2 hours |
 | Stuck tasks resolved by Maestro without you | Autonomy | Over 80% |
+| Plan-window share per accepted change, by provider and task class | Whether cheap-first saves capacity; abandoned attempts count, a change is accepted only once its watch closed clear, and it is also read per parent issue so tiny PRs do not flatter it | Falling release over release |
+| Senior quota on repair versus review | Whether junior models save net capacity or only move work to seniors | Repair below review |
+| Self-generated issues closed versus opened, per week | Whether backlog grooming keeps generated work worth doing | At least 1 |
+| Queue wait versus lane cost | Whether parallel lanes pay for themselves | Decides the M4 lanes gate |
 
 ## Releases
 
