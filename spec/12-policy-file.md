@@ -1,6 +1,6 @@
 # 12 Policy file
 
-The policy file holds every dial and every rule table in one versioned, reviewed file, so making the factory more or less autonomous is a one-line, reversible pull request.
+The policy file holds every dial and the values the rule tables read, plus a checked copy of the rule rows, in one versioned, reviewed file, so making the factory more or less autonomous is a one-line, reversible pull request.
 
 ## Responsibility
 
