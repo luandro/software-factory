@@ -83,7 +83,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Autopilot / shadow / manual** | Automation levels per type and repository. The policy sets the ceiling (manual or autopilot); the ledger holds the effective level. Autopilot merges without a person, only under the owner's grant; shadow records what autopilot would do while the person merges; manual asks a person at each gate and never enters shadow. |
 | **EGM Lite** | EGM with one critic instead of two. |
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
-| **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; parallel lanes are earned at M4. |
+| **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; the lane rule adds one at a time when independent work waits and drops one when integration failures rise. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
 | **Policy file** | Every dial and data rule, plus the rule rows the running factory loads, generated from the part specs that own them, in TOML validated by JSON Schema, changed only by reviewed PR. |
 | **Plan window** | A subscription's usage period (for example 5 hours or a week), read with CodexBar. |

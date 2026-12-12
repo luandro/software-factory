@@ -89,7 +89,8 @@ Least plan quota per accepted change.
 - **Easy to understand.** One person holds the whole loop in their head. The loop is the
   product; the machinery underneath stays boring.
 - **As simple as possible.** Fewest moving parts that still work: one host, one writer, one
-  authority. Cut anything that no observed failure has justified.
+  authority. The one named exception is an external dead-man switch the factory pings, so a
+  dead host is noticed. Cut anything that no observed failure has justified.
 - **The human's queue is a first-class screen.** PRs waiting, comments flowing back, blocked
   questions, parked work: one place, with backpressure. One senior pre-check per waiting
   question; at 5 unresolved owner decisions new owner-bound work is deferred until fewer wait.
@@ -100,8 +101,9 @@ Least plan quota per accepted change.
   changes; everything specific to it is declared once.
 - **Swappable parts.** Models, coding harnesses, chat channels, sandbox backends and Git
   hosting sit behind small adapters.
-- **Any host.** Any Linux host that passes the isolation probe; lanes are limited by plan
-  quota, host capacity and file claims, never by a fixed count.
+- **Any host.** Any Linux host that passes the isolation probe; lanes start at one per
+  repository and grow only when measured waiting justifies it; plan quota, host capacity and
+  file claims still limit them.
 - **Configurable data rules.** Which provider may see which work is set per provider and per
   repository data class.
 

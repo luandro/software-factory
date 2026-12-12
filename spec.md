@@ -20,7 +20,7 @@ When a design choice is unclear, the higher goal wins.
 1. **Safe.** Never sacrifice quality: escalate or wait, never downgrade. Nothing certifies its own work. Every change is a small pull request, the smallest reviewable and independently testable one, bound to the exact commit that was checked.
 2. **Autonomous.** Routine work runs end to end without a person in each turn; people decide intent, taste and risky approvals.
 3. **Economical.** Plans, not money: free and cheap models first, seniors spent sparingly but they gate, and every plan window used on eligible work, never on made-up work.
-4. **Respectful of human time.** Few, batched, self-contained messages, each with a recommendation. The factory stays simple enough for one person to hold the whole loop: one host, one writer, one authority, and every decision names the rule that made it.
+4. **Respectful of human time.** Few, batched, self-contained messages, each with a recommendation. The factory stays simple enough for one person to hold the whole loop: one host (the only exception is an external dead-man switch for the heartbeat), one writer, one authority, and every decision names the rule that made it.
 5. **General.** Any repository joins with a profile and a policy entry and no code changes; models, harnesses, channels and sandbox backends sit behind adapters and can be swapped.
 
 Full list in [GOALS.md](GOALS.md).
@@ -102,7 +102,7 @@ The code and past decisions answer first; the owner answers only what is theirs,
 
 ## Planning and lanes
 
-The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. Each repository starts with one lane: tasks run in plan order. Parallel lanes are earned at milestone M4, once the ledger shows that waiting behind independent tasks costs more than the rebases, repeated reviews and integration failures lanes add. After that, one lane per task, no fixed cap: lanes are limited only by plan quota, host capacity (about 2 CPU and 4 GB per sandbox) and file claims, since tasks touching the same files run in order. Feature branches only when a change cannot ship in pieces.
+The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. Each repository starts with one lane: tasks run in plan order. The lane rule adds one lane at a time, automatically and reported in the digest, when over a rolling 4 weeks (at least 20 tasks) independent ready tasks wait a median of more than 1 day and under 20% of ready tasks overlap on declared files; it drops one when integration failures plus forced re-reviews exceed 10% of merges ([part 03](spec/03-issue-pool-and-dispatcher.md)). Plan quota, host capacity (about 2 CPU and 4 GB per sandbox) and file claims still limit lanes, since tasks touching the same files run in order, and lanes never bypass an owner gate. Feature branches only when a change cannot ship in pieces.
 
 ## Routing, quota and the eval map
 
@@ -140,7 +140,7 @@ Merges go through the factory's own serial merge queue (GitHub's native merge qu
 
 ## After merge: watch, reflection, observe
 
-- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by release and files opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types. Silence is not health: a window with no telemetry, or one that overlapped a factory outage, is unobserved and extended, never closed as clear; a heartbeat checked off the factory host pages the person when the host goes quiet.
+- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by release and files opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types. Silence is not health: a window with no telemetry, or one that overlapped a factory outage, is unobserved and extended, never closed as clear; the factory pings an external dead-man switch every 10 minutes, which alerts the owner when the host goes quiet.
 - **Reflection:** propose context and doc updates (user guide, changelog, skills, architecture artifacts) and clean up ([part 18](spec/18-repository-profile-and-context.md)). A PR that only updates docs or context makes no further reflection proposals.
 - **Backlog grooming (weekly cron):** considers only open, unstarted P3 work the factory generated itself (review advice, reflection proposals, maintenance findings) that has no defect evidence, security status or owner commitment; merges duplicates and related items into one issue, keeping every reference, parks or closes items not worth pursuing. Scripts check eligibility first, clairic extracts the facts, clef scores how worth pursuing each item is, and policy thresholds decide keep, park, merge or close; uncertain items stay unchanged. Every change is recorded in the ledger with its reason and can be undone. Grooming never creates work; the weekly cap on self-generated issues stays as a safety net ([part 01](spec/01-intake-and-sources.md)).
 - **Observe:** the scorecard (cost per accepted change, human minutes, plan-window use, escaped regressions) feeds the eval map and shadow evaluation.
