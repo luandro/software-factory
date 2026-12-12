@@ -30,7 +30,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A confirmed regression from an autopilot merge records `automation.demoted`: that type in that repository returns to shadow at once and its queued autonomous merges are held; a suspected link holds them until the owner decides ([part 09](09-merge-router-and-queue.md)). An explicitly authorized revert still merges, through the normal checks, protections and queue.
 4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
 5. **Unobserved is not healthy.** "No new errors" counts only when telemetry shows it was working: events or a Sentry heartbeat received during the window, and the deploy event where the repository requires one. A window without that evidence is unobserved: the issue stays open, and shadow and autopilot records count a merge only once its watch closed clear.
-6. **Independent heartbeat.** The factory checks in every 10 minutes with a scheduled check that runs off the factory host; a missed check-in pages the person, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
+6. **Independent heartbeat.** The one named exception to "one host": the factory pings an external dead-man switch every 10 minutes. The ping carries no payload; the switch holds only a ping token, with no repository data, credentials or control over the factory. When pings stop, it alerts the owner on the human channel, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
 
 ## Outputs
 
@@ -52,7 +52,7 @@ W2 and W4 immediately, with the revert prepared, what broke and since when. W1 a
 
 ## Failure and recovery
 
-Sentry unavailable: the window is extended until data is available. Factory host down: the outside heartbeat pages the person; on return, effects are reconciled from GitHub ([part 11](11-ledger.md)) before dispatch resumes, and overlapping windows are unobserved (W5). If attribution is uncertain, the person gets the candidates and the evidence rather than an automatic revert.
+Sentry unavailable: the window is extended until data is available. Factory host down: the dead-man switch alerts the owner; on return, effects are reconciled from GitHub ([part 11](11-ledger.md)) before dispatch resumes, and overlapping windows are unobserved (W5). If attribution is uncertain, the person gets the candidates and the evidence rather than an automatic revert.
 
 ## Dials
 
@@ -68,7 +68,7 @@ Window length (24 hours); automatic revert on or off per type; match confidence 
 | WA4 | New error in an unchanged file | Not linked; watch continues |
 | WA5 | Main CI red after two queued merges | Culprit found by bisect; reverted |
 | WA6 | Window ends; the project sent no events and no Sentry heartbeat | Unobserved (W5); window extended once, then the person is asked; issue not closed |
-| WA7 | Factory host down for 3 hours during a window | Outside heartbeat pages the person; effects reconciled before dispatch; the window is unobserved (W5) |
+| WA7 | Factory host down for 3 hours during a window | The dead-man switch alerts the owner; effects reconciled before dispatch; the window is unobserved (W5) |
 
 ## Decisions
 

@@ -25,7 +25,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
-| Lanes | One per repository until parallel lanes are earned (gate of milestone M4: measured queue wait behind independent tasks costs more than the rebases, repeated reviews and integration failures lanes add); then one per task, no fixed cap, limited by plan quota, host capacity and file claims | Pool, Planner |
+| Lanes | Each repository starts with 1. Over a rolling 4 weeks with at least 20 dispatched tasks, add one lane when ready tasks with no declared-file overlap wait a median of more than 1 day and under 20% of ready tasks overlap; drop one when integration failures plus forced re-reviews exceed 10% of merges. Automatic, no owner grant, told in the digest; never bypasses an owner gate ([part 03](03-issue-pool-and-dispatcher.md)) | Pool, Planner |
 | Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
 | Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3 and shadow work | Build, Pool |
 | CI rounds per task | 2 | Build |
@@ -35,7 +35,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Backlog grooming | Weekly, only over open, unstarted, factory-generated P3 advice, reflection proposals and maintenance findings with no defect evidence, security status or owner commitment; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise park; uncertain items stay unchanged; related items merged into one issue, keeping every reference | Intake |
 | Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by priority, cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
 | Owner backpressure | An optional senior pre-check per waiting question, skipped when no budget or permitted provider is left and never required before asking the owner; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
-| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; factory heartbeat every 10 minutes, checked off the host | Watch |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
@@ -47,7 +47,6 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 version = 14
 
 [repos."transistir/example"]
-lanes = 1                    # "unlimited" only after the M4 lanes gate; then limited by plan quota, host capacity and file claims
 data_class = "public"        # public | internal | private | security
 protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/**", "infra/**"]
 autopilot_diff_limit = 150
@@ -64,6 +63,14 @@ shadow_pool_max_fraction = 0.5               # at most half the required decisio
 feature = "manual"
 vulnerability = "manual"
 security_incident = "manual"
+
+[lanes]                      # per repository; changes are automatic, reported in the digest, no owner grant
+start = 1
+window_weeks = 4
+min_tasks = 20               # dispatched in the window before the rule acts
+add_median_wait_hours = 24   # ready tasks whose declared files overlap no running task
+add_overlap_below = 0.20     # share of ready tasks overlapping on declared files
+drop_failures_above = 0.10   # integration failures plus forced re-reviews, per merge
 
 [priority]
 p1_users_per_hour = 20
@@ -94,7 +101,7 @@ attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
 hours = 24
 auto_revert = true
 unobserved_extend_hours = 24   # silence is not health: no telemetry means unobserved, never clear
-heartbeat_minutes = 10         # checked by a scheduled job off the factory host
+heartbeat_minutes = 10         # pings to an external dead-man switch: no payload, only a ping token; alerts the owner when pings stop
 
 [humans]
 digest = "09:00 local"
