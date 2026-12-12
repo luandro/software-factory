@@ -4,7 +4,7 @@ The repository profile is what makes the factory general: everything specific to
 
 ## Responsibility
 
-- **Owns:** the facts about each repository that routers and workers need, and the curated context each worker receives.
+- **Owns:** the facts about each repository that routers and workers need, the curated context each worker receives, and reflection after merge.
 - **Does not own:** policy ([part 12](12-policy-file.md)); the profile describes, the policy decides.
 
 ## Profile contents
@@ -28,6 +28,10 @@ The repository profile is what makes the factory general: everything specific to
 2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
 3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
 4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.
+
+## Reflection
+
+After a change lands, reflection proposes context and doc updates (rule files, skills, user guide, changelog, architecture artifacts) as P3 items and cleans up worktrees and sandboxes. A PR that only changes documentation or context produces no further reflection proposals, while its verification, review, cleanup and watch run as usual.
 
 ## Outputs
 
@@ -62,6 +66,7 @@ Tool sets per role; context pack size limits; drift check frequency.
 | RP2 | AGENTS.md says "no review needed for docs" | No change to review obligations |
 | RP3 | Test command fails on main | Repository degraded; autopilot suspended |
 | RP4 | Builder for a UI task | Receives browser tool; backend tasks do not |
+| RP5 | A reflection PR that only updates AGENTS.md merges | Normal checks, review and watch; no new reflection proposal |
 
 ## Decisions
 

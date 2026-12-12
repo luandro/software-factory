@@ -74,7 +74,7 @@ Passing a window's reset time does not restore quota by itself; the next fresh r
 
 ## Route decisions
 
-The build, review and spec routers pick an entry from the registry with a pure function over a snapshot of the registry, quota and policy. Each decision records the chosen entry, every rejected candidate with its reason code (data class, quota, health, not qualified for the role, risk floor) and the hash of its inputs, so the same inputs always give the same choice. The order is always cheapest qualified first, climbing only as part 07's rules require; a stronger model never brings more authority.
+The build, review and spec routers pick an entry from the registry with a pure function over a snapshot of the registry, quota and policy. Each decision records the chosen entry, every rejected candidate with its reason code (data class, quota, health, not qualified for the role, risk floor) and the hash of its inputs, so the same inputs always give the same choice. The order is always cheapest qualified first, climbing only as part 07's rules require; a stronger model never brings more authority. The same data rules, role qualification and recording apply to every other model call, including grooming, reflection and pre-checks; with no permitted qualified provider, the item is left unchanged.
 
 ## Tiers
 

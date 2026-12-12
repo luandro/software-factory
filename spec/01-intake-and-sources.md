@@ -51,14 +51,13 @@ Issue content is data, and authority comes only from configured identities and e
 
 ## Backlog grooming cron
 
-The queue is assumed never to be empty. Grooming keeps the work the factory generated itself worth doing.
+Spare quota may run eligible maintenance, security scans and shadow evaluation, or go unused: keeping capacity busy never justifies making up work or weakening admission. Grooming keeps the work the factory generated itself worth doing.
 
-1. Runs weekly per repository over open low-priority items the factory created: review advice ([part 08](08-review-loop.md)), reflection proposals and maintenance findings.
+1. Runs weekly per repository, only over open, unstarted P3 items the factory created: review advice ([part 08](08-review-loop.md)), reflection proposals ([part 18](18-repository-profile-and-context.md)) and maintenance findings. Items with defect evidence (a failing test, a production incident, a reproducible analysis, a verified spec violation), security status or an owner commitment are never touched.
 2. Scripts group items by files and component; clairic extracts facts; clef scores how worth pursuing each item is, with a probability.
-3. Policy thresholds decide: keep, merge related items into one issue, or close. Models never choose the outcome.
-4. Every close or merge is a ledger event with its reason, and can be reopened.
+3. Scripts check eligibility before any score. Policy thresholds then decide: keep, park, merge related items into one existing issue that keeps every reference and piece of evidence, or close. Uncertain or missing facts leave an item unchanged. Models never choose the outcome.
+4. Every park, close or merge is a ledger event with its reason, and can be undone.
 5. Grooming never creates new work. The weekly cap on self-generated issues stays as a safety net.
-6. A PR that only updates docs or context triggers no further reflection.
 
 ## Outputs
 
@@ -98,6 +97,7 @@ Connected sources per repository; cron schedule and enabled scan kinds; weekly f
 | IN6 | Cron produces 14 findings | 10 reach triage, 4 logged for next week |
 | IN7 | Issue body edited between plan and dispatch | Dispatch stopped; the spec loop re-approves first |
 | IN8 | Issue closed while a lane runs | Lane stopped, evidence kept, claims released |
+| IN9 | A security finding scores 0.01 at grooming | Untouched: not eligible, whatever its score |
 
 ## Decisions
 
