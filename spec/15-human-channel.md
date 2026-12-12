@@ -76,7 +76,7 @@ People and their routing live in the factory repository (`people.toml`): each pe
 
 When decisions pile up, waiting gets worse: PRs go stale as main moves, re-tests and re-reviews cost quota, and a wall of requests gets rushed approvals.
 
-1. Before a question goes to the owner, the cheapest qualified senior reviewer checks it once per candidate and question, charged to the issue's budget and repeated only on material new evidence; it may settle a blocker only through evidence, never delays an urgent notification, and leaves a short summary and a recommendation.
+1. Before a question goes to the owner, the cheapest qualified senior reviewer checks it once per candidate and question, charged to the issue's budget and repeated only on material new evidence; it may settle a blocker only through evidence, never delays an urgent notification, and leaves a short summary and a recommendation. The check is optional: it is skipped when the issue has no budget left or no permitted qualified senior exists, and it is never a prerequisite for asking the owner, including for a budget increase.
 2. Items that wait only because reviewers disagreed or were unsure may be settled by the stronger reviewers.
 3. Hard owner gates still wait: feature specs, UI QA, protected or manual-type merges, releases. No model approves on a person's behalf.
 4. At 5 distinct unresolved owner decisions across all repositories (policy dial), asks not yet delivered included, new work that will need the owner is deferred before it spends anything (D7, [part 03](03-issue-pool-and-dispatcher.md)) and resumes automatically below 5. Work that needs no owner decision, evidence-based P0 and P1 and security incidents continue.

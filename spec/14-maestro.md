@@ -100,7 +100,7 @@ Stuck limits per priority (P0 10 min, P1 15, P2 30, P3 2 h); attempts per priori
 | MA5 | Factory restarts mid-task | Orphaned lane resumed from checkpoint |
 | MA6 | Harness returns no reply to a start request | Outcome unknown; reconciled before any retry |
 | MA7 | Attempt prints output but makes no progress past the inactivity limit | Stalled; fenced, then rung 1 |
-| MA8 | Budgets run out on an evidence-based P1, a P1 reached by aging, and a P0 | Evidence-based P1: owner asked at once, one grace extension, then parks; aged P1: parks with no grace; P0: continues under its emergency limits |
+| MA8 | Budgets run out on an evidence-based P1, a P1 reached by aging, and a P0 | Evidence-based P1: owner asked at once, one grace extension equal to its original budget, debited from the urgent reserve, then parks; aged P1: parks with no grace; P0: continues under its emergency limits |
 
 ## Decisions
 

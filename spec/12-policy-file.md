@@ -1,10 +1,10 @@
 # 12 Policy file
 
-The policy file holds every dial and the values the rule tables read, plus a checked copy of the rule rows, in one versioned, reviewed file, so making the factory more or less autonomous is a one-line, reversible pull request.
+The policy file holds every dial and the values the rule tables read in one versioned, reviewed file, alongside the rule rows the running factory loads, generated from the part specs, so making the factory more or less autonomous is a one-line, reversible pull request.
 
 ## Responsibility
 
-- **Owns:** the values every rule reads and a copy of each router's rows for the running factory (the rows themselves are defined in the part specs, which win on any difference), automation levels per type and repository, thresholds, plan-quota shares, limits, protected paths, message templates, and data rules.
+- **Owns:** the values every rule reads and the rule rows the running factory loads, generated from the part specs that define them and never edited by hand, automation levels per type and repository, thresholds, plan-quota shares, limits, protected paths, message templates, and data rules.
 - **Does not own:** repository facts (commands, module map), which live in the repository profile ([part 18](18-repository-profile-and-context.md)).
 
 ## Where it lives and how it changes
@@ -34,7 +34,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
 | Backlog grooming | Weekly, only over open, unstarted, factory-generated P3 advice, reflection proposals and maintenance findings with no defect evidence, security status or owner commitment; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise park; uncertain items stay unchanged; related items merged into one issue, keeping every reference | Intake |
 | Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by priority, cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
-| Owner backpressure | One senior pre-check per waiting question; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
+| Owner backpressure | An optional senior pre-check per waiting question, skipped when no budget or permitted provider is left and never required before asking the owner; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
 | Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; factory heartbeat every 10 minutes, checked off the host | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
@@ -123,7 +123,7 @@ order = ["G0", "G1", "G2", "G3", "G4"]
 [pool]                       # queue sort keys (part 03): applied together, pick no action
 order_keys = ["Q1", "Q2", "Q3", "Q4", "Q5"]
 
-# Routers: one [[routers.<name>]] entry per row, in walking order, walked as Rule rows says:
+# Routers: generated from the part specs' rule tables, never edited by hand; one [[routers.<name>]] entry per row, in walking order, walked as Rule rows says:
 # first match wins and the table is walked again, except classify (once per output) and size (once).
 # Routers: triage, classify, size, dispatch, spec, plan, build, review, merge, watch, security.
 [[routers.classify]]

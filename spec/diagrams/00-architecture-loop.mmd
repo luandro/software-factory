@@ -10,7 +10,7 @@ flowchart TB
   rules --> pool["Global pool: priority order with aging"]
   pool --> spec["Spec creator (EGM): code first, ask the owner only what is theirs"]
   spec --> planner["Planner: smallest tasks, one lane each, declared files"]
-  subgraph lanes["Lanes: one per task, side by side"]
+  subgraph lanes["Lanes: one per repo until earned, then per task"]
     router["Router: cheapest qualified model, 30% reserve for urgent work"] --> sandbox["Sandbox build: no credentials, checkpoints to the factory fork"]
     sandbox --> verifier["Verifier: pinned checks, scope judge, at most 2 CI rounds"]
     verifier --> review["Review: rules pick reviewers from the ladder"]
@@ -19,7 +19,7 @@ flowchart TB
   planner --> router
   capacity["CodexBar plan windows, free-models, model-state"] -->|capacity and qualified routes| router
   review --> mergeq["Merge queue: one PR at a time, re-tested on newest main"]
-  mergeq -->|owner-granted autopilot after 4 weeks + 10 decisions| effects["Effects: reconcile the merge with GitHub"]
+  mergeq -->|owner grant after 4 weeks + 10 decisions, none unsafe| effects["Effects: reconcile the merge with GitHub"]
   mergeq -->|protected area or manual type| owner["Owner gates (rare): feature specs, UI QA, protected merges, regressions"]
   spec -.->|feature specs| owner
   owner -->|approves; lands through the queue (M6)| effects

@@ -32,7 +32,7 @@ Full list in [GOALS.md](GOALS.md).
 people / Sentry / maintenance crons
   -> 1 Intake and triage: clairic/clef gather facts; rules set type, priority, size
   -> 2 Spec creator (EGM): reads code first; asks only what code cannot answer
-  -> 3 Planner and router: one lane per task; cheapest qualified model
+  -> 3 Planner and router: one lane per repo until earned, then per task; cheapest qualified
   -> 4 Sandbox build (per lane): isolated worker; checkpoints to factory fork
   -> 5 Verifier: pinned checks on exact candidate; scope judge
   -> 6 Independent review: rules pick required reviewers from the ladder
@@ -149,7 +149,7 @@ Merges go through the factory's own serial merge queue (GitHub's native merge qu
 
 The factory calls the owner for: security incidents (paged on every channel until acknowledged), open product decisions, feature spec approval, UI QA, protected or manual-type merges, regressions, Maestro's last rung, and promoting models to unchecked roles. Messages are one structured format rendered by swappable adapters (Telegram first; Slack, Zulip, email; GitHub always as the record), routed per person and message kind, batched into one daily digest unless urgent, self-contained, with a recommendation, never repeated, and never bare jargon.
 
-**Backpressure.** Before a question goes to the owner, the cheapest qualified senior checks it once, charged to the issue, so it arrives with a short summary and a recommendation; it is checked again only on material new evidence and never delays an urgent notification. Items that wait only because reviewers disagreed or were unsure can be settled by that check when evidence settles them. Hard owner gates (feature specs, UI QA, protected or manual-type merges, releases) still wait for the owner; no model approves on a person's behalf. At **5 distinct unresolved owner decisions** across all repositories, undelivered asks included, new work that will need the owner is deferred before it spends anything (D7) and resumes by itself below 5; work that needs nobody, evidence-based P0/P1 and security incidents continue ([part 15](spec/15-human-channel.md)). Roles: owner, product manager, maintainer or reviewer, community reporter; for now only the owner approves anything.
+**Backpressure.** Before a question goes to the owner, the cheapest qualified senior checks it once, charged to the issue, so it arrives with a short summary and a recommendation; it is checked again only on material new evidence, never delays an urgent notification, and is skipped when no budget or permitted provider is left; it is never required before asking the owner. Items that wait only because reviewers disagreed or were unsure can be settled by that check when evidence settles them. Hard owner gates (feature specs, UI QA, protected or manual-type merges, releases) still wait for the owner; no model approves on a person's behalf. At **5 distinct unresolved owner decisions** across all repositories, undelivered asks included, new work that will need the owner is deferred before it spends anything (D7) and resumes by itself below 5; work that needs nobody, evidence-based P0/P1 and security incidents continue ([part 15](spec/15-human-channel.md)). Roles: owner, product manager, maintainer or reviewer, community reporter; for now only the owner approves anything.
 
 ## Views
 

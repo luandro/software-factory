@@ -81,7 +81,7 @@ Each gate uses these measures, read from the ledger.
 | Measure | Why it matters | Target at M5 |
 | --- | --- | --- |
 | Human minutes per merged issue | Respecting human time | Under 5 |
-| Share of each plan window used | Economic viability | All of it that eligible work can use, never made-up work; P0 and P1 never blocked by quota |
+| Share of each plan window used | Economic viability | All of it that eligible work can use, never made-up work; P0 and evidence-based P1 never wait for window quota while within their issue budget (P1: one grace extension, then parks) |
 | Share of model calls on free and cheap tiers | Saving frontier capacity | Over 70% |
 | PRs accepted without human edits | Quality | Over 70% |
 | Regressions escaping the watch | Safety of autopilot | Zero |
@@ -113,7 +113,7 @@ One entry per change; plain words; jargon explained on first use.
 ### What changed
 1. **Build loop (one lane).** Picks the cheapest qualified model when tests are strong, climbs to a stronger one after two real failures.
    - Why: saves frontier quota for urgent work.
-   - Spec: part 07, rules B1–B6. Fixtures: BU1–BU8.
+   - Spec: part 07, rules B1–B7. Fixtures: BU1–BU11.
 
 ### How to test (about 10 minutes)
 1. Open a guia-la issue with the label `bug` and steps to reproduce.
