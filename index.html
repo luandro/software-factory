@@ -63,6 +63,15 @@ body{background:var(--sea);overscroll-behavior:none}
 svg text{font-family:Overpass,system-ui,sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
 [data-x]{cursor:pointer}
 [data-x]:hover circle,[data-x]:hover rect{stroke-width:3.5}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.fig:focus{outline:none}
+[data-x].cur:hover circle{stroke-width:4.5}
+[data-x]:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
+[data-x]:focus-visible>circle,[data-x]:focus-visible>rect{stroke:var(--mag);stroke-width:5}
+svg [data-x].cur:focus-visible>circle{stroke-width:6}
+[data-x].gate:focus-visible{stroke:var(--mag);stroke-width:4}
+.lrowg:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
+.lrowg:focus-visible .lrow{stroke:var(--mag);stroke-width:3}
 .gate.on{animation:pulse 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{50%{transform:scale(1.55)}}
 .ring{animation:ring 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -284,6 +293,8 @@ details.more>summary::before{content:'▸';margin-right:6px}details.more[open]>s
 .zin .zn .fe,.zin .za .fe{font-style:normal;margin-right:4px}
 .zin .zn,.zin .za{cursor:pointer}
 .zin .zn.pick,.zin .za.pick{outline:2px solid var(--ink);outline-offset:1px}
+.zin .zn:focus-visible,.zin .za:focus-visible{outline:3px solid var(--mag);outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--mag) 28%,transparent)}
+.zin .zn.pick:focus-visible,.zin .za.pick:focus-visible{outline:3px solid var(--mag);outline-offset:4px;box-shadow:0 0 0 7px color-mix(in srgb,var(--mag) 35%,transparent)}
 .gpop{position:fixed;z-index:40;padding:12px 14px;font-size:14px;line-height:1.45}
 .gpop[hidden]{display:none}
 .gpop .gph{display:flex;gap:10px;align-items:center;margin-right:46px;min-height:36px}.gpop .gfe{font-size:30px;line-height:1}
@@ -379,7 +390,7 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}
  .drawer{left:auto;right:16px;top:16px;bottom:16px;height:auto;width:min(460px,calc(100% - 32px));transform:translateX(calc(100% + 32px))}
 }
 </style>
-<div class="fig" id="fig"><div class="cam" id="cam"><svg id="map" role="img" aria-label="Route map of the factory"></svg></div><div class="zin float" id="zin" role="button" tabindex="-1" aria-live="polite"></div></div>
+<div class="fig" id="fig" tabindex="-1"><p class="vh" id="map-desc">Stations and routers are buttons: activate a station, router or service with Enter or Space to see how it works.</p><div class="cam" id="cam"><svg id="map" role="group" aria-label="Route map of the factory" aria-describedby="map-desc"></svg></div><div class="zin float" id="zin" role="button" tabindex="-1" aria-live="polite" inert></div></div>
 <header class="top float" id="top"><div class="brand"><b>One factory, six chapters</b><span>v3 · the factory's visual source of truth</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
 <div class="ctl float" id="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Play</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><span class="kh"><kbd>←</kbd><kbd>→</kbd> step · <kbd>Space</kbd> play · <kbd>Enter</kbd> inside</span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step"></div>
 <div class="navz float" id="navz" aria-label="Map zoom"><button data-nz="in" aria-label="Zoom in">+</button><button data-nz="out" aria-label="Zoom out">−</button><button data-nz="fit" aria-label="Show the whole map">Fit</button><button data-nz="auto" aria-pressed="true" aria-label="Zoom into each station automatically" title="Auto-zoom into each station">⤢</button></div>
@@ -900,14 +911,14 @@ function draw(){
     lanes.forEach(l=>{const [x,y]=G.P[l][i],faint=l!==1&&!used;h+=`<polygon class="gate" data-x="${id}" data-g="${id}" tabindex="${l===1?0:-1}" role="button" aria-label="How the ${NAME[id]} router decides" points="${x},${y-d} ${x+d},${y} ${x},${y+d} ${x-d},${y}" fill="${mag}" fill-opacity="${faint?.35:1}" stroke="${sea}" stroke-width="2.5"/>`})});
   ST.forEach(([id,l,sh])=>{const i=G.K['s:'+id],lanes=LANE_ST.has(id)?[0,1,2]:[1];
     lanes.forEach(ln=>{const [x,y]=G.P[ln][i],on=tmax[ln]>=i&&i>=G.start,now=here.has(ln+':'+i),faint=ln!==1&&!used,rr=lanes.length>1?G.r-3:G.r;
-      h+=`<g data-x="${id}" tabindex="${ln===1?0:-1}" role="button" aria-label="How ${l} works"><circle cx="${x}" cy="${y}" r="${rr}" fill="${card}" stroke="${on?col:ink}" stroke-opacity="${faint?.35:1}" stroke-width="${now?4.5:on?3.5:2}"/></g>`});
+      h+=`<g${now?' class="cur"':''} data-x="${id}" tabindex="${ln===1?0:-1}" role="button" aria-label="How ${l} works"><circle cx="${x}" cy="${y}" r="${rr}" fill="${card}" stroke="${on?col:ink}" stroke-opacity="${faint?.35:1}" stroke-width="${now?4.5:on?3.5:2}"/></g>`});
     const lane=LANE_ST.has(id),[x0,y0]=G.P[lane?(G.hz?0:2):1][i],vis=S.slice(0,step+1).some(q=>q.at===id||(q.ln&&Object.values(q.ln).some(v=>v[0]===id))),txt=G.short?sh:l,fw=s.at===id?800:600,fill=vis?ink:muted;
     h+=G.hz?`<text data-x="${id}" x="${x0}" y="${y0-(lane?G.r-3:G.r)-11}" text-anchor="middle" font-size="${G.fs}" font-weight="${fw}" fill="${fill}">${txt}</text>`
            :`<text data-x="${id}" x="${x0+(lane?G.r-3:G.r)+10}" y="${y0+5}" font-size="${G.fs}" font-weight="${fw}" fill="${fill}">${txt}</text>`});
   if(used&&!G.hz){['A','B','C'].forEach((k,l)=>{const [x,y]=G.P[l][G.K['g:build']];h+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="12" font-weight="800" fill="${muted}">${k}</text>`})}
   h+='<g id="links"></g>';
-  if(G.hz)SVC.forEach(([id,l],k)=>{const x=G.sx[k],w=Math.min(132,(G.W-24)/SVC.length-10);
-    h+=`<g data-x="${id}" tabindex="0" role="button" aria-label="How ${l} works"><rect data-s="${id}" x="${x-w/2}" y="${G.svcY-15}" width="${w}" height="30" rx="15" fill="${card}" stroke="${ink}" stroke-width="1.5"/><text data-t="${id}" x="${x+(SVCC[id]?11:0)}" y="${G.svcY+5}" text-anchor="middle" font-size="${SVCC[id]&&l.length>12?11.5:13}" font-weight="600" fill="${ink}" style="stroke:none">${l}</text>${SVCC[id]?`<use href="#av-${SVCC[id]}" x="${x-w/2+5}" y="${G.svcY-11}" width="22" height="22"/>`:''}</g>`});
+  if(G.hz)SVC.forEach(([id,l,short],k)=>{const x=G.sx[k],w=Math.min(132,(G.W-24)/SVC.length-10),fs=SVCC[id]&&l.length>12?11.5:13,avail=w-(SVCC[id]?32:10),disp=short&&l.length*fs*.6>avail?short:l,dfs=SVCC[id]&&disp.length>12?11.5:13;
+    h+=`<g data-x="${id}" tabindex="0" role="button" aria-label="How ${l} works"><title>${l}</title><rect data-s="${id}" x="${x-w/2}" y="${G.svcY-15}" width="${w}" height="30" rx="15" fill="${card}" stroke="${ink}" stroke-width="1.5"/><text data-t="${id}" x="${x+(SVCC[id]?11:0)}" y="${G.svcY+5}" text-anchor="middle" font-size="${dfs}" font-weight="600" fill="${ink}" style="stroke:none">${disp}</text>${SVCC[id]?`<use href="#av-${SVCC[id]}" x="${x-w/2+5}" y="${G.svcY-11}" width="22" height="22"/>`:''}</g>`});
   KEYS.forEach(k=>h+=`<g id="t-${k}" style="pointer-events:none" display="none"></g>`);
   svg.innerHTML=h;decorate();placeAll();
 }
@@ -1087,7 +1098,8 @@ function runInside(done){
   paintZ();
 }
 function rerun(){clearFin();phase='run';runInside(()=>{phase='done';schedule()})}
-function zoomOut(cb){if(!zoomed){cb();return}zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';if(reduce)cb();else setTimeout(cb,380)}
+function setInsideInert(inside){const zinEl=$('zin'),camEl=$('cam'),navEl=$('navz'),ae=document.activeElement;if(inside){zinEl.removeAttribute('inert');if(ae&&(camEl.contains(ae)||navEl.contains(ae)))(zinEl.querySelector('[data-zclose]')||zinEl).focus({preventScroll:true});camEl.setAttribute('inert','');navEl.setAttribute('inert','')}else{camEl.removeAttribute('inert');navEl.removeAttribute('inert');if(ae&&zinEl.contains(ae))fig.focus({preventScroll:true});zinEl.setAttribute('inert','')}}
+function zoomOut(cb){if(!zoomed){setInsideInert(false);cb();return}zoomed=false;fig.classList.remove('zoomed');setInsideInert(false);$('map').style.transform='';if(reduce)cb();else setTimeout(cb,380)}
 function zoomIn(){
   const s=ISS[iss].steps[step],key=insKey(s),nodes=key&&SUB[key],nm=s.mae?'Maestro':(LOOPN[key]||NAME[key]);
   if(!G||!nodes)return;
@@ -1101,7 +1113,7 @@ function zoomIn(){
    if(mq.matches){const w=Math.min(580,innerWidth-32),cr=call.getBoundingClientRect();let L;if(cr.width&&cr.right+16+w<=innerWidth-16)L=cr.right+16;else if(cr.width&&cr.left-16-w>=16)L=cr.left-16-w;else L=Math.max(16,(innerWidth-w)/2);
      const top=topb.offsetHeight+28,b2=innerHeight-ctl.offsetHeight-28;zin.style.width=w+'px';zin.style.left=L+'px';zin.style.right='auto';zin.style.maxHeight=Math.max(150,b2-top)+'px';zin.style.top=top+'px'}
    else{zin.style.width=zin.style.left=zin.style.right='';zin.style.maxHeight=Math.max(150,bot-tH)+'px';const h=Math.min(zin.offsetHeight||300,bot-tH),py=p[1]*view.s+view.y;zin.style.top=Math.max(tH,Math.min(bot-h,py-h/2))+'px'}}
-  fig.classList.add('zoomed');zoomed=true;paintZ();
+  fig.classList.add('zoomed');zoomed=true;setInsideInert(true);paintZ();
 }
 const ISSUES_C=()=>ISS[iss].c;
 function go(i,manual){
@@ -1123,7 +1135,7 @@ function afterMove(){
   phase='pre';later(lp?1800:1300,()=>{zoomIn();phase='run';runInside(cont)},flow);
 }
 function begin(p){if(started)return;started=true;if(document.activeElement&&document.activeElement.closest('#start'))document.activeElement.blur();$('start').classList.add('gone');if(p)setPlay(true);afterMove()}
-function setIssue(k){if(!started){started=true;$('start').classList.add('gone')}cancelAnimationFrame(anim);gen++;clearFlow();zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();if(!view.moved)fit();KEYS.forEach(q=>tok[q].i=G&&!G.loops?G.start:0);if(G&&!G.loops){tmax=[G.start,G.start,G.start];placeAll()}placeCall();afterMove()}
+function setIssue(k){if(!started){started=true;$('start').classList.add('gone')}cancelAnimationFrame(anim);gen++;clearFlow();zt.forEach(clearTimeout);zt=[];zoomed=false;fig.classList.remove('zoomed');setInsideInert(false);$('map').style.transform='';iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();if(!view.moved)fit();KEYS.forEach(q=>tok[q].i=G&&!G.loops?G.start:0);if(G&&!G.loops){tmax=[G.start,G.start,G.start];placeAll()}placeCall();afterMove()}
 function layout(){cardMin=!mq.matches;render();draw();placeCall()}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setIssue(+b.dataset.i)});
 $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.k,true);if(!mq.matches)toggleDrawer(false)}});
@@ -1149,7 +1161,7 @@ fig.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0
 fig.addEventListener('click',e=>{if(dragged){e.stopPropagation();dragged=false;return}if(zoomed&&!e.target.closest('.zin'))zoomOut(()=>{})},true);
 const jumpLoop=k=>{const j=ISS[iss].steps.findIndex(q=>q.zk===k);if(j>=0)go(j,true)};
 svg.addEventListener('click',e=>{const lk=e.target.closest('[data-lk]');if(lk){jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g)openEx(g.dataset.x)});
-svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const lk=e.target.closest('[data-lk]');if(lk){e.preventDefault();jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const lk=e.target.closest('[data-lk]');if(lk){e.preventDefault();e.stopPropagation();jumpLoop(lk.dataset.lk);return}const g=e.target.closest('[data-x]');if(g){e.preventDefault();openEx(g.dataset.x)}}});
 ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(!started&&(b.id==='next'||b.id==='play')){begin(b.id==='play');return}
   if(b.id==='next'&&step<ISS[iss].steps.length-1)go(step+1,true);
@@ -1174,7 +1186,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
   const ob=e.target.closest('button,a,[role=button],[role=tab]'),onBtn=ob&&!ob.closest('#start');
   if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}
   else if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}
-  else if(e.key===' '){e.preventDefault();$('play').click()}
+  else if(e.key===' '&&!e.defaultPrevented&&!e.target.closest('[data-lk]')){e.preventDefault();$('play').click()}
   else if(e.key==='Enter'&&!onBtn){e.preventDefault();if(!started)begin(false);else if(zoomed)zoomOut(()=>{});else zoomIn()}
   else if(/^[1-9]$/.test(e.key)&&+e.key<=ISS.length){e.preventDefault();setIssue(+e.key-1)}
   else if((e.key==='r'||e.key==='R')&&zoomed)rerun()});
