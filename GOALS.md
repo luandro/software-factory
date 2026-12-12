@@ -46,13 +46,16 @@ turn.
 - **Human gates are few and named.** Feature ideas and specs, UI QA, protected or
   manual-type merges, regressions, and whatever Maestro cannot recover.
 - **Autopilot earned per type.** Maintenance, reproduced bugs and dependency patches merge
-  themselves after 4 weeks in shadow per repository, through the merge queue, re-tested on
-  the newest main. Features, vulnerabilities, incidents, protected areas, diffs over 150
+  themselves after 4 weeks and at least 10 shadow decisions of that type per repository, with
+  no unsafe call (would have merged what the owner rejected), through the merge queue,
+  re-tested on the newest main. A regression after an autopilot merge sends that type back
+  to shadow at once. Features, vulnerabilities, incidents, protected areas, diffs over 150
   lines and the factory's own safety code always need the owner. A 24-hour watch reverts
   regressions.
 - **Bounded loops.** Up to 3 repairs with the same criteria, at most 2 CI rounds, then
   Maestro: retry, reroute, diagnose, change approach, re-plan, call the owner, always resuming
-  from the last checkpoint.
+  from the last checkpoint. Each issue has one budget, set by the owner at spec approval or
+  by policy default, that covers every attempt; when it runs out, the issue parks and asks.
 - **Evals for every part.** Every stage has an eval that maps which model can do it safely.
   No model plays a role until its eval proves it clears the quality floor.
 - **Only act when a good-enough model is available.** A task starts only when a model that
@@ -66,6 +69,8 @@ Least plan quota per accepted change.
 - **Plans, not money.** Spend limits are subscription plan quotas. Use 100% of every plan
   window: 30% reserved for urgent, evidence-based work, the rest soaked by maintenance and
   shadow evaluation near the window's end.
+  The queue is assumed never empty; a weekly grooming cron keeps self-generated work worth
+  doing.
 - **Cheapest qualified first.** Free and cheap models first (clef, clairic, free routes);
   frontier spent sparingly, but seniors gate, guide and decide where the rules require them.
 - **Cost per accepted change is the metric.** Count failed attempts, repair and review, not
@@ -82,7 +87,8 @@ Least plan quota per accepted change.
 - **As simple as possible.** Fewest moving parts that still work: one host, one writer, one
   authority. Cut anything that no observed failure has justified.
 - **The human's queue is a first-class screen.** PRs waiting, comments flowing back, blocked
-  questions, parked work: one place, with backpressure.
+  questions, parked work: one place, with backpressure. Senior reviewers pre-check what
+  waits; at 5 pending owner decisions no new owner-bound work starts.
 
 ## 5. General
 

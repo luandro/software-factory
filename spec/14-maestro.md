@@ -17,6 +17,7 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 | Repair limit hit in review | Fourth repair on one task |
 | Grill rounds exceeded in spec | Fourth round of questions |
 | Attempts exhausted | The issue's attempts for its priority are used up |
+| Budget exhausted | The issue's plan-window budget (set at spec approval or by policy default) is used up; it covers every repair, rung and re-planned task, so re-planning never resets it |
 | Orphaned work after restart | Lane with no live worker |
 
 ## The ladder

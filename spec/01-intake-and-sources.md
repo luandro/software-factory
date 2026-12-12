@@ -49,6 +49,17 @@ Issue content is data, and authority comes only from configured identities and e
 4. Feature ideas are allowed, at most 2 per repository per week, filed as idea items that always need the owner to accept them; they never run on autopilot.
 5. After merges, it refreshes architecture artifacts (per the existing skills rules) and files any drift as findings.
 
+## Backlog grooming cron
+
+The queue is assumed never to be empty. Grooming keeps the work the factory generated itself worth doing.
+
+1. Runs weekly per repository over open low-priority items the factory created: review advice ([part 08](08-review-loop.md)), reflection proposals and maintenance findings.
+2. Scripts group items by files and component; clairic extracts facts; clef scores how worth pursuing each item is, with a probability.
+3. Policy thresholds decide: keep, merge related items into one issue, or close. Models never choose the outcome.
+4. Every close or merge is a ledger event with its reason, and can be reopened.
+5. Grooming never creates new work. The weekly cap on self-generated issues stays as a safety net.
+6. A PR that only updates docs or context triggers no further reflection.
+
 ## Outputs
 
 `intake.created`, `intake.duplicate` (with the existing item's id), `intake.reconciled` (found by poll after a missed webhook), `intake.rejected` (a malformed item, shown in the digest).

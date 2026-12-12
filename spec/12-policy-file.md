@@ -20,7 +20,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 
 | Dial | Default | Where it acts |
 | --- | --- | --- |
-| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; the autopilot types start in shadow and spend 4 weeks there in each repository before autopilot; manual types never use shadow or autopilot | Merge |
+| Automation per type | maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual; the autopilot types start in shadow and need 4 weeks and at least 10 shadow decisions with no unsafe call in each repository before autopilot (low-risk types in a quiet repository may count decisions from the owner's other repositories); a regression after an autopilot merge returns the type to shadow; manual types never use shadow or autopilot | Merge |
 | Autopilot diff limit | 150 changed lines | Merge |
 | Protected paths | auth, payments, data migrations, CI workflows, infrastructure | Review, Merge |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
@@ -32,6 +32,9 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
 | Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
+| Backlog grooming | Weekly; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise leave parked; related items merged into one issue | Intake |
+| Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by type and priority; when used up the issue parks and asks | Build, Maestro |
+| Owner backpressure | Senior reviewers pre-check waiting decisions; at 5 pending owner decisions no new owner-bound work starts | Pool, Human channel |
 | Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
@@ -51,9 +54,12 @@ autopilot_diff_limit = 150
 
 [repos."transistir/example".automation]   # manual | shadow | autopilot
 maintenance = "shadow"       # a new repository starts in shadow; the owner moves a type
-bug_reproduced = "shadow"    # to autopilot after shadow_weeks with no escaped regression
+bug_reproduced = "shadow"    # to autopilot after shadow_weeks and shadow_min_decisions, no unsafe call
 dependency_patch = "shadow"
 shadow_weeks = 4             # the ledger records when each type entered shadow
+shadow_min_decisions = 10    # per type and repository; one unsafe call resets the count
+shadow_pool_low_risk = ["dependency_patch", "formatting"]  # quiet repositories may count other repositories
+regression_returns_to_shadow = true
 feature = "manual"
 vulnerability = "manual"
 security_incident = "manual"
@@ -90,6 +96,16 @@ auto_revert = true
 [humans]
 digest = "09:00 local"
 default_deadline_hours = 48
+pending_owner_limit = 5      # no new owner-bound work starts at this many waiting decisions
+precheck_with_senior_reviewers = true
+
+[budget]                     # share of plan-window quota per issue, all attempts included
+default = { P0 = 0.10, P1 = 0.05, P2 = 0.02, P3 = 0.01 }   # the owner overrides per issue at spec approval
+
+[grooming]
+schedule = "weekly"
+keep_at = 0.7
+close_below = 0.3
 
 [data.providers]
 free-catalog-a = { trains_on_inputs = true,  retains_days = 30, allow = ["public"] }

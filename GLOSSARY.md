@@ -43,6 +43,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. |
 | **Reflection** | Updates AGENTS.md and skills (context), improves documentation, and cleans up worktrees and sandboxes. |
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
+| **Backlog grooming** | Weekly cron over self-generated low-priority work: merges duplicates into one issue and closes what is not worth pursuing (clairic facts, clef score, policy thresholds); never creates work. |
 | **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
 | **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
@@ -52,7 +53,8 @@ the spec or the diagram, it is defined here. No acronyms.
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
 - **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
-  after 4 weeks in shadow; features, vulnerabilities, security incidents, protected areas, diffs over
+  after 4 weeks and at least 10 shadow decisions with no unsafe call, and return to shadow
+  after any regression; features, vulnerabilities, security incidents, protected areas, diffs over
   150 lines and the factory's own safety code (policy, verifier, permits, merge) always need the owner.
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.

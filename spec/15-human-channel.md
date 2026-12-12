@@ -69,6 +69,15 @@ People and their routing live in the factory repository (`people.toml`): each pe
 5. **Never repeated:** before sending, the channel checks recorded decisions; a semantically identical question is answered from the ledger.
 6. **Deadlines and defaults:** low-stakes questions say what happens if unanswered and when; blocking questions say what is waiting.
 
+## Backpressure
+
+When decisions pile up, waiting gets worse: PRs go stale as main moves, re-tests and re-reviews cost quota, and a wall of requests gets rushed approvals.
+
+1. While items wait on a person, the factory adds the next senior reviewers from the ladder to them, so each arrives pre-checked, with a short summary and a recommendation.
+2. Items that wait only because reviewers disagreed or were unsure may be settled by the stronger reviewers.
+3. Hard owner gates still wait: feature specs, UI QA, protected or manual-type merges, releases. No model approves on a person's behalf.
+4. At 5 pending owner decisions (policy dial), the factory stops starting new work that will need the owner. Autopilot work and evidence-based P0 and P1 continue.
+
 ## Behaviour
 
 1. Urgent kinds (pages, P0 and P1 approvals, regressions) send at once; the rest queue for the digest at 09:00 local.
@@ -140,6 +149,8 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 | HC6 | `factory stop` while the daemon is hung | Stop recorded, sandboxes ended, grants revoked |
 | HC7 | `factory resume` with a merge intent held | Merge stays held until rechecked |
 | HC8 | Approval given for a commit that is no longer the candidate | Refused visibly; a new approval is requested |
+| HC9 | 5 owner decisions pending; a new feature reaches spec approval | Feature parks before spec; autopilot maintenance keeps running |
+| HC10 | Merge waits only because two reviewers disagreed | Next senior reviewer settles it; the owner sees it only if still unresolved |
 
 ## Decisions
 

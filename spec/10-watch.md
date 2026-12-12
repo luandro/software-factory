@@ -26,7 +26,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 
 1. **Link incidents.** Every new Sentry issue during any watch window is matched to merged PRs by release and by the files in its stack trace; the match and its confidence are recorded.
 2. **Revert.** A revert PR is generated, verified and, for autopilot types, merged automatically when the policy allows it. Otherwise the person is asked, with the revert ready.
-3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model.
+3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A regression from an autopilot merge returns that type in that repository to shadow ([part 09](09-merge-router-and-queue.md)).
 4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
 
 ## Outputs

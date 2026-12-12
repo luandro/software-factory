@@ -76,9 +76,13 @@ Automation per type and repository (manual, shadow, autopilot); diff limit (150 
 | MG8 | Reproduced bug on autopilot that edits the verifier | M2 approval required |
 | MG9 | Feature approved by the owner on its current commit | M6: merges through the queue; M3 is not asked again |
 | MG10 | Owner approves a protected change, then main moves | M6 still matches: the queue tests the merge onto the newest main; the approved commit is unchanged, so no new approval |
+| MG11 | Maintenance in shadow 5 weeks with 6 decisions | Stays in shadow: fewer than 10 decisions |
+| MG12 | 12 shadow decisions; one would have merged a change the owner rejected | Stays in shadow: an unsafe call resets the count |
+| MG13 | Autopilot maintenance merge later linked to a regression | That type returns to shadow in that repository; the owner is told |
 
 ## Decisions
 
 - The factory's serial merge queue lands PRs, handing off to GitHub's native merge queue where the repository supports it.
-- Maintenance, reproduced bugs and dependency patches spend 4 weeks in shadow in a repository before they may run on autopilot there. Features, vulnerabilities and security incidents stay manual.
+- Maintenance, reproduced bugs and dependency patches may run on autopilot in a repository only after 4 weeks in shadow there **and** at least 10 shadow decisions of that type, with zero unsafe calls (the factory would have merged a change the owner rejected). In a quiet repository, low-risk types (dependency patches, formatting) may count shadow decisions of the same type from the owner's other repositories. Features, vulnerabilities and security incidents stay manual.
+- A regression found after an autopilot merge (watch W2, W3 or W4, or a later linked incident) moves that type in that repository back to shadow at once. The owner re-enables it with one click, or it earns its way back with 10 new clean shadow decisions.
 - Changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner's review, whatever their type.

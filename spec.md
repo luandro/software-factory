@@ -107,7 +107,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 ## Routing, quota and the eval map
 
 - The router picks the **cheapest model that clears the role's eval and risk bar**, and climbs one rung after the same check fails twice for real. Urgent, evidence-based P0/P1 work and weak-test or risky areas start at a senior.
-- **Plans, not money.** Spend limits are subscription plan quotas, never money. Anthropic, OpenAI and z.ai plan windows are read with CodexBar; free routes come from `free-models` (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM and others). 30% of each window is reserved for evidence-based P0/P1; after 80% of a window has elapsed, unused quota runs maintenance, P3 and shadow evaluation.
+- **Plans, not money.** Spend limits are subscription plan quotas, never money. Anthropic, OpenAI and z.ai plan windows are read with CodexBar; free routes come from `free-models` (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM and others). 30% of each window is reserved for evidence-based P0/P1; after 80% of a window has elapsed, unused quota runs maintenance, P3 and shadow evaluation. The factory assumes the queue is never empty: maintenance, security scans and other low-priority checks always wait for spare capacity.
 - **Data rules** are configurable per provider and per repository data class (public, internal, private, security); providers that train on inputs are allowed for public work.
 - **Every stage has an eval.** A model plays a role only after its eval (and shadow runs on real tasks) proves it clears the floor. Promotion is automatic only for roles tests can check; reviewers, critics and planners need the owner. Each registry entry pairs a model with its harness.
 - If no qualified model is free, work **waits** and the dashboard says why.
@@ -123,13 +123,14 @@ Review rules decide **who must review**: always one independent reviewer, a spec
 ## Repair and recovery
 
 - A credible finding sends that lane back to build, **up to 3 repairs** per task.
+- **Budget per issue.** When the owner approves a spec, they set its importance and the most plan-window quota it may spend. Types that skip spec approval (bugs, maintenance, dependency patches) get a default budget by type and priority from the policy file. The budget covers the whole issue, including every repair, review, Maestro rung and re-planned task. When it runs out, the issue parks and the owner is asked whether to raise it.
 - **Maestro** handles everything stuck: no progress past the limit for its priority (P0 10 min, P1 15, P2 30, P3 2 h), provider faults, exhausted repairs or CI rounds (2 per task). Its ladder, cheapest rung first: retry, reroute (provider faults only), diagnose with a read-only agent, change approach, re-plan, call the owner. Every rung resumes from the task's last checkpoint. Maestro may rebuild images, clear caches, restart runners and bump a broken dev tool through a normal PR; it may never skip checks, merge, delete work or edit policy.
 
 ## Merge policy
 
 Automation is set **per type and repository** in the policy file:
 
-- maintenance, reproduced bugs and dependency patches: **autopilot**, but only after **4 weeks in shadow** in that repository (the factory records what it would have done; the owner merges);
+- maintenance, reproduced bugs and dependency patches: **autopilot**, but only after **4 weeks in shadow and at least 10 shadow decisions of that type** in that repository, with **zero unsafe calls** (the factory would have merged a change the owner rejected). The factory records what it would have done; the owner merges. In a quiet repository, low-risk types (dependency patches, formatting) may count shadow decisions of the same type from the owner's other repositories. A regression found after an autopilot merge sends that type in that repository **back to shadow at once**; the owner re-enables it with one click, or it earns its way back with 10 new clean shadow decisions;
 - features, vulnerabilities and security incidents: **owner approves**;
 - any protected area, or a diff over 150 lines: **owner approves**. Changes to the factory's own safety code (policy, verifier, permits, merge) always need owner review.
 
@@ -140,12 +141,15 @@ Merges go through the factory's own serial merge queue (GitHub's native merge qu
 ## After merge: watch, reflection, observe
 
 - **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by release and files opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types.
-- **Reflection:** propose context and doc updates (user guide, changelog, skills, architecture artifacts) and clean up.
+- **Reflection:** propose context and doc updates (user guide, changelog, skills, architecture artifacts) and clean up. A PR that only updates docs or context triggers no further reflection.
+- **Backlog grooming (weekly cron):** gathers the low-priority work the factory generated itself (review advice, reflection proposals, maintenance findings), merges duplicates and related items into one issue, and closes items not worth pursuing. clairic extracts the facts, clef scores how worth pursuing each item is, and policy thresholds decide keep, merge or close. Every close is recorded in the ledger with its reason and can be reopened. Grooming never creates work; the weekly cap on self-generated issues stays as a safety net ([part 01](spec/01-intake-and-sources.md)).
 - **Observe:** the scorecard (cost per accepted change, human minutes, plan-window use, escaped regressions) feeds the eval map and shadow evaluation.
 
 ## People and channels
 
-The factory calls the owner for: security incidents (paged on every channel until acknowledged), open product decisions, feature spec approval, UI QA, protected or manual-type merges, regressions, Maestro's last rung, and promoting models to unchecked roles. Messages are one structured format rendered by swappable adapters (Telegram first; Slack, Zulip, email; GitHub always as the record), routed per person and message kind, batched into one daily digest unless urgent, self-contained, with a recommendation, never repeated, and never bare jargon. Roles: owner, product manager, maintainer or reviewer, community reporter; for now only the owner approves anything.
+The factory calls the owner for: security incidents (paged on every channel until acknowledged), open product decisions, feature spec approval, UI QA, protected or manual-type merges, regressions, Maestro's last rung, and promoting models to unchecked roles. Messages are one structured format rendered by swappable adapters (Telegram first; Slack, Zulip, email; GitHub always as the record), routed per person and message kind, batched into one daily digest unless urgent, self-contained, with a recommendation, never repeated, and never bare jargon.
+
+**Backpressure.** While decisions wait on the owner, the factory first raises confidence: it adds the next senior reviewers from the ladder to the waiting items, so each arrives pre-checked with a short summary and a recommendation. Items that wait only because reviewers disagreed or were unsure can be settled by the stronger reviewers. Hard owner gates (feature specs, UI QA, protected or manual-type merges, releases) still wait for the owner; no model approves on a person's behalf. At **5 pending owner decisions**, the factory stops starting new work that will need the owner; work that needs nobody (autopilot types) and evidence-based P0/P1 continue ([part 15](spec/15-human-channel.md)). Roles: owner, product manager, maintainer or reviewer, community reporter; for now only the owner approves anything.
 
 ## Views
 
