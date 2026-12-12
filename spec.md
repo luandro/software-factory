@@ -32,7 +32,7 @@ Full list in [GOALS.md](GOALS.md).
 people / Sentry / maintenance crons
   -> 1 Intake and triage: clairic/clef gather facts; rules set type, priority, size
   -> 2 Spec creator (EGM): reads code first; asks only what code cannot answer
-  -> 3 Planner and router: one lane per repo until earned, then per task; cheapest qualified
+  -> 3 Planner and router: one lane per repo; the lane rule adds or drops lanes; cheapest qualified
   -> 4 Sandbox build (per lane): isolated worker; checkpoints to factory fork
   -> 5 Verifier: pinned checks on exact candidate; scope judge
   -> 6 Independent review: rules pick required reviewers from the ladder
@@ -46,7 +46,7 @@ SQLite authority anchors every transition, intent, reservation, event, and recov
 ```
 <!-- END GENERATED:loop -->
 
-Each numbered stage has a **router**: a rule table read top to bottom, first matching row wins. Every decision comes from one pure function, `next_action(snapshot)`, over the SQLite ledger. Models gather facts and do the work; they never choose a rule row, lower a requirement or approve on a person's behalf. Stages 4–6 run in **lanes**, one per task, side by side; lanes rejoin at the merge queue.
+Each numbered stage has a **router**: a rule table read top to bottom, first matching row wins. Every decision comes from one pure function, `next_action(snapshot)`, over the SQLite ledger. Models gather facts and do the work; they never choose a rule row, lower a requirement or approve on a person's behalf. Stages 4–6 run in **lanes**, each holding one task; a repository starts with one lane and the lane rule ([part 03](spec/03-issue-pool-and-dispatcher.md)) adds or drops lanes; lanes rejoin at the merge queue.
 
 ## How decisions are made
 

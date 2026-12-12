@@ -67,8 +67,8 @@
 <circle cx="406" cy="490" r="15" fill="#a15c00"/>
 <text x="406" y="495" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3</text>
 <text x="430" y="488" font-size="16" font-weight="700" fill="#172033">Planner and router</text>
-<text x="430" y="510" font-size="12" fill="#374151">one lane per repo until earned,</text>
-<text x="430" y="527" font-size="12" fill="#374151">then per task; cheapest qualified</text>
+<text x="430" y="510" font-size="12" fill="#374151">one lane per repo; the lane rule</text>
+<text x="430" y="527" font-size="12" fill="#374151">adds or drops lanes; cheapest…</text>
 <rect x="380" y="610" width="330" height="92" rx="10" fill="#ffe4e6" stroke="#be3455" stroke-width="2"/>
 <circle cx="406" cy="640" r="15" fill="#be3455"/>
 <text x="406" y="645" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">4</text>
