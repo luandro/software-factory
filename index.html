@@ -395,7 +395,7 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}
  .drawer{left:auto;right:16px;top:16px;bottom:16px;height:auto;width:min(460px,calc(100% - 32px));transform:translateX(calc(100% + 32px))}
 }
 </style>
-<p class="vh" id="zlive" aria-live="polite"></p><div class="fig" id="fig" tabindex="-1"><p class="vh" id="map-desc">Stations and routers are buttons: activate a station, router or service with Enter or Space to see how it works.</p><div class="cam" id="cam"><svg id="map" role="group" aria-label="Route map of the factory" aria-describedby="map-desc"></svg></div><div class="zin float" id="zin" inert></div></div>
+<div class="fig" id="fig" tabindex="-1"><p class="vh" id="map-desc">Stations and routers are buttons: activate a station, router or service with Enter or Space to see how it works.</p><div class="cam" id="cam"><svg id="map" role="group" aria-label="Route map of the factory" aria-describedby="map-desc"></svg></div><div class="zin float" id="zin" inert></div></div>
 <header class="top float" id="top"><div class="brand"><b>One factory, six chapters</b><span>the factory's main view, drawn from the spec</span></div><div class="pick" id="pick" aria-label="Choose a story"></div><button class="menu" id="menu" aria-label="Steps, rules, comparison and key" aria-expanded="false">☰</button></header>
 <div class="ctl float" id="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play" class="play">Play</button><button id="next" aria-label="Next step">Next</button><button id="spd" aria-label="Playback speed">1×</button><span class="count" id="count"></span><span class="kh" title="Arrow keys step through the story. Space plays when no button is focused. Enter zooms inside the station."><kbd>←</kbd><kbd>→</kbd> step · <kbd>Space</kbd> play (no button focused) · <kbd>Enter</kbd> inside</span><input id="scrub" type="range" min="0" max="1" value="0" aria-label="Jump to step"></div>
 <div class="navz float" id="navz" aria-label="Map zoom"><button data-nz="in" aria-label="Zoom in">+</button><button data-nz="out" aria-label="Zoom out">−</button><button data-nz="fit" aria-label="Show the whole map">Fit</button><button data-nz="auto" aria-pressed="true" aria-label="Zoom into each station automatically" title="Auto-zoom into each station">⤢</button></div>
@@ -1111,7 +1111,7 @@ function paintZ(){document.querySelectorAll('#ins [data-z], #zin [data-z]').forE
     const w=curP&&c&&c!=='on'&&c!=='done'&&curP.why[id]?curP.why[id]:'';const sm=el.querySelector(':scope>small');if(sm)sm.textContent=w;el.title=(curP&&curP.lab[id]||'')+(w?' · '+w:'');el.classList.toggle('pick',zpick===id)});
   paintSay();
   document.querySelectorAll('#zin .xr').forEach((el,i)=>el.classList.toggle('in',i<exShown));
-  const cur=$('inscur');if(cur)cur.textContent=zcur;const lv=$('zlive');if(lv&&zoomed&&zcur&&lv.textContent!==zcur)lv.textContent=zcur;const su=$('zsum');if(su)su.textContent=zsum}
+  const cur=$('inscur');if(cur)cur.textContent=zcur;const su=$('zsum');if(su)su.textContent=zsum}
 function paintSay(){const b=$('zsay');if(!b)return;const id=zpick||zcurId;const x=id&&zx(id);if(!x){b.innerHTML='<p class="idle">The crew is about to start. Each step will appear here in plain words.</p>';return}const c=CAST[x[0]],st=zst[id],w=curP&&curP.why[id];
   const speaker=id+'-'+x[0];
   if(b.dataset.speaker!==speaker||!b.querySelector('.face')){
@@ -1222,6 +1222,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
   const inField=e.target.closest('input,textarea,select');
   if(!dlg.open&&!inField){if(e.key==='+'||e.key==='=')zoomBy(1.4);if(e.key==='-')zoomBy(1/1.4);if(e.key==='0')fit()}
   const dx=e.target.closest('[data-x]');if(dlg.open||inField||(dx&&dx.id!=='zin'))return;
+  if(e.target.closest('[role=tabpanel]'))return;
   const ob=e.target.closest('button,a,summary,input,[role=button],[role=tab]'),onBtn=!!ob;
   if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}
   else if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}
