@@ -64,6 +64,8 @@ Every external action is one intent record, written before the call:
 
 Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
 
+**Retry keys.** An unknown outcome is reconciled first. If the destination shows the effect did not happen, the retry is the same effect: it keeps its intent and its `idempotency_key`, so a late arrival of the first send cannot make it happen twice. A definite failure ends that effect. Trying again is a new attempt: a new intent whose key is derived from the operation and the attempt number (operation, attempt n), so the destination never treats it as a duplicate of the failed one.
+
 ## Effect log, not a generic outbox
 
 What exists from the first external effect (M0), and what waits:
@@ -114,6 +116,8 @@ Retention per record kind; backup frequency; which views are written.
 | LG5 | Model output contains a token-like string | Never stored in the ledger |
 | LG6 | Binary meets a ledger with a newer schema | Refused; nothing written |
 | LG7 | Merge intent's recheck finds main moved | Intent held; never sent on restart without a fresh recheck |
+| LG8 | Push outcome unknown; reconciliation shows GitHub never received it | Resent once with the same intent and `idempotency_key` |
+| LG9 | Comment fails with a definite error (GitHub answers 422) | Intent recorded failed; a retry is a new intent keyed (comment, attempt 2) |
 
 ## Decisions
 

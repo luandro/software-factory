@@ -28,10 +28,11 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 ## Repository eligibility (checked before every push)
 
+- GitHub Actions are disabled on the factory fork, so a push there runs no workflow, whatever its trigger (`on: push` included).
 - No workflow triggered by fork PRs runs PR code with secrets or a write token (for example `pull_request_target` checking out PR code).
 - Default workflow token is read-only; environments with secrets require a reviewer.
 - The factory credential cannot administer, bypass branch protection or approve reviews.
-- Any other system that runs code on push (previews, hosted tests) is listed in the repository profile.
+- Every other system that runs code on push (preview deployments, hosted tests) is listed in the repository profile, and none of them can run code pushed to the factory fork with secrets. While one can, the repository is ineligible. Their configuration files (for example `vercel.json`, `netlify.toml`) are protected paths ([part 18](18-repository-profile-and-context.md)).
 
 A failed check makes the repository ineligible (blocked), not degraded.
 
@@ -100,6 +101,9 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 | EX8 | Request carries a registered secret | Refused by the data guard before TLS |
 | EX9 | Run cancelled while a model stream is open | Grant revoked and stream closed before claims are released |
 | EX10 | Host lacks a control the sandbox backend needs | Launch blocked; `factory doctor` reports it |
+| EX11 | GitHub Actions are enabled on the factory fork | Ineligible; person told to disable Actions on the fork |
+| EX12 | The profile lists a preview-deploy service that builds pushes to the factory fork with secrets | Ineligible; person told which service and how to stop it building the fork |
+| EX13 | Candidate edits `vercel.json`, the configuration of a preview service the profile lists | Held until a protected-change grant; then fork only |
 
 ## Decisions
 
@@ -107,4 +111,5 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 - The sandbox backend is open until the M2-04 spike decides it; the requirements above hold for every backend.
 - Workers have broker-only egress: they never reach a model endpoint, package registry or any other host directly.
 - Every external effect is rechecked by the permit gate right before it happens, from the first one; it does not wait until merges run without the owner.
+- The factory fork runs no code on push: Actions stay disabled there, and a push-triggered system the profile lists makes the repository ineligible while it can run fork pushes with secrets (owner decision, issue #4).
 - Harnesses are chosen per registry entry; a harness qualifies only if it sends model calls through the credential broker, so no worker ever holds a key.

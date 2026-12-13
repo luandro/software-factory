@@ -164,7 +164,7 @@ Every attempt runs in one fresh sandbox with no direct network. All egress goes 
 | Safety piece | Protects against | Arrives |
 |---|---|---|
 | Workers without credentials, broker-only egress, credential broker | Leaked keys, data sent where policy forbids | First worker launch |
-| Factory-owned fork for candidate code | CI running candidate code with repository secrets | First push |
+| Factory-owned fork for candidate code, with Actions disabled and no push-triggered system running it with secrets | CI or preview deployments running candidate code with repository secrets | First push |
 | Effect log and destination reconciliation | Not knowing whether a push or merge happened; doing it twice | First external effect (M0) |
 | Recheck before every external effect | Merging code that changed after review, or an expired approval | First external effect (M0) |
 | Fences on task ownership | Two workers owning one task after a restart | Parallel lanes |
