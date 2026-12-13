@@ -14,7 +14,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 | Worker sandbox | One fresh sandbox per attempt, started from the repository's warm image, with the task branch checked out, a curated tool set, no secrets and no direct network. Egress goes only through the broker and its proxy: model calls through the credential broker, package registries through the proxy |
 | Warm image | Per repository: dependencies installed, caches primed, rebuilt nightly and on lockfile change |
 | Verifier sandbox | A separate sandbox that runs the pinned plan on the exact candidate; read-only access to the candidate; the same network rule as workers |
-| Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; Actions are disabled on it and it has no webhooks, deploy keys or installed apps; CI on PRs from it gets no repository secrets |
+| Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; Actions are disabled on it and it has no webhooks or deploy keys; CI on PRs from it gets no repository secrets |
 | Permit gate | Turns a proposed action into a one-time permit after checking authority, revisions, plan quota and fences |
 | Credential broker | Holds provider and GitHub credentials; workers call models only through it and never see keys or reach a model endpoint directly |
 
@@ -28,7 +28,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 ## Repository eligibility (checked before every push)
 
-- GitHub Actions are disabled on the factory fork, and the fork has no webhooks, deploy keys or installed apps, so nothing runs code pushed there (`on: push` workflows included).
+- GitHub Actions are disabled on the factory fork and it has no webhooks or deploy keys, so nothing runs code pushed there (`on: push` workflows included). The check reads these settings; app installations, which the factory credential cannot see, are confirmed by a person at onboarding and at each profile drift review ([part 18](18-repository-profile-and-context.md)).
 - No workflow triggered by fork PRs runs PR code with secrets or a write token (for example `pull_request_target` checking out PR code).
 - Default workflow token is read-only; environments with secrets require a reviewer.
 - The factory credential cannot administer, bypass branch protection or approve reviews.

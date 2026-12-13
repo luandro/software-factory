@@ -21,7 +21,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
 | Attempt | Task, rung, model and harness versions, checkpoint, result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
-| Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed or unknown |
+| Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed or unknown, and reconciled once an unknown one has been checked at the destination |
 | Claim and lane | Declared files held by a running task; lane state |
 | Human decision | Question, answer, who, when; reused instead of asking again |
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
@@ -56,8 +56,8 @@ Every external action is one intent record, written before the call:
 | Field | Meaning |
 | --- | --- |
 | `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, merge, revert |
-| `operation_id`, `attempt`, `retry_of` | The one effect on one target this intent performs, its attempt number, and the failed intent it retries, if any |
-| `idempotency_key` | Derived from `operation_id` and `attempt`; carried to the destination so reconciliation can find the effect |
+| `operation_id`, `attempt`, `retry_of` | The one effect on one target this intent performs (never only its kind), its attempt number, and the failed intent it retries, if any |
+| `idempotency_key` | Identifies the effect: derived from `operation_id` and `attempt`, kept by a resend after reconciliation, new for each attempt after a definite failure |
 | Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, and the grant it uses |
 | `preconditions` | What must still hold at the destination, for example "main is still at this commit" |
 | `state` | held, authorized, sent, done, failed, unknown, reconciled |
@@ -67,18 +67,9 @@ Any change to an input or authorization invalidates the intent. An intent whose 
 
 **Retries of an effect.**
 
-- An unknown outcome is reconciled only once the first send can no longer land (its request has ended) by reading the destination's own check for that kind (table below). Found: the intent becomes done. Not found: it becomes reconciled, and a resend returns to authorized through a fresh permit recheck, then sent, with the same `effect_id` and `idempotency_key`.
-- A definite failure (the destination answered that it did not apply the request) moves the intent to failed and ends it. Trying again is a new intent, linked to the failed one (`retry_of`), written in one transaction with the next attempt number for the same operation. Its key is derived from the operation id and that attempt number. The operation id names one effect on one target, for example the comment on issue 42 for task T7, never only the kind. These retries count against the issue's Maestro attempts ([part 14](14-maestro.md)).
-- GitHub takes no idempotency key, so the key is made checkable at the destination:
-
-| Effect | Check at the destination |
-| --- | --- |
-| Push | Compare-and-swap on the ref: the push names the commit it expects to replace |
-| Comment | A hidden marker carrying the key in the comment body; reconciliation searches for it |
-| Label | Setting a label twice changes nothing; reconciliation reads the labels |
-| PR create or update | One PR per head branch; reconciliation looks it up by branch |
-| Merge | The merge names the expected head commit; reconciliation reads whether and at which commit the PR merged |
-| Revert | The revert branch name carries the key; reconciliation looks it up |
+- An unknown outcome is reconciled first. If reconciliation proves the effect did not happen, the resend is the same effect: same intent, same `idempotency_key`, back through a fresh permit recheck. A resend that ends unknown again is not resent automatically; the owner is asked.
+- A definite failure (the destination answered that it did not apply the request) ends the intent. Trying again is a new intent linked to the failed one (`retry_of`), keyed by its `operation_id` and the next attempt number, both written in the same transaction as the intent. No new attempt starts while an earlier attempt of the same operation is unknown. These retries count against the issue's Maestro attempts ([part 14](14-maestro.md)).
+- GitHub takes no idempotency key, so proving that an effect did not happen needs a check at the destination for each effect kind. Those checks are open ([issue #11](https://github.com/luandro/software-factory/issues/11)). Until a kind has a proven check, an unknown effect of that kind is never resent automatically; the owner is asked.
 
 ## Effect log, not a generic outbox
 
@@ -130,9 +121,9 @@ Retention per record kind; backup frequency; which views are written.
 | LG5 | Model output contains a token-like string | Never stored in the ledger |
 | LG6 | Binary meets a ledger with a newer schema | Refused; nothing written |
 | LG7 | Merge intent's recheck finds main moved | Intent held; never sent on restart without a fresh recheck |
-| LG8 | Push outcome unknown; after its request ended, the fork ref still shows the old commit | Intent reconciled; resent once through a fresh recheck, same effect and key |
+| LG8 | Outcome unknown for an effect kind with a proven destination check; reconciliation proves it did not happen | Resent once through a fresh recheck, same intent and key; unknown again goes to the owner |
 | LG9 | The comment on issue 42 for task T7 fails with a definite error (GitHub answers 422) | Intent failed; a retry is a new intent linked to it, keyed by that operation and attempt 2 |
-| LG10 | A comment send times out; a later read finds the comment carrying its key marker | Intent done; nothing resent |
+| LG10 | Outcome unknown for an effect kind with no proven destination check yet | Not resent; the owner is asked |
 
 ## Decisions
 
