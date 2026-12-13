@@ -19,10 +19,11 @@ flowchart TB
   planner --> router
   capacity["CodexBar plan windows, free-models, model-state"] -->|capacity and qualified routes| router
   review --> mergeq["Merge queue: one PR at a time, re-tested on newest main"]
-  mergeq -->|owner grant after 4 weeks + 10 decisions, none unsafe| effects["Effects: reconcile the merge with GitHub"]
+  mergeq -->|"lands: autopilot by owner grant (4 weeks + 10 decisions, none unsafe) or an approved merge"| effects["Effects: reconcile the merge with GitHub"]
   mergeq -->|protected area or manual type| owner["Owner gates (rare): feature specs, UI QA, protected merges, regressions"]
   spec -.->|feature specs| owner
-  owner -->|approves; lands through the queue (M6)| effects
+  owner -.->|"spec approved: back to the planner"| planner
+  owner -->|"merge approved (M6): back into the queue"| mergeq
   effects --> watch["Watch 24 h after deploy: revert on regression"]
   watch --> reflection["Reflection: docs, context and skills, cleanup"]
   reflection --> observe["Observe: scorecard feeds the eval map"]
