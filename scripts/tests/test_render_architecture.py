@@ -49,8 +49,34 @@ class RenderDocsTest(unittest.TestCase):
         self.assertExits([self.doc(text)], "ladder")
 
     def test_end_before_begin_fails(self):
-        text = GOOD.replace("<!-- BEGIN GENERATED:loop -->", "@@").replace("<!-- END GENERATED:loop -->", "<!-- BEGIN GENERATED:loop -->").replace("@@", "<!-- END GENERATED:loop -->")
+        text = GOOD.replace("<!-- BEGIN GENERATED:loop -->\nold\n<!-- END GENERATED:loop -->",
+                            "<!-- END GENERATED:loop -->\nold\n<!-- BEGIN GENERATED:loop -->")
+        self.assertIn("<!-- END GENERATED:loop -->\nold\n<!-- BEGIN", text)
         self.assertExits([self.doc(text)], "later END marker for 'loop'")
+
+    def test_end_marker_without_begin_fails(self):
+        text = GOOD.replace("<!-- BEGIN GENERATED:ladder -->\n", "")
+        self.assertExits([self.doc(text)], "exactly one BEGIN and one later END marker for 'ladder'")
+
+    def test_undecodable_document_fails_with_message(self):
+        path = self.dir / "bad.md"
+        path.write_bytes(b"\xff\xfe not utf-8")
+        self.assertExits([path], "is not valid UTF-8")
+
+    def test_apply_blocks_replaces_only_marked_text(self):
+        out = r.apply_blocks("keep\n" + GOOD, {"loop": "NEW LOOP", "ladder": "NEW LADDER"})
+        self.assertEqual(out, "keep\n# Doc\n<!-- BEGIN GENERATED:loop -->\nNEW LOOP\n<!-- END GENERATED:loop -->\n"
+                              "<!-- BEGIN GENERATED:ladder -->\nNEW LADDER\n<!-- END GENERATED:ladder -->\n")
+
+    def test_render_docs_fills_both_blocks(self):
+        model = {"nodes": [{"id": "intake", "number": 1, "label": "Intake", "sub": "normalize"},
+                           {"id": "reviewers", "items": ["ocr", "sol", "opus"]}]}
+        path = self.doc(GOOD)
+        out = r.render_docs(model, [path])[path]
+        self.assertIn("  -> 1 Intake: normalize", out)
+        self.assertIn("`ocr` (automated first pass) `sol` → `opus`", out)
+        self.assertNotIn("old", out)
+        self.assertEqual(path.read_text(encoding="utf-8"), GOOD)
 
     def test_duplicate_markers_fail(self):
         self.assertExits([self.doc(GOOD + "<!-- BEGIN GENERATED:loop -->\n")], "exactly one BEGIN")
