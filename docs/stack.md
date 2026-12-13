@@ -58,8 +58,8 @@ A harness is one entry in the model registry: model, harness, settings and envir
 | Harness | Role | Status |
 | --- | --- | --- |
 | [Claude Code](https://github.com/anthropics/claude-code) | Spec, planning, hard builds, independent review; the only harness for Claude models on a Claude plan (Freehand needs an Anthropic API key) | Production, existing adapter (headless mode) |
-| [Freehand](https://github.com/microsoft/FreeHand) | Frontier-tier work: hardest builds, planning and review with Astra 6.3 (`gpt-6.3-astra`, medium effort) and other frontier models on OpenAI plans or API keys, the Anthropic API or Gemini. One `bash` tool, a short descriptive prompt and model-managed context; its own benchmarks show it ahead of first-party harnesses with frontier models and behind them with lower tiers | Preferred for frontier entries; enters at smoke and reaches production only after shadow runs beat the first-party entry for the same model. Integrates through `freehand acp` or `freehand -p --json` |
-| [Codex](https://github.com/openai/codex) | Senior builds and critique below the frontier tier (Sol) | Production, existing adapter |
+| [Freehand](https://github.com/microsoft/FreeHand) | Frontier-tier work: hardest builds, planning and review with Astra 6.3 (`gpt-6.3-astra`, medium effort) and other frontier models on OpenAI plans or API keys, the Anthropic API or Gemini. One `bash` tool, a short descriptive prompt and model-managed context; its own benchmarks show it ahead of first-party harnesses with frontier models and behind them with lower tiers | Preferred for frontier entries; each Freehand entry enters at smoke and climbs the normal ladder per role while the first-party entry keeps the role. Integrates through `freehand acp` or `freehand -p --json` |
+| [Codex](https://github.com/openai/codex) | Senior builds and critique; runs Sol and, until a Freehand entry for the same model completes the promotion ladder, Astra 6.3 | Production, existing adapter |
 | [OpenCode](https://opencode.ai/) | Junior builds on free and cheap routes | Production baseline, existing adapter |
 | [Pi](https://pi.dev/) | Light local or cheap builds; has an RPC mode for process integration | Challenger in shadow from M2 |
 | [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) v2 | Small bug fixes and maintenance; shell only, about 100 lines of core | Challenger in shadow from M2 |
@@ -70,7 +70,7 @@ All harnesses plug in through one adapter contract: `probe`, `start`, `observe`,
 
 The first harness experiment (H1) runs Pi and mini-swe-agent against OpenCode on the same model, tasks, sandbox, token limit and verifier, and compares tokens, time and acceptance per accepted change. A second (H2) runs Freehand against Codex with Astra 6.3 the same way. Forge stays retired.
 
-Freehand has no sandbox and no approval prompt: every command runs with the rights of its process. In the factory it runs only inside the attempt sandbox, with its home (`FREEHAND_HOME`) inside the sandbox, its API base pointed at the credential broker so it holds no key, `shell_environment_policy` scrubbing secret variables, and a `pre_bash` hook that refuses pushes, merges and other outward effects (the permit gate still decides every effect).
+Freehand has no sandbox and no approval prompt: every command runs with the rights of its process. In the factory it runs only inside the attempt sandbox ([part 17](../spec/17-execution-environment.md)): its home (`FREEHAND_HOME`) is an empty per-attempt directory, `provider` is pinned with `auth` none and no `api_key_env`, its API base is the broker's HTTP endpoint for the attempt, `shell_environment_policy` scrubs secret variables, and a `pre_bash` hook refuses pushes, merges and other outward effects. The broker, not Freehand, holds and refreshes plan credentials. Reviewer and critic runs mount the repository read-only, since a hook cannot make the file system immutable. The permit gate still decides every effect.
 
 ## Models, routing and quota
 
@@ -80,7 +80,7 @@ The router picks the cheapest qualified way to do each step, and climbs only on 
 2. Narrow observation models: [Clef](https://developers.cloudflare.com/changelog/post/2026-10-01-clef-workers-ai/) for typed decisions with confidence, Clairic for extraction, Jev for calibrated judgments. They are advisory inputs to the rules, never the rule.
 3. Free and cheap coding routes for junior work.
 4. Plan-based senior harnesses for hard builds and mandatory review.
-5. Frontier models only when risk, capability or repeated failure calls for it. Astra 6.3 (`gpt-6.3-astra`, medium effort, run in Freehand) is the top of the tier, reserved for the hardest work: size L, security, repeated failure and senior disagreement.
+5. Frontier models only when risk, capability or repeated failure calls for it. Astra 6.3 (`gpt-6.3-astra`, medium effort) is the top of the tier, reserved for the hardest work: size L, security, repeated failure and senior disagreement.
 
 Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, aiming to use every window on eligible work; spare quota may go unused. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
 
