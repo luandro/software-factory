@@ -14,7 +14,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 | Worker sandbox | One fresh sandbox per attempt, started from the repository's warm image, with the task branch checked out, a curated tool set, no secrets and no direct network. Egress goes only through the broker and its proxy: model calls through the credential broker, package registries through the proxy |
 | Warm image | Per repository: dependencies installed, caches primed, rebuilt nightly and on lockfile change |
 | Verifier sandbox | A separate sandbox that runs the pinned plan on the exact candidate; read-only access to the candidate; the same network rule as workers |
-| Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; Actions are disabled on it and it has no webhooks or deploy keys; CI on PRs from it gets no repository secrets |
+| Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; Actions are disabled on it and nothing is connected to it (no webhooks, deploy keys or apps); CI on PRs from it gets no repository secrets |
 | Permit gate | Turns a proposed action into a one-time permit after checking authority, revisions, plan quota and fences |
 | Credential broker | Holds provider and GitHub credentials; workers call models only through it and never see keys or reach a model endpoint directly |
 
@@ -32,7 +32,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 - No workflow triggered by fork PRs runs PR code with secrets or a write token (for example `pull_request_target` checking out PR code).
 - Default workflow token is read-only; environments with secrets require a reviewer.
 - The factory credential cannot administer, bypass branch protection or approve reviews.
-- Every other system that runs code on a push or on a pull request from the factory fork (preview deployments, hosted tests) is listed in the repository profile. The repository is ineligible while any one of them can run that code with secrets, and while the policy file's protected paths miss a configuration file the profile lists for one of them (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)).
+- Every system that runs code from the factory fork, on a push or on a pull request from it (preview deployments, hosted tests), is connected to the target repository, never to the fork, and is listed in the repository profile. The repository is ineligible while any one of them can run that code with secrets, and while the policy file's protected paths miss a configuration file the profile lists for one of them (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)).
 
 A failed check makes the repository ineligible (blocked), not degraded.
 
