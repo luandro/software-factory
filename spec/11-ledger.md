@@ -56,7 +56,8 @@ Every external action is one intent record, written before the call:
 | Field | Meaning |
 | --- | --- |
 | `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, merge, revert |
-| `idempotency_key` | Stops the same effect being sent twice |
+| `operation_id`, `attempt`, `retry_of` | The one effect on one target this intent performs, its attempt number, and the failed intent it retries, if any |
+| `idempotency_key` | Derived from `operation_id` and `attempt`; carried to the destination so reconciliation can find the effect |
 | Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, and the grant it uses |
 | `preconditions` | What must still hold at the destination, for example "main is still at this commit" |
 | `state` | held, authorized, sent, done, failed, unknown, reconciled |
@@ -64,7 +65,20 @@ Every external action is one intent record, written before the call:
 
 Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
 
-**Retry keys.** An unknown outcome is reconciled first. If the destination shows the effect did not happen, the retry is the same effect: it keeps its intent and its `idempotency_key`, so a late arrival of the first send cannot make it happen twice. A definite failure ends that effect. Trying again is a new attempt: a new intent whose key is derived from the operation and the attempt number (operation, attempt n), so the destination never treats it as a duplicate of the failed one.
+**Retries of an effect.**
+
+- An unknown outcome is reconciled only once the first send can no longer land (its request has ended) by reading the destination's own check for that kind (table below). Found: the intent becomes done. Not found: it becomes reconciled, and a resend returns to authorized through a fresh permit recheck, then sent, with the same `effect_id` and `idempotency_key`.
+- A definite failure (the destination answered that it did not apply the request) moves the intent to failed and ends it. Trying again is a new intent, linked to the failed one (`retry_of`), written in one transaction with the next attempt number for the same operation. Its key is derived from the operation id and that attempt number. The operation id names one effect on one target, for example the comment on issue 42 for task T7, never only the kind. These retries count against the issue's Maestro attempts ([part 14](14-maestro.md)).
+- GitHub takes no idempotency key, so the key is made checkable at the destination:
+
+| Effect | Check at the destination |
+| --- | --- |
+| Push | Compare-and-swap on the ref: the push names the commit it expects to replace |
+| Comment | A hidden marker carrying the key in the comment body; reconciliation searches for it |
+| Label | Setting a label twice changes nothing; reconciliation reads the labels |
+| PR create or update | One PR per head branch; reconciliation looks it up by branch |
+| Merge | The merge names the expected head commit; reconciliation reads whether and at which commit the PR merged |
+| Revert | The revert branch name carries the key; reconciliation looks it up |
 
 ## Effect log, not a generic outbox
 
@@ -116,8 +130,9 @@ Retention per record kind; backup frequency; which views are written.
 | LG5 | Model output contains a token-like string | Never stored in the ledger |
 | LG6 | Binary meets a ledger with a newer schema | Refused; nothing written |
 | LG7 | Merge intent's recheck finds main moved | Intent held; never sent on restart without a fresh recheck |
-| LG8 | Push outcome unknown; reconciliation shows GitHub never received it | Resent once with the same intent and `idempotency_key` |
-| LG9 | Comment fails with a definite error (GitHub answers 422) | Intent recorded failed; a retry is a new intent keyed (comment, attempt 2) |
+| LG8 | Push outcome unknown; after its request ended, the fork ref still shows the old commit | Intent reconciled; resent once through a fresh recheck, same effect and key |
+| LG9 | The comment on issue 42 for task T7 fails with a definite error (GitHub answers 422) | Intent failed; a retry is a new intent linked to it, keyed by that operation and attempt 2 |
+| LG10 | A comment send times out; a later read finds the comment carrying its key marker | Intent done; nothing resent |
 
 ## Decisions
 

@@ -18,7 +18,7 @@ The repository profile is what makes the factory general: everything specific to
 | Test strength | Coverage or mutation score per module, refreshed weekly |
 | Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
 | Tool sets | Which tools each role gets (for example browser for UI tasks, database shell for migrations) |
-| Systems that run code on push | CI, preview deployments, hosted tests, each with its configuration files; those files become protected paths, and the eligibility check ([part 17](17-execution-environment.md)) fails while one of these systems can run code pushed to the factory fork with secrets |
+| Systems that run code on push | CI, preview deployments, hosted tests, each with its configuration files. The policy file's protected paths must include those files, and the eligibility check ([part 17](17-execution-environment.md)) fails while one of these systems can run code from the factory fork with secrets |
 | Docs to keep updated | User guide, changelog, architecture docs, skills |
 | Sentry project and release naming | For triage and watch |
 
