@@ -925,7 +925,8 @@ function loopTick(now){
   LOOPS.forEach(l=>{const k=l[0],p=l[4];if(p>0&&LS.t-LS.last[k]>=p)fireLoop(k,1)});
   if(LS.t>=LS.nextEx){LS.nextEx=LS.t+2+Math.random()*5;fireLoop('export',1)}
   if(now-LS.paint>200){LS.paint=now;paintLoops()}
-  LS.pulses=LS.pulses.filter(p=>{const t=Math.min(1,(now-p.t0)/p.dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2;p.el.setAttribute('cx',(p.x0+(p.x1-p.x0)*e).toFixed(1));p.el.setAttribute('cy',(p.y0+(p.y1-p.y0)*e).toFixed(1));if(t>=1){p.el.remove();p.cb();return false}return true});
+  // Callbacks run after the list is replaced: a callback that starts the next pulse (file to readers) must not be dropped.
+  const done=[];LS.pulses=LS.pulses.filter(p=>{const t=Math.min(1,(now-p.t0)/p.dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2;p.el.setAttribute('cx',(p.x0+(p.x1-p.x0)*e).toFixed(1));p.el.setAttribute('cy',(p.y0+(p.y1-p.y0)*e).toFixed(1));if(t>=1){p.el.remove();done.push(p.cb);return false}return true});done.forEach(cb=>cb());
   LS.raf=requestAnimationFrame(loopTick);
 }
 const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
@@ -1080,7 +1081,7 @@ let fin=[],flow=[],phase='idle',runMs=0,autoZ=true;
 function later(ms,fn,arr){const my=gen;arr.push(setTimeout(()=>{if(my===gen)fn()},reduce?0:ms/speed))}
 function clearFin(){fin.forEach(clearTimeout);fin=[]}
 function clearFlow(){flow.forEach(clearTimeout);flow=[];clearFin()}
-function finish(){clearFin();phase='out';const my=gen;later(Math.max(1600,readMs()-runMs),()=>zoomOut(()=>{if(my===gen)later(1400,advance,fin)}),fin)}
+function finish(){clearFin();phase='out';const my=gen;later(Math.max(1600,readMs()-runMs),()=>zoomOut(()=>{if(my===gen&&playing)later(1400,()=>{if(playing)advance()},fin)}),fin)}
 function schedule(){clearTimeout(timer);if(playing&&phase==='done')finish()}
 function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';if(p)schedule();else{clearFin();if(phase==='out')phase='done'}}
 function advance(){const S=ISS[iss].steps;if(step<S.length-1)go(step+1);else if(iss<ISS.length-1)setIssue(iss+1);else{playing=false;$('play').textContent='Replay'}}
