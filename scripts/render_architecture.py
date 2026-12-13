@@ -240,16 +240,27 @@ DOCS = [ROOT / "spec.md"]
 BLOCKS = ("loop", "ladder")
 
 
+def read_doc(p):
+    try:
+        return p.read_text(encoding="utf-8")
+    except UnicodeDecodeError as err:
+        sys.exit(f"render_architecture: {p} is not valid UTF-8 ({err.reason} at byte {err.start})")
+
+
 def check_markers(docs):
-    """Exit with a message unless every doc exists and every block has one marker pair."""
+    """Exit with a message unless every doc exists and every block has one marker pair.
+
+    Returns each document's text, so callers do not read it twice.
+    """
     missing = [str(p) for p in docs if not p.exists()]
     if missing:
         sys.exit("render_architecture: listed document missing: " + ", ".join(missing)
                  + " (restore it or remove it from DOCS)")
-    seen = set()
+    seen, texts = set(), {}
     for p in docs:
-        t = p.read_text(encoding="utf-8")
-        names = [n for n in BLOCKS if f"<!-- BEGIN GENERATED:{n} -->" in t]
+        t = texts[p] = read_doc(p)
+        # A stray END marker counts too, so a block with only an END is reported.
+        names = [n for n in BLOCKS if f"<!-- BEGIN GENERATED:{n} -->" in t or f"<!-- END GENERATED:{n} -->" in t]
         if not names:
             sys.exit(f"render_architecture: {p} has no GENERATED markers (add them or remove it from DOCS)")
         for n in names:
@@ -260,13 +271,14 @@ def check_markers(docs):
     absent = [n for n in BLOCKS if n not in seen]
     if absent:
         sys.exit("render_architecture: no listed document has the GENERATED block(s): " + ", ".join(absent))
+    return texts
 
 
 def render_docs(m, docs=None):
     docs = DOCS if docs is None else docs
-    check_markers(docs)
+    texts = check_markers(docs)
     blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
-    return {p: apply_blocks(p.read_text(encoding="utf-8"), blocks) for p in docs}
+    return {p: apply_blocks(texts[p], blocks) for p in docs}
 
 
 def main():

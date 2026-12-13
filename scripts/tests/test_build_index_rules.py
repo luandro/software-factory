@@ -1,4 +1,6 @@
 """Tests for scripts/build_index_rules.py: good and broken fixtures."""
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -31,9 +33,15 @@ TRIAGE = """# Triage
 
 BUILD = """# Build
 
-\x60\x60\x60toml
-# Decision rules in a comment, not a heading
+\x60\x60\x60\x60markdown
+A shorter fence does not close a longer one:
 \x60\x60\x60
+## Decision rules
+
+| Id | If | Then |
+| --- | --- | --- |
+| B9 | Inside a fence | Must be ignored |
+\x60\x60\x60\x60
 
 ## Decision rules
 
@@ -82,6 +90,10 @@ class BuildIndexRulesTest(unittest.TestCase):
     def run_build(self, check=False, tables=TABLES):
         return b.run(self.root, check, tables)
 
+    def rows(self, key):
+        """The rows index.html shows for one table, read back from the generated block."""
+        return b.js_const(self.read("index.html"), "T")[key][1]
+
     def assertFails(self, pattern, check=False, tables=TABLES):
         with self.assertRaisesRegex(b.BuildError, pattern):
             self.run_build(check, tables)
@@ -105,15 +117,53 @@ class BuildIndexRulesTest(unittest.TestCase):
 
     def test_row_without_closing_pipe_keeps_its_last_cell(self):
         self.run_build()
-        self.assertIn('"Note it"]', self.read("index.html"))
+        self.assertEqual(self.rows("triage")[2], ["TR2", "Has &lt;b&gt;markup&lt;/b&gt; &amp; &lt;/script&gt;", "Note it"])
 
     def test_fenced_code_and_separator_variants(self):
         self.run_build()
-        self.assertIn('["B1", "Mechanical change", "Script"]', self.read("index.html"))
+        self.assertEqual(self.rows("build"), [["B1", "Mechanical change", "Script"]])
+
+    def test_table_inside_a_fence_is_ignored(self):
+        self.mutate("spec/07-build.md", "| B9 | Inside a fence | Must be ignored |", "| B9 | Inside a fence | Must be ignored |\n| B8 | Also fenced | Ignored |")
+        self.run_build()
+        self.assertNotIn("B9", self.read("index.html"))
+        self.assertNotIn("B8", self.read("index.html"))
+
+    def test_rows_without_leading_pipe_and_short_separator(self):
+        self.mutate("spec/07-build.md", "|Id|If|Then|\n|:---|:---:|---:|\n| B1 | Mechanical change | Script |", "Id | If | Then\n-|-|-\nB1 | Mechanical change | Script\nB2 | Escaped \\| pipe | ends in \\|")
+        self.mutate("index.html", "{at:'build',t:'build',m:['B1']}", "{at:'build',t:'build',m:['B1','B2']}")
+        self.run_build()
+        self.assertEqual(self.rows("build"), [["B1", "Mechanical change", "Script"], ["B2", "Escaped | pipe", "ends in |"]])
+
+    def test_split_row_keeps_escaped_pipe_in_last_cell(self):
+        self.assertEqual(b.split_row("| a | b \\| |"), ["a", "b \\|"])
+        self.assertEqual(b.split_row("| a | b \\|"), ["a", "b \\|"])
+        self.assertEqual(b.split_row("a | b"), ["a", "b"])
+
+    def test_two_column_table_and_non_first_semantics(self):
+        self.write("spec/07-build.md", "## Decision rules\n\n| Id | Check |\n| --- | --- |\n| B1 | Lint passes |\n")
+        tables = [TABLES[0], ("build", "07-build.md", "Decision rules", "Build", "all")]
+        self.run_build(tables=tables)
+        t = b.js_const(self.read("index.html"), "T")
+        self.assertEqual(t["build"], ["Build", [["B1", "Lint passes", ""]], "all"])
+        self.assertEqual(t["triage"][2], "first")
 
     def test_write_leaves_no_temp_files(self):
         self.run_build()
         self.assertEqual([p.name for p in self.root.iterdir() if p.name.startswith(".index-")], [])
+        page = self.read("index.html")
+        self.assertEqual(page.count(b.BEGIN), 1)
+        self.assertIn(b.render_block(b.build_tables(self.root / "spec", TABLES)), page)
+
+    def test_check_never_writes(self):
+        self.run_build()
+        before = self.read("index.html")
+        self.run_build(check=True)
+        self.assertEqual(self.read("index.html"), before)
+        self.mutate("spec/02-triage.md", "Skip triage", "Skip it")
+        stale = self.read("index.html")
+        self.assertFails("STALE", check=True)
+        self.assertEqual(self.read("index.html"), stale)
 
     # Drift
 
@@ -134,7 +184,8 @@ class BuildIndexRulesTest(unittest.TestCase):
         self.assertFails("not listed in TABLES")
 
     def test_unlisted_rule_table_with_other_header_fails(self):
-        self.write("spec/03-pool.md", "## Dispatch rules\n\n| Rule | If | Then |\n| --- | --- | --- |\n| D1 | a | b |\n")
+        # The first cell is not an id, so only the Rule header marks this as a rule table.
+        self.write("spec/03-pool.md", "## Dispatch rules\n\n| Rule | If | Then |\n| --- | --- | --- |\n| any | a | b |\n")
         self.assertFails("not listed in TABLES")
 
     def test_listed_table_missing_fails(self):
@@ -175,7 +226,7 @@ class BuildIndexRulesTest(unittest.TestCase):
 
     def test_missing_markers_fail(self):
         self.mutate("index.html", b.END, "")
-        self.assertFails("marker")
+        self.assertFails("expected exactly one BEGIN GENERATED:rules marker and one END marker")
 
     def test_end_before_begin_fails(self):
         page = self.read("index.html")
@@ -202,7 +253,14 @@ class BuildIndexRulesTest(unittest.TestCase):
         self.mutate("index.html", "['build'],'r']", "['build','gone'],'r']")
         self.assertFails("shows table 'gone'")
 
-    def test_no_story_steps_fails(self):
+    def test_empty_story_list_fails(self):
+        page = self.read("index.html")
+        start = page.index("const ISS=") + len("const ISS=")
+        end = page.index("]}];", start) + len("]}]")
+        self.write("index.html", page[:start] + "[]" + page[end:])
+        self.assertFails("const ISS is not a non-empty list of stories")
+
+    def test_steps_without_rule_ids_fail(self):
         self.mutate("index.html", "m:['TR1']", "x:['TR1']")
         self.mutate("index.html", "m:['B1']", "x:['B1']")
         self.assertFails("no story steps")
@@ -248,14 +306,39 @@ class BuildIndexRulesTest(unittest.TestCase):
 
     def test_write_keeps_file_mode(self):
         page = self.root / "index.html"
-        page.chmod(0o644)
+        page.chmod(0o640)
         self.run_build()
-        self.assertEqual(page.stat().st_mode & 0o777, 0o644)
+        self.assertEqual(page.stat().st_mode & 0o777, 0o640)
 
     def test_unknown_flag_exits_with_usage(self):
         with self.assertRaises(SystemExit) as caught:
             b.main(["--chek"])
         self.assertEqual(caught.exception.code, 2)
+
+    def run_cli(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        old, b.ROOT = b.ROOT, self.root
+        old_tables, b.TABLES = b.TABLES, TABLES
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    b.main(list(args))
+                    code = 0
+                except SystemExit as caught:
+                    code = caught.code
+        finally:
+            b.ROOT, b.TABLES = old, old_tables
+        return code, out.getvalue(), err.getvalue()
+
+    def test_cli_writes_then_checks(self):
+        code, out, _ = self.run_cli()
+        self.assertEqual((code, out.startswith("Wrote 4 rule rows")), (0, True))
+        code, out, _ = self.run_cli("--check")
+        self.assertEqual((code, out.startswith("OK:")), (0, True))
+        self.mutate("spec/02-triage.md", "Skip triage", "Skip it")
+        code, _, err = self.run_cli("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("STALE", err)
 
     def test_missing_story_list_fails(self):
         self.mutate("index.html", "const ISS=", "const STORIES=")

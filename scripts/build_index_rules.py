@@ -9,8 +9,10 @@ BEGIN GENERATED:rules and END GENERATED:rules. Do not edit that block by hand.
   python3 scripts/build_index_rules.py --check  fail if the block is stale
 
 Both modes also fail, with a message, when:
-- a rule table in spec/ (a table under a heading that mentions "rules") is
-  not listed in TABLES below, or a listed table is missing;
+- a rule table in spec/ is not listed in TABLES below, or a listed table is
+  missing. A rule table is a table under a heading that mentions "rules" whose
+  first column holds rule ids: its header is Id, Rule id or Rule, or its first
+  cell looks like an id (D1, TR3);
 - a rule id appears twice;
 - a rule table row has no rule id, too many cells, or repeats an id;
 - a story step lights a rule id, or names a table (t:'...'), that its
@@ -62,8 +64,8 @@ class BuildError(Exception):
 
 
 ID = re.compile(r"[A-Z]+\d+")
-SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
-FENCE = re.compile(r"^\s*(\x60{3,}|~{3,})")
+SEPARATOR = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+FENCE = re.compile(r"^\s*(\x60{3,}|~{3,})(.*)$")
 
 
 def md_to_text(cell):
@@ -76,13 +78,26 @@ def md_to_text(cell):
 
 
 def split_row(line):
-    r"""Cells of a markdown table row; a closing pipe is optional, and \| stays inside a cell."""
-    text = line.strip()
-    if text.startswith("|"):
-        text = text[1:]
-    if text.endswith("|") and not text.endswith("\\|"):
-        text = text[:-1]
-    return [c.strip() for c in re.split(r"(?<!\\)\|", text)]
+    r"""Cells of a markdown table row.
+
+    Leading and closing pipes are optional, and an escaped pipe (\|) stays inside
+    its cell, also at the end of the last cell.
+    """
+    cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())]
+    if len(cells) > 1 and cells[0] == "":
+        cells = cells[1:]
+    if len(cells) > 1 and cells[-1] == "":
+        cells = cells[:-1]
+    return cells
+
+
+def is_separator(line, header):
+    """A GFM delimiter row for this header: one cell per header cell, hyphens of any length."""
+    if not SEPARATOR.match(line):
+        return False
+    if "|" not in line and len(header) > 1:
+        return False
+    return len(split_row(line)) == len(header)
 
 
 def markdown_tables(text):
@@ -92,20 +107,23 @@ def markdown_tables(text):
     while i < len(lines):
         line = lines[i]
         fence = FENCE.match(line)
-        if fence:
-            mark = fence.group(1)[0]
-            fenced = None if fenced == mark else (fenced or mark)
+        if fenced:
+            # A fence closes only with the same character, at least as long, and nothing after it.
+            if fence and fence.group(1)[0] == fenced[0] and len(fence.group(1)) >= fenced[1] and not fence.group(2).strip():
+                fenced = None
             i += 1
             continue
-        if fenced:
+        if fence:
+            fenced = (fence.group(1)[0], len(fence.group(1)))
             i += 1
             continue
         if re.match(r"#{1,6}\s", line):
             heading = line.lstrip("#").strip()
-        if line.lstrip().startswith("|") and i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
+        if "|" in line and i + 1 < len(lines) and is_separator(lines[i + 1], split_row(line)):
             header = split_row(line)
             rows, j = [], i + 2
-            while j < len(lines) and lines[j].lstrip().startswith("|"):
+            # GFM rows may omit the leading pipe; the table ends at a blank line or a line without a pipe.
+            while j < len(lines) and lines[j].strip() and "|" in lines[j] and not re.match(r"#{1,6}\s", lines[j]):
                 rows.append(split_row(lines[j]))
                 j += 1
             yield heading, header, rows
@@ -404,7 +422,8 @@ def write_atomic(path, text):
         raise
 
 
-def run(root, check, tables=TABLES):
+def run(root, check, tables=None):
+    tables = TABLES if tables is None else tables
     root = Path(root)
     page_path = root / "index.html"
     page = page_path.read_text(encoding="utf-8")
@@ -415,9 +434,9 @@ def run(root, check, tables=TABLES):
     if check:
         if new != page:
             raise BuildError("STALE: index.html rule tables differ from spec/; run python3 scripts/build_index_rules.py")
-        return f"OK: index.html rule tables match spec/ ({rows} rows, {steps} story steps, {links} part links)"
+        return f"OK: index.html rule tables match spec/ ({rows} rows, {steps} story steps that light rules, {links} part links)"
     write_atomic(page_path, new)
-    return f"Wrote {rows} rule rows to index.html ({steps} story steps, {links} part links checked)"
+    return f"Wrote {rows} rule rows to index.html ({steps} story steps that light rules, {links} part links checked)"
 
 
 USAGE = "usage: build_index_rules.py [--check]"
