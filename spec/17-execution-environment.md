@@ -28,7 +28,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 ## Repository eligibility (checked before every push)
 
-- GitHub Actions are disabled on the factory fork and it has no webhooks or deploy keys, so nothing runs code pushed there (`on: push` workflows included). The check reads these settings; app installations, which the factory credential cannot see, are confirmed by a person at onboarding and at each profile drift review ([part 18](18-repository-profile-and-context.md)).
+- GitHub Actions are disabled on the factory fork and nothing is connected to it (no webhooks, deploy keys or apps), so nothing runs code pushed there (`on: push` workflows included). Reading these settings needs admin rights the factory credential lacks, so the owner confirms them at onboarding and at each profile drift review ([part 18](18-repository-profile-and-context.md)). The check before each push fails while that confirmation is missing or older than the last drift review.
 - No workflow triggered by fork PRs runs PR code with secrets or a write token (for example `pull_request_target` checking out PR code).
 - Default workflow token is read-only; environments with secrets require a reviewer.
 - The factory credential cannot administer, bypass branch protection or approve reviews.
@@ -101,10 +101,11 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 | EX8 | Request carries a registered secret | Refused by the data guard before TLS |
 | EX9 | Run cancelled while a model stream is open | Grant revoked and stream closed before claims are released |
 | EX10 | Host lacks a control the sandbox backend needs | Launch blocked; `factory doctor` reports it |
-| EX11 | GitHub Actions are enabled on the factory fork | Ineligible; person told to disable Actions on the fork |
+| EX11 | At a drift review the owner finds GitHub Actions enabled on the factory fork | Ineligible; person told to disable Actions on the fork |
+| EX16 | The owner has not confirmed the fork settings since the last drift review | Ineligible; no push until the owner confirms |
 | EX12 | The profile lists a preview-deploy service that builds pushes to the factory fork with secrets | Ineligible; person told which service and how to stop it building the fork |
 | EX13 | Candidate edits `vercel.json`, the configuration of a preview service the profile lists | Held until a protected-change grant; then fork only |
-| EX14 | The factory fork has a webhook to a build service the profile does not list | Ineligible; person told to remove the webhook or list the service |
+| EX14 | At a drift review the owner finds a webhook on the factory fork | Ineligible; person told to remove it and, if it is a build service, connect it to the target repository and list it |
 | EX15 | The profile lists a preview service with `netlify.toml`; the policy file's protected paths do not include it | Ineligible until the policy file lists it |
 
 ## Decisions
@@ -113,5 +114,5 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 - The sandbox backend is open until the M2-04 spike decides it; the requirements above hold for every backend.
 - Workers have broker-only egress: they never reach a model endpoint, package registry or any other host directly.
 - Every external effect is rechecked by the permit gate right before it happens, from the first one; it does not wait until merges run without the owner.
-- The factory fork runs no code on push: Actions stay disabled and nothing is hooked to it, and a system the profile lists makes the repository ineligible while it can run code from the fork with secrets (owner decision, issue #4).
+- The factory fork runs no code on push: Actions stay disabled and nothing is connected to it, confirmed by the owner at onboarding and each drift review, and a system the profile lists makes the repository ineligible while it can run code from the fork with secrets (owner decision, issue #4).
 - Harnesses are chosen per registry entry; a harness qualifies only if it sends model calls through the credential broker, so no worker ever holds a key.
