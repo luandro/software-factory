@@ -108,3 +108,4 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 - Workers have broker-only egress: they never reach a model endpoint, package registry or any other host directly.
 - Every external effect is rechecked by the permit gate right before it happens, from the first one; it does not wait until merges run without the owner.
 - Harnesses are chosen per registry entry; a harness qualifies only if it sends model calls through the credential broker, so no worker ever holds a key.
+- A harness without its own sandbox (Freehand) runs only inside the attempt sandbox, with its state directory inside it, its API base set to the broker, secret variables scrubbed from its commands, and a pre-command hook that refuses outward effects.
