@@ -23,7 +23,7 @@ the spec or the diagram, it is defined here. No acronyms.
 |---|---|---|
 | **free-models** | `~/.local/bin/free-models` — builds a live shortlist of strong free routes (free feeds + Artificial Analysis + models.dev). | Route discovery: which free routes are actually strong. |
 | **model-state** | `agent-harnesses/scripts/model-state.py` — role eligibility and freshness, refreshed twice daily. | Router: which harness can run which route, and how fresh. |
-| **Freehand** | Microsoft's minimal agent harness: one `bash` tool, a short descriptive prompt, model-managed context. | Preferred harness for frontier-tier registry entries; runs only inside the sandbox. |
+| **Freehand** | Microsoft's minimal agent harness: one `bash` tool, a short descriptive prompt, model-managed context. | Preferred harness for frontier-tier registry entries; runs only inside the attempt sandbox. |
 | **codexbar** | Per-provider usage and quota pace. | Router: available capacity and headroom. |
 | **open-code-review** | Alibaba's review tool: deterministic pipeline + agent, ~1/9 the tokens of a general agent, line-level comments. | Review ladder, rung 0 (automated first pass). |
 | **OhMyBug** | Cloud bug-hunting service; `$0` if clean, top bug recall on ReviewBench. | Review ladder, specialist last resort. |
