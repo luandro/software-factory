@@ -1222,7 +1222,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
   const inField=e.target.closest('input,textarea,select');
   if(!dlg.open&&!inField){if(e.key==='+'||e.key==='=')zoomBy(1.4);if(e.key==='-')zoomBy(1/1.4);if(e.key==='0')fit()}
   const dx=e.target.closest('[data-x]');if(dlg.open||inField||(dx&&dx.id!=='zin'))return;
-  if(e.target.closest('[role=tabpanel]'))return;
+  if(e.target.matches&&e.target.matches('[role=tabpanel]'))return;
   const ob=e.target.closest('button,a,summary,input,[role=button],[role=tab]'),onBtn=!!ob;
   if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}
   else if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}
