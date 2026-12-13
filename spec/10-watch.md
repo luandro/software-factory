@@ -1,0 +1,76 @@
+# 10 Watch
+
+The watch observes production and CI for 24 hours after each merge, links any new error to the PR that likely caused it, and prepares a revert. It is the safety net that makes autopilot merges acceptable.
+
+## Responsibility
+
+- **Owns:** the post-merge window, incident-to-PR linking, revert PRs, closing issues, and feeding outcomes back into routing statistics.
+- **Does not own:** deployment, which is each project's own pipeline, or fixing the regression (a new issue does that).
+
+## Inputs
+
+Merged PRs with their files and merge time; deploy events if the project reports them; Sentry issues and their first-seen release; CI on main; the original issue's error fingerprint, for bugs; telemetry health: whether the project's Sentry and deploy feed sent anything during the window, and whether the factory's own heartbeat was received.
+
+## Decision rules
+
+First match wins, walked in the order below ([part 12](12-policy-file.md)): every regression is checked before the window may close, and silence is checked before it counts as clear.
+
+| Id | If | Then |
+| --- | --- | --- |
+| W2 | A new error's top frames fall in files this PR changed, first seen after its deploy | Open a revert PR, open a linked issue, tell the person |
+| W4 | Main CI goes red after the merge | Bisect the queue's recent merges; revert the culprit as in W2 |
+| W3 | The original bug's error returns | Reopen the issue at its old priority with the new evidence |
+| W5 | Window ended without positive evidence: the project's telemetry sent nothing during it, a required deploy event is missing, or the factory host was down during it | Mark unobserved; extend the window once; if still unobserved, ask the person; never close as clear |
+| W1 | Window ended with healthy telemetry, no new error linked to this PR, original error (for bugs) not seen again | Close the issue and its incident |
+
+## Behaviour
+
+1. **Link incidents.** Every new Sentry issue during any watch window is matched to merged PRs by release and by the files in its stack trace; the match and its confidence are recorded.
+2. **Revert.** A revert PR is generated, verified and, for autopilot types, merged automatically when the policy allows it. Otherwise the person is asked, with the revert ready.
+3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A confirmed regression from an autopilot merge records `automation.demoted`: that type in that repository returns to shadow at once and its queued autonomous merges are held; a suspected link holds them until the owner decides ([part 09](09-merge-router-and-queue.md)). An explicitly authorized revert still merges, through the normal checks, protections and queue.
+4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
+5. **Unobserved is not healthy.** "No new errors" counts only when telemetry shows it was working: events or a Sentry heartbeat received during the window, and the deploy event where the repository requires one. A window without that evidence is unobserved: the issue stays open, and shadow and autopilot records count a merge only once its watch closed clear.
+6. **Independent heartbeat.** The one named exception to "one host": the factory pings an external dead-man switch every 10 minutes. The ping carries no payload; the switch holds only a ping token, with no repository data, credentials or control over the factory. When pings stop, it alerts the owner on the human channel, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
+
+## Outputs
+
+`watch.started`, `watch.unobserved`, `incident.linked`, `revert.opened`, `revert.merged`, `automation.demoted`, `watch.clear`, `issue.closed`, `issue.reopened`, `route.outcome`.
+
+## Who does the work
+
+Rules and scripts; a cheap model may summarize the regression for the person.
+
+## People
+
+W2 and W4 immediately, with the revert prepared, what broke and since when. W1 and W3 appear in the digest.
+
+## Never
+
+- Close an issue that caused new errors.
+- Edit main directly: reverts go through the normal checks and merge queue.
+- Attribute a regression without evidence (release plus files); a weak match is reported as suspected only.
+
+## Failure and recovery
+
+Sentry unavailable: the window is extended until data is available. Factory host down: the dead-man switch alerts the owner; on return, effects are reconciled from GitHub ([part 11](11-ledger.md)) before dispatch resumes, and overlapping windows are unobserved (W5). If attribution is uncertain, the person gets the candidates and the evidence rather than an automatic revert.
+
+## Dials
+
+Window length (24 hours); automatic revert on or off per type; match confidence needed for an automatic revert; whether deploy events are required; the minimum telemetry evidence; heartbeat interval (10 minutes); unobserved extension (24 hours).
+
+## Acceptance fixtures
+
+| Id | Given | Then |
+| --- | --- | --- |
+| WA1 | No new errors for 24 hours, telemetry healthy | Issue closed (W1) |
+| WA2 | New error in a changed file, after deploy | Revert PR plus linked issue; person told (W2) |
+| WA3 | Original fingerprint returns | Issue reopened (W3) |
+| WA4 | New error in an unchanged file | Not linked; watch continues |
+| WA5 | Main CI red after two queued merges | Culprit found by bisect; reverted |
+| WA6 | Window ends; the project sent no events and no Sentry heartbeat | Unobserved (W5); window extended once, then the person is asked; issue not closed |
+| WA7 | Factory host down for 3 hours during a window | The dead-man switch alerts the owner; effects reconciled before dispatch; the window is unobserved (W5) |
+
+## Decisions
+
+- guia-la reports deploy events, so its window starts at deploy.
+- Reverts for autopilot types merge automatically when attribution meets the confidence threshold; reverts for manual types are prepared and the owner is asked. Both are dials in the policy file.

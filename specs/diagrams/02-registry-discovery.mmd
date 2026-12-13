@@ -1,9 +1,0 @@
-flowchart TB
-  DISC["Read-only discovery"] --> CAND["Candidate inventory"]
-  CAND --> PROF["Adapter profile and capability matrix"]
-  PROF --> CONF["Conformance and negative tests"]
-  CONF --> REVIEW["Human setup review"]
-  REVIEW --> ENABLE["Explicit enablement"]
-  ENABLE --> REG["Versioned registry snapshot"]
-  REG --> ROUTE["Routing and execution"]
-  REG --> DRIFT["Drift and requalification"]

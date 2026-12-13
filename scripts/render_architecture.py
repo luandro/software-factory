@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "architecture" / "model.json"
-OUT = ROOT / "specs" / "diagrams" / "00-architecture-map.svg"
+OUT = ROOT / "spec" / "diagrams" / "00-architecture-map.svg"
 
 TOP = 160
 BOX_H = 92
@@ -234,31 +234,53 @@ def apply_blocks(text, blocks):
     return text
 
 
-def render_docs(m):
+# Documents with GENERATED blocks. A listed document that is missing, or that
+# lacks a marker pair, is an error; every block must appear in some document.
+DOCS = [ROOT / "spec.md"]
+BLOCKS = ("loop", "ladder")
+
+
+def check_markers(docs):
+    """Exit with a message unless every doc exists and every block has one marker pair."""
+    missing = [str(p) for p in docs if not p.exists()]
+    if missing:
+        sys.exit("render_architecture: listed document missing: " + ", ".join(missing)
+                 + " (restore it or remove it from DOCS)")
+    seen = set()
+    for p in docs:
+        t = p.read_text(encoding="utf-8")
+        names = [n for n in BLOCKS if f"<!-- BEGIN GENERATED:{n} -->" in t]
+        if not names:
+            sys.exit(f"render_architecture: {p} has no GENERATED markers (add them or remove it from DOCS)")
+        for n in names:
+            begin, end = f"<!-- BEGIN GENERATED:{n} -->", f"<!-- END GENERATED:{n} -->"
+            if t.count(begin) != 1 or t.count(end) != 1 or t.index(end) < t.index(begin):
+                sys.exit(f"render_architecture: {p} needs exactly one BEGIN and one later END marker for '{n}'")
+        seen.update(names)
+    absent = [n for n in BLOCKS if n not in seen]
+    if absent:
+        sys.exit("render_architecture: no listed document has the GENERATED block(s): " + ", ".join(absent))
+
+
+def render_docs(m, docs=None):
+    docs = DOCS if docs is None else docs
+    check_markers(docs)
     blocks = {"loop": gen_loop(m), "ladder": gen_ladder(m)}
-    out = {}
-    for p in [ROOT / "spec.md", ROOT / "GLOSSARY.md", ROOT / "specs" / "00-architecture.html"]:
-        if not p.exists():
-            continue
-        t = p.read_text()
-        if "BEGIN GENERATED:" not in t:
-            continue
-        out[p] = apply_blocks(t, blocks)
-    return out
+    return {p: apply_blocks(p.read_text(encoding="utf-8"), blocks) for p in docs}
 
 
 def main():
     check = "--check" in sys.argv
-    m = json.loads(MODEL.read_text())
+    m = json.loads(MODEL.read_text(encoding="utf-8"))
     svg = render(m)
     docs = render_docs(m)
     if check:
         stale = False
-        if not OUT.exists() or OUT.read_text() != svg:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != svg:
             print(f"STALE: {OUT.relative_to(ROOT)}")
             stale = True
         for path, text in docs.items():
-            if not path.exists() or path.read_text() != text:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
                 print(f"STALE: {path.relative_to(ROOT)}")
                 stale = True
         if stale:
@@ -266,9 +288,9 @@ def main():
         print("OK: map and doc blocks are current")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(svg)
+    OUT.write_text(svg, encoding="utf-8")
     for path, text in docs.items():
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} and {len(docs)} doc block file(s)")
 
 
