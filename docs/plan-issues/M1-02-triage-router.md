@@ -9,6 +9,8 @@ Labels: milestone:M1, part:02, size:S
 
 This PR delivers the triage router, the first real router on the M0-02 base. It runs deterministic checks first, launches one cheap read-only investigation when no row matches yet, then walks the table again with the new facts. Only evidence-backed machine items become issues; items written by people skip triage. The verdict and its rule id are written to the ledger as `triage.done`.
 
+Failure fingerprints (owner, 2026-12-14): every machine-reported failure (Sentry, CI, verifier, and later the simulated user) gets a deterministic fingerprint from where it fails, the first point of difference and its size, never its text. Failures with a known fingerprint attach to that kind's existing work item and owner; only a new fingerprint starts triage. The fingerprint is stored on `triage.done`.
+
 ## Acceptance fixtures
 
 - `TG1`: TR3, issue with release and file attached
@@ -17,6 +19,7 @@ This PR delivers the triage router, the first real router on the M0-02 base. It 
 - `TG4`: TR4, needs-evidence issue
 - `TG5`: TR5, dropped and logged
 - `TG6`: TR0, no investigation
+- needs fixture: two failures with the same fingerprint create one work item, and a new fingerprint starts triage.
 
 ## Dependencies
 
