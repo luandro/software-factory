@@ -6,6 +6,7 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 
 | Milestone | Scope | Gate to move on |
 | --- | --- | --- |
+| SK Walking skeleton | One labelled guia-la issue through the thinnest form of every stage: GitHub intake, ledger, one policy rule, one harness with one fixed model in a fresh sandbox, independent verifier running Vitest, permit-gated push and PR to the factory fork, owner merges by hand | The run reaches a verified PR, the owner's merge is recorded, the run replays from the ledger, and the safety fixtures of every slice pass (owner decision, 2026-12-14) |
 | M0 Foundations | Ledger, policy file + schema, repository profile, factory fork, effect log, permit gate with a recheck before every external effect, credential broker, conformance fixtures | M0-scoped fixtures pass (every other fixture is assigned to the milestone that implements it); fork eligibility check green on guia-la |
 | M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Type and priority match the owner's labels on 90% of issues over 2 weeks |
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
@@ -21,7 +22,7 @@ Work items are named by milestone and number (for example M2-04); the developmen
 | M2-06 guia-la runner adapter | Runs guia-la's Vitest suite through the factory's runner adapter ([docs/stack.md](../docs/stack.md)). |
 | M2-18 Simulated user | Adopted 2026-12-11: a Playwright driver that walks the changed flows and produces the proof-of-work bundle (fixtures BU12, BU13). |
 
-The walking skeleton sits at the start of this sequence; the development plan may resequence M0 to M2 around it. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
+The walking skeleton is its own first milestone (SK); M0 to M2 then thicken the stages it runs thin. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
 
 ## Development plan
 
