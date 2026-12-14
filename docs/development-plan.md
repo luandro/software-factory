@@ -87,7 +87,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 
 - **E3-01 Spec loop** ([part 05](../spec/05-spec-loop.md)): code-first grounding, batched grill questions, EGM Lite and Full cold critics, WorkSpec hashing and invalidation (`SP1`–`SP8`).
 - **E3-02 Review loop** ([part 08](../spec/08-review-loop.md)): independent read-only reviewers, review ladder, credible-finding repair loop, bot auto-fix, UI QA checklists (`RV1`–`RV8`).
-- **E3-03 Human channel and Telegram adapter** ([part 15](../spec/15-human-channel.md)): structured messages, daily digest, Hermes Telegram adapter, role routing, senior pre-check, 5-decision backpressure (`HC1`–`HC5`, `HC8`–`HC10`).
+- **E3-03 Human channel and Telegram adapter** ([part 15](../spec/15-human-channel.md)): structured messages, daily digest, Hermes Telegram adapter, role routing, senior pre-check, 5-decision backpressure; the daily digest totals estimated cost and minutes per job from M1-06 (`HC1`–`HC5`, `HC8`–`HC10`).
 - **E3-04 Private vulnerability track** ([part 16](../spec/16-security-track.md)): GitHub security advisory private forks, frontier-only vulnerability builds, coordinated disclosure (`SC2`, `SC4`).
 - **E3-05 Corrections become checks** ([part 08](../spec/08-review-loop.md), [part 18](../spec/18-repository-profile-and-context.md)): each human correction (an edit to a factory PR, a rejected finding or PR, an answer that unblocks a job, a revert) becomes a proposed lint rule, type or test, a repo-wide search for the same mistake, and a reviewed rule note; weekly grouping of review comments into proposed rules; suggest-only, the factory never merges its own rule changes. Owner adopted it on 2026-12-14. Needs fixtures through a spec PR.
 

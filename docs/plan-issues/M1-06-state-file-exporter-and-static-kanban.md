@@ -7,7 +7,7 @@ Labels: milestone:M1, part:19, size:M
 
 ## Goal
 
-This PR delivers the atomic state-file exporter and the static Kanban, moving the `export_json` role of `work_ledger.py` into Rust. After every change the ledger writes the five state files to a temporary file and renames it, with security-class items redacted. The Kanban is a static page generated from those files: phone first, no server logic, no write actions. Both pages escape every title and show a banner when the export is stale.
+This PR delivers the atomic state-file exporter and the static Kanban, moving the `export_json` role of `work_ledger.py` into Rust. After every change the ledger writes the five state files to a temporary file and renames it, with security-class items redacted. The Kanban is a static page generated from those files: phone first, no server logic, no write actions. Both pages escape every title and show a banner when the export is stale. Each Kanban card also shows the job's estimated token cost (from every model call recorded for it, priced from the model registry, whether or not a plan quota paid for it) and its wall-clock minutes so far; `stats.json` totals both per station and per day. The owner adopted this on 2026-12-14 so expensive steps and models can be compared from the first shadow runs.
 
 ## Acceptance fixtures
 
@@ -17,6 +17,7 @@ This PR delivers the atomic state-file exporter and the static Kanban, moving th
 - `VZ6`: Fully usable: vertical map, bottom sheet, readable Kanban
 - `VZ7`: Shown as text in both views
 - `VZ8`: Identical to the last export at that sequence
+- needs fixture: a job with recorded model calls shows its estimated cost and minutes on its card, and `stats.json` totals match the ledger.
 
 ## Dependencies
 
@@ -27,7 +28,7 @@ M0-01, M1-04
 All in `transistir/factory-runtime`.
 
 - `crates/ledger/src/export.rs`: atomic export, redaction of security-class items, rebuild at a given sequence
-- `crates/ledger/src/stats.rs`: the per-station and per-window numbers in `stats.json`
+- `crates/ledger/src/stats.rs`: the per-station and per-window numbers in `stats.json`, including estimated cost and minutes per job
 - `crates/web/Cargo.toml` and `crates/web/src/lib.rs`: the static site generator the control plane runs on each export
 - `web/kanban/index.html` and `web/kanban/app.ts`: the Kanban page, its filters and its escaping
 - `web/map/index.html` and `web/map/app.ts`: the map page's first static render and the staleness banner
