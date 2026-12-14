@@ -69,8 +69,10 @@ Window length (24 hours); automatic revert on or off per type; match confidence 
 | WA5 | Main CI red after two queued merges | Culprit found by bisect; reverted |
 | WA6 | Window ends; the project sent no events and no Sentry heartbeat | Unobserved (W5); window extended once, then the person is asked; issue not closed |
 | WA7 | Factory host down for 3 hours during a window | The dead-man switch alerts the owner; effects reconciled before dispatch; the window is unobserved (W5) |
+| WA8 | Deploy completes | Simulated user explores every feature-map flow; each break becomes an issue with its evidence bundle |
 
 ## Decisions
 
 - guia-la reports deploy events, so its window starts at deploy.
 - Reverts for autopilot types merge automatically when attribution meets the confidence threshold; reverts for manual types are prepared and the owner is asked. Both are dials in the policy file.
+- After each deploy the simulated user explores the whole app, not only the changed flows (owner, 2026-12-14).

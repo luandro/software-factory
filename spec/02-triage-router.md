@@ -70,8 +70,11 @@ Duplicate window (7 days); known-noise patterns; investigation time and token li
 | TG4 | Investigator times out | TR4, needs-evidence issue |
 | TG5 | Finding with no diff or paths | TR5, dropped and logged |
 | TG6 | Person-written issue | TR0, no investigation |
+| TG7 | Same failure fingerprint (where, first difference, size) as an open work item | Attached to that item and its owner; no new triage |
+| TG8 | Failure with a fingerprint not seen before | Triage runs; fingerprint stored on `triage.done` |
 
 ## Decisions
 
 - The known-noise list lives in the policy file and changes only by a reviewed PR.
 - TR2 notes are written to the Sentry issue only.
+- Machine-reported failures (Sentry, CI, verifier, simulated user) are grouped by a deterministic fingerprint built from where they fail, the first point of difference and its size, never their text; only a new fingerprint starts triage (owner, 2026-12-14).

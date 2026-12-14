@@ -33,7 +33,7 @@ No other row merges without a person.
 2. **Queue.** Approved PRs enter the factory's own serial merge queue in plan order; on repositories where GitHub offers its native merge queue (organization-owned public repos or Enterprise Cloud), the factory hands off to it. Each is tested merged onto the newest main (a merge group) before it lands, without changing the commit that was approved; a failure sends only that task back to Build.
 3. **Destination guard.** The merge call binds the exact verified head (GitHub merge with expected SHA) and requires up-to-date branches or a merge queue; repositories without this are not eligible for autopilot. A check made by the factory before the call is not enough: GitHub itself must reject the merge if the base moved after verification. Branch protection must also forbid force-push and unauthorized bypass, take required checks only from approved app identities, dismiss stale approvals, require approval of the latest push, and treat skipped or neutral required checks as not passing. These settings are read again right before every merge; any drift makes the repository ineligible for autopilot until fixed.
 4. **Docs and skills.** The PR includes user-guide, changelog and skill updates the spec required; the merge router checks they are present.
-5. **One at a time.** Merges are serialized per repository; a second merge intent waits until the first is done, failed or reconciled. Reverts follow the same path.
+5. **One at a time.** Merges are serialized per repository; a second merge intent waits until the first is final (done, failed or cancelled; [part 11](11-ledger.md)). A reconciled merge is still open and waiting for the owner, so it keeps the queue blocked. Reverts follow the same path.
 6. **Reconcile.** After any merge, the factory reads GitHub to confirm what landed: merged head equals verified candidate, merge result tree equals what was verified. Anything else is recorded as externally modified and verified again.
 
 ## Outputs
@@ -84,6 +84,7 @@ Automation ceiling per type and repository (manual or autopilot; the effective l
 | MG15 | Dependency patches with 4 local and 6 pooled decisions; others with 5 local and 5 pooled from repositories with equivalent rules | 4 + 6 stays in shadow; 5 + 5 qualifies; maintenance or bugs with pooled decisions never qualify |
 | MG16 | A type qualifies, runs on autopilot, then is demoted by a regression | First grant after 4 local weeks; after demotion, 2 fresh weeks; both need 10 new clean decisions and an owner grant; no type grants itself |
 | MG17 | Autopilot merge queued when a regression of that type is confirmed; the owner authorized a corrective revert | The queued merge fails its authority recheck and is held; the revert stays eligible through the normal checks and queue |
+| MG18 | Repository whose readiness report is weak (lint, types or test strength) | Stays suggest-only; no autopilot grant; onboarding run proposes the missing lint rules, feature map and tests |
 
 ## Decisions
 
@@ -94,3 +95,4 @@ Automation ceiling per type and repository (manual or autopilot; the effective l
 - **Pooling.** Only dependency patches may count up to half the required decisions from the same owner's other repositories, under equivalent rules and the same evidence period; pooled decisions never offset an unsafe call.
 - **Demotion.** A confirmed regression after an autopilot merge (watch W2, W3 or W4, or a later linked incident) at once records `automation.demoted`: the grant ends and queued autonomous merges of that type in that repository are held. A suspected, unconfirmed link holds them until the owner decides. A revert the policy or the owner explicitly authorized stays eligible, through the normal checks, protections and queue.
 - Changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner's review, whatever their type.
+- Autopilot needs a strong readiness report; a weak repository gets a one-off onboarding run whose changes are proposed, never merged by the factory (owner, 2026-12-14).

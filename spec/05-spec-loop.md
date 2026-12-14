@@ -61,7 +61,7 @@ Missing `done_when`, a path that maps to no module, a migration without an oracl
 
 ## Who does the work
 
-Cheap read-only agent for grounding; mid model for interviewing and drafting; frontier model for critique; scripts for test scaffolding. For size L the senior-tier writer is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior.
+Cheap read-only agent for grounding; mid model for interviewing and drafting; frontier model for critique; scripts for test scaffolding. For size L the senior-tier writer is Astra 6.3 (`gpt-6.3-astra`, medium effort), the top-tier senior.
 
 ## People
 
@@ -94,8 +94,12 @@ Which types need human spec approval; risk triggers for EGM Lite and full EGM; m
 | SP6 | Low-stakes question unanswered after 48 hours | Default applied and recorded as default |
 | SP7 | Migration spec with no oracle | Planning blocked until the oracle is named |
 | SP8 | Plan revised under the same WorkSpec | Approval still valid |
+| SP9 | WorkSpec drafted | Has a product part (what must be true for users) and a tech part (shape of the code); the owner approves the product part |
+| SP10 | Design question the repository cannot settle | 2 or 3 model families propose and vote blind; the owner gets the winner and the votes, not an open question |
 
 ## Decisions
 
 - Specs live in the ledger, with a copy in the repository at `specs/<issue>.md`.
 - Only the owner approves specs for now; the product manager role can be granted spec approval in the policy file later.
+- Each WorkSpec has a product part, which the owner reviews and the simulated user tests against, and a tech part, which reviewers check (owner, 2026-12-14).
+- Before a design question the repository cannot settle reaches the owner, a council of 2 or 3 model families proposes answers and votes blind (owner, 2026-12-14).

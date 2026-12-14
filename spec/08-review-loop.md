@@ -49,7 +49,7 @@ When no row matches, every required reviewer has reviewed the exact commit and n
 
 ## Who does the work
 
-Mid model for general review; frontier model for specialist and security review; free or cheap model for bot-comment fixes; a person for QA. The top rung is Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort), the top-tier senior, used for the hardest reviews: size L, security, repeated failure, or senior reviewers who disagree.
+Mid model for general review; frontier model for specialist and security review; free or cheap model for bot-comment fixes; a person for QA. The top rung is Astra 6.3 (`gpt-6.3-astra`, medium effort), the top-tier senior, used for the hardest reviews: size L, security, repeated failure, or senior reviewers who disagree.
 
 ## People
 
@@ -81,9 +81,15 @@ Areas that need specialists; which types need QA; repair limit (3); reviewer ind
 | RV6 | Reviewer times out | Rerouted; never counted as pass |
 | RV7 | Reviewer harness cannot show it ran read-only | Recorded as same-context; R1 still unmet |
 | RV8 | A blocking PR comment thread is deleted | Finding becomes unknown and keeps blocking |
+| RV9 | Builder on a frontier tier; review router picks a code reviewer | Reviewer tier is at least the builder's; cheaper tiers only for narrow lenses such as style and typos |
+| RV10 | Low-risk change | Specialist lenses chosen by triage risk; no security lens |
+| RV11 | Owner edits a factory PR before merge | One linked P3 issue: proposed lint rule, type or test, a repo-wide search for the same mistake, and a rule note draft; the factory never merges it |
 
 ## Decisions
 
 - Advice findings are filed automatically as P3 follow-up issues; the weekly backlog grooming cron ([part 01](01-intake-and-sources.md)) may keep, park, merge or close them while they stay unstarted and carry no defect evidence, security status or owner commitment.
 - Only the owner does QA for now; the product manager role can be granted QA in the policy file later.
 - A reviewer may block on a reproducible non-test analysis for security, concurrency and data-loss findings when no failing test is practical.
+- A code reviewer's model tier is never below the builder's (owner, 2026-12-14).
+- Each reviewer has one specialty (correctness, security, UX, simplicity, or real fix versus workaround), and the triage risk picks which run (owner, 2026-12-14).
+- Every human correction (an edit to a factory PR, a rejected finding or PR, an answer that unblocks a job, a revert) becomes a suggest-only proposal for a deterministic check, a search for the same mistake and a rule note; recurring review comments and friction notes are grouped weekly into proposed rules (owner, 2026-12-14).
