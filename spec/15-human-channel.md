@@ -154,6 +154,7 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 | HC8 | Approval given for a commit that is no longer the candidate | Refused visibly; a new approval is requested |
 | HC9 | 5 owner decisions pending; a new feature reaches spec approval | Feature parks before spec; autopilot maintenance keeps running |
 | HC10 | Merge waits only because two reviewers disagreed | One pre-check by the cheapest qualified senior, charged to the issue; the owner sees it only if evidence does not settle it; not repeated without new evidence |
+| HC11 | Owner answers a question | A short grill turns the answer into a summary; the owner confirms it; workers get only the confirmed summary |
 
 ## Decisions
 
@@ -161,3 +162,4 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 - One daily digest across all repositories.
 - Four roles: owner, product manager, maintainer or reviewer, community reporter. Only the owner approves for now.
 - Pages go to every owner channel, loudly, until acknowledged.
+- Owner answers reach workers only as a summary the owner has confirmed after a short grill, never as an unconfirmed rewording (owner, 2026-12-14).

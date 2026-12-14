@@ -84,8 +84,10 @@ Refresh interval (10 seconds); windows offered; repositories shown; redaction ru
 | VZ6 | Opened on a 390-pixel-wide phone | Fully usable: vertical map, bottom sheet, readable Kanban |
 | VZ7 | Issue title contains a script tag | Shown as text in both views |
 | VZ8 | State files rebuilt from the ledger | Identical to the last export at that sequence |
+| VZ9 | Job with recorded model calls | Card shows estimated token cost and minutes; `stats.json` totals match the ledger |
 
 ## Decisions
 
 - Both views are served privately from the factory host over loopback or Tailscale only. There is no public mode and no password login; only the owner opens them for now.
 - Later, roles can be given their own filtered views; community reporters see only their own items' status.
+- Each Kanban card shows the job's estimated token cost (priced from the registry, whether or not plan quota paid) and minutes, from M1; the daily digest totals them (owner, 2026-12-14).

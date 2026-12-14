@@ -114,8 +114,10 @@ Retention per record kind; backup frequency; which views are written.
 | LG5 | Model output contains a token-like string | Never stored in the ledger |
 | LG6 | Binary meets a ledger with a newer schema | Refused; nothing written |
 | LG7 | Merge intent's recheck finds main moved | Intent held; never sent on restart without a fresh recheck |
+| LG12 | Worker asks for past runs, decisions or transcripts | Refused; the worker's context holds only its task snapshot |
 
 ## Decisions
 
 - Retention: events and decisions forever; model transcripts 90 days.
 - One SQLite ledger for the whole factory, on the factory host, with a nightly backup to Cloudflare R2.
+- Run history is for people: workers never read past runs, decisions or transcripts, and ledger fields are marked as agent-written or system-written for the owner's weekly retro bundle (owner, 2026-12-14).

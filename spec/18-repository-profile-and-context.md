@@ -67,8 +67,11 @@ Tool sets per role; context pack size limits; drift check frequency.
 | RP3 | Test command fails on main | Repository degraded; autopilot suspended |
 | RP4 | Builder for a UI task | Receives browser tool; backend tasks do not |
 | RP5 | A reflection PR that only updates AGENTS.md merges | Normal checks, review and watch; no new reflection proposal |
+| RP6 | Profile lacks a `provides` entry the factory expects (test, build, run-app, feature map) | Loader reports it; readiness lowered |
+| RP7 | Repository AGENTS.md holds process rules that conflict with the factory's | Worker stops, records the conflict and reports it |
 
 ## Decisions
 
 - Profiles live in the factory repository, in TOML validated by JSON Schema, the same format as the policy file.
 - Pilot: luandro/guia-la, data class public, with deploy events available to the watch.
+- Process lives only in the factory's pinned skills; the profile and the product repository hold product facts only, and the profile declares what the repository provides (owner, 2026-12-14).
