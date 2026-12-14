@@ -102,7 +102,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 
 ### M5: Autopilot (epics only)
 
-- **E5-01 Autopilot grants, pooling and demotion** ([part 09](../spec/09-merge-router-and-queue.md)): owner grants after 4 shadow weeks and 10 clean decisions, dependency-patch pooling, immediate demotion on regression (`MG11`–`MG17`).
+- **E5-01 Autopilot grants, pooling and demotion** ([part 09](../spec/09-merge-router-and-queue.md)): owner grants after 4 shadow weeks and 10 clean decisions, dependency-patch pooling, immediate demotion on regression; a repository whose M0-06 readiness report is weak stays suggest-only, and a one-off onboarding run proposes (never merges) the lint rules, feature map and missing tests it needs (owner, 2026-12-14; needs fixture) (`MG11`–`MG17`).
 - **E5-02 Shadow evaluation and model promotion** ([part 13](../spec/13-model-registry-and-provider-cron.md)): 5% soak-quota shadow replay, automatic builder promotion, human-approved reviewer promotion (`MR2`, `MR3`).
 - **E5-03 Maintenance cron and backlog grooming** ([part 01](../spec/01-intake-and-sources.md)): weekly findings and ideas caps, weekly P3 self-generated grooming with eligibility checks (`IN6`, `IN9`).
 - **E5-04 Full Maestro recovery** ([part 14](../spec/14-maestro.md)): rung 4 approach change and rung 5 re-plan.
