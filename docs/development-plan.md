@@ -96,7 +96,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 - **E4-01 Parallel lanes and automatic lane rule** ([part 03](../spec/03-issue-pool-and-dispatcher.md)): concurrent lanes with file and domain-rule claims, daily rolling-window lane limit updates (`PL9`–`PL12`).
 - **E4-02 Multi-task planner** ([part 06](../spec/06-planner-router.md)): parallel task decomposition, shared-file ordering, feature branches when partial shipping breaks main (`PN2`, `PN3`).
 - **E4-03 Merge router in shadow and serial queue** ([part 09](../spec/09-merge-router-and-queue.md)): merge router, serial merge queue, GitHub native merge-queue handoff, destination guard (`MG1`–`MG10`).
-- **E4-04 Post-merge watch and dead-man switch** ([part 10](../spec/10-watch.md)): 24-hour deploy-aware watch, Sentry incident linking, revert PRs, unobserved-window handling, external 10-minute heartbeat (`WA1`–`WA7`).
+- **E4-04 Post-merge watch and dead-man switch** ([part 10](../spec/10-watch.md)): 24-hour deploy-aware watch, Sentry incident linking, revert PRs, unobserved-window handling, external 10-minute heartbeat; after each deploy the M2-18 simulated user explores the whole app (every feature-map flow, not only the changed ones) and files issues with its evidence bundle for what breaks (owner, 2026-12-14; needs fixture) (`WA1`–`WA7`).
 - **E4-05 Reflection PRs** ([part 18](../spec/18-repository-profile-and-context.md)): post-merge context and doc proposals with no-loop guard (`RP5`).
 - **E4-06 Zoomable animated factory map** ([part 19](../spec/19-visualizations.md)): live L0/L1/L2 map with station rule-match counts and issue journey replay (`VZ3`, `VZ4`).
 
