@@ -52,7 +52,7 @@ Failures are expected and handled by three mechanisms: checkpoints so no work is
 
 - **One retry owner.** Maestro owns every retry of a stuck or faulted attempt; adapters and stations do not retry on their own, so retries never nest. Backoff times are persisted, so a restart keeps the schedule.
 - **Two timeouts.** Every attempt has a wall-clock limit and an inactivity limit; a noisy but progressing attempt is not stalled.
-- **By outcome** ([part 13](13-model-registry-and-provider-cron.md)): transient failures get a bounded retry or a reroute; capability failures climb through the build router as a new attempt that never brings more authority; input or approval needed waits as a recorded state with no retry; unknown outcomes are reconciled (process, provider, artifacts, usage) before any retry or release of claims.
+- **By outcome** ([part 13](13-model-registry-and-provider-cron.md)): transient failures get a bounded retry or a reroute; capability failures climb through the build router as a new attempt that never brings more authority; input or approval needed waits as a recorded state with no retry; unknown outcomes are reconciled (process, provider, artifacts, usage) before any retry or release of claims. External effects follow the retry table in [part 11](11-ledger.md): Maestro never resends one on its own, an unknown or reconciled one waits for reads or the owner as a recorded state, and a new attempt starts only when every earlier attempt is final.
 - **Workspaces.** A retry reuses a workspace only if it is fenced to the task and its base is verified. A workspace whose process state is unknown is never reused or removed. Cleanup archives the evidence first and keeps the workspace if archiving fails.
 
 ## Behaviour
@@ -79,7 +79,7 @@ Rung 6 only, with a self-contained summary: what the task is, what was tried, wh
 
 - Skip or weaken checks, merge, delete work, lower a priority, or edit the policy file.
 - Climb a model rung for a provider or environment fault.
-- Retry an external effect whose outcome is unknown; it reconciles first.
+- Retry an external effect whose outcome is unknown or reconciled; it waits for reads or the owner.
 
 ## Failure and recovery
 
