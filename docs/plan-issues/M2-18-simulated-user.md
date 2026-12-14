@@ -3,11 +3,11 @@ Labels: milestone:M2, part:07, size:M
 
 ## Part
 
-Proposed for [part 07](../../spec/07-build-loop-and-checks.md), Build loop and checks, and [part 08](../../spec/08-review-loop.md). The item is defined in [spec/milestones.md](../../spec/milestones.md): a Playwright driver that walks the changed flows and produces the proof-of-work bundle; adopted only if the owner approves it.
+Proposed for [part 07](../../spec/07-build-loop-and-checks.md), Build loop and checks, and [part 08](../../spec/08-review-loop.md). The item is defined in [spec/milestones.md](../../spec/milestones.md): a Playwright driver that walks the changed flows and produces the proof-of-work bundle; the owner adopted it on 2026-12-11.
 
 ## Goal
 
-This PR delivers the simulated user if the owner adopts it; it is proposed, not adopted, and needs a spec PR first. A Playwright driver starts the Expo web build of `luandro/guia-la` and walks every flow the change touches. It records a video, screenshots at 390 px width, a Playwright trace and console errors, and lists them in a manifest with content hashes: the proof-of-work bundle. The bundle is stored by reference and linked from the PR and the Kanban card.
+This PR delivers the simulated user, which the owner adopted on 2026-12-11; its fixtures need a spec PR first. A Playwright driver starts the Expo web build of `luandro/guia-la` and walks every flow the change touches. It records a video, screenshots at 390 px width, a Playwright trace and console errors, and lists them in a manifest with content hashes: the proof-of-work bundle. The bundle is stored by reference and linked from the PR and the Kanban card.
 
 ## Acceptance fixtures
 
@@ -31,9 +31,9 @@ All in `transistir/factory-runtime`.
 
 ## Out of scope
 
-- Making a failed flow, a console error or a missing bundle block review: that needs the spec PR to part 07 and part 08 first (remaining question 2).
+- Making a failed flow, a console error or a missing bundle block review: that waits for the spec PR to part 07 and part 08.
 - The owner's QA checklist on UI changes until then: E3-02.
 
 ## Size
 
-M: under 400 changed lines. One driver, one bundle writer and one small verifier module. It stays out entirely if the owner defers it.
+M: under 400 changed lines. One driver, one bundle writer and one small verifier module. 
