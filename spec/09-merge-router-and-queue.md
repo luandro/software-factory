@@ -84,6 +84,7 @@ Automation ceiling per type and repository (manual or autopilot; the effective l
 | MG15 | Dependency patches with 4 local and 6 pooled decisions; others with 5 local and 5 pooled from repositories with equivalent rules | 4 + 6 stays in shadow; 5 + 5 qualifies; maintenance or bugs with pooled decisions never qualify |
 | MG16 | A type qualifies, runs on autopilot, then is demoted by a regression | First grant after 4 local weeks; after demotion, 2 fresh weeks; both need 10 new clean decisions and an owner grant; no type grants itself |
 | MG17 | Autopilot merge queued when a regression of that type is confirmed; the owner authorized a corrective revert | The queued merge fails its authority recheck and is held; the revert stays eligible through the normal checks and queue |
+| MG18 | Repository whose readiness report is weak (lint, types or test strength) | Stays suggest-only; no autopilot grant; onboarding run proposes the missing lint rules, feature map and tests |
 
 ## Decisions
 
@@ -94,3 +95,4 @@ Automation ceiling per type and repository (manual or autopilot; the effective l
 - **Pooling.** Only dependency patches may count up to half the required decisions from the same owner's other repositories, under equivalent rules and the same evidence period; pooled decisions never offset an unsafe call.
 - **Demotion.** A confirmed regression after an autopilot merge (watch W2, W3 or W4, or a later linked incident) at once records `automation.demoted`: the grant ends and queued autonomous merges of that type in that repository are held. A suspected, unconfirmed link holds them until the owner decides. A revert the policy or the owner explicitly authorized stays eligible, through the normal checks, protections and queue.
 - Changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner's review, whatever their type.
+- Autopilot needs a strong readiness report; a weak repository gets a one-off onboarding run whose changes are proposed, never merged by the factory (owner, 2026-12-14).
