@@ -30,18 +30,41 @@ Every row maps one of the 19 specification parts to what already exists in `tran
 
 ## 2. Work breakdown by milestone
 
-Milestones M0, M1, and M2 are broken into issues that each fit one reviewable pull request (size S under 150 lines, M under 400 lines, L larger with a written reason). Each issue has a GitHub-ready file under `docs/plan-issues/`. Milestones M3, M4, and M5 are listed as epics only.
+The SK milestone and milestones M0, M1, and M2 are broken into issues that each fit one reviewable pull request (size S under 150 lines, M under 400 lines, L larger with a written reason). Each issue has a GitHub-ready file under `docs/plan-issues/`. Milestones M3, M4, and M5 are listed as epics only.
+
+### SK: Walking skeleton (first, v0.0.1)
+
+Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes **before** M0. One real `luandro/guia-la` issue goes from intake to a verified PR on `factory-fork/guia-la` in the thinnest form of every stage, and the owner merges it by hand. Each issue below ships a **skeleton slice** first: the safety fixtures listed never thin out (ledger effect intents, permit recheck, credential broker, fork eligibility), and every other fixture of that issue stays in its own milestone, finished there. Triage, classifier and pool are skipped in the skeleton: the owner labels the one issue by hand, and one policy rule sends it to build.
+
+| Issue | Skeleton slice | Fixtures that must pass in SK |
+| --- | --- | --- |
+| [M0-01](plan-issues/M0-01-ledger-core.md) | Events and effect intents, one writer (the `m0-ledger-spike` branch) | `LG1`, `LG3`, `LG5`, `LG8`–`LG11` |
+| [M0-03](plan-issues/M0-03-policy-file-and-schema.md) | Policy file with the one build rule, validated by the schema | `PO1`, `PO2` |
+| [M0-04](plan-issues/M0-04-repository-profile-and-guia-la-onboarding.md) | guia-la profile: test command, protected paths, connected systems | `RP1` |
+| [M0-05](plan-issues/M0-05-permit-gate-and-pre-effect-recheck.md) | Permit and recheck before the push and the PR | `EX4`, `EX5` |
+| [M0-06](plan-issues/M0-06-factory-fork-and-eligibility-check.md) | Factory fork, owner confirmations, eligibility check | `EX3`, `EX11`–`EX17`, `EX19`–`EX21` |
+| [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Broker for model calls; the sandbox reaches nothing else | `EX1`, `EX2`, `EX6` |
+| [M1-01](plan-issues/M1-01-github-and-sentry-intake.md) | GitHub intake of one labelled issue (15-minute poll; webhooks and Sentry stay in M1) | `IN2`, `IN4` |
+| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | One harness adapter with one fixed model from policy | covered by SK-01 |
+| [M2-05](plan-issues/M2-05-sandbox-adapter-and-warm-image.md) | Rootless Docker per attempt until the M2-04 spike picks the backend | `EX1`, `EX2` |
+| [M2-06](plan-issues/M2-06-guia-la-runner-adapter.md) | Vitest only | `BU9` |
+| [M2-07](plan-issues/M2-07-independent-verifier-and-proof-reports.md) | Verifier reruns the tests outside the worker; a plain proof report | `BU6`, `BU10`, `BU11` |
+| [M2-10](plan-issues/M2-10-git-checkpoints-and-fork-pr-push.md) | Push to the fork and open the PR (checkpoints stay in M2) | covered by SK-01 |
+| [SK-01](plan-issues/SK-01-skeleton-run-on-guia-la.md) | Wire the stations and run one guia-la issue end to end | needs fixture |
+| [SK-02](plan-issues/SK-02-guia-la-sentry-and-deploy-events.md) | guia-la sends Sentry and deployment events (luandro/guia-la#88), in parallel, in the target repository | needs fixture |
+
+**Gate:** SK-01's run passes, the whole run replays from the ledger, and every SK fixture above is green. Then M0 to M2 thicken each stage; M2-17 repeats the walk with every M2 station and measures the M2 gate.
 
 ### M0: Foundations (8 issues)
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
-| [M0-01](plan-issues/M0-01-ledger-core.md) | Ledger core | [part 11](../spec/11-ledger.md) | `LG1`, `LG3`, `LG5`, `LG6`, `LG7`, `LG8` (PR #12), `LG9` (PR #12), `LG10` (PR #12), `LG11` (PR #12) | none | M |
+| [M0-01](plan-issues/M0-01-ledger-core.md) | Ledger core | [part 11](../spec/11-ledger.md) | `LG1`, `LG3`, `LG5`, `LG6`, `LG7`, `LG8`, `LG9`, `LG10`, `LG11` | none | M |
 | [M0-02](plan-issues/M0-02-snapshot-and-decision-replay.md) | Snapshot and decision replay | [part 11](../spec/11-ledger.md) | `LG4` | M0-01 | S |
 | [M0-03](plan-issues/M0-03-policy-file-and-schema.md) | Policy file and schema | [part 12](../spec/12-policy-file.md) | `PO1`, `PO2`, `PO3`, `PO4` | M0-01 | M |
 | [M0-04](plan-issues/M0-04-repository-profile-and-guia-la-onboarding.md) | Repository profile and guia-la onboarding | [part 18](../spec/18-repository-profile-and-context.md) | `RP1`, `RP2`, `RP3` | M0-03 | S |
 | [M0-05](plan-issues/M0-05-permit-gate-and-pre-effect-recheck.md) | Permit gate and pre-effect recheck | [part 17](../spec/17-execution-environment.md) | `EX4`, `EX5` | M0-01, M0-03 | M |
-| [M0-06](plan-issues/M0-06-factory-fork-and-eligibility-check.md) | Factory fork and eligibility check | [part 17](../spec/17-execution-environment.md) | `EX3`, `EX11` (PR #12), `EX12` (PR #12), `EX13` (PR #12), `EX14` (PR #12), `EX15` (PR #12), `EX16` (PR #12) | M0-04, M0-05 | S |
+| [M0-06](plan-issues/M0-06-factory-fork-and-eligibility-check.md) | Factory fork and eligibility check | [part 17](../spec/17-execution-environment.md) | `EX3`, `EX11`–`EX17`, `EX19`–`EX21` | M0-04, M0-05 | S |
 | [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Credential broker and egress proxy | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX8`, `EX9` | M0-05 | M |
 | [M0-08](plan-issues/M0-08-component-index-and-conformance-harness.md) | Component index and conformance harness | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M0-03 | S |
 
@@ -143,11 +166,12 @@ Testing proves the invariants in [spec.md](../spec.md) at six layers:
 
 ## 6. Timeline
 
-The plan is sequenced by gates, not calendar dates. The **walking skeleton** spans M0 through M2: it gets every stage from intake to a verified fork PR running end to end on `luandro/guia-la` in its thinnest form (one lane, shadow routing, manual review and merge) before adding spec interviews, automated review, parallel lanes, or autopilot.
+The plan is sequenced by gates, not calendar dates. The **walking skeleton** comes first, as its own milestone (owner decision, 2026-12-14): every stage from intake to a verified fork PR runs end to end on `luandro/guia-la` in its thinnest form (one issue, one lane, one fixed model, manual merge) before M0 to M2 thicken the stages and before spec interviews, automated review, parallel lanes, or autopilot.
 
-1. **M0 Foundations -> Gate:** all M0 fixtures (`LG1`, `LG3`–`LG7`, `PO1`–`PO4`, `RP1`–`RP3`, `EX1`–`EX9`, `LG8` (PR #12), `LG9` (PR #12), `LG10` (PR #12), `LG11` (PR #12), `EX11` (PR #12), `EX12` (PR #12), `EX13` (PR #12), `EX14` (PR #12), `EX15` (PR #12), `EX16` (PR #12)) pass; `guia-la` passes the fork eligibility check; `index.json` CI check is green.
+0. **SK Walking skeleton -> Gate:** SK-01 takes one labelled guia-la issue to a verified PR on `factory-fork/guia-la`, the owner merges it by hand, the run replays from the ledger, and the SK fixtures pass.
+1. **M0 Foundations -> Gate:** all M0 fixtures (`LG1`, `LG3`–`LG7`, `PO1`–`PO4`, `RP1`–`RP3`, `EX1`–`EX9`, `LG8`, `LG9`, `LG10`, `LG11`, `EX11`–`EX17`, `EX19`–`EX21`) pass; `guia-la` passes the fork eligibility check; `index.json` CI check is green.
 2. **M1 Shadow routing -> Gate:** intake, triage, classifier, pool, registry, and static Kanban run live in shadow on `guia-la`; type and priority match the owner's labels on at least 90% of issues over 2 weeks; all M1 fixtures pass.
-3. **M2 Build and verify (walking skeleton complete) -> Gate:** `M2-04` sandbox backend is chosen and merged into [part 17](../spec/17-execution-environment.md); one lane opens verified PRs on `factory-fork/guia-la`; 80% of reproduced bugs get a verified PR; zero self-certification incidents; R2 backup and restore drill pass; dogfooding begins on low-risk factory issues.
+3. **M2 Build and verify (full single lane) -> Gate:** `M2-04` sandbox backend is chosen and merged into [part 17](../spec/17-execution-environment.md); one lane opens verified PRs on `factory-fork/guia-la`; 80% of reproduced bugs get a verified PR; zero self-certification incidents; R2 backup and restore drill pass; dogfooding begins on low-risk factory issues.
 4. **M3 Spec and review -> Gate:** spec loop, review loop, and Hermes Telegram channel run on `guia-la`; 70% of PRs accepted without edits; under 5 human minutes per issue.
 5. **M4 Lanes and merge queue -> Gate:** shadow merge decisions match the owner's for 4 weeks; zero lane collisions; automatic lane rule runs per repository; 24-hour watch and external dead-man switch verified.
 6. **M5 Autopilot -> Gate:** each eligible type joins autopilot only by owner grant after 4 weeks in shadow, 10 qualifying decisions, and zero unsafe calls; demotion and reactivation on an attributed regression are demonstrated.
@@ -158,4 +182,4 @@ The plan is sequenced by gates, not calendar dates. The **walking skeleton** spa
 2. Answered 2026-12-11: the owner adopted `M2-18` (Playwright simulated user and proof-of-work bundle) into M2. A spec PR to [part 07](../spec/07-build-loop-and-checks.md) and [part 08](../spec/08-review-loop.md) adds its fixtures and makes a failed flow, a console error or a missing bundle block review.
 3. Which external dead-man switch (Cloudflare Worker on a cron trigger or a hosted check service) should receive the 10-minute heartbeat pings in M4?
 4. Do any scripts or timers in `transistir/skills` (not inspected for this draft) write directly to `work-ledger.db` or `runtime-state.json` and need to be added to the M0 migration handover list?
-5. Should the extra spike tests built on the `m0-ledger-spike` branch beyond `LG1`–`LG7` and `LG8` (PR #12), `LG9` (PR #12), `LG10` (PR #12) and `LG11` (PR #12) be added to [part 11](../spec/11-ledger.md) as fixtures through a spec PR?
+5. Should the extra spike tests built on the `m0-ledger-spike` branch beyond `LG1`–`LG7` and `LG8`, `LG9`, `LG10` and `LG11` be added to [part 11](../spec/11-ledger.md) as fixtures through a spec PR?

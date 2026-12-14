@@ -14,14 +14,17 @@ The check also writes a readiness report (owner, 2026-12-14): whether the reposi
 ## Acceptance fixtures
 
 - `EX3`: Ineligible; person told
-- `EX11` (PR #12): Ineligible; person told to disable Actions on the fork
-- `EX12` (PR #12): Ineligible; person told which service and how to stop it building the fork
-- `EX13` (PR #12): Held until a protected-change grant; then fork only
-- `EX14` (PR #12): Ineligible; person told to remove it
-- `EX15` (PR #12): Ineligible until the policy file lists it
-- `EX16` (PR #12): Ineligible; no push until the owner confirms
+- `EX11`: Ineligible; person told to disable Actions on the fork
+- `EX12`: Ineligible; person told which service and how to stop it building the fork
+- `EX13`: Held until a protected-change grant; then fork only
+- `EX14`: Ineligible; person told to remove it
+- `EX15`: Ineligible until the policy file lists it
+- `EX16`: Ineligible; no push until the owner confirms
+- `EX17`: Eligible; the push goes ahead
+- `EX19`: Eligible again only from the new confirmation; a push before it is refused
+- `EX20`: PR creation refused; ineligible until the owner confirms
+- `EX21`: Ineligible; no push or PR until the profile lists the connected system and the owner confirms the list again
 
-PR #12 adds the rows marked (PR #12) to the fixture table of [part 17](../../spec/17-execution-environment.md).
 
 ## Dependencies
 

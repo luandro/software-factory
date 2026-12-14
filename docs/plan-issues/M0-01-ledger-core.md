@@ -16,12 +16,11 @@ This PR delivers the Rust ledger in `crates/ledger`: a SQLite database in WAL mo
 - `LG5`: Never stored in the ledger
 - `LG6`: Refused; nothing written
 - `LG7`: Intent held; never sent on restart without a fresh recheck
-- `LG8` (PR #12): Intent reconciled; the owner is asked; on approval resent through a fresh recheck, same intent and key
-- `LG9` (PR #12): Intent failed; a retry is a new intent linked to it, keyed by that operation and attempt 2
-- `LG10` (PR #12): Intent done; nothing resent
-- `LG11` (PR #12): Refused; no attempt 2 while attempt 1 is open
+- `LG8`: Intent reconciled; the owner is asked; on approval resent through a fresh recheck, same intent and key
+- `LG9`: Intent failed; a retry is a new intent linked to it, keyed by that operation and attempt 2
+- `LG10`: Intent done; nothing resent
+- `LG11`: Refused; no attempt 2 while attempt 1 is open
 
-PR #12 adds the rows marked (PR #12) to the fixture table of [part 11](../../spec/11-ledger.md).
 
 ## Dependencies
 
