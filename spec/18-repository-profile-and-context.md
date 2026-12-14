@@ -18,7 +18,7 @@ The repository profile is what makes the factory general: everything specific to
 | Test strength | Coverage or mutation score per module, refreshed weekly |
 | Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
 | Tool sets | Which tools each role gets (for example browser for UI tasks, database shell for migrations) |
-| Systems that run code on push | CI, preview deployments, hosted tests: every system that runs code on a push or on a pull request from the factory fork, each with its configuration files. The policy file's protected paths must include those files, and the eligibility check ([part 17](17-execution-environment.md)) fails while one of these systems can run that code with secrets. A person confirms at onboarding and at each drift review that no app is installed on the fork |
+| Systems that run code on push | CI, preview deployments, hosted tests: every system that runs code on a push or on a pull request from the factory fork, each with its configuration files. The policy file's protected paths must include those files, and the eligibility check ([part 17](17-execution-environment.md)) fails while one of these systems can run that code with secrets. A person confirms at onboarding and at each drift review that GitHub Actions are disabled on the fork and nothing is connected to it (no webhooks, deploy keys or apps); see [part 17](17-execution-environment.md) |
 | Docs to keep updated | User guide, changelog, architecture docs, skills |
 | Sentry project and release naming | For triage and watch |
 
@@ -26,7 +26,7 @@ The repository profile is what makes the factory general: everything specific to
 
 1. **Onboarding.** A cheap read-only agent drafts the profile from the repository; a person reviews it in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
 2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
-3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
+3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. Each drift review also asks the owner to confirm the factory fork's settings, which keeps pushes eligible for the confirmation period ([part 17](17-execution-environment.md)). A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
 4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.
 
 ## Reflection
