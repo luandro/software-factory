@@ -18,7 +18,7 @@ The repository profile is what makes the factory general: everything specific to
 | Test strength | Coverage or mutation score per module, refreshed weekly |
 | Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
 | Tool sets | Which tools each role gets (for example browser for UI tasks, database shell for migrations) |
-| Systems that run code on push | CI, preview deployments, hosted tests: every system that runs code on a push or on a pull request from the factory fork, each with its configuration files. The policy file's protected paths must include those files, and the eligibility check ([part 17](17-execution-environment.md)) fails while one of these systems can run that code with secrets. A person confirms at onboarding and at each drift review that GitHub Actions are disabled on the fork and nothing is connected to it (no webhooks, deploy keys or apps); see [part 17](17-execution-environment.md) |
+| Systems that run code on push | CI, preview deployments, hosted tests: every system that runs code on a push or on a pull request from the factory fork, each with its configuration files. The policy file's protected paths must include those files, and the eligibility check ([part 17](17-execution-environment.md)) fails while one of these systems can run that code with secrets. A person confirms at onboarding and at each drift review that GitHub Actions are disabled on the fork and nothing is connected to it (no webhooks, deploy keys or apps other than the factory's own GitHub App); see [part 17](17-execution-environment.md) |
 | Docs to keep updated | User guide, changelog, architecture docs, skills |
 | Sentry project and release naming | For triage and watch |
 

@@ -21,7 +21,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
 | Attempt | Task, rung, model and harness versions, checkpoint, result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
-| Effect intent | External action (push, comment, merge) persisted before it runs, with its state and outcome: done, failed, unknown, reconciled or cancelled, moving only as [Retries of an effect](#effect-intent) says |
+| Effect intent | External action (push, comment, merge) persisted before it runs, with its state and outcome: done, failed, unknown, reconciled or cancelled, moving only as the retry table under [Effect intent](#effect-intent) says |
 | Claim and lane | Declared files held by a running task; lane state |
 | Human decision | Question, answer, who, when; reused instead of asking again |
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
@@ -81,12 +81,13 @@ Any change to an input or authorization invalidates the intent. An intent whose 
 | unknown | After the settle delay, a read finds the effect | done |
 | unknown | A read succeeds but does not find the effect, or cannot tell | reconciled; the owner is asked |
 | unknown | The destination cannot be read | unknown; the owner is asked; reads repeat with backoff until the read window ends, then the owner is told to check by hand |
-| reconciled | The owner approves a resend | The destination is read again: found makes it done; unreadable leaves it reconciled with the approval kept; otherwise the recheck runs (authorized, then sent) |
+| reconciled | The owner approves a resend | The destination is read again: found makes it done; unreadable leaves it reconciled with the approval kept, and reads repeat with backoff until the read window ends, then the owner is told to check by hand; otherwise the recheck runs (authorized, then sent) |
+| unknown or reconciled, read window ended | The owner asks for a fresh read | Reads start again for one more read window and follow the rows above |
 | unknown or reconciled | The owner declines, for example after checking by hand | cancelled; reads stop |
 
 - Done, failed and cancelled are final. Nothing moves a final intent; a read that finds the effect after a cancel is only recorded as an event.
-- A resend keeps the same intent, `attempt` and `idempotency_key`.
-- A new attempt is a new intent whose `retry_of` names a failed or cancelled intent, with the next `attempt` and a new key, all written in one transaction. It starts only when every earlier attempt of the operation is final, checked in that transaction. After a cancelled intent that had been sent, only an explicit request from the owner starts one, accepting that the earlier attempt may have landed.
+- A resend keeps the same intent, `attempt` and `idempotency_key`. Its recheck accepts the grant that this same intent consumed (the grant's consumed-by names it) while that grant has not expired; an expired grant sends the intent back to reconciled, and the owner is asked again.
+- A new attempt is a new intent whose `retry_of` names the latest attempt of the operation, which must be failed or cancelled, with the next `attempt` and a new key, all written in one transaction. It starts only when every earlier attempt of the operation is final and none is done, checked in that transaction. After a cancelled intent that had been sent, only an explicit request from the owner starts one, accepting that the earlier attempt may have landed.
 - Resends and new attempts count against the issue's Maestro attempts ([part 14](14-maestro.md)). Waiting for reads or for the owner is a recorded state, not a stuck lane.
 
 ## Effect log, not a generic outbox
@@ -146,6 +147,8 @@ Retention per record kind; backup frequency; which views are written. The settle
 | LG12 | Reconciliation cannot read the destination (GitHub answers 5xx or times out) | Intent stays unknown; the owner is asked once; a later read that finds the effect makes it done |
 | LG13 | The reply to a sent comment is lost; a retry of the operation is requested | Intent unknown, never failed; the retry is refused |
 | LG14 | The owner declines the resend of a reconciled intent | Intent cancelled; nothing sent; a later attempt needs an explicit request |
+| LG15 | Attempt 1 of an operation failed and attempt 2 is done; a retry naming attempt 1 is requested | Refused; `retry_of` must name the latest attempt, and an operation with a done attempt gets no new one |
+| LG16 | The owner approves the resend of a reconciled intent; the destination cannot be read | Intent stays reconciled with the approval kept; reads repeat until the read window ends, then the owner is told to check by hand |
 
 ## Decisions
 

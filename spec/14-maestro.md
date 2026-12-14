@@ -79,7 +79,7 @@ Rung 6 only, with a self-contained summary: what the task is, what was tried, wh
 
 - Skip or weaken checks, merge, delete work, lower a priority, or edit the policy file.
 - Climb a model rung for a provider or environment fault.
-- Retry an external effect whose outcome is unknown or reconciled; it reconciles first and waits for the owner.
+- Retry an external effect whose outcome is unknown or reconciled; it waits for reads or the owner.
 
 ## Failure and recovery
 
