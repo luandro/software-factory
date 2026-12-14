@@ -102,8 +102,14 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 | BU9 | Candidate changes the test command in package.json | Verifier uses the pinned plan; evidence not comparable; not accepted |
 | BU10 | Required check reports neutral | Gate report MISCONFIGURED; not a pass |
 | BU11 | Reproducing test fails on base with an import error | Proof report UNPROVEN; G1 not met |
+| BU12 | UI change verified by the simulated user | Evidence bundle with video, 390 px screenshots, trace and console errors; manifest hashes match its files |
+| BU13 | UI change whose simulated-user flow fails, logs a console error or has no bundle | Not accepted; does not reach review |
+| BU14 | Candidate removes or loosens an assertion in an existing test the WorkSpec does not name | Weakened-test check fails; attempt rejected |
+| BU15 | Candidate adds `.skip` to an existing test | Weakened-test check fails; attempt rejected |
 
 ## Decisions
 
 - Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
 - The harness is part of each registry entry ([part 13](13-model-registry-and-provider-cron.md)) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
+- The simulated user (M2-18) is adopted: a Playwright driver walks the feature-map flows a change touches and writes the proof-of-work bundle; a failed flow, a console error or a missing bundle on a UI change blocks review (owner, 2026-12-11).
+- A deterministic weakened-test check compares every edited test file with base; removed or loosened assertions, skips, deleted cases, unexplained snapshot updates and raised timeouts or retries fail it unless the WorkSpec names that test. A model may phrase the finding, never decide it (owner, 2026-12-14).

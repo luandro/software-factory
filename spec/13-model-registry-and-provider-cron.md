@@ -160,6 +160,8 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR6 | CodexBar reading is 20 minutes old | The window counts as empty |
 | MR7 | Harness binary changes version | Its entries leave production until smoke passes again |
 | MR8 | Same snapshot routed twice | Same entry and the same rejected candidates with the same reasons |
+| MR9 | Attempt reports 6 friction notes, a note over 20 words, or an unknown kind | Asked again; nothing invalid stored |
+| MR10 | Task with strong tests while soak quota is spare | Best-of-N experiment: 2 or 3 builds in parallel, smallest passing diff wins; off by default until measured against single builds |
 
 ## Decisions
 
@@ -168,3 +170,5 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 - Free models, including those that train on inputs, are allowed wherever the policy's data rules allow them.
 - Shadow evaluation runs mainly on soak quota, up to 5% of completed tasks.
 - Frontier-tier entries prefer the Freehand harness wherever the provider allows it; lower tiers and Claude plan accounts keep their first-party harness. A Freehand entry climbs the same ladder per role as any entry, and the first-party entry keeps each role until then. For builder roles with a first-party entry for the same model, production also needs shadow runs that match or beat it on acceptance and on cost per accepted change.
+- Each attempt may report up to 5 friction notes of 20 words or fewer, of kind navigation, checks, standards, tools, info or other; the digest counts them (owner, 2026-12-14).
+- Best-of-N builds run only as a measured experiment on spare soak quota with strong tests (owner, 2026-12-14).

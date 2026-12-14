@@ -149,8 +149,10 @@ Retention per record kind; backup frequency; which views are written. The settle
 | LG14 | The owner declines the resend of a reconciled intent | Intent cancelled; nothing sent; a later attempt needs an explicit request |
 | LG15 | Attempt 1 of an operation failed and attempt 2 is done; a retry naming attempt 1 is requested | Refused; `retry_of` must name the latest attempt, and an operation with a done attempt gets no new one |
 | LG16 | The owner approves the resend of a reconciled intent; the destination cannot be read | Intent stays reconciled with the approval kept; reads repeat until the read window ends, then the owner is told to check by hand |
+| LG17 | Worker asks for past runs, decisions or transcripts | Refused; the worker's context holds only its task snapshot |
 
 ## Decisions
 
 - Retention: events and decisions forever; model transcripts 90 days.
 - One SQLite ledger for the whole factory, on the factory host, with a nightly backup to Cloudflare R2.
+- Run history is for people: workers never read past runs, decisions or transcripts, and ledger fields are marked as agent-written or system-written for the owner's weekly retro bundle (owner, 2026-12-14).
