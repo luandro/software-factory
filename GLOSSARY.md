@@ -13,7 +13,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **sol** | `gpt-6.2-sol` via Codex — first senior reviewer. | Review ladder, rung 1. |
 | **opus** | Anthropic Opus — senior escalation reviewer. | Review ladder, rung 2. |
 | **fable** | Deeper senior review model. | Review ladder, rung 3. |
-| **astra** | Astra 6.3 (Codex model `gpt-6.3-astra`, medium effort): the top-tier senior model, reserved for the hardest work (size L, security, repeated failure, senior disagreement). | Review ladder, rung 4, the top; top of the frontier tier. |
+| **astra** | Astra 6.3 (`gpt-6.3-astra`, medium effort): the top-tier senior model, reserved for the hardest work (size L, security, repeated failure, senior disagreement). | Review ladder, rung 4, the top; top of the frontier tier. |
 | **specialized services** | Purpose-built reviewers (below). | Review ladder, last resort. |
 | **EGM** | Elephant-Goldfish Model — the spec-creation method the Spec creator uses to turn an issue into a specification. | Spec creator (stage 2). |
 
@@ -23,6 +23,7 @@ the spec or the diagram, it is defined here. No acronyms.
 |---|---|---|
 | **free-models** | `~/.local/bin/free-models` — builds a live shortlist of strong free routes (free feeds + Artificial Analysis + models.dev). | Route discovery: which free routes are actually strong. |
 | **model-state** | `agent-harnesses/scripts/model-state.py` — role eligibility and freshness, refreshed twice daily. | Router: which harness can run which route, and how fresh. |
+| **Freehand** | Microsoft's minimal agent harness: one `bash` tool, a short descriptive prompt, model-managed context. | Preferred harness for frontier-tier registry entries; runs only inside the attempt sandbox. |
 | **codexbar** | Per-provider usage and quota pace. | Router: available capacity and headroom. |
 | **open-code-review** | Alibaba's review tool: deterministic pipeline + agent, ~1/9 the tokens of a general agent, line-level comments. | Review ladder, rung 0 (automated first pass). |
 | **OhMyBug** | Cloud bug-hunting service; `$0` if clean, top bug recall on ReviewBench. | Review ladder, specialist last resort. |
