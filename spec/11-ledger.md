@@ -21,7 +21,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
 | Attempt | Task, rung, model and harness versions, checkpoint, result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
-| Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed or unknown; an unknown one ends done or reconciled once it is checked at the destination |
+| Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed, unknown, reconciled or cancelled; an unknown one is checked at the destination and stays unknown only while the destination cannot be read |
 | Claim and lane | Declared files held by a running task; lane state |
 | Human decision | Question, answer, who, when; reused instead of asking again |
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
@@ -57,18 +57,19 @@ Every external action is one intent record, written before the call:
 | --- | --- |
 | `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, merge, revert |
 | `operation_id`, `attempt`, `retry_of` | The one effect on one target this intent performs (never only its kind), its attempt number, and the failed intent it retries, if any |
-| `idempotency_key` | Identifies one attempt of the operation: derived from `operation_id` and `attempt` (the first attempt is 1). A resend of the same intent keeps it; a new attempt gets a new one |
+| `idempotency_key` | Identifies one attempt of the operation: derived from `operation_id` and `attempt` (the first attempt is 1, each new attempt adds one, and an operation never has two intents with the same attempt). A resend of the same intent keeps it; a new attempt gets a new one |
 | Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, and the grant it uses |
 | `preconditions` | What must still hold at the destination, for example "main is still at this commit" |
-| `state` | held, authorized, sent, done, failed, unknown, reconciled |
+| `state` | held, authorized, sent, done, failed, unknown, reconciled, cancelled; done, failed and cancelled are final |
 | `destination_ref` | The destination's own id for the operation, once known |
 
 Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
 
 **Retries of an effect.**
 
-- An unknown outcome is reconciled first, by reading the destination. Found: the intent becomes done. Not found, or the read cannot tell: the intent becomes reconciled and the owner is asked. It is sent again only on the owner's approval, as the same effect (same intent, same `idempotency_key`), through a fresh permit recheck; an intent whose recheck fails becomes held. A destination that cannot be read leaves the intent unknown, and the owner is asked.
-- A definite failure (the destination answered that it did not apply the request) ends the intent. Trying again is a new intent linked to the failed one (`retry_of`), keyed by its `operation_id` and the next attempt number, both written in the same transaction as the intent. No new attempt starts while an earlier attempt of the same operation is unknown or reconciled. These retries count against the issue's Maestro attempts ([part 14](14-maestro.md)).
+- An unknown outcome is reconciled first, by reading the destination. Found: the intent becomes done. Not found, or the read succeeds but cannot tell: the intent becomes reconciled and the owner is asked. A destination that cannot be read at all leaves the intent unknown; the read is retried on Maestro's backoff ([part 14](14-maestro.md)), and the owner is asked.
+- The owner can answer a reconciled intent with resend or decline, and an unknown or held one with decline; an unanswered question follows the human channel's reminders ([part 15](15-human-channel.md)). Resend: the intent is sent again as the same effect (same intent, same `idempotency_key`) after a fresh permit recheck that also reads the destination again. Found then makes it done; a failed recheck makes it held. The approval is consumed in the transaction that marks the intent sent, so it sends at most once, and each resend counts against the issue's Maestro attempts. Decline: the intent becomes cancelled; a new attempt then needs an explicit request and starts with fresh bindings.
+- A definite failure (the destination answered that it did not apply the request) ends the intent. Trying again is a new intent linked to the failed one (`retry_of`), keyed by its `operation_id` and the next attempt number, both written in the same transaction as the intent. No new attempt starts while an earlier attempt of the same operation is not final; that check runs in the same transaction that writes the new intent. These retries count against the issue's Maestro attempts ([part 14](14-maestro.md)).
 - GitHub takes no idempotency key, so the factory never resends an effect on its own. Proven destination checks per effect kind, which could make some resends automatic, are open ([issue #11](https://github.com/luandro/software-factory/issues/11)).
 
 ## Effect log, not a generic outbox
@@ -79,7 +80,7 @@ What exists from the first external effect (M0), and what waits:
 | --- | --- |
 | Effect intent written in the same transaction as the decision, before the call | A generic outbox that queues effects and resends them automatically |
 | Permit recheck immediately before every external call ([part 17](17-execution-environment.md)) | Replay cursors and resumable event streams for effects |
-| Outcome recorded as done, failed, unknown or reconciled; unknown and reconciled block duplicates | Coalescing or batching of effects |
+| Outcome recorded as done, failed, unknown, reconciled or cancelled; an attempt that is not final blocks the next one | Coalescing or batching of effects |
 | Reconciliation of unknown outcomes against the destination before any retry | |
 
 A held, unknown or reconciled intent is never resent on restart; it is rechecked, reconciled or sent to the owner first.
@@ -125,6 +126,9 @@ Retention per record kind; backup frequency; which views are written.
 | LG9 | The comment on issue 42 for task T7 fails with a definite error (GitHub answers 422) | Intent failed; a retry is a new intent linked to it, keyed by that operation and attempt 2 |
 | LG10 | Comment outcome unknown; reconciliation finds the comment on the issue | Intent done; nothing resent |
 | LG11 | Attempt 1 of an operation is reconciled and waiting for the owner; a retry of the same operation is requested | Refused; no attempt 2 while attempt 1 is open |
+| LG12 | Reconciliation cannot read the destination (GitHub answers 5xx or times out) | Intent stays unknown; the owner is asked once; a later read that finds the effect makes it done |
+| LG13 | The reply to a sent comment is lost; a retry of the operation is requested | Intent unknown, never failed; the retry is refused |
+| LG14 | The owner declines the resend of a reconciled intent | Intent cancelled; nothing sent; a later attempt needs an explicit request |
 
 ## Decisions
 

@@ -28,7 +28,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 ## Repository eligibility (checked before every push)
 
-- GitHub Actions are disabled on the factory fork and nothing is connected to it (no webhooks, deploy keys or apps), so nothing runs code pushed there (`on: push` workflows included). Reading these settings needs admin rights the factory credential lacks, so the owner confirms them at onboarding and at each profile drift review ([part 18](18-repository-profile-and-context.md)). The check before each push fails while that confirmation is missing or older than the last drift review.
+- GitHub Actions are disabled on the factory fork and nothing is connected to it (no webhooks, deploy keys or apps), so nothing runs code pushed there (`on: push` workflows included). Reading these settings needs admin rights the factory credential lacks, so the owner confirms them at onboarding and at each profile drift review ([part 18](18-repository-profile-and-context.md)). The check before each push fails while that confirmation is missing or older than the last completed drift review (a review counts once the owner has completed it).
 - No workflow triggered by fork PRs runs PR code with secrets or a write token (for example `pull_request_target` checking out PR code).
 - Default workflow token is read-only; environments with secrets require a reviewer.
 - The factory credential cannot administer, bypass branch protection or approve reviews.
@@ -38,7 +38,7 @@ A failed check makes the repository ineligible (blocked), not degraded.
 
 ## Outputs
 
-`sandbox.started`, `sandbox.ended`, `permit.issued`, `permit.denied`, `effect.intent`, `effect.done`, `effect.unknown`, `eligibility.checked`.
+`sandbox.started`, `sandbox.ended`, `permit.issued`, `permit.denied`, `effect.intent`, `effect.done`, `effect.failed`, `effect.unknown`, `effect.reconciled`, `effect.cancelled`, `fork_settings.confirmed`, `eligibility.checked`.
 
 ## Who does the work
 
@@ -102,11 +102,12 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 | EX9 | Run cancelled while a model stream is open | Grant revoked and stream closed before claims are released |
 | EX10 | Host lacks a control the sandbox backend needs | Launch blocked; `factory doctor` reports it |
 | EX11 | At a drift review the owner finds GitHub Actions enabled on the factory fork | Ineligible; person told to disable Actions on the fork |
-| EX16 | The owner has not confirmed the fork settings since the last drift review | Ineligible; no push until the owner confirms |
 | EX12 | The profile lists a preview-deploy service that builds pushes to the factory fork with secrets | Ineligible; person told which service and how to stop it building the fork |
 | EX13 | Candidate edits `vercel.json`, the configuration of a preview service the profile lists | Held until a protected-change grant; then fork only |
 | EX14 | At a drift review the owner finds a webhook on the factory fork | Ineligible; person told to remove it and, if it is a build service, connect it to the target repository and list it |
 | EX15 | The profile lists a preview service with `netlify.toml`; the policy file's protected paths do not include it | Ineligible until the policy file lists it |
+| EX16 | The owner has not confirmed the fork settings since the last drift review | Ineligible; no push until the owner confirms |
+| EX17 | The owner confirmed the fork settings after the last completed drift review and every other check passes | Eligible; the push goes ahead |
 
 ## Decisions
 

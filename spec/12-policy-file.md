@@ -22,7 +22,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | --- | --- | --- |
 | Automation per type | Ceiling: maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
 | Autopilot diff limit | 150 changed lines | Merge |
-| Protected paths | auth, payments, data migrations, CI workflows, infrastructure, and the configuration files of every system that runs code on a push or on a pull request from the factory fork, as the repository profile lists them (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
+| Protected paths | auth, payments, data migrations, CI workflows, infrastructure, and the configuration files, listed in the repository profile, of every system that runs code on a push or on a pull request from the factory fork (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
 | Lanes | Each repository starts with 1. Over a rolling 4 weeks with at least 20 dispatched tasks, add one lane when ready tasks with no declared-file overlap wait a median of more than 1 day and under 20% of ready tasks overlap; drop one when integration failures plus forced re-reviews exceed 10% of merges. Automatic, no owner grant, told in the digest; never bypasses an owner gate ([part 03](03-issue-pool-and-dispatcher.md)) | Pool, Planner |
@@ -48,7 +48,7 @@ version = 14
 
 [repos."transistir/example"]
 data_class = "public"        # public | internal | private | security
-protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/**", "infra/**", "vercel.json"]  # vercel.json: the profile lists a preview-deploy service
+protected_paths = ["src/auth/**", "src/payments/**", "migrations/**", ".github/**", "infra/**", "vercel.json"]  # plus every configuration file the profile lists; here a preview-deploy service uses vercel.json
 autopilot_diff_limit = 150
 
 [repos."transistir/example".automation]   # ceiling: manual | autopilot; the ledger holds the effective level
