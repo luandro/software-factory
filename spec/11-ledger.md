@@ -21,7 +21,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
 | Attempt | Task, rung, model and harness versions, checkpoint, result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
-| Effect intent | External action (push, comment, merge) persisted before it runs, with its outcome: done, failed, unknown, reconciled or cancelled; an unknown one is checked at the destination and stays unknown only while the destination cannot be read |
+| Effect intent | External action (push, comment, merge) persisted before it runs, with its state and outcome: done, failed, unknown, reconciled or cancelled, moving only as [Retries of an effect](#effect-intent) says |
 | Claim and lane | Declared files held by a running task; lane state |
 | Human decision | Question, answer, who, when; reused instead of asking again |
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
@@ -63,15 +63,31 @@ Every external action is one intent record, written before the call:
 | `state` | held, authorized, sent, done, failed, unknown, reconciled, cancelled; done, failed and cancelled are final |
 | `destination_ref` | The destination's own id for the operation, once known |
 
-Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
+Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held (a resend goes back to reconciled) and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
 
-**Retries of an effect.**
+**Retries of an effect.** GitHub takes no idempotency key, so the factory never resends an effect on its own. Proven destination checks per effect kind, which could make some resends automatic, are open ([issue #11](https://github.com/luandro/software-factory/issues/11)). An intent moves only as this table says:
 
-- An unknown outcome is reconciled first, by reading the destination. Found: the intent becomes done. Not found, or the read succeeds but cannot tell: the intent becomes reconciled and the owner is asked. A destination that cannot be read at all leaves the intent unknown and the owner is asked; the read is retried on Maestro's backoff ([part 14](14-maestro.md)) for at most the read window, then reads stop, the intent stays unknown, and the owner is told it needs a check by hand.
-- The owner can answer a reconciled intent with resend or decline, and an unknown or held one with decline; an unanswered question follows the human channel's reminders ([part 15](15-human-channel.md)). Resend: a fresh permit recheck runs and reads the destination again. Found makes the intent done; a destination that cannot be read sends nothing and leaves it reconciled; a failed recheck makes it held and voids the approval. Otherwise the transaction that marks the intent sent, before the call, also consumes the approval, so it sends at most once. The resend keeps the same intent and `idempotency_key`, and counts against the issue's Maestro attempts. Decline: the intent becomes cancelled. After a declined unknown or reconciled intent the factory never starts a new attempt on its own; only an explicit request from the owner does, accepting that the first may have landed.
-- A held or authorized intent that was never sent reached nothing, so the control plane may cancel it and start a new attempt with fresh bindings.
-- A definite failure (the destination answered that it did not apply the request) ends the intent. Trying again is a new intent linked to the failed one (`retry_of`), keyed by its `operation_id` and the next attempt number, both written in the same transaction as the intent. No new attempt starts while an earlier attempt of the same operation is not final; that check runs in the same transaction that writes the new intent. These retries count against the issue's Maestro attempts ([part 14](14-maestro.md)).
-- GitHub takes no idempotency key, so the factory never resends an effect on its own. Proven destination checks per effect kind, which could make some resends automatic, are open ([issue #11](https://github.com/luandro/software-factory/issues/11)).
+| From | What happens | To |
+| --- | --- | --- |
+| (new) | Written in the transaction that records the decision; the permit recheck passes | authorized |
+| (new), held or authorized, never sent | The permit recheck fails | held |
+| held | A fresh recheck passes | authorized |
+| authorized for a resend | The permit recheck fails | reconciled; the approval is voided and the owner is asked again |
+| held or authorized, never sent | The control plane drops it, for example when a new candidate replaces it | cancelled |
+| authorized | Marked sent in one transaction before the call; that transaction consumes the resend approval, if any | sent |
+| sent | The destination answers that it applied the request | done |
+| sent | The destination answers that it did not apply it | failed |
+| sent | Timeout, lost reply, or a restart that finds no recorded answer | unknown |
+| unknown | After the settle delay, a read finds the effect | done |
+| unknown | A read succeeds but does not find the effect, or cannot tell | reconciled; the owner is asked |
+| unknown | The destination cannot be read | unknown; the owner is asked; reads repeat with backoff until the read window ends, then the owner is told to check by hand |
+| reconciled | The owner approves a resend | The destination is read again: found makes it done; unreadable leaves it reconciled with the approval kept; otherwise the recheck runs (authorized, then sent) |
+| unknown or reconciled | The owner declines, for example after checking by hand | cancelled; reads stop |
+
+- Done, failed and cancelled are final. Nothing moves a final intent; a read that finds the effect after a cancel is only recorded as an event.
+- A resend keeps the same intent, `attempt` and `idempotency_key`.
+- A new attempt is a new intent whose `retry_of` names a failed or cancelled intent, with the next `attempt` and a new key, all written in one transaction. It starts only when every earlier attempt of the operation is final, checked in that transaction. After a cancelled intent that had been sent, only an explicit request from the owner starts one, accepting that the earlier attempt may have landed.
+- Resends and new attempts count against the issue's Maestro attempts ([part 14](14-maestro.md)). Waiting for reads or for the owner is a recorded state, not a stuck lane.
 
 ## Effect log, not a generic outbox
 
@@ -110,7 +126,7 @@ Crash: restart from the database; reconcile open intents; resume tasks from chec
 
 ## Dials
 
-Retention per record kind; backup frequency; which views are written; the read window for a destination that cannot be read (24 hours).
+Retention per record kind; backup frequency; which views are written. The settle delay and read window for effect reads are policy dials ([part 12](12-policy-file.md)).
 
 ## Acceptance fixtures
 
