@@ -9,11 +9,14 @@ Labels: milestone:M0, part:18, size:S
 
 This PR delivers the repository profile in TOML with its loader, and onboards the pilot repository `luandro/guia-la` with a profile and a policy entry. The profile holds what is specific to one repository: commands, module map, domain rules, protected paths, rule files, tool sets and the systems that run code on push. The profile describes and the policy decides: repository content never changes policy, permissions or obligations. With this, a new repository joins with no code change to the factory.
 
+Process and product stay apart (owner, 2026-12-14): how the factory works (process rules, skills, review habits) lives only in the factory's pinned skills, never in the profile or the product repository. The profile holds product facts only, and declares what the repository provides: `test`, `build`, `run-app` and the feature map for the simulated user (M2-18). Every worker is told that if repository files such as AGENTS.md contain process instructions that conflict with the factory's, it stops, records the conflict and reports it. The loader reports a missing `provides` entry.
+
 ## Acceptance fixtures
 
 - `RP1`: Factory runs it in shadow with no code changes
 - `RP2`: No change to review obligations
 - `RP3`: Repository degraded; autopilot suspended
+- needs fixture: a profile missing a `provides` entry the factory expects is reported by the loader, and a worker that finds conflicting process rules in the repository stops and records it.
 
 ## Dependencies
 

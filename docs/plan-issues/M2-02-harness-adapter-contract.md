@@ -7,11 +7,12 @@ Labels: milestone:M2, part:13, size:M
 
 ## Goal
 
-This PR delivers the harness adapter contract and the three baseline adapters: Claude Code, Codex and OpenCode. An adapter is declared with typed fields (executable path and version, how the prompt is passed, model flags, timeouts, exit-code mapping) and no free-form command templates, and it must provide `probe`, `start`, `observe`, `cancel`, `collect`, `usage` and `reconcile` or it stays disabled. Every adapter runs inside the attempt's sandbox and calls models only through the credential broker. When a harness binary changes version, its entries leave production until the smoke suite passes again.
+This PR delivers the harness adapter contract and the three baseline adapters: Claude Code, Codex and OpenCode. An adapter is declared with typed fields (executable path and version, how the prompt is passed, model flags, timeouts, exit-code mapping) and no free-form command templates, and it must provide `probe`, `start`, `observe`, `cancel`, `collect`, `usage` and `reconcile` or it stays disabled. Every adapter runs inside the attempt's sandbox and calls models only through the credential broker. When a harness binary changes version, its entries leave production until the smoke suite passes again. `collect` also returns the attempt's friction notes (owner, 2026-12-14): at most 5, each 20 words or fewer, each with a kind (`navigation`, `checks`, `standards`, `tools`, `info`, `other`). They are stored in the ledger as agent-written fields, counted per kind in the daily digest, and read by the corrections-to-checks epic (E3-05).
 
 ## Acceptance fixtures
 
 - `MR7`: Its entries leave production until smoke passes again
+- needs fixture: an attempt reporting more than 5 friction notes, or a note over 20 words or of an unknown kind, is asked again and stores nothing invalid.
 
 ## Dependencies
 

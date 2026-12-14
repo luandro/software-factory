@@ -59,7 +59,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M1-06](plan-issues/M1-06-state-file-exporter-and-static-kanban.md) | State-file exporter and static Kanban | [part 19](../spec/19-visualizations.md) | `VZ1`, `VZ2`, `VZ5`, `VZ6`, `VZ7`, `VZ8` | M0-01, M1-04 | M |
 | [M1-07](plan-issues/M1-07-cli-operator-verbs-and-shadow-run.md) | CLI operator verbs and shadow run on guia-la | [part 15](../spec/15-human-channel.md) | `HC6`, `HC7` | M1-04, M1-05, M1-06 | S |
 
-### M2: Build and verify (18 issues)
+### M2: Build and verify (19 issues)
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
@@ -81,27 +81,29 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M2-16](plan-issues/M2-16-migration-handover-cli.md) | Migration handover CLI | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M1-04, M2-01 | S |
 | [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14 | S |
 | [M2-18](plan-issues/M2-18-simulated-user.md) | Simulated user | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | M |
+| [M2-19](plan-issues/M2-19-weakened-test-check.md) | Weakened-test check | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | S |
 
 ### M3: Spec and review (epics only)
 
-- **E3-01 Spec loop** ([part 05](../spec/05-spec-loop.md)): code-first grounding, batched grill questions, EGM Lite and Full cold critics, WorkSpec hashing and invalidation (`SP1`–`SP8`).
-- **E3-02 Review loop** ([part 08](../spec/08-review-loop.md)): independent read-only reviewers, review ladder, credible-finding repair loop, bot auto-fix, UI QA checklists (`RV1`–`RV8`).
-- **E3-03 Human channel and Telegram adapter** ([part 15](../spec/15-human-channel.md)): structured messages, daily digest, Hermes Telegram adapter, role routing, senior pre-check, 5-decision backpressure (`HC1`–`HC5`, `HC8`–`HC10`).
+- **E3-01 Spec loop** ([part 05](../spec/05-spec-loop.md)): code-first grounding, batched grill questions, EGM Lite and Full cold critics, WorkSpec hashing and invalidation; for a design question the repository cannot settle, 2 or 3 model families each propose an answer and vote blind, and the owner gets the winner with the votes instead of an open question (owner, 2026-12-14); each WorkSpec has a product part (what must be true for users, which the owner reviews and the simulated user tests against) and a tech part (the shape of the code, which reviewers check) (owner, 2026-12-14) (`SP1`–`SP8`).
+- **E3-02 Review loop** ([part 08](../spec/08-review-loop.md)): independent read-only reviewers, review ladder, credible-finding repair loop, bot auto-fix, UI QA checklists; policy rule (owner, 2026-12-14): a code reviewer's model tier is never below the builder's, and cheaper models review only narrow lenses such as style and typos. Each reviewer has one specialty (correctness, security, UX, simplicity, or "real fix or workaround"), and the triage risk picks which run, so low-risk jobs skip security (owner, 2026-12-14) (`RV1`–`RV8`).
+- **E3-03 Human channel and Telegram adapter** ([part 15](../spec/15-human-channel.md)): structured messages, daily digest, Hermes Telegram adapter, role routing, senior pre-check, 5-decision backpressure; the daily digest totals estimated cost and minutes per job from M1-06; when the owner answers a question, a short grill turns the answer into a summary the owner confirms, and workers get only that confirmed summary, never an unconfirmed rewording (owner, 2026-12-14; needs fixture) (`HC1`–`HC5`, `HC8`–`HC10`).
 - **E3-04 Private vulnerability track** ([part 16](../spec/16-security-track.md)): GitHub security advisory private forks, frontier-only vulnerability builds, coordinated disclosure (`SC2`, `SC4`).
+- **E3-05 Corrections become checks** ([part 08](../spec/08-review-loop.md), [part 18](../spec/18-repository-profile-and-context.md)): each human correction (an edit to a factory PR, a rejected finding or PR, an answer that unblocks a job, a revert) becomes a proposed lint rule, type or test, a repo-wide search for the same mistake, and a reviewed rule note; weekly grouping of review comments into proposed rules; suggest-only, the factory never merges its own rule changes. Owner adopted it on 2026-12-14. Needs fixtures through a spec PR.
 
 ### M4: Lanes and merge queue (epics only)
 
 - **E4-01 Parallel lanes and automatic lane rule** ([part 03](../spec/03-issue-pool-and-dispatcher.md)): concurrent lanes with file and domain-rule claims, daily rolling-window lane limit updates (`PL9`–`PL12`).
 - **E4-02 Multi-task planner** ([part 06](../spec/06-planner-router.md)): parallel task decomposition, shared-file ordering, feature branches when partial shipping breaks main (`PN2`, `PN3`).
 - **E4-03 Merge router in shadow and serial queue** ([part 09](../spec/09-merge-router-and-queue.md)): merge router, serial merge queue, GitHub native merge-queue handoff, destination guard (`MG1`–`MG10`).
-- **E4-04 Post-merge watch and dead-man switch** ([part 10](../spec/10-watch.md)): 24-hour deploy-aware watch, Sentry incident linking, revert PRs, unobserved-window handling, external 10-minute heartbeat (`WA1`–`WA7`).
+- **E4-04 Post-merge watch and dead-man switch** ([part 10](../spec/10-watch.md)): 24-hour deploy-aware watch, Sentry incident linking, revert PRs, unobserved-window handling, external 10-minute heartbeat; after each deploy the M2-18 simulated user explores the whole app (every feature-map flow, not only the changed ones) and files issues with its evidence bundle for what breaks (owner, 2026-12-14; needs fixture) (`WA1`–`WA7`).
 - **E4-05 Reflection PRs** ([part 18](../spec/18-repository-profile-and-context.md)): post-merge context and doc proposals with no-loop guard (`RP5`).
 - **E4-06 Zoomable animated factory map** ([part 19](../spec/19-visualizations.md)): live L0/L1/L2 map with station rule-match counts and issue journey replay (`VZ3`, `VZ4`).
 
 ### M5: Autopilot (epics only)
 
-- **E5-01 Autopilot grants, pooling and demotion** ([part 09](../spec/09-merge-router-and-queue.md)): owner grants after 4 shadow weeks and 10 clean decisions, dependency-patch pooling, immediate demotion on regression (`MG11`–`MG17`).
-- **E5-02 Shadow evaluation and model promotion** ([part 13](../spec/13-model-registry-and-provider-cron.md)): 5% soak-quota shadow replay, automatic builder promotion, human-approved reviewer promotion (`MR2`, `MR3`).
+- **E5-01 Autopilot grants, pooling and demotion** ([part 09](../spec/09-merge-router-and-queue.md)): owner grants after 4 shadow weeks and 10 clean decisions, dependency-patch pooling, immediate demotion on regression; a repository whose M0-06 readiness report is weak stays suggest-only, and a one-off onboarding run proposes (never merges) the lint rules, feature map and missing tests it needs (owner, 2026-12-14; needs fixture) (`MG11`–`MG17`).
+- **E5-02 Shadow evaluation and model promotion** ([part 13](../spec/13-model-registry-and-provider-cron.md)): 5% soak-quota shadow replay, automatic builder promotion, human-approved reviewer promotion; best-of-N experiment: when a task has strong tests and soak quota is spare, 2 or 3 builds run in parallel and the one that passes with the smallest diff wins, measured against single builds before it is on by default (owner, 2026-12-14; needs fixture) (`MR2`, `MR3`).
 - **E5-03 Maintenance cron and backlog grooming** ([part 01](../spec/01-intake-and-sources.md)): weekly findings and ideas caps, weekly P3 self-generated grooming with eligibility checks (`IN6`, `IN9`).
 - **E5-04 Full Maestro recovery** ([part 14](../spec/14-maestro.md)): rung 4 approach change and rung 5 re-plan.
 
@@ -153,7 +155,7 @@ The plan is sequenced by gates, not calendar dates. The **walking skeleton** spa
 ## 7. Remaining questions
 
 1. Which sandbox backend candidate (rootless Bubblewrap, rootless Docker per attempt, or microsandbox microVM) should `M2-04` benchmark first on the current factory host?
-2. Should `M2-18` (Playwright simulated user and proof-of-work bundle) be adopted into M2—requiring a spec PR to [part 07](../spec/07-build-loop-and-checks.md) and [part 08](../spec/08-review-loop.md)—or deferred past M2?
+2. Answered 2026-12-11: the owner adopted `M2-18` (Playwright simulated user and proof-of-work bundle) into M2. A spec PR to [part 07](../spec/07-build-loop-and-checks.md) and [part 08](../spec/08-review-loop.md) adds its fixtures and makes a failed flow, a console error or a missing bundle block review.
 3. Which external dead-man switch (Cloudflare Worker on a cron trigger or a hosted check service) should receive the 10-minute heartbeat pings in M4?
 4. Do any scripts or timers in `transistir/skills` (not inspected for this draft) write directly to `work-ledger.db` or `runtime-state.json` and need to be added to the M0 migration handover list?
 5. Should the extra spike tests built on the `m0-ledger-spike` branch beyond `LG1`–`LG7` and `LG8` (PR #12), `LG9` (PR #12), `LG10` (PR #12) and `LG11` (PR #12) be added to [part 11](../spec/11-ledger.md) as fixtures through a spec PR?

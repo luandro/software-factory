@@ -9,9 +9,12 @@ Labels: milestone:M0, part:11, size:S
 
 This PR delivers the snapshot that `next_action` reads and the Decision record it writes. A snapshot is built in one read transaction and hashed; the decision stores that hash, the rule id, the chosen action and the reason. That lets the factory rebuild any past decision from the ledger and compare it with what was recorded. The routers from M1 on build on this base.
 
+History is for people (owner, 2026-12-14): a worker gets only its task snapshot. No worker tool, prompt or context pack reads past runs, decisions or transcripts from the ledger, so old untrusted text cannot steer later work. Ledger fields are marked as written by an agent or by the system, so the weekly retro bundle for the owner can show which fields to trust.
+
 ## Acceptance fixtures
 
 - `LG4`: Same action and rule id
+- needs fixture: a worker's context holds only its snapshot; a request for ledger history from a worker is refused.
 
 ## Dependencies
 

@@ -9,6 +9,8 @@ Labels: milestone:M0, part:17, size:S
 
 This PR delivers the factory fork and the eligibility check that runs before every push. The check reads the repository's workflows, default workflow token, environments and webhooks, and compares them with the systems the profile lists. A failed check makes the repository ineligible and tells the person which check failed and how to fix it; the repository is blocked, not degraded. Candidate code only ever reaches the fork, where CI gets no repository secrets.
 
+The check also writes a readiness report (owner, 2026-12-14): whether the repository has lint, type checks and tests the profile can run, and their strength. Readiness never blocks shadow work; it is read by the autopilot grant (E5-01).
+
 ## Acceptance fixtures
 
 - `EX3`: Ineligible; person told
