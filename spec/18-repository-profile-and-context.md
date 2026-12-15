@@ -12,6 +12,7 @@ The repository profile is what makes the factory general: everything specific to
 | Field | Example |
 | --- | --- |
 | Commands | install, build, lint, type check, unit test, full test, end-to-end test |
+| Environment | Base image pinned by digest, setup commands, services the tests need, and the CPU, memory and disk one sandbox needs; the warm image is built from it ([part 17](17-execution-environment.md)) |
 | Module map | Folders to modules, owners, contracts between them |
 | Domain rules | Which paths are public interfaces, schemas and migrations, generated outputs, dependency manifests, configuration, shared runtime behaviour, test infrastructure and documentation contracts; the dispatcher derives claims from them ([part 03](03-issue-pool-and-dispatcher.md)) |
 | Protected paths | Proposed by the profile, confirmed in the policy file |
@@ -69,6 +70,8 @@ Tool sets per role; context pack size limits; drift check frequency.
 | RP5 | A reflection PR that only updates AGENTS.md merges | Normal checks, review and watch; no new reflection proposal |
 | RP6 | Profile lacks a `provides` entry the factory expects (test, build, run-app, feature map) | Loader reports it; readiness lowered |
 | RP7 | Repository AGENTS.md holds process rules that conflict with the factory's | Worker stops, records the conflict and reports it |
+| RP8 | Environment names its base image by tag, without a digest | Profile refused |
+| RP9 | Environment asks for more memory than the policy's sandbox limit | Not onboarded; the owner is asked to raise the limit or change the profile |
 
 ## Decisions
 

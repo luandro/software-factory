@@ -12,7 +12,7 @@ The policy file holds every dial and the values the rule tables read in one vers
 1. A TOML file in the factory's own repository (`policy/factory.toml`), not in any target repository, so a candidate can never change it.
 2. Changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
 3. Each merged version gets a number; every decision records the version it used.
-4. A new version is validated (schema, fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
+4. A new version is validated (schema, the [configuration contract](#configuration-contract), fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
 
 ## Default dials
 
@@ -47,7 +47,9 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 ## Schema sketch
 
 ```toml
-version = 14
+schema_version = 1           # shape of this file; changes only with the loader
+version = 14                 # content of this file; changes with every merged PR
+protected_paths = [".github/**"]  # every repository; a repository's own list adds to this one
 
 [repos."transistir/example"]
 data_class = "public"        # public | internal | private | security
@@ -159,6 +161,17 @@ How a table is walked is the same for every router:
 
 Two tables in the policy file are not routers and are not walked this way. `[gates]` lists the build checks, which all run, in order, on every candidate ([part 07](07-build-loop-and-checks.md)). `[pool]` lists the queue's sort keys, which apply together ([part 03](03-issue-pool-and-dispatcher.md)).
 
+## Configuration contract
+
+These rules hold for every TOML file in the factory repository: the policy file, the model registry, repository profiles, people routing, role definitions, eval suites and scorers.
+
+1. **Two versions.** `schema_version` is the shape of a file, `version` its content. A file with a `schema_version` the running binary does not know is refused.
+2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default.
+3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository, then the factory-wide value, then the default. A list set at a lower level replaces the one above it.
+4. **Protections only add.** `protected_paths` is the exception to rule 3: a repository's list adds to the factory-wide list, and an empty list removes nothing.
+5. **References resolve.** Every role a registry entry names has a definition; every role with an entry in production has an eval suite; every suite and scorer names a role that exists; every provider in the registry has a data rule; every repository with a profile has a policy entry.
+6. **One set.** The files load together from one commit. If any check fails, the whole set is refused and the old one stays. The same checks run in CI on every PR.
+
 ## Data rules
 
 Which model may see which work is fully configurable, and nothing about it is hard-coded.
@@ -199,9 +212,13 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 | PO2 | Version with a router row lacking a fixture | Refused |
 | PO3 | Candidate PR in a target repo edits a file named policy | No effect on factory policy |
 | PO4 | Stricter version loads mid-task | Task picks up the stricter rule at its next decision |
+| PO5 | Policy PR sets `auto_rever = false` under `[watch]` | Refused; the message names the key and the file |
+| PO6 | A repository sets `protected_paths = []` | Factory-wide protected paths still apply |
+| PO7 | Registry entry names a role with no definition | The whole set is refused; the old one stays |
+| PO8 | File carries a `schema_version` newer than the binary knows | Refused; the old set stays |
 
 ## Decisions
 
-- Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format.
+- Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format: the Markdown files beside role definitions and scorers ([part 13](13-model-registry-and-provider-cron.md)) hold prose only, never settings.
 - Every router is first-match. Most are walked again after each action; the classifier walks once per output and its size table once, as described under Rule rows.
 - Only the owner approves policy PRs for now.

@@ -4,7 +4,7 @@ The registry knows which model may do which role right now; the provider cron ke
 
 ## Responsibility
 
-- **Owns:** the list of models and harness configurations, their tier and qualified roles, health, quotas and cost, data rules per provider, promotion and demotion, and shadow evaluation.
+- **Owns:** the list of models and harness configurations, their tier and qualified roles, health, quotas and cost, data rules per provider, promotion and demotion, shadow evaluation, the role definitions models work from, and the eval suites and scorers that measure them.
 - **Does not own:** choosing which model builds a given task (build router), which reads from it.
 
 ## Registry entry
@@ -22,6 +22,21 @@ The registry lives in the factory repository as `registry.toml`, the same format
 | `cost` | Plan-window share or free-tier allowance each call uses, measured |
 | `stats` | Pass rate, cost and time per task type, from shadow and real work |
 
+## Role definitions
+
+A role is what a station asks a model to do; a registry entry is who does it. Every station that calls a model names a role, and each role is a directory in the factory repository:
+
+| File | Holds |
+| --- | --- |
+| `roles/<role>/role.toml` | The inputs the role receives, the schema of the output it must return, the factory skills it uses (each pinned by content hash) and its eval suite |
+| `roles/<role>/prompt.md` | The prompt, as plain prose. A reviewer specialty ([part 08](08-review-loop.md)) is a variant beside it, `prompt-<specialty>.md`, with its own cases in the reviewer suite |
+
+1. **One version.** The role version is a hash over every file in the directory and the skills it pins. Every attempt records it, and a qualification belongs to the pair of registry entry and role version.
+2. **Changed like policy.** Only a reviewed PR merged by a person changes a role. The factory may propose one with evidence, never merge it.
+3. **Describes, never grants.** A role file names no model, provider, tool permission or rule row. The registry, the policy file, the repository profile and the permit gate decide those.
+4. **No repository facts.** Those arrive in the context pack ([part 18](18-repository-profile-and-context.md)). Roles load only from the factory repository; a file of the same name in a target repository has no effect.
+5. **The old version keeps working.** A new role version serves real work only after it passes smoke and its eval suite (below). Until then the previous version stays in use, so a prompt edit never leaves a role empty. For roles that need a person's approval, the owner also approves the switch, with the suite result in front of them. Rolling back is reverting the PR; results already earned by the earlier version still count.
+
 ## Discovery and requalification
 
 Discovery only proposes. A discovered model, harness or account does nothing until it passes the promotion ladder below.
@@ -35,6 +50,7 @@ Discovery only proposes. A discovered model, harness or account does nothing unt
 | --- | --- |
 | Harness executable or version changes | Affected entries leave production until the smoke suite passes again |
 | Credential scope or account alias changes | Quota mapping and affected route decisions are invalidated |
+| Role definition or a skill it pins changes | The new role version passes smoke and its eval suite before it replaces the old one |
 | Harness output format or tool schema changes | Unknown output is rejected; a new entry version and its tests are required |
 | Data class or provider data rules change | Eligibility is recomputed; pending launches for affected work wait |
 
@@ -58,6 +74,8 @@ Every harness plugs in through one adapter contract: `probe`, `start`, `observe`
 | unsupported tool, malformed output | A required tool or format is missing or broken | Fails closed; the entry is quarantined |
 | cancelled | Stopped by policy or a person | Process tree ended; evidence kept |
 | unknown | Launch or remote outcome unclear | Reconcile before any retry or release |
+
+**Unattended prompts.** A harness's own permission prompt is not a human checkpoint: nobody is there to answer it. The adapter refuses it at once and records the refusal on the attempt, and the attempt goes on without that action. If the work cannot be finished without it, the outcome is a capability failure, never a wait. An adapter that cannot answer such prompts without a person stays disabled.
 
 ## Freshness
 
@@ -108,6 +126,38 @@ Promotion is automatic only for roles where tests catch mistakes (builder, inves
 
 Shadow and canary sets are frozen, free of private data and secrets, and recorded with their task list, harness, settings and scorer. A changed scorer reruns the known-failure cases before it may promote anything. Each role's cost per accepted change is compared with two fixed baselines, always the strongest model and always the cheapest, on the same tasks.
 
+## Eval suites
+
+An eval suite is the repeatable test of one role. It lives in the factory repository:
+
+| File | Holds |
+| --- | --- |
+| `evals/<suite>/suite.toml` | The role it tests, the configurations to compare, runs per task and the task list |
+| `evals/<suite>/tasks/<task>.toml` | Repository and starting commit (the full 40-character SHA), the input the role receives, how success is decided, the data class, and whether it is a known-failure case |
+
+1. **One thing varies.** A comparison changes the registry entry or the role version and holds everything else fixed. Changes to rule rows are tested by replaying decisions ([part 11](11-ledger.md)), not by suites.
+2. **Facts decide first.** Where tests can tell, the task's pinned checks decide. Where they cannot, the task has a known answer: a reviewer suite mixes diffs with a planted defect and clean diffs, so both misses and false alarms are counted. What is left is measured by a scorer (below) and never decides a pass.
+3. **Repeat.** Each task runs at least 3 times per configuration, because one run of a model proves little. The result gives pass rate, spread, plan-window share and time. An incomplete run is never a pass.
+4. **Passing.** A new role version passes when its pass rate is at least the current version's and it fails no known-failure case the current version passes. A role's first version has nothing to compare with: the owner approves it on the suite result.
+5. **Frozen.** A changed task, check or known answer makes a new suite version. Results from different suite versions are never compared.
+6. **Hidden answers.** Success criteria and known answers never reach the model under test.
+7. **Same limits as shadow runs.** Suites run in sandboxes on soak quota, under the same data rules, with no external effects.
+
+## Scorers
+
+Some qualities have no test and no known answer, such as whether a plan is clear or a finding is useful. A scorer is a model that grades a sample of finished work against a written rubric. It observes; it never decides.
+
+| File | Holds |
+| --- | --- |
+| `scorers/<name>/scorer.toml` | The role it grades, its labels with their scores, the passing score and the sampling share |
+| `scorers/<name>/rubric.md` | The rubric, as plain prose |
+
+1. **Advisory only.** A score never accepts a change, passes a suite, opens or closes a gate, changes a route, or promotes or demotes anything. The owner may read scores when deciding on a role that tests cannot check.
+2. **Unsure is a label.** Every scorer has an `insufficient_evidence` label, counted apart, neither pass nor fail.
+3. **Independent.** The grading model is from a different family than the one it grades where one qualifies. It sees the role's inputs, output and evidence, never the worker's reasoning, and treats all of it as data.
+4. **Calibrated.** Scores enter the scorecard only while the scorer agrees with the owner on at least 80% of at least 20 cases. The cases are decisions the owner already made, such as rejected findings, edited PRs and refused specs; the owner is never asked to label work for a scorer. A changed rubric or grading model is calibrated again.
+5. **Spare quota only.** Scorers run on soak quota, on 10% of a role's finished work by default.
+
 ## Plans, quota and onboarding
 
 Spend is measured in plan windows, not money, and the factory aims to use every window on eligible work; spare quota may go unused rather than fund made-up work.
@@ -138,7 +188,8 @@ Approving promotion for reviewer, critic and planner roles; the weekly model rep
 
 - Send a task to a provider whose policy data rules do not allow that task's data class.
 - Promote a model on a provider's claims or benchmarks alone.
-- Let a shadow run push, comment or affect a real task.
+- Let a shadow run, an eval suite or a scorer push, comment or affect a real task.
+- Let a scorer's grade count as a check, a review or a promotion.
 
 ## Failure and recovery
 
@@ -146,7 +197,7 @@ A provider failing health checks is removed from selection until it recovers; Ma
 
 ## Dials
 
-Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promotion thresholds; data rules per provider (policy file); roles requiring human promotion.
+Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promotion thresholds; data rules per provider (policy file); roles requiring human promotion; runs per eval task (3); scorer sampling share (10%) and calibration floor (80% over 20 cases).
 
 ## Acceptance fixtures
 
@@ -162,12 +213,21 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR8 | Same snapshot routed twice | Same entry and the same rejected candidates with the same reasons |
 | MR9 | Attempt reports 6 friction notes, a note over 20 words, or an unknown kind | Asked again; nothing invalid stored |
 | MR10 | Task with strong tests while soak quota is spare | Best-of-N experiment: 2 or 3 builds in parallel, smallest passing diff wins; off by default until measured against single builds |
+| MR11 | PR that changes the builder prompt is merged | New role version must pass smoke and its suite; the old version builds until then |
+| MR12 | Target repository contains `roles/builder/prompt.md` | No effect; the factory's role is used |
+| MR13 | Suite task names its starting commit by branch or short SHA | Suite refused |
+| MR14 | New role version has a higher pass rate but fails a known-failure case the old one passes | Not passed; the old version stays |
+| MR15 | Reviewer under test misses a planted defect and flags a clean diff | One miss and one false alarm; both count against it |
+| MR16 | Scorer gives a failing label to a change that passed its checks and review | Score recorded; nothing else changes |
+| MR17 | Scorer agrees with the owner on 14 of 20 cases | Uncalibrated; its scores stay out of the scorecard |
+| MR18 | Harness asks for permission mid-attempt | Refused at once and recorded; the lane does not wait |
 
 ## Decisions
 
 - First registry: Anthropic, OpenAI and z.ai plans; free models from OpenCode Go, OpenRouter, Kilo and NVIDIA NIM.
 - Plan windows are tracked with CodexBar, with guided onboarding for CodexBar and the free providers.
 - Free models, including those that train on inputs, are allowed wherever the policy's data rules allow them.
+- Role definitions, eval suites and scorers are files in the factory repository. The idea comes from Warp's [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) v0.2.0; its file format, agent-driven routing and auto-updating shared components are not adopted, because rules decide here and every prompt change is reviewed.
 - Shadow evaluation runs mainly on soak quota, up to 5% of completed tasks.
 - Frontier-tier entries prefer the Freehand harness wherever the provider allows it; lower tiers and Claude plan accounts keep their first-party harness. A Freehand entry climbs the same ladder per role as any entry, and the first-party entry keeps each role until then. For builder roles with a first-party entry for the same model, production also needs shadow runs that match or beat it on acceptance and on cost per accepted change.
 - Each attempt may report up to 5 friction notes of 20 words or fewer, of kind navigation, checks, standards, tools, info or other; the digest counts them (owner, 2026-12-14).
