@@ -42,6 +42,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
+| Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU and 4 GB when the profile does not say ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
 | Retention | Events forever; model transcripts 90 days | Ledger |
 
 ## Schema sketch
@@ -97,6 +98,11 @@ ci_rounds = 2
 attempts_per_rung = 2
 repairs_per_task = 3
 largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_limit
+
+[sandbox]                    # the most a repository profile may ask for, per sandbox
+max_cpu = 4
+max_memory_gb = 8
+max_disk_gb = 20
 
 [maestro]
 stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }
@@ -165,12 +171,12 @@ Two tables in the policy file are not routers and are not walked this way. `[gat
 
 These rules hold for every TOML file in the factory repository: the policy file, the model registry, repository profiles, people routing, role definitions, eval suites and scorers.
 
-1. **Two versions.** `schema_version` is the shape of a file, `version` its content. A file with a `schema_version` the running binary does not know is refused.
-2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default.
+1. **Shape and content.** `schema_version` is the shape of a file; one the running binary does not know is refused. The policy file's `version` numbers its content; the other files are identified by content hash.
+2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default; one that has no default, such as a repository's `data_class`, is refused.
 3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository, then the factory-wide value, then the default. A list set at a lower level replaces the one above it.
-4. **Protections only add.** `protected_paths` is the exception to rule 3: a repository's list adds to the factory-wide list, and an empty list removes nothing.
-5. **References resolve.** Every role a registry entry names has a definition; every role with an entry in production has an eval suite; every suite and scorer names a role that exists; every provider in the registry has a data rule; every repository with a profile has a policy entry.
-6. **One set.** The files load together from one commit. If any check fails, the whole set is refused and the old one stays. The same checks run in CI on every PR.
+4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing.
+5. **References resolve.** Every role a registry entry, suite or scorer names has a definition; every provider in the registry has a data rule; every repository with a profile has a policy entry, and the environment its profile asks for fits the `[sandbox]` limits. That an entry passed its role's suite is checked from the ledger when its stage rises ([part 13](13-model-registry-and-provider-cron.md)).
+6. **One set.** The files load together from one commit. If any check fails, the whole set is refused and the old one stays; with no old set, the factory does not start. The same checks run in CI on every PR.
 
 ## Data rules
 
@@ -213,7 +219,7 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 | PO3 | Candidate PR in a target repo edits a file named policy | No effect on factory policy |
 | PO4 | Stricter version loads mid-task | Task picks up the stricter rule at its next decision |
 | PO5 | Policy PR sets `auto_rever = false` under `[watch]` | Refused; the message names the key and the file |
-| PO6 | A repository sets `protected_paths = []` | Factory-wide protected paths still apply |
+| PO6 | A repository sets `protected_paths = []` | The default and factory-wide protected paths still apply |
 | PO7 | Registry entry names a role with no definition | The whole set is refused; the old one stays |
 | PO8 | File carries a `schema_version` newer than the binary knows | Refused; the old set stays |
 

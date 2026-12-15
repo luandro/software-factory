@@ -26,7 +26,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Human decision | Question, answer, who, when; reused instead of asking again |
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
 | Route decision | Chosen registry entry, every rejected candidate with its reason code, and the hash of the inputs, so the same inputs give the same decision ([part 13](13-model-registry-and-provider-cron.md)) |
-| Eval result | Suite version, configuration compared, result per task and run, plan-window share and time; scorer grades are stored apart, marked advisory ([part 13](13-model-registry-and-provider-cron.md)) |
+| Eval result | Suite and role versions, configurations compared, result per task and run, plan-window share and time; scorer grades are stored apart, marked advisory ([part 13](13-model-registry-and-provider-cron.md)) |
 | Evidence manifest | What ran on which candidate and with what result ([part 07](07-build-loop-and-checks.md)) |
 | Automation authority | Per repository and type: the effective level, `automation.granted` (by the authenticated owner) and `automation.demoted` (the confirmed regression); the qualifying shadow decisions, each for one distinct PR on its exact candidate and recorded before the owner's comparable outcome; and the clean count, which an unsafe call resets ([part 09](09-merge-router-and-queue.md)) |
 | Issue budget | The original allowance, each explicit increase and grace extension as separate entries, and reserved and actual use per provider window, cumulative across every attempt |
