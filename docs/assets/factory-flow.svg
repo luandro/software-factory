@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 420" width="1010" height="420" role="img" aria-labelledby="t d">
+<title id="t">How the software factory moves work</title>
+<desc id="d">Issues enter through intake, are classified by rules, get an approved spec and a plan, then run in parallel lanes that build in sandboxes and verify with pinned checks. Independent reviewers check each change, the merge queue lands one pull request at a time, and a 24 hour watch can revert. Lessons feed back into routing. Maestro unsticks stuck lanes, the owner approves specs and protected merges, and every step is written to the ledger.</desc>
+<style>
+:root{--bg:#fbfbf2;--card:#ffffff;--ink:#13242e;--muted:#4b5d66;--line:#c9d6dc;--gold:#a15c00;--goldbg:#fef3c7;--blue:#2563eb;--bluebg:#dbeafe;--amber:#c2410c;--amberbg:#ffedd5;--violet:#7c3aed;--violetbg:#ede9fe;--sea:#e3f2f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1c24;--card:#112630;--ink:#e6f0f2;--muted:#9fb4bc;--line:#2c4a57;--gold:#f0b44c;--goldbg:#33270f;--blue:#7aa7ff;--bluebg:#16294a;--amber:#ff9a62;--amberbg:#3a2010;--violet:#b79cff;--violetbg:#2a1f45;--sea:#12303c}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+.bg{fill:var(--bg)}.st{fill:var(--goldbg);stroke:var(--gold);stroke-width:1.6}.sr{fill:var(--violetbg);stroke:var(--violet);stroke-width:1.6}
+.h{font-size:15px;font-weight:800;text-anchor:middle}.s{font-size:11px;fill:var(--muted);text-anchor:middle}.k{font-size:11px;font-weight:700;text-anchor:middle}
+.track{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}.dash{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5}
+.tick{stroke:var(--line);stroke-width:1.2;stroke-dasharray:2 4}.lane{fill:var(--sea);stroke:var(--line);stroke-width:1.4}
+.chip{fill:var(--card);stroke:var(--line)}.own{fill:var(--bluebg);stroke:var(--blue);stroke-width:1.6}.mae{fill:var(--amberbg);stroke:var(--amber);stroke-width:1.6}
+.led{fill:var(--card);stroke:var(--gold);stroke-width:1.6}.pulse{fill:var(--gold)}
+.still{display:none}
+@media (prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<rect class="bg" width="1010" height="420" rx="18"/>
+
+<!-- tracks -->
+<path class="track" d="M14 110H500M740 110H930V260H674"/>
+<path class="track" d="M500 110C510 110 510 85 520 85H720C730 85 730 110 740 110M500 110H740M500 110C510 110 510 135 520 135H720C730 135 730 110 740 110"/>
+<path class="dash" d="M620 243V170" marker-end="url(#a)"/>
+<path class="dash" d="M792 87C782 44 752 40 738 58" marker-end="url(#a)"/>
+<text class="s" x="790" y="44">finding: repair</text>
+<text class="s" x="680" y="206">better routes</text>
+
+<!-- ledger ticks -->
+<g class="tick"><path d="M70 133V320M190 133V320M310 133V320M430 133V320M560 162V320M690 162V320M810 133V320M930 284V320M620 284V320"/></g>
+
+<!-- stations -->
+<g><rect class="st" x="16" y="87" width="108" height="46" rx="12"/><text class="h" x="70" y="107">Intake</text><text class="s" x="70" y="123">one front door</text></g>
+<g><rect class="st" x="136" y="87" width="108" height="46" rx="12"/><text class="h" x="190" y="107">Classify</text><text class="s" x="190" y="123">rules set priority</text></g>
+<g><rect class="sr" x="256" y="87" width="108" height="46" rx="12"/><text class="h" x="310" y="107">Spec</text><text class="s" x="310" y="123">testable, approved</text></g>
+<g><rect class="st" x="376" y="87" width="108" height="46" rx="12"/><text class="h" x="430" y="107">Plan</text><text class="s" x="430" y="123">small tasks</text></g>
+<g><rect class="lane" x="500" y="60" width="240" height="102" rx="14" fill-opacity=".85"/>
+<text class="k" x="620" y="76" style="fill:var(--muted)">LANES · one task each</text>
+<g class="chip"><rect x="540" y="78" width="52" height="15" rx="7"/><rect x="540" y="103" width="52" height="15" rx="7"/><rect x="540" y="128" width="52" height="15" rx="7"/><rect x="652" y="78" width="52" height="15" rx="7"/><rect x="652" y="103" width="52" height="15" rx="7"/><rect x="652" y="128" width="52" height="15" rx="7"/></g>
+<text class="s" x="566" y="155">sandbox build</text><text class="s" x="678" y="155">pinned checks</text></g>
+<g><rect class="sr" x="756" y="87" width="108" height="46" rx="12"/><text class="h" x="810" y="107">Review</text><text class="s" x="810" y="123">independent eyes</text></g>
+<g><rect class="st" x="876" y="87" width="108" height="46" rx="12"/><text class="h" x="930" y="107">Merge</text><text class="s" x="930" y="123">one PR at a time</text></g>
+<g><rect class="st" x="876" y="237" width="108" height="46" rx="12"/><text class="h" x="930" y="257">Watch</text><text class="s" x="930" y="273">24 h, auto-revert</text></g>
+<g><rect class="sr" x="566" y="237" width="108" height="46" rx="12"/><text class="h" x="620" y="257">Learn</text><text class="s" x="620" y="273">reflect and score</text></g>
+
+<!-- people and recovery -->
+<g><rect class="own" x="250" y="14" width="120" height="34" rx="17"/><circle cx="272" cy="28" r="5" fill="var(--blue)"/><path d="M264 41c2-7 14-7 16 0" fill="var(--blue)"/><text class="k" x="318" y="35">You approve</text><path class="dash" d="M310 48V84" marker-end="url(#a)"/></g>
+<g><rect class="own" x="870" y="14" width="120" height="34" rx="17"/><circle cx="892" cy="28" r="5" fill="var(--blue)"/><path d="M884 41c2-7 14-7 16 0" fill="var(--blue)"/><text class="k" x="938" y="35">You approve</text><path class="dash" d="M930 48V84" marker-end="url(#a)"/><text class="s" x="924" y="66" style="text-anchor:end">protected only</text></g>
+<g><rect class="mae" x="545" y="14" width="150" height="30" rx="15"/><text class="k" x="620" y="33" style="fill:var(--amber)">Maestro unsticks work</text><path class="dash" d="M620 44V58" marker-end="url(#a)"/></g>
+
+<!-- ledger -->
+<rect class="led" x="20" y="320" width="970" height="44" rx="12"/>
+<text class="h" x="505" y="340">Ledger</text><text class="s" x="505" y="356">SQLite, append-only: every step is an event you can replay</text>
+<text class="s" x="505" y="398" style="font-size:13px">Rules decide · models do bounded work in sandboxes · checks and approvals bind to the exact commit</text>
+
+<!-- moving work (hidden when reduced motion is requested) -->
+<g class="motion">
+<circle r="8" fill="#e11d74" stroke="var(--card)" stroke-width="2"><animateMotion dur="15s" repeatCount="indefinite" path="M14 110H500C510 110 510 85 520 85H720C730 85 730 110 740 110H930V260H620"/></circle>
+<circle r="8" fill="#0ea5e9" stroke="var(--card)" stroke-width="2"><animateMotion dur="15s" begin="-5s" repeatCount="indefinite" path="M14 110H740H930V260H620"/></circle>
+<circle r="8" fill="#16a34a" stroke="var(--card)" stroke-width="2"><animateMotion dur="15s" begin="-10s" repeatCount="indefinite" path="M14 110H500C510 110 510 135 520 135H720C730 135 730 110 740 110H930V260H620"/></circle>
+<g class="pulse">
+<circle cx="70" r="3"><animate attributeName="cy" values="135;318" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" repeatCount="indefinite"/></circle>
+<circle cx="310" r="3"><animate attributeName="cy" values="135;318" dur="2.4s" begin="-0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" begin="-0.8s" repeatCount="indefinite"/></circle>
+<circle cx="560" r="3"><animate attributeName="cy" values="164;318" dur="2.4s" begin="-1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" begin="-1.6s" repeatCount="indefinite"/></circle>
+<circle cx="810" r="3"><animate attributeName="cy" values="135;318" dur="2.4s" begin="-0.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" begin="-0.4s" repeatCount="indefinite"/></circle>
+<circle cx="930" r="3"><animate attributeName="cy" values="286;318" dur="2.4s" begin="-1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" begin="-1.2s" repeatCount="indefinite"/></circle>
+</g>
+</g>
+<g class="still">
+<circle cx="190" cy="110" r="8" fill="#e11d74" stroke="var(--card)" stroke-width="2"/>
+<circle cx="600" cy="85" r="8" fill="#0ea5e9" stroke="var(--card)" stroke-width="2"/>
+<circle cx="930" cy="180" r="8" fill="#16a34a" stroke="var(--card)" stroke-width="2"/>
+</g>
+</svg>
