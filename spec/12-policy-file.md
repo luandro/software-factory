@@ -42,7 +42,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
-| Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU and 4 GB when the profile does not say ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
+| Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
 | Retention | Events forever; model transcripts 90 days | Ledger |
 
 ## Schema sketch
@@ -50,7 +50,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 ```toml
 schema_version = 1           # shape of this file; changes only with the loader
 version = 14                 # content of this file; changes with every merged PR
-protected_paths = [".github/**"]  # every repository; a repository's own list adds to this one
+protected_paths = [".github/**"]  # every repository; a repository's own list adds to this one and the defaults
 
 [repos."transistir/example"]
 data_class = "public"        # public | internal | private | security
@@ -103,6 +103,9 @@ largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_l
 max_cpu = 4
 max_memory_gb = 8
 max_disk_gb = 20
+default_cpu = 2              # used when the profile does not say
+default_memory_gb = 4
+default_disk_gb = 10
 
 [maestro]
 stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }

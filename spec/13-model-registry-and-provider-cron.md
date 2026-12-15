@@ -22,11 +22,11 @@ The registry lives in the factory repository as `registry.toml`, the same format
 | `cost` | Plan-window share or free-tier allowance each call uses, measured |
 | `stats` | Pass rate, cost and time per task type, from shadow and real work |
 
-**What the file holds.** `registry.toml` holds identity, settings and tier. Role stages, health, quota, measured cost and statistics are ledger records keyed by entry id, so automatic promotion and demotion never edit the file, and loading or reverting the file never raises a stage.
+**What the file holds.** `registry.toml` holds identity, settings and tier. Role stages, health, quota, measured cost and statistics are ledger records keyed by entry id, and so are discovered candidates until a PR adds them to the file. Automatic promotion and demotion therefore never edit the file, and loading or reverting the file never raises a stage.
 
 ## Role definitions
 
-A role is what a station asks a model to do; a registry entry is who does it. Every model call names one of these roles, and a call that names none is refused:
+A role is what a station asks a model to do; a registry entry is who does it. Every model call names one of these roles or a scorer (below); a call that names neither is refused:
 
 | Role | Used for |
 | --- | --- |
@@ -44,14 +44,14 @@ Each role is a directory in the factory repository:
 
 | File | Holds |
 | --- | --- |
-| `roles/<role>/role.toml` | The inputs the role receives, the schema of the output it must return, the factory skills it uses (each pinned by content hash) and its eval suite |
+| `roles/<role>/role.toml` | The inputs the role receives, the schema of the output it must return, the factory skills it uses (each pinned by content hash) and its eval suite (left out until the role's first suite exists) |
 | `roles/<role>/prompt.md` | The prompt, as plain prose. A variant for one use or one reviewer specialty ([part 08](08-review-loop.md)) is a file beside it, `prompt-<variant>.md`; each variant has its own cases in the suite and is qualified separately |
 
 1. **One version.** The role version is a hash over every file in the directory and the skills it pins. Every attempt records it, and a qualification belongs to the pair of registry entry and role version.
-2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production. The PR cannot merge until at least one production entry passes. The merge is the owner's approval and the switch: entries that passed keep their stage, the others leave the role.
+2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production. If the role has production entries, the PR cannot merge until at least one passes for every variant that has one; a role with none merges on review, and First entry (below) applies. The merged role version must equal the one tested, or the suite runs again. The merge is the owner's approval and the switch: entries that passed keep their stage, the others leave the role.
 3. **Describes, never grants.** A role file names no model, provider, tool permission or rule row. The registry, the policy file, the repository profile and the permit gate decide those.
 4. **No repository facts.** Those arrive in the context pack ([part 18](18-repository-profile-and-context.md)). Roles load only from the factory repository; a file of the same name in a target repository has no effect.
-5. **Rollback.** Reverting the PR restores the earlier version with the results it already earned, as long as the suite has not changed since.
+5. **Rollback.** Reverting the PR restores the earlier version with the results it already earned. The owner may merge a revert at once; if the suite has changed since, it reruns afterwards. Entries regain their stage unless they were demoted since.
 
 ## Discovery and requalification
 
@@ -91,7 +91,7 @@ Every harness plugs in through one adapter contract: `probe`, `start`, `observe`
 | cancelled | Stopped by policy or a person | Process tree ended; evidence kept |
 | unknown | Launch or remote outcome unclear | Reconcile before any retry or release |
 
-**Unattended prompts.** A harness's own permission prompt is not a human checkpoint: nobody is there to answer it. The adapter refuses it at once and records the refusal on the attempt, and the attempt goes on without that action. If the work cannot be finished without it, the outcome is unsupported tool: never a wait, and never a climb, because a stronger model would meet the same refusal. An adapter that cannot refuse such prompts by itself stays disabled.
+**Unattended prompts.** A harness's own permission prompt is not a human checkpoint: nobody is there to answer it. The adapter refuses it at once and records the refusal on the attempt, and the attempt goes on without that action. If the work cannot be finished without it, the outcome is unsupported tool: never a wait, and never a climb, because a stronger model would meet the same refusal. The task goes to Maestro, and a refused prompt alone does not quarantine the entry. An adapter that cannot refuse such prompts by itself stays disabled.
 
 ## Freshness
 
@@ -152,14 +152,14 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 | `evals/<suite>/tasks/<task>.toml` | Repository and starting commit (the full 40-character SHA), the input the role receives, the check or known answer that decides success, the data class, and whether it is a known-failure case |
 
 1. **One thing varies.** A run compares configurations named when it starts: they differ in the registry entry or the role version, and everything else is fixed. Changes to rule rows are tested by replaying decisions ([part 11](11-ledger.md)), not by suites.
-2. **Facts decide.** Where tests can tell, the task's pinned checks decide. Where they cannot, the task has a known answer: a reviewer suite mixes diffs with a planted defect and clean diffs, so misses and false alarms are counted apart. A task that neither can decide does not belong in a suite.
+2. **Facts decide.** Where tests can tell, the task's pinned checks decide. Where they cannot, the task has a known answer: a reviewer suite mixes diffs with a planted defect and clean diffs, so misses and false alarms are counted apart. A task that neither can decide does not belong in a suite. For roles such as planner and summarizer the suite checks what facts can show (output schema, required fields, planted gaps), and the owner's approval covers the rest. An empty suite is refused.
 3. **Repeat.** Each task runs at least 3 times per configuration, because one run of a model proves little. The result gives the share of runs that passed, spread, plan-window share and time. An incomplete run is never a pass.
-4. **Passing.** Three conditions, all required: the pass rate is at or above the suite's floor; every run of every known-failure case passes; and the result is no worse than the version or entry in use. For reviewers and critics, misses and false alarms are compared apart and neither may rise.
+4. **Passing.** Three conditions, all required: the pass rate is at or above the suite's floor; every run of every known-failure case passes; and the result is no worse than the comparison: the same entry on the current role version for a role change, or the cheapest production entry for a new entry. Repeated runs are pooled, never picked. For reviewers and critics, misses and false alarms are compared apart and neither may rise.
 5. **Frozen.** A changed task, check or answer makes a new suite version, which first runs on the role version in use; results from different suite versions are never compared. A PR changes a role or its suite, never both, except when it creates them. Removing a known-failure case needs a stated reason.
 6. **Hidden answers.** The model sees only what its role receives in real work. Known answers, other checks and commits after the starting commit are not in its sandbox.
 7. **Same limits as shadow runs.** Suites hold no private data or secrets, and run in sandboxes on soak quota, under the same data rules, with no external effects.
 
-**First entry.** A role with no production entry has nothing to compare with or shadow. Its first entry goes to production when it passes smoke and the suite's floor and the owner approves the result. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage.
+**First entry.** A role, variant or tier that has never had a production entry, as the ledger records, has nothing to compare with or shadow. Its first entry goes to production when it passes smoke and the suite's floor and the owner approves the result. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage.
 
 ## Scorers
 
@@ -226,7 +226,7 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | Id | Given | Then |
 | --- | --- | --- |
 | MR1 | New free model discovered | Discovered; no real work |
-| MR2 | Free model passes 20 shadow builds | Canary for builder, automatically |
+| MR2 | Free model passes the builder suite and 20 shadow builds | Canary for builder, automatically |
 | MR3 | Free model qualifies as reviewer in shadow | Waits for a person's approval |
 | MR4 | Private repository task | Only providers whose policy allows the private class are eligible |
 | MR5 | Provider returns 429 for 10 minutes | Marked rate-limited; tasks rerouted |
