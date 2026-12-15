@@ -21,13 +21,13 @@
   ·
   <a href="spec/milestones.md">Milestones</a>
   ·
-  <a href="https://github.com/transistir/factory-runtime">Runtime code</a>
+  <a href="GLOSSARY.md">Glossary</a>
 </p>
 
 <p>
   <a href="https://github.com/luandro/software-factory/actions/workflows/architecture.yml"><img alt="Spec checks" src="https://github.com/luandro/software-factory/actions/workflows/architecture.yml/badge.svg"></a>
   <a href="https://luandro.github.io/software-factory/"><img alt="GitHub Pages" src="https://img.shields.io/badge/tour-GitHub%20Pages-2563eb"></a>
-  <img alt="Status" src="https://img.shields.io/badge/status-M0%20foundations-a15c00">
+  <img alt="Status" src="https://img.shields.io/badge/status-walking%20skeleton-a15c00">
   <img alt="Control plane" src="https://img.shields.io/badge/control%20plane-Rust-b7410e">
 </p>
 
@@ -51,14 +51,15 @@
 
 The Software Factory turns issues from people, Sentry, a maintenance cron and security alerts into small, verified pull requests, and merges them without a human in each turn. A person is called only when a decision is genuinely theirs: intent, taste, risky approvals.
 
-This repository is the **blueprint**: the single source of truth for how the factory behaves. The code that runs it lives in [transistir/factory-runtime](https://github.com/transistir/factory-runtime).
+This repository is the **blueprint**: the single source of truth for how the factory behaves. The code that runs it lives in `transistir/factory-runtime` (private for now).
 
-The design follows four goals, in order ([GOALS.md](GOALS.md)):
+The design follows five goals, in order; when a choice is unclear, the higher goal wins ([GOALS.md](GOALS.md)):
 
 1. **Safe.** Never sacrifice quality. Escalate or wait, never downgrade. Nothing certifies its own work.
 2. **Autonomous.** People decide intent and risky approvals; the factory runs the loop.
-3. **Frugal.** Plans, not money: the cheapest qualified route does each step, and climbs only on evidence.
-4. **General.** Any repository joins with a profile and a policy entry, with no code changes.
+3. **Economical.** Least plan quota per accepted change. Plans, not money.
+4. **Respectful of human time.** Few, batched, self-contained messages, each with a recommendation; never the same question twice.
+5. **General.** Any repository joins with a profile and a policy entry, with no code changes.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -69,13 +70,13 @@ The animation above follows three issues through the loop. Each station is one p
 | Station | What happens | Spec |
 | --- | --- | --- |
 | Intake | One front door; every request is recorded before work starts | [01](spec/01-intake-and-sources.md), [02](spec/02-triage-router.md) |
-| Classify | Written rules set type, priority (P0–P3) and size (S/M/L); models only gather facts | [04](spec/04-classifier-router.md) |
+| Classify | Written rules set type, priority (P0–P3) and size (S/M/L); a model's proposal counts only above the confidence floor, never for P0 | [04](spec/04-classifier-router.md) |
 | Spec | An agreed, testable spec; you approve features before any code exists | [05](spec/05-spec-loop.md) |
 | Plan | The smallest tasks, one lane each, with declared files | [06](spec/06-planner-router.md) |
 | Lanes | Each task builds in a fresh sandbox with no credentials, then pinned checks verify it | [07](spec/07-build-loop-and-checks.md), [17](spec/17-execution-environment.md) |
 | Review | Independent reviewers picked by rules; a credible finding sends the lane back for repair | [08](spec/08-review-loop.md) |
 | Merge | One pull request at a time, re-tested on the newest main; protected areas need you | [09](spec/09-merge-router-and-queue.md) |
-| Watch | 24 hours after deploy; a regression is reverted | [10](spec/10-watch.md) |
+| Watch | 24 hours after each merge, with a revert ready; automatic revert is switched on per type | [10](spec/10-watch.md) |
 | Learn | Reflection and scores feed better routing | [13](spec/13-model-registry-and-provider-cron.md), [18](spec/18-repository-profile-and-context.md) |
 | Maestro | Detects stuck work and recovers it from the last checkpoint | [14](spec/14-maestro.md) |
 | Ledger | SQLite, append-only; every step is an event, and every decision can be replayed | [11](spec/11-ledger.md) |
@@ -105,8 +106,7 @@ The blueprint is plain Markdown plus a few generators that keep the diagrams and
 
 ### Prerequisites
 
-- Python 3.10 or newer (standard library only)
-- Optional: Node.js, if you edit the Mermaid diagram source
+- Python 3 (standard library only)
 
 ### Read
 
@@ -154,6 +154,7 @@ scripts/                generators and their tests
 
 | Milestone | Scope |
 | --- | --- |
+| SK Walking skeleton | One labelled issue on the pilot through the thinnest form of every stage; the owner merges by hand |
 | M0 Foundations | Ledger, policy file, repository profile, factory fork, effect log, permit gate, credential broker |
 | M1 Shadow routing | Intake, triage, classifier and pool live on the pilot; decisions recorded, no code changed |
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro; the owner merges |

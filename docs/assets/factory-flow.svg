@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 420" width="1010" height="420" role="img" aria-labelledby="t d">
 <title id="t">How the software factory moves work</title>
-<desc id="d">Issues enter through intake, are classified by rules, get an approved spec and a plan, then run in parallel lanes that build in sandboxes and verify with pinned checks. Independent reviewers check each change, the merge queue lands one pull request at a time, and a 24 hour watch can revert. Lessons feed back into routing. Maestro unsticks stuck lanes, the owner approves specs and protected merges, and every step is written to the ledger.</desc>
+<desc id="d">Issues enter through intake, are classified by rules, get an approved spec and a plan, then run in parallel lanes that build in sandboxes and verify with pinned checks. Independent reviewers check each change, the merge queue lands one pull request at a time, and a 24 hour watch keeps a revert ready. Lessons feed back into routing. Maestro unsticks stuck lanes, the owner approves specs and protected merges, and every step is written to the ledger.</desc>
 <style>
 :root{--bg:#fbfbf2;--card:#ffffff;--ink:#13242e;--muted:#4b5d66;--line:#c9d6dc;--gold:#a15c00;--goldbg:#fef3c7;--blue:#2563eb;--bluebg:#dbeafe;--amber:#c2410c;--amberbg:#ffedd5;--violet:#7c3aed;--violetbg:#ede9fe;--sea:#e3f2f7}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1c24;--card:#112630;--ink:#e6f0f2;--muted:#9fb4bc;--line:#2c4a57;--gold:#f0b44c;--goldbg:#33270f;--blue:#7aa7ff;--bluebg:#16294a;--amber:#ff9a62;--amberbg:#3a2010;--violet:#b79cff;--violetbg:#2a1f45;--sea:#12303c}}
@@ -30,7 +30,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(-
 
 <!-- stations -->
 <g><rect class="st" x="16" y="87" width="108" height="46" rx="12"/><text class="h" x="70" y="107">Intake</text><text class="s" x="70" y="123">one front door</text></g>
-<g><rect class="st" x="136" y="87" width="108" height="46" rx="12"/><text class="h" x="190" y="107">Classify</text><text class="s" x="190" y="123">rules set priority</text></g>
+<g><rect class="st" x="136" y="87" width="108" height="46" rx="12"/><text class="h" x="190" y="107">Classify</text><text class="s" x="190" y="123">type, priority, size</text></g>
 <g><rect class="sr" x="256" y="87" width="108" height="46" rx="12"/><text class="h" x="310" y="107">Spec</text><text class="s" x="310" y="123">testable, approved</text></g>
 <g><rect class="st" x="376" y="87" width="108" height="46" rx="12"/><text class="h" x="430" y="107">Plan</text><text class="s" x="430" y="123">small tasks</text></g>
 <g><rect class="lane" x="500" y="60" width="240" height="102" rx="14" fill-opacity=".85"/>
@@ -39,7 +39,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(-
 <text class="s" x="566" y="155">sandbox build</text><text class="s" x="678" y="155">pinned checks</text></g>
 <g><rect class="sr" x="756" y="87" width="108" height="46" rx="12"/><text class="h" x="810" y="107">Review</text><text class="s" x="810" y="123">independent eyes</text></g>
 <g><rect class="st" x="876" y="87" width="108" height="46" rx="12"/><text class="h" x="930" y="107">Merge</text><text class="s" x="930" y="123">one PR at a time</text></g>
-<g><rect class="st" x="876" y="237" width="108" height="46" rx="12"/><text class="h" x="930" y="257">Watch</text><text class="s" x="930" y="273">24 h, auto-revert</text></g>
+<g><rect class="st" x="876" y="237" width="108" height="46" rx="12"/><text class="h" x="930" y="257">Watch</text><text class="s" x="930" y="273">24 h, revert ready</text></g>
 <g><rect class="sr" x="566" y="237" width="108" height="46" rx="12"/><text class="h" x="620" y="257">Learn</text><text class="s" x="620" y="273">reflect and score</text></g>
 
 <!-- people and recovery -->
