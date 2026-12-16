@@ -80,7 +80,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M1-02](plan-issues/M1-02-triage-router.md) | Triage router | [part 02](../spec/02-triage-router.md) | `TG1`, `TG2`, `TG3`, `TG4`, `TG5`, `TG6` | M0-02, M0-09, M1-01 | S |
 | [M1-03](plan-issues/M1-03-classifier-and-size-router.md) | Classifier and size router | [part 04](../spec/04-classifier-router.md) | `CL1`, `CL2`, `CL3`, `CL4`, `CL5`, `CL6`, `CL7`, `CL8`, `CL9`, `CL10`, `CL11` | M0-02, M0-03, M0-09, M1-02 | M |
 | [M1-04](plan-issues/M1-04-issue-pool-and-priority-aging.md) | Issue pool and priority aging | [part 03](../spec/03-issue-pool-and-dispatcher.md) | `PL1`, `PL2`, `PL3`, `PL4`, `PL6`, `PL7`, `LG2` | M0-04, M1-03 | M |
-| [M1-05](plan-issues/M1-05-model-registry-and-provider-health-cron.md) | Model registry and provider health cron | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR1`, `MR4`, `MR5`, `MR8`, `PO7` | M0-03, M0-09 | M |
+| [M1-05](plan-issues/M1-05-model-registry-and-provider-health-cron.md) | Model registry and provider health cron | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR1`, `MR4`, `MR5`, `MR8`, `MR21`, `MR22`, `PO7` | M0-03, M0-09 | M |
 | [M1-06](plan-issues/M1-06-state-file-exporter-and-static-kanban.md) | State-file exporter and static Kanban | [part 19](../spec/19-visualizations.md) | `VZ1`, `VZ2`, `VZ5`, `VZ6`, `VZ7`, `VZ8` | M0-01, M1-04 | M |
 | [M1-07](plan-issues/M1-07-cli-operator-verbs-and-shadow-run.md) | CLI operator verbs and shadow run on guia-la | [part 15](../spec/15-human-channel.md) | `HC6`, `HC7` | M1-04, M1-05, M1-06 | S |
 
