@@ -107,7 +107,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14, M2-20 | S |
 | [M2-18](plan-issues/M2-18-simulated-user.md) | Simulated user | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | M |
 | [M2-19](plan-issues/M2-19-weakened-test-check.md) | Weakened-test check | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | S |
-| [M2-20](plan-issues/M2-20-eval-suite-runner.md) | Eval suite runner | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR11`, `MR13`, `MR14` | M0-09, M2-01, M2-02, M2-05, M2-07, M2-08 | M |
+| [M2-20](plan-issues/M2-20-eval-suite-runner.md) | Eval suite runner | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR11`, `MR13`, `MR14`, `MR19`, `MR20` | M0-09, M2-01, M2-02, M2-05, M2-07, M2-08 | M |
 
 ### M3: Spec and review (epics only)
 

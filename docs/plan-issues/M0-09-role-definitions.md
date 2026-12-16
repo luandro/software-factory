@@ -21,7 +21,8 @@ M0-03
 
 All in `transistir/factory-runtime`.
 
-- `roles/builder/role.toml`: the builder's inputs, output schema, and pinned skills- `roles/builder/prompt.md`: the builder's prompt, as plain prose
+- `roles/builder/role.toml`: the builder's inputs, output schema, and pinned skills
+- `roles/builder/prompt.md`: the builder's prompt, as plain prose
 - `roles/investigator/role.toml`
 - `roles/investigator/prompt.md`
 - `roles/observer/role.toml`

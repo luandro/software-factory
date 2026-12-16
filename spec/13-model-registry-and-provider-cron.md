@@ -48,7 +48,7 @@ Each role is a directory in the factory repository:
 | `roles/<role>/prompt.md` | The prompt, as plain prose. A variant for one use or one reviewer specialty ([part 08](08-review-loop.md)) is a file beside it, `prompt-<variant>.md`; each variant has its own cases in the suite and is qualified separately |
 
 1. **One version.** The role version is a hash over every file in the directory and the skills it pins. Every attempt records it, and a qualification belongs to the pair of registry entry and role version.
-2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production, or for the entries the PR proposes when there is none. Once the role has a suite, the PR cannot merge until at least one entry passes for every variant in use; a role that has no suite yet merges on review, and its entries stay at smoke. The merged role version must equal the one tested, or the suite runs again. The merge is the owner's approval and the switch: entries that passed keep their stage, the others leave the role.
+2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production, or for the entries the PR proposes when there is none. Once the role has a suite, the PR cannot merge until, for every variant in use, at least one production entry passes or, where there is none, at least one canary or proposed entry; a role that has no suite yet merges on review, and its entries stay at smoke. The merged role version must equal the one tested, or the suite runs again. The merge is the owner's approval and the switch: entries that passed keep their stage, the others leave the role.
 3. **Describes, never grants.** A role file names no model, provider, tool permission or rule row. The registry, the policy file, the repository profile and the permit gate decide those.
 4. **No repository facts.** Those arrive in the context pack ([part 18](18-repository-profile-and-context.md)). Roles load only from the factory repository; a file of the same name in a target repository has no effect.
 5. **Rollback.** Reverting the PR restores the earlier version with the results it already earned. The owner may merge a revert at once; if the suite has changed since, it reruns afterwards. Entries regain their stage unless they were demoted since.
@@ -149,7 +149,7 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 | File | Holds |
 | --- | --- |
 | `evals/<suite>/suite.toml` | The role it tests, the lowest pass rate it accepts, runs per task and the task list |
-| `evals/<suite>/tasks/<task>.toml` | Repository and starting commit (the full 40-character SHA), the input the role receives, the check or known answer that decides success, the data class, and whether it is a known-failure case |
+| `evals/<suite>/tasks/<task>.toml` | Repository and starting commit (the full 40-character SHA), the prompt variant it tests (`default` for `prompt.md`), the input the role receives, the check or known answer that decides success, the data class, and whether it is a known-failure case |
 
 1. **One thing varies.** A run compares configurations named when it starts: they differ in the registry entry or the role version, and everything else is fixed. Changes to rule rows are tested by replaying decisions ([part 11](11-ledger.md)), not by suites.
 2. **Facts decide.** Where tests can tell, the task's pinned checks decide. Where they cannot, the task has a known answer: a reviewer suite mixes diffs with a planted defect and clean diffs, so misses and false alarms are counted apart. A task that neither can decide does not belong in a suite. For roles such as planner and summarizer the suite checks what facts can show (output schema, required fields, planted gaps), and the owner's approval covers the rest. An empty suite is refused.
@@ -243,6 +243,8 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR16 | Scorer grades `poor` a change that passed its checks and review | Grade recorded; nothing else changes |
 | MR17 | Scorer agrees with the owner on 14 of 20 cases | Uncalibrated; its grades are not shown |
 | MR18 | Harness asks for permission mid-attempt | Refused at once and recorded; the lane does not wait |
+| MR19 | Reviewer prompt PR: the default cases pass, the security variant's cases fail | The PR cannot merge |
+| MR20 | Two suites name the same role, or a task names a variant with no prompt file | The whole set is refused |
 
 ## Decisions
 
