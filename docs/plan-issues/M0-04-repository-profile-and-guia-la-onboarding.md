@@ -11,16 +11,21 @@ This PR delivers the repository profile in TOML with its loader, and onboards th
 
 Process and product stay apart (owner, 2026-12-14): how the factory works (process rules, skills, review habits) lives only in the factory's pinned skills, never in the profile or the product repository. The profile holds product facts only, and declares what the repository provides: `test`, `build`, `run-app` and the feature map for the simulated user (M2-18). Every worker is told that if repository files such as AGENTS.md contain process instructions that conflict with the factory's, it stops, records the conflict and reports it. The loader reports a missing `provides` entry.
 
+The profile also declares the environment its sandboxes are built from (images pinned by digest, setup commands, CPU, memory and disk within the policy's limits) and, for each default protected area, its paths or that there are none.
+
 ## Acceptance fixtures
 
 - `RP1`: Factory runs it in shadow with no code changes
 - `RP2`: No change to review obligations
 - `RP3`: Repository degraded; autopilot suspended
+- `RP8`: Refused
+- `RP9`: Refused; the owner raises the limit or changes the profile
+- `RP10`: Refused until it says one or the other
 - needs fixture: a profile missing a `provides` entry the factory expects is reported by the loader, and a worker that finds conflicting process rules in the repository stops and records it.
 
 ## Dependencies
 
-M0-03
+M0-03, M0-09
 
 ## Declared files
 
@@ -44,4 +49,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-S: under 150 changed lines. One profile file, one schema, one loader module and three fixture tests.
+S: under 150 changed lines. One profile file, one schema, one loader module and six fixture tests.

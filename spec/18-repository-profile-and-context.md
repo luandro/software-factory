@@ -15,7 +15,7 @@ The repository profile is what makes the factory general: everything specific to
 | Environment | Base image and the images of services the tests need, each pinned by digest; setup commands; and the CPU, memory and disk one sandbox needs; the warm image is built from it ([part 17](17-execution-environment.md)) |
 | Module map | Folders to modules, owners, contracts between them |
 | Domain rules | Which paths are public interfaces, schemas and migrations, generated outputs, dependency manifests, configuration, shared runtime behaviour, test infrastructure and documentation contracts; the dispatcher derives claims from them ([part 03](03-issue-pool-and-dispatcher.md)) |
-| Protected paths | Proposed by the profile, confirmed in the policy file |
+| Protected paths | Proposed by the profile, confirmed in the policy file: for each default area (auth, payments, data migrations, CI workflows, infrastructure), its paths or a plain statement that the repository has none |
 | Test strength | Coverage or mutation score per module, refreshed weekly |
 | Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
 | Tool sets | Which tools each role gets (for example browser for UI tasks, database shell for migrations) |
@@ -72,6 +72,7 @@ Tool sets per role; context pack size limits; drift check frequency.
 | RP7 | Repository AGENTS.md holds process rules that conflict with the factory's | Worker stops, records the conflict and reports it |
 | RP8 | Environment names its base image by tag, without a digest | Refused |
 | RP9 | Environment asks for more memory than the policy's sandbox limit | Refused; the owner raises the limit or changes the profile |
+| RP10 | Profile does not say where payments code lives, nor that there is none | Refused until it says one or the other |
 
 ## Decisions
 

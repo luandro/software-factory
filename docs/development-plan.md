@@ -44,6 +44,7 @@ Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes 
 | [M0-05](plan-issues/M0-05-permit-gate-and-pre-effect-recheck.md) | Permit and recheck before the push and the PR | `EX4`, `EX5` |
 | [M0-06](plan-issues/M0-06-factory-fork-and-eligibility-check.md) | Factory fork, owner confirmations, eligibility check | `EX3`, `EX11`–`EX17`, `EX19`–`EX21` |
 | [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Broker for model calls; the sandbox reaches nothing else | `EX1`, `EX2`, `EX6` |
+| [M0-09](plan-issues/M0-09-role-definitions.md) | Builder role only: its prompt is loaded from the factory repository | `MR12` |
 | [M1-01](plan-issues/M1-01-github-and-sentry-intake.md) | GitHub intake of one labelled issue (15-minute poll; webhooks and Sentry stay in M1) | `IN2`, `IN4` |
 | [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | One harness adapter with one fixed model from policy | covered by SK-01 |
 | [M2-05](plan-issues/M2-05-sandbox-adapter-and-warm-image.md) | Rootless Docker per attempt until the M2-04 spike picks the backend | `EX1`, `EX2` |
@@ -55,18 +56,19 @@ Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes 
 
 **Gate:** SK-01's run passes, the whole run replays from the ledger, and every SK fixture above is green. Then M0 to M2 thicken each stage; M2-17 repeats the walk with every M2 station and measures the M2 gate.
 
-### M0: Foundations (8 issues)
+### M0: Foundations (9 issues)
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
 | [M0-01](plan-issues/M0-01-ledger-core.md) | Ledger core | [part 11](../spec/11-ledger.md) | `LG1`, `LG3`, `LG5`, `LG6`, `LG7`, `LG8`, `LG9`, `LG10`, `LG11` | none | M |
 | [M0-02](plan-issues/M0-02-snapshot-and-decision-replay.md) | Snapshot and decision replay | [part 11](../spec/11-ledger.md) | `LG4` | M0-01 | S |
-| [M0-03](plan-issues/M0-03-policy-file-and-schema.md) | Policy file and schema | [part 12](../spec/12-policy-file.md) | `PO1`, `PO2`, `PO3`, `PO4` | M0-01 | M |
-| [M0-04](plan-issues/M0-04-repository-profile-and-guia-la-onboarding.md) | Repository profile and guia-la onboarding | [part 18](../spec/18-repository-profile-and-context.md) | `RP1`, `RP2`, `RP3` | M0-03 | S |
+| [M0-03](plan-issues/M0-03-policy-file-and-schema.md) | Policy file and schema | [part 12](../spec/12-policy-file.md) | `PO1`, `PO2`, `PO3`, `PO4`, `PO5`, `PO6`, `PO8` | M0-01 | M |
+| [M0-04](plan-issues/M0-04-repository-profile-and-guia-la-onboarding.md) | Repository profile and guia-la onboarding | [part 18](../spec/18-repository-profile-and-context.md) | `RP1`, `RP2`, `RP3`, `RP8`, `RP9`, `RP10` | M0-03, M0-09 | S |
 | [M0-05](plan-issues/M0-05-permit-gate-and-pre-effect-recheck.md) | Permit gate and pre-effect recheck | [part 17](../spec/17-execution-environment.md) | `EX4`, `EX5` | M0-01, M0-03 | M |
 | [M0-06](plan-issues/M0-06-factory-fork-and-eligibility-check.md) | Factory fork and eligibility check | [part 17](../spec/17-execution-environment.md) | `EX3`, `EX11`–`EX17`, `EX19`–`EX21` | M0-04, M0-05 | S |
 | [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Credential broker and egress proxy | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX8`, `EX9` | M0-05 | M |
 | [M0-08](plan-issues/M0-08-component-index-and-conformance-harness.md) | Component index and conformance harness | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M0-03 | S |
+| [M0-09](plan-issues/M0-09-role-definitions.md) | Role definitions | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR12` | M0-03 | S |
 
 Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `transistir/factory-runtime` (`crates/ledger`, `crates/factory-cli`).
 
@@ -75,19 +77,19 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
 | [M1-01](plan-issues/M1-01-github-and-sentry-intake.md) | GitHub and Sentry intake | [part 01](../spec/01-intake-and-sources.md) | `IN1`, `IN2`, `IN3`, `IN4`, `IN5`, `IN7`, `IN8` | M0-01, M0-04 | M |
-| [M1-02](plan-issues/M1-02-triage-router.md) | Triage router | [part 02](../spec/02-triage-router.md) | `TG1`, `TG2`, `TG3`, `TG4`, `TG5`, `TG6` | M0-02, M1-01 | S |
-| [M1-03](plan-issues/M1-03-classifier-and-size-router.md) | Classifier and size router | [part 04](../spec/04-classifier-router.md) | `CL1`, `CL2`, `CL3`, `CL4`, `CL5`, `CL6`, `CL7`, `CL8`, `CL9`, `CL10`, `CL11` | M0-02, M0-03, M1-02 | M |
+| [M1-02](plan-issues/M1-02-triage-router.md) | Triage router | [part 02](../spec/02-triage-router.md) | `TG1`, `TG2`, `TG3`, `TG4`, `TG5`, `TG6` | M0-02, M0-09, M1-01 | S |
+| [M1-03](plan-issues/M1-03-classifier-and-size-router.md) | Classifier and size router | [part 04](../spec/04-classifier-router.md) | `CL1`, `CL2`, `CL3`, `CL4`, `CL5`, `CL6`, `CL7`, `CL8`, `CL9`, `CL10`, `CL11` | M0-02, M0-03, M0-09, M1-02 | M |
 | [M1-04](plan-issues/M1-04-issue-pool-and-priority-aging.md) | Issue pool and priority aging | [part 03](../spec/03-issue-pool-and-dispatcher.md) | `PL1`, `PL2`, `PL3`, `PL4`, `PL6`, `PL7`, `LG2` | M0-04, M1-03 | M |
-| [M1-05](plan-issues/M1-05-model-registry-and-provider-health-cron.md) | Model registry and provider health cron | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR1`, `MR4`, `MR5`, `MR8` | M0-03 | M |
+| [M1-05](plan-issues/M1-05-model-registry-and-provider-health-cron.md) | Model registry and provider health cron | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR1`, `MR4`, `MR5`, `MR8`, `PO7` | M0-03, M0-09 | M |
 | [M1-06](plan-issues/M1-06-state-file-exporter-and-static-kanban.md) | State-file exporter and static Kanban | [part 19](../spec/19-visualizations.md) | `VZ1`, `VZ2`, `VZ5`, `VZ6`, `VZ7`, `VZ8` | M0-01, M1-04 | M |
 | [M1-07](plan-issues/M1-07-cli-operator-verbs-and-shadow-run.md) | CLI operator verbs and shadow run on guia-la | [part 15](../spec/15-human-channel.md) | `HC6`, `HC7` | M1-04, M1-05, M1-06 | S |
 
-### M2: Build and verify (19 issues)
+### M2: Build and verify (20 issues)
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
 | [M2-01](plan-issues/M2-01-codexbar-quota-and-reservations.md) | CodexBar quota reader and reservations | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR6` | M1-05 | S |
-| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | Harness adapter contract and baseline adapters | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR7` | M0-07, M1-05 | M |
+| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | Harness adapter contract and baseline adapters | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR7`, `MR18` | M0-07, M1-05 | M |
 | [M2-03](plan-issues/M2-03-single-task-planner.md) | Single-task planner and declared files | [part 06](../spec/06-planner-router.md) | `PN1`, `PN4`, `PN5` | M0-02, M1-03 | S |
 | [M2-04](plan-issues/M2-04-sandbox-spike.md) | Sandbox spike | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX10` | M0-06, M0-07 | M |
 | [M2-05](plan-issues/M2-05-sandbox-adapter-and-warm-image.md) | Sandbox adapter and warm image builder | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX9`, `EX10` | M2-04 | M |
@@ -102,9 +104,10 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M2-14](plan-issues/M2-14-basic-security-track.md) | Basic security track and secret-leak stop | [part 16](../spec/16-security-track.md) | `SC1`, `SC3`, `SC5` | M0-07, M1-01 | S |
 | [M2-15](plan-issues/M2-15-backup-and-restore-drill.md) | Backup to Cloudflare R2 and restore drill | [part 11](../spec/11-ledger.md) | needs fixture | M0-01 | S |
 | [M2-16](plan-issues/M2-16-migration-handover-cli.md) | Migration handover CLI | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M1-04, M2-01 | S |
-| [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14 | S |
+| [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14, M2-20 | S |
 | [M2-18](plan-issues/M2-18-simulated-user.md) | Simulated user | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | M |
 | [M2-19](plan-issues/M2-19-weakened-test-check.md) | Weakened-test check | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | S |
+| [M2-20](plan-issues/M2-20-eval-suite-runner.md) | Eval suite runner | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR11`, `MR13`, `MR14` | M0-09, M2-01, M2-02, M2-05, M2-07 | M |
 
 ### M3: Spec and review (epics only)
 
@@ -113,6 +116,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 - **E3-03 Human channel and Telegram adapter** ([part 15](../spec/15-human-channel.md)): structured messages, daily digest, Hermes Telegram adapter, role routing, senior pre-check, 5-decision backpressure; the daily digest totals estimated cost and minutes per job from M1-06; when the owner answers a question, a short grill turns the answer into a summary the owner confirms, and workers get only that confirmed summary, never an unconfirmed rewording (owner, 2026-12-14; needs fixture) (`HC1`–`HC5`, `HC8`–`HC10`).
 - **E3-04 Private vulnerability track** ([part 16](../spec/16-security-track.md)): GitHub security advisory private forks, frontier-only vulnerability builds, coordinated disclosure (`SC2`, `SC4`).
 - **E3-05 Corrections become checks** ([part 08](../spec/08-review-loop.md), [part 18](../spec/18-repository-profile-and-context.md)): each human correction (an edit to a factory PR, a rejected finding or PR, an answer that unblocks a job, a revert) becomes a proposed lint rule, type or test, a repo-wide search for the same mistake, and a reviewed rule note; weekly grouping of review comments into proposed rules; suggest-only, the factory never merges its own rule changes. Owner adopted it on 2026-12-14. Needs fixtures through a spec PR.
+- **E3-06 Reviewer suite and advisory scorers** ([part 13](../spec/13-model-registry-and-provider-cron.md)): a reviewer suite of diffs with planted defects and clean diffs, counting misses and false alarms apart; rubric scorers calibrated on decisions the owner already made, shown in the weekly model report and never used by a gate, route or promotion (`MR15`, `MR16`, `MR17`).
 
 ### M4: Lanes and merge queue (epics only)
 
@@ -169,7 +173,7 @@ Testing proves the invariants in [spec.md](../spec.md) at six layers:
 The plan is sequenced by gates, not calendar dates. The **walking skeleton** comes first, as its own milestone (owner decision, 2026-12-14): every stage from intake to a verified fork PR runs end to end on `luandro/guia-la` in its thinnest form (one issue, one lane, one fixed model, manual merge) before M0 to M2 thicken the stages and before spec interviews, automated review, parallel lanes, or autopilot.
 
 0. **SK Walking skeleton -> Gate:** SK-01 takes one labelled guia-la issue to a verified PR on `factory-fork/guia-la`, the owner merges it by hand, the run replays from the ledger, and the SK fixtures pass.
-1. **M0 Foundations -> Gate:** all M0 fixtures (`LG1`, `LG3`–`LG7`, `PO1`–`PO4`, `RP1`–`RP3`, `EX1`–`EX9`, `LG8`, `LG9`, `LG10`, `LG11`, `EX11`–`EX17`, `EX19`–`EX21`) pass; `guia-la` passes the fork eligibility check; `index.json` CI check is green.
+1. **M0 Foundations -> Gate:** all M0 fixtures (`LG1`, `LG3`–`LG7`, `PO1`–`PO6`, `PO8`, `RP1`–`RP3`, `RP8`–`RP10`, `MR12`, `EX1`–`EX9`, `LG8`, `LG9`, `LG10`, `LG11`, `EX11`–`EX17`, `EX19`–`EX21`) pass; `guia-la` passes the fork eligibility check; `index.json` CI check is green.
 2. **M1 Shadow routing -> Gate:** intake, triage, classifier, pool, registry, and static Kanban run live in shadow on `guia-la`; type and priority match the owner's labels on at least 90% of issues over 2 weeks; all M1 fixtures pass.
 3. **M2 Build and verify (full single lane) -> Gate:** `M2-04` sandbox backend is chosen and merged into [part 17](../spec/17-execution-environment.md); one lane opens verified PRs on `factory-fork/guia-la`; 80% of reproduced bugs get a verified PR; zero self-certification incidents; R2 backup and restore drill pass; dogfooding begins on low-risk factory issues.
 4. **M3 Spec and review -> Gate:** spec loop, review loop, and Hermes Telegram channel run on `guia-la`; 70% of PRs accepted without edits; under 5 human minutes per issue.

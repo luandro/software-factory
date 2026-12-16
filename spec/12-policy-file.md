@@ -30,7 +30,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
 | Lanes | Each repository starts with 1. Over a rolling 4 weeks with at least 20 dispatched tasks, add one lane when ready tasks with no declared-file overlap wait a median of more than 1 day and under 20% of ready tasks overlap; drop one when integration failures plus forced re-reviews exceed 10% of merges. Automatic, no owner grant, told in the digest; never bypasses an owner gate ([part 03](03-issue-pool-and-dispatcher.md)) | Pool, Planner |
 | Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
-| Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3 and shadow work | Build, Pool |
+| Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3, shadow work and eval suites, then scorers | Build, Pool |
 | CI rounds per task | 2 | Build |
 | Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
@@ -42,7 +42,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
-| Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
+| Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say. Fixed for every sandbox: 512 processes, 60 minutes and 50 MB of output per attempt ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
 | Retention | Events forever; model transcripts 90 days | Ledger |
 
 ## Schema sketch
@@ -91,7 +91,7 @@ confidence_floor = 0.7
 
 [quota]
 plan_reserve_share = 0.30    # of each plan window, for evidence-based P0 and P1
-soak_from = 0.80             # share of a window elapsed after which unused quota runs maintenance, P3, shadow
+soak_from = 0.80             # share of a window elapsed after which unused quota runs maintenance, P3, shadow, eval suites, then scorers
 
 [limits]
 ci_rounds = 2
@@ -106,6 +106,9 @@ max_disk_gb = 20
 default_cpu = 2              # used when the profile does not say
 default_memory_gb = 4
 default_disk_gb = 10
+processes = 512              # these three are fixed for every sandbox; a profile cannot change them
+attempt_minutes = 60
+output_mb = 50
 
 [maestro]
 stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }
@@ -177,7 +180,7 @@ These rules hold for every TOML file in the factory repository: the policy file,
 1. **Shape and content.** `schema_version` is the shape of a file; one the running binary does not know is refused. The policy file's `version` numbers its content; the other files are identified by content hash.
 2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default; one that has no default, such as a repository's `data_class`, is refused.
 3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository, then the factory-wide value, then the default. A list set at a lower level replaces the one above it.
-4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing.
+4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing. The default areas (auth, payments, data migrations, CI workflows, infrastructure) become paths in each repository's profile, which lists the paths of every area or states that the repository has none ([part 18](18-repository-profile-and-context.md)).
 5. **References resolve.** Every role a registry entry, suite or scorer names has a definition; every provider in the registry has a data rule; every repository with a profile has a policy entry, and the environment its profile asks for fits the `[sandbox]` limits. That an entry passed its role's suite is checked from the ledger when its stage rises ([part 13](13-model-registry-and-provider-cron.md)).
 6. **One set.** The files load together from one commit. If any check fails, the whole set is refused and the old one stays; with no old set, the factory does not start. The same checks run in CI on every PR.
 

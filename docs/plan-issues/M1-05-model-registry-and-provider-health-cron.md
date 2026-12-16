@@ -7,18 +7,19 @@ Labels: milestone:M1, part:13, size:M
 
 ## Goal
 
-This PR delivers `registry.toml` with its loader, the provider health cron and the pure route decision, and keeps the existing Python discovery scripts as adapters. The registry lists each combination of model, provider, harness and settings with its tier, qualified roles and the stage it has reached; a discovered entry does nothing until it is promoted. Every 5 minutes the cron checks health and quota per provider and marks what is rate-limited or down. The route decision picks the cheapest qualified entry that the policy's data rules allow for the task's class, and records every rejected candidate with its reason.
+This PR delivers `registry.toml` with its loader, the provider health cron and the pure route decision, and keeps the existing Python discovery scripts as adapters. The registry lists each combination of model, provider, harness and settings with its tier, qualified roles and the stage it has reached; a discovered entry does nothing until it is promoted. Every 5 minutes the cron checks health and quota per provider and marks what is rate-limited or down. The route decision picks the cheapest qualified entry that the policy's data rules allow for the task's class, and records every rejected candidate with its reason. The file holds identity, settings and tier; stages, health, quota and statistics are ledger records. An entry that names a role with no definition makes the whole configuration set refused.
 
 ## Acceptance fixtures
 
 - `MR1`: Discovered; no real work
 - `MR4`: Only providers whose policy allows the private class are eligible
 - `MR5`: Marked rate-limited; tasks rerouted
+- `PO7`: The whole set is refused; the old one stays
 - `MR8`: Same entry and the same rejected candidates with the same reasons
 
 ## Dependencies
 
-M0-03
+M0-03, M0-09
 
 ## Declared files
 
@@ -42,4 +43,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-M: under 400 changed lines. One TOML file, one loader, two small cron jobs, one pure route function and four fixture tests.
+M: under 400 changed lines. One TOML file, one loader, two small cron jobs, one pure route function and five fixture tests.

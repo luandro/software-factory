@@ -91,7 +91,7 @@ Want the whole picture? The [detailed loop diagram](spec/diagrams/00-architectur
 | --- | --- |
 | Control plane | Rust (Cargo workspace), CLI `factory` |
 | Ledger | SQLite in WAL mode, one writer, nightly backup to Cloudflare R2 |
-| Config | TOML policy file, model registry and repository profiles, validated by JSON Schema |
+| Config | TOML policy file, model registry, repository profiles, role definitions and eval suites, validated by JSON Schema |
 | Workers | One fresh sandbox per attempt, broker-only egress, no credentials |
 | Harnesses | Claude Code, Codex, OpenCode, and [Freehand](https://github.com/microsoft/FreeHand) for frontier models |
 | Human channel | Telegram first, GitHub as the permanent record |
@@ -155,7 +155,7 @@ scripts/                generators and their tests
 | Milestone | Scope |
 | --- | --- |
 | SK Walking skeleton | One labelled issue on the pilot through the thinnest form of every stage; the owner merges by hand |
-| M0 Foundations | Ledger, policy file, repository profile, factory fork, effect log, permit gate, credential broker |
+| M0 Foundations | Ledger, policy file, repository profile, role definitions, factory fork, effect log, permit gate, credential broker |
 | M1 Shadow routing | Intake, triage, classifier and pool live on the pilot; decisions recorded, no code changed |
 | M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro; the owner merges |
 | M3 Spec and review | Spec loop, review loop, human channel |

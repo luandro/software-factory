@@ -189,7 +189,7 @@ Spend is measured in plan windows, not money, and the factory aims to use every 
 
 1. **Quota reading.** The CodexBar command-line tool runs on the factory host every 5 minutes and returns each window's remaining share and reset time as JSON; the registry records it per provider.
 2. **Reserve.** 30% of each window is held for evidence-based P0 and P1 work until the window's last 20%.
-3. **Soak.** Once 80% of a window has elapsed, unused quota (including the unused reserve) is offered to eligible maintenance, security scans, P3 work and shadow evaluation.
+3. **Soak.** Once 80% of a window has elapsed, unused quota (including the unused reserve) is offered to eligible maintenance, security scans, P3 work, shadow evaluation and eval suites, then scorers.
 4. **Exhaustion.** A tier with no window left is skipped by the routers; work waits for the next reset or uses another allowed provider at the same tier.
 5. **Reservations.** Before a call or attempt starts, the share it is expected to use is reserved against its window, together with the reviewer quota it will need; each reservation is released or settled exactly once. Routes that share one subscription share one window.
 6. **Onboarding.** A guided setup on the factory host installs and configures CodexBar for the plan accounts, collects free-provider keys into the credential broker, sets each provider's data rules in the policy file, and runs the smoke suite so new models start as discovered or smoke.
@@ -204,7 +204,7 @@ Scripts; sandboxed models under test.
 
 ## People
 
-Approving promotion for reviewer, critic and planner roles; the weekly model report.
+Approving promotion for every role except builder and investigator, and the first entry of any role; merging role changes; the weekly model report.
 
 ## Never
 
