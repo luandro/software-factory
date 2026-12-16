@@ -7,7 +7,7 @@ Labels: milestone:M1, part:13, size:M
 
 ## Goal
 
-This PR delivers `registry.toml` with its loader, the provider health cron and the pure route decision, and keeps the existing Python discovery scripts as adapters. The registry lists each combination of model, provider, harness and settings with its tier, qualified roles and the stage it has reached; a discovered entry does nothing until it is promoted. Every 5 minutes the cron checks health and quota per provider and marks what is rate-limited or down. The route decision picks the cheapest qualified entry that the policy's data rules allow for the task's class, and records every rejected candidate with its reason. The file holds identity, settings and tier; stages, health, quota and statistics are ledger records. An entry that names a role with no definition makes the whole configuration set refused.
+This PR delivers `registry.toml` with its loader, the provider health cron and the pure route decision, and keeps the existing Python discovery scripts as adapters. The registry lists each combination of model, provider, harness and settings with its tier and roles, joined with the stage each has reached from the ledger; a discovered entry does nothing until it is promoted. Every 5 minutes the cron checks health and quota per provider and marks what is rate-limited or down. The route decision picks the cheapest qualified entry that the policy's data rules allow for the task's class, and records every rejected candidate with its reason. The file holds identity, settings and tier; stages, health, quota and statistics are ledger records. An entry that names a role with no definition makes the whole configuration set refused.
 
 ## Acceptance fixtures
 
@@ -28,11 +28,11 @@ All in `transistir/factory-runtime`.
 - `registry.toml`: the first registry
 - `registry.schema.json`
 - `crates/registry/Cargo.toml`
-- `crates/registry/src/lib.rs`: load the registry; immutable entry ids and content hashes; role stages
+- `crates/registry/src/lib.rs`: load the registry; immutable entry ids and content hashes; join the role stages the ledger holds
 - `crates/registry/src/health.rs`: health and quota checks every 5 minutes, rate-limited and down marks, freshness rules
 - `crates/registry/src/discovery.rs`: daily discovery through `model-catalog-discover.py` and `model-detect-new.py`; entries start as discovered
 - `crates/registry/src/route.rs`: the pure route decision with its rejected candidates and input hash
-- `crates/ledger/src/records.rs`: the Route decision record
+- `crates/ledger/src/records.rs`: the Route decision record and the role-stage records
 - `crates/conformance/tests/part13_registry.rs`: the fixture tests
 
 ## Out of scope

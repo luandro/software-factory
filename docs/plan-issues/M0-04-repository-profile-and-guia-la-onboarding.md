@@ -18,10 +18,12 @@ The profile also declares the environment its sandboxes are built from (images p
 - `RP1`: Factory runs it in shadow with no code changes
 - `RP2`: No change to review obligations
 - `RP3`: Repository degraded; autopilot suspended
+- `RP6`: Loader reports it; readiness lowered
+- `RP7`: Worker stops, records the conflict and reports it
 - `RP8`: Refused
 - `RP9`: Refused; the owner raises the limit or changes the profile
 - `RP10`: Refused until it says one or the other
-- needs fixture: a profile missing a `provides` entry the factory expects is reported by the loader, and a worker that finds conflicting process rules in the repository stops and records it.
+- `PO6`: The default and factory-wide protected paths still apply
 
 ## Dependencies
 
@@ -49,4 +51,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-S: under 150 changed lines. One profile file, one schema, one loader module and six fixture tests.
+S: under 150 changed lines. One profile file, one schema, one loader module and nine fixture tests.

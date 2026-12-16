@@ -44,11 +44,11 @@ Each role is a directory in the factory repository:
 
 | File | Holds |
 | --- | --- |
-| `roles/<role>/role.toml` | The inputs the role receives, the schema of the output it must return, the factory skills it uses (each pinned by content hash) and its eval suite (left out until the role's first suite exists) |
+| `roles/<role>/role.toml` | The inputs the role receives, the schema of the output it must return, the factory skills it uses (each pinned by content hash). It does not name a suite: a role has one eval suite, the one whose `suite.toml` names it |
 | `roles/<role>/prompt.md` | The prompt, as plain prose. A variant for one use or one reviewer specialty ([part 08](08-review-loop.md)) is a file beside it, `prompt-<variant>.md`; each variant has its own cases in the suite and is qualified separately |
 
 1. **One version.** The role version is a hash over every file in the directory and the skills it pins. Every attempt records it, and a qualification belongs to the pair of registry entry and role version.
-2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production. If the role has production entries, the PR cannot merge until at least one passes for every variant that has one; a role with none merges on review, and First entry (below) applies. The merged role version must equal the one tested, or the suite runs again. The merge is the owner's approval and the switch: entries that passed keep their stage, the others leave the role.
+2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production, or for the entries the PR proposes when there is none. Once the role has a suite, the PR cannot merge until at least one entry passes for every variant in use; a role that has no suite yet merges on review, and its entries stay at smoke. The merged role version must equal the one tested, or the suite runs again. The merge is the owner's approval and the switch: entries that passed keep their stage, the others leave the role.
 3. **Describes, never grants.** A role file names no model, provider, tool permission or rule row. The registry, the policy file, the repository profile and the permit gate decide those.
 4. **No repository facts.** Those arrive in the context pack ([part 18](18-repository-profile-and-context.md)). Roles load only from the factory repository; a file of the same name in a target repository has no effect.
 5. **Rollback.** Reverting the PR restores the earlier version with the results it already earned. The owner may merge a revert at once; if the suite has changed since, it reruns afterwards. Entries regain their stage unless they were demoted since.
@@ -66,7 +66,7 @@ Discovery only proposes. A discovered model, harness or account does nothing unt
 | --- | --- |
 | Harness executable or version changes | Affected entries leave production until the smoke suite passes again |
 | Credential scope or account alias changes | Quota mapping and affected route decisions are invalidated |
-| Role definition or a skill it pins changes | The change cannot merge until smoke and the role's eval suite pass on it |
+| Role definition or a skill it pins changes | The change cannot merge until smoke and the role's eval suite, once it has one, pass on it |
 | Harness output format or tool schema changes | Unknown output is rejected; a new entry version and its tests are required |
 | Data class or provider data rules change | Eligibility is recomputed; pending launches for affected work wait |
 
@@ -159,7 +159,7 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 6. **Hidden answers.** The model sees only what its role receives in real work. Known answers, other checks and commits after the starting commit are not in its sandbox.
 7. **Same limits as shadow runs.** Suites hold no private data or secrets, and run in sandboxes on soak quota, under the same data rules, with no external effects.
 
-**First entry.** A role, variant or tier that has never had a production entry, as the ledger records, has nothing to compare with or shadow. Its first entry goes to production when it passes smoke and the suite's floor and the owner approves the result. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage.
+**First entry.** A role, variant or tier with no production entry has nothing to compare with or shadow. An entry goes straight to production there when it passes smoke and the suite's floor and the owner approves the result. An entry that was demoted from it may return this way only with a new role version or a new entry version. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until their suites arrive in M2.
 
 ## Scorers
 

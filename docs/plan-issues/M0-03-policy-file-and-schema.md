@@ -16,7 +16,6 @@ This PR delivers `policy/factory.toml`, its JSON Schema and the Rust loader that
 - `PO3`: No effect on factory policy
 - `PO4`: Task picks up the stricter rule at its next decision
 - `PO5`: Refused; the message names the key and the file
-- `PO6`: The default and factory-wide protected paths still apply
 - `PO8`: Refused; the old set stays
 
 ## Dependencies
@@ -45,4 +44,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-M: under 400 changed lines. One TOML file, one schema, a loader with three small modules and seven fixture tests.
+M: under 400 changed lines. One TOML file, one schema, a loader with three small modules and six fixture tests.

@@ -16,7 +16,7 @@ This PR delivers the scope judge and the protected-change hold. The judge compar
 
 ## Dependencies
 
-M0-05, M2-03
+M0-05, M0-09, M2-03
 
 ## Declared files
 
@@ -24,6 +24,7 @@ All in `transistir/factory-runtime`.
 
 - `crates/verifier/src/scope.rs`: the deterministic check of the diff against the declared files, and the `scope.veto` event
 - `crates/adapters/src/judge.rs`: the cheap model that phrases a scope finding
+- `roles/scope-judge/role.toml` and `roles/scope-judge/prompt.md`
 - `crates/runtime/src/permit.rs`: the protected-change hold on the push of such a candidate
 - `crates/ledger/src/records.rs`: the protected-change grant, as a Grant with exact bindings
 - `crates/conformance/tests/part07_build.rs`: the fixture tests

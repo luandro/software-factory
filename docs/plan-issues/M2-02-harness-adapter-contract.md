@@ -13,7 +13,7 @@ This PR delivers the harness adapter contract and the three baseline adapters: C
 
 - `MR7`: Its entries leave production until smoke passes again
 - `MR18`: Refused at once and recorded; the lane does not wait
-- needs fixture: an attempt reporting more than 5 friction notes, or a note over 20 words or of an unknown kind, is asked again and stores nothing invalid.
+- `MR9`: Asked again; nothing invalid stored
 
 ## Dependencies
 
@@ -28,7 +28,7 @@ All in `transistir/factory-runtime`.
 - `crates/adapters/src/harness/outcome.rs`: the attempt outcomes of [part 13](../../spec/13-model-registry-and-provider-cron.md)
 - `crates/registry/src/requalify.rs`: probe harness versions hourly; a change moves the affected entries out of production
 - `crates/registry/src/smoke.rs`: the fixed smoke suite, run in a sandbox
-- `crates/conformance/tests/part13_registry.rs`: the `MR7` and `MR18` tests
+- `crates/conformance/tests/part13_registry.rs`: the `MR7`, `MR9` and `MR18` tests
 
 ## Out of scope
 
@@ -39,4 +39,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-M: under 400 changed lines. One contract, three adapters that share most of their code, one requalification job and two fixtures.
+M: under 400 changed lines. One contract, three adapters that share most of their code, one requalification job and three fixtures.

@@ -30,7 +30,7 @@ Every row maps one of the 19 specification parts to what already exists in `tran
 
 ## 2. Work breakdown by milestone
 
-The SK milestone and milestones M0, M1, and M2 are broken into issues that each fit one reviewable pull request (size S under 150 lines, M under 400 lines, L larger with a written reason). Each issue has a GitHub-ready file under `docs/plan-issues/`. Milestones M3, M4, and M5 are listed as epics only.
+The SK milestone and milestones M0, M1, and M2 are broken into issues that each fit one reviewable pull request (size S under 150 lines, M under 400 lines, L larger with a written reason). Each issue has a GitHub-ready file under `docs/plan-issues/`. Issues are built in dependency order, not number order. Milestones M3, M4, and M5 are listed as epics only.
 
 ### SK: Walking skeleton (first, v0.0.1)
 
@@ -46,7 +46,7 @@ Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes 
 | [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Broker for model calls; the sandbox reaches nothing else | `EX1`, `EX2`, `EX6` |
 | [M0-09](plan-issues/M0-09-role-definitions.md) | Builder role only: its prompt is loaded from the factory repository | `MR12` |
 | [M1-01](plan-issues/M1-01-github-and-sentry-intake.md) | GitHub intake of one labelled issue (15-minute poll; webhooks and Sentry stay in M1) | `IN2`, `IN4` |
-| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | One harness adapter with one fixed model from policy | covered by SK-01 |
+| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | One harness adapter with one fixed model from policy, and the smoke suite it must pass | covered by SK-01 |
 | [M2-05](plan-issues/M2-05-sandbox-adapter-and-warm-image.md) | Rootless Docker per attempt until the M2-04 spike picks the backend | `EX1`, `EX2` |
 | [M2-06](plan-issues/M2-06-guia-la-runner-adapter.md) | Vitest only | `BU9` |
 | [M2-07](plan-issues/M2-07-independent-verifier-and-proof-reports.md) | Verifier reruns the tests outside the worker; a plain proof report | `BU6`, `BU10`, `BU11` |
@@ -62,8 +62,8 @@ Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes 
 | --- | --- | --- | --- | --- | --- |
 | [M0-01](plan-issues/M0-01-ledger-core.md) | Ledger core | [part 11](../spec/11-ledger.md) | `LG1`, `LG3`, `LG5`, `LG6`, `LG7`, `LG8`, `LG9`, `LG10`, `LG11` | none | M |
 | [M0-02](plan-issues/M0-02-snapshot-and-decision-replay.md) | Snapshot and decision replay | [part 11](../spec/11-ledger.md) | `LG4` | M0-01 | S |
-| [M0-03](plan-issues/M0-03-policy-file-and-schema.md) | Policy file and schema | [part 12](../spec/12-policy-file.md) | `PO1`, `PO2`, `PO3`, `PO4`, `PO5`, `PO6`, `PO8` | M0-01 | M |
-| [M0-04](plan-issues/M0-04-repository-profile-and-guia-la-onboarding.md) | Repository profile and guia-la onboarding | [part 18](../spec/18-repository-profile-and-context.md) | `RP1`, `RP2`, `RP3`, `RP8`, `RP9`, `RP10` | M0-03, M0-09 | S |
+| [M0-03](plan-issues/M0-03-policy-file-and-schema.md) | Policy file and schema | [part 12](../spec/12-policy-file.md) | `PO1`, `PO2`, `PO3`, `PO4`, `PO5`, `PO8` | M0-01 | M |
+| [M0-04](plan-issues/M0-04-repository-profile-and-guia-la-onboarding.md) | Repository profile and guia-la onboarding | [part 18](../spec/18-repository-profile-and-context.md) | `RP1`, `RP2`, `RP3`, `RP6`, `RP7`, `RP8`, `RP9`, `RP10`, `PO6` | M0-03, M0-09 | S |
 | [M0-05](plan-issues/M0-05-permit-gate-and-pre-effect-recheck.md) | Permit gate and pre-effect recheck | [part 17](../spec/17-execution-environment.md) | `EX4`, `EX5` | M0-01, M0-03 | M |
 | [M0-06](plan-issues/M0-06-factory-fork-and-eligibility-check.md) | Factory fork and eligibility check | [part 17](../spec/17-execution-environment.md) | `EX3`, `EX11`–`EX17`, `EX19`–`EX21` | M0-04, M0-05 | S |
 | [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Credential broker and egress proxy | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX8`, `EX9` | M0-05 | M |
@@ -89,13 +89,13 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
 | [M2-01](plan-issues/M2-01-codexbar-quota-and-reservations.md) | CodexBar quota reader and reservations | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR6` | M1-05 | S |
-| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | Harness adapter contract and baseline adapters | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR7`, `MR18` | M0-07, M1-05 | M |
+| [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | Harness adapter contract and baseline adapters | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR7`, `MR9`, `MR18` | M0-07, M1-05 | M |
 | [M2-03](plan-issues/M2-03-single-task-planner.md) | Single-task planner and declared files | [part 06](../spec/06-planner-router.md) | `PN1`, `PN4`, `PN5` | M0-02, M1-03 | S |
 | [M2-04](plan-issues/M2-04-sandbox-spike.md) | Sandbox spike | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX10` | M0-06, M0-07 | M |
 | [M2-05](plan-issues/M2-05-sandbox-adapter-and-warm-image.md) | Sandbox adapter and warm image builder | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX9`, `EX10` | M2-04 | M |
 | [M2-06](plan-issues/M2-06-guia-la-runner-adapter.md) | guia-la runner adapter | [part 07](../spec/07-build-loop-and-checks.md) | `BU9`, `BU10` | M0-04, M2-05 | S |
 | [M2-07](plan-issues/M2-07-independent-verifier-and-proof-reports.md) | Independent verifier and proof reports | [part 07](../spec/07-build-loop-and-checks.md) | `BU6`, `BU9`, `BU10`, `BU11` | M2-05, M2-06 | M |
-| [M2-08](plan-issues/M2-08-scope-judge-and-protected-hold.md) | Scope judge and protected-change hold | [part 07](../spec/07-build-loop-and-checks.md) | `BU5`, `BU7` | M0-05, M2-03 | S |
+| [M2-08](plan-issues/M2-08-scope-judge-and-protected-hold.md) | Scope judge and protected-change hold | [part 07](../spec/07-build-loop-and-checks.md) | `BU5`, `BU7` | M0-05, M0-09, M2-03 | S |
 | [M2-09](plan-issues/M2-09-build-router-and-rung-climbing.md) | Build router and rung climbing | [part 07](../spec/07-build-loop-and-checks.md) | `BU1`, `BU2`, `BU3`, `BU4` | M2-01, M2-02, M2-07, M2-08 | M |
 | [M2-10](plan-issues/M2-10-git-checkpoints-and-fork-pr-push.md) | Git checkpoints and fork PR push | [part 07](../spec/07-build-loop-and-checks.md) | `BU8` | M0-05, M0-06, M2-09 | S |
 | [M2-11](plan-issues/M2-11-context-packs-and-tool-sets.md) | Context packs and role tool sets | [part 18](../spec/18-repository-profile-and-context.md) | `RP4` | M0-04, M2-03 | S |
@@ -107,9 +107,11 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14, M2-20 | S |
 | [M2-18](plan-issues/M2-18-simulated-user.md) | Simulated user | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | M |
 | [M2-19](plan-issues/M2-19-weakened-test-check.md) | Weakened-test check | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | S |
-| [M2-20](plan-issues/M2-20-eval-suite-runner.md) | Eval suite runner | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR11`, `MR13`, `MR14` | M0-09, M2-01, M2-02, M2-05, M2-07 | M |
+| [M2-20](plan-issues/M2-20-eval-suite-runner.md) | Eval suite runner | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR11`, `MR13`, `MR14` | M0-09, M2-01, M2-02, M2-05, M2-07, M2-08 | M |
 
 ### M3: Spec and review (epics only)
+
+An epic that first uses a role delivers its definition and eval suite before that role does real work; the reviewer suite of E3-06 lands before E3-02 goes live.
 
 - **E3-01 Spec loop** ([part 05](../spec/05-spec-loop.md)): code-first grounding, batched grill questions, EGM Lite and Full cold critics, WorkSpec hashing and invalidation; for a design question the repository cannot settle, 2 or 3 model families each propose an answer and vote blind, and the owner gets the winner with the votes instead of an open question (owner, 2026-12-14); each WorkSpec has a product part (what must be true for users, which the owner reviews and the simulated user tests against) and a tech part (the shape of the code, which reviewers check) (owner, 2026-12-14) (`SP1`–`SP8`).
 - **E3-02 Review loop** ([part 08](../spec/08-review-loop.md)): independent read-only reviewers, review ladder, credible-finding repair loop, bot auto-fix, UI QA checklists; policy rule (owner, 2026-12-14): a code reviewer's model tier is never below the builder's, and cheaper models review only narrow lenses such as style and typos. Each reviewer has one specialty (correctness, security, UX, simplicity, or "real fix or workaround"), and the triage risk picks which run, so low-risk jobs skip security (owner, 2026-12-14) (`RV1`–`RV8`).
@@ -173,7 +175,7 @@ Testing proves the invariants in [spec.md](../spec.md) at six layers:
 The plan is sequenced by gates, not calendar dates. The **walking skeleton** comes first, as its own milestone (owner decision, 2026-12-14): every stage from intake to a verified fork PR runs end to end on `luandro/guia-la` in its thinnest form (one issue, one lane, one fixed model, manual merge) before M0 to M2 thicken the stages and before spec interviews, automated review, parallel lanes, or autopilot.
 
 0. **SK Walking skeleton -> Gate:** SK-01 takes one labelled guia-la issue to a verified PR on `factory-fork/guia-la`, the owner merges it by hand, the run replays from the ledger, and the SK fixtures pass.
-1. **M0 Foundations -> Gate:** all M0 fixtures (`LG1`, `LG3`–`LG7`, `PO1`–`PO6`, `PO8`, `RP1`–`RP3`, `RP8`–`RP10`, `MR12`, `EX1`–`EX9`, `LG8`, `LG9`, `LG10`, `LG11`, `EX11`–`EX17`, `EX19`–`EX21`) pass; `guia-la` passes the fork eligibility check; `index.json` CI check is green.
+1. **M0 Foundations -> Gate:** all M0 fixtures (`LG1`, `LG3`–`LG7`, `PO1`–`PO6`, `PO8`, `RP1`–`RP3`, `RP6`–`RP10`, `MR12`, `EX1`–`EX9`, `LG8`, `LG9`, `LG10`, `LG11`, `EX11`–`EX17`, `EX19`–`EX21`) pass; `guia-la` passes the fork eligibility check; `index.json` CI check is green.
 2. **M1 Shadow routing -> Gate:** intake, triage, classifier, pool, registry, and static Kanban run live in shadow on `guia-la`; type and priority match the owner's labels on at least 90% of issues over 2 weeks; all M1 fixtures pass.
 3. **M2 Build and verify (full single lane) -> Gate:** `M2-04` sandbox backend is chosen and merged into [part 17](../spec/17-execution-environment.md); one lane opens verified PRs on `factory-fork/guia-la`; 80% of reproduced bugs get a verified PR; zero self-certification incidents; R2 backup and restore drill pass; dogfooding begins on low-risk factory issues.
 4. **M3 Spec and review -> Gate:** spec loop, review loop, and Hermes Telegram channel run on `guia-la`; 70% of PRs accepted without edits; under 5 human minutes per issue.
