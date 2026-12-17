@@ -16,7 +16,7 @@ A rollback is the one exception. When the PR restores, by hash, a role version t
 - `MR11`: The PR cannot merge until smoke and the suite pass on its head; until then the old version builds
 - `MR14`: Suite not passed; the PR cannot merge
 - `MR19`: The PR cannot merge
-- `MR23`: The revert merges at once; the suite reruns; the demoted entry stays demoted
+- `MR23`: The revert merges at once; the suite reruns at once, even with the evaluation allowance used up; the demoted entry stays demoted
 - `MR25`: The passed status is withdrawn, so the PR cannot merge; the suite runs again
 - `MR31`: The revert also removes exactly those cases; the set loads and the old role version is in use
 

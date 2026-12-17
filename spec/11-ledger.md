@@ -29,7 +29,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Eval result | Suite version, the qualification key of every configuration compared, result per task and run, plan-window share and time; scorer grades are stored apart, marked advisory ([part 13](13-model-registry-and-provider-cron.md)) |
 | Evidence manifest | What ran on which candidate and with what result ([part 07](07-build-loop-and-checks.md)) |
 | Automation authority | Per repository and type: the effective level, `automation.granted` (by the authenticated owner) and `automation.demoted` (the confirmed regression); the qualifying shadow decisions, each for one distinct PR on its exact candidate and recorded before the owner's comparable outcome; and the clean count, which an unsafe call resets ([part 09](09-merge-router-and-queue.md)) |
-| Evaluation allowance | Per plan window: the share evaluation jobs may use, with reserved and actual use; never mixed with an issue's budget ([part 13](13-model-registry-and-provider-cron.md)) |
+| Evaluation allowance | Per plan window: the share evaluation jobs may use, with reserved and actual use, and any rollback rerun recorded over it; never mixed with an issue's budget ([part 13](13-model-registry-and-provider-cron.md)) |
 | Issue budget | The original allowance, each explicit increase and grace extension as separate entries, and reserved and actual use per provider window, cumulative across every attempt |
 
 ## Behaviour

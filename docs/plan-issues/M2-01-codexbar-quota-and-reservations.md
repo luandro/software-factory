@@ -7,7 +7,7 @@ Labels: milestone:M2, part:13, size:S
 
 ## Goal
 
-This PR delivers the CodexBar quota reader and ledger-backed reservations, and replaces `runtime_state.py`. Every 5 minutes the reader runs the CodexBar command-line tool and records each window's remaining share and reset time; it never reads credential fields. Before any call or attempt that spends quota, the ledger reserves the allowance (the issue's, or the evaluation allowance for an evaluation job) and the window's share in one transaction, so parallel lanes cannot spend the same allowance twice. A stale reading counts as empty.
+This PR delivers the CodexBar quota reader and ledger-backed reservations, and replaces `runtime_state.py`. Every 5 minutes the reader runs the CodexBar command-line tool and records each window's remaining share and reset time; it never reads credential fields. Before any call or attempt that spends quota, the ledger reserves the allowance (the issue's, or the evaluation allowance for an evaluation job) and the window's share in one transaction, so parallel lanes cannot spend the same allowance twice. An old reading is trusted less in the steps part 13 gives under Freshness, and after the last step the window counts as empty.
 
 ## Acceptance fixtures
 
