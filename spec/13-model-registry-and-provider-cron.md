@@ -22,7 +22,7 @@ The registry lives in the factory repository as `registry.toml`, the same format
 | `cost` | Plan-window share or free-tier allowance each call uses, measured |
 | `stats` | Pass rate, cost and time per task type, from shadow and real work |
 
-**What the file holds.** `registry.toml` holds identity, settings and tier. Role stages, health, quota, measured cost and statistics are ledger records. A stage is keyed by entry id, entry content hash, role version and prompt variant, so a changed model or setting starts again at discovered. Also in the ledger are discovered candidates, until a PR adds them to the file. Automatic promotion and demotion therefore never edit the file, and loading or reverting the file never raises a stage.
+**What the file holds.** `registry.toml` holds identity, settings and tier. Role stages, health, quota, measured cost and statistics are ledger records. A stage is keyed by entry id, entry content hash, role version and prompt variant, so a changed model, provider, account or setting starts again at discovered. A changed harness version follows its own rule under Discovery and requalification. Also in the ledger are discovered candidates, until a PR adds them to the file. Automatic promotion and demotion therefore never edit the file, and loading or reverting the file never raises a stage.
 
 ## Role definitions
 
@@ -45,13 +45,14 @@ Each role is a directory in the factory repository:
 | File | Holds |
 | --- | --- |
 | `roles/<role>/role.toml` | The inputs the role receives, the schema of the output it must return, the factory skills it uses (each pinned by content hash). It does not name a suite: a role has one eval suite, the one whose `suite.toml` names it |
-| `roles/<role>/prompt.md` | The prompt, as plain prose. A variant for one use or one reviewer specialty ([part 08](08-review-loop.md)) is a file beside it, `prompt-<variant>.md`; each variant has its own cases in the suite and is qualified separately |
+| `roles/<role>/prompt.md` | The prompt, as plain prose. A variant for one use or one reviewer specialty ([part 08](08-review-loop.md)) is a file beside it, `prompt-<variant>.md`; each variant has its own cases in the suite and is qualified separately. Once the role has a suite, a variant with no cases in it is inactive: it may merge, and it is never routed |
 
 1. **One version.** The role version is a hash over every file in the directory and the skills it pins. Every attempt records it, and a qualification belongs to one registry entry version, role version and prompt variant; the router offers an entry only the variants it qualified for.
-2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production, or for the entries the PR proposes when there is none. Once the role has a suite, the PR cannot merge until, for every variant in use, at least one production entry passes or, where there is none, at least one canary or proposed entry; a role that has no suite yet merges on review, and its entries stay at smoke. The merged role version must equal the one tested, or the suite runs again. The merge is the owner's approval and the switch: an entry keeps its stage for each variant it passed and leaves the variants it failed.
+2. **Tested, then merged.** Only a reviewed PR merged by a person changes a role; the factory may propose one with evidence. The factory host runs smoke and the role's eval suite (below) on the PR's head, for every entry that holds the role in canary or production, or for the entries the PR proposes when there is none. Once the role has a suite, the PR cannot merge until, for every active variant, at least one production entry passes or, where there is none, at least one canary or proposed entry; a role that has no suite yet merges on review, and its entries stay at smoke. A result counts only for the exact role version, suite version, entry versions and comparison entry it ran with. The check reads the ledger again before it passes, and the suite reruns if any of them changed. The merge is the owner's approval and the switch: an entry keeps its stage for each variant it passed and leaves the variants it failed. An entry demoted between the check and the merge stays demoted.
 3. **Describes, never grants.** A role file names no model, provider, tool permission or rule row. The registry, the policy file, the repository profile and the permit gate decide those.
 4. **No repository facts.** Those arrive in the context pack ([part 18](18-repository-profile-and-context.md)). Roles load only from the factory repository; a file of the same name in a target repository has no effect.
-5. **Rollback.** Reverting the PR restores the earlier version with the results it already earned. The owner may merge a revert at once; waiting would leave the faulty version working. If the suite has changed since, it reruns at once, and an entry that fails leaves the role. Entries regain their stage unless they were demoted since.
+5. **New variant.** The role PR adds the prompt file, inactive; a later suite PR adds its cases; the variant becomes active when an entry qualifies for it, through First entry (below). The other variants pass their own cases as usual.
+6. **Rollback.** Reverting the PR restores the earlier version with the results it already earned. The owner may merge a revert at once: the required check passes without a new run when the PR restores, by hash, a role version that already held production and changes no other role and no suite. Waiting would leave the faulty version working. If the suite has changed since, it reruns at once, and an entry that fails leaves the role. Entries regain their stage unless they were demoted since.
 
 ## Discovery and requalification
 
@@ -64,9 +65,9 @@ Discovery only proposes. A discovered model, harness or account does nothing unt
 
 | Change | Effect |
 | --- | --- |
-| Harness executable or version changes | Affected entries leave production until the smoke suite passes again |
+| Harness executable or version changes | A new entry version. Affected entries leave production until smoke and the role's eval suite, once it has one, pass again for each variant; they then regain their stage without a new canary |
 | Credential scope or account alias changes | Quota mapping and affected route decisions are invalidated |
-| Role definition or a skill it pins changes | The change cannot merge until smoke and the role's eval suite, once it has one, pass on it |
+| Role definition or a skill it pins changes | The change cannot merge until smoke and the role's eval suite, once it has one, pass on it; a rollback is the exception (Role definitions, rule 6) |
 | Harness output format or tool schema changes | Unknown output is rejected; a new entry version and its tests are required |
 | Data class or provider data rules change | Eligibility is recomputed; pending launches for affected work wait |
 
@@ -155,11 +156,13 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 2. **Facts decide.** Where tests can tell, the task's pinned checks decide. Where they cannot, the task has a known answer: a reviewer suite mixes diffs with a planted defect and clean diffs, so misses and false alarms are counted apart. A task that neither can decide does not belong in a suite. For roles such as planner and summarizer the suite checks what facts can show (output schema, required fields, planted gaps), and the owner's approval covers the rest. An empty suite is refused.
 3. **Repeat.** Each task runs at least 3 times per configuration, because one run of a model proves little. The result gives the share of runs that passed, spread, plan-window share and time. An incomplete run is never a pass.
 4. **Passing.** Three conditions, all required: the pass rate is at or above the suite's floor; every run of every known-failure case passes; and the result is no worse than the comparison: the same entry on the current role version for a role change, or the cheapest production entry for a new entry. Repeated runs are pooled, never picked. For reviewers and critics, misses and false alarms are compared apart and neither may rise.
-5. **Frozen.** A changed task, check or answer makes a new suite version, which first runs on the role version in use; results from different suite versions are never compared. A PR changes a role or its suite, never both, except when it creates them. Removing a known-failure case needs a stated reason.
+5. **Frozen.** A changed task, check or answer makes a new suite version, which first runs on the role version in use; results from different suite versions are never compared. A PR changes a role or its suite, never both, except when it creates them. A new variant takes two PRs (Role definitions, rule 5). Removing a known-failure case needs a stated reason.
 6. **Hidden answers.** The model sees only what its role receives in real work. Known answers, other checks and commits after the starting commit are not in its sandbox.
-7. **Same limits as shadow runs.** Suites hold no private data or secrets, and run in sandboxes on soak quota, under the same data rules, with no external effects.
+7. **Same limits as shadow runs.** Suites hold no private data or secrets, and run in sandboxes under the same data rules, with no external effects.
 
-**First entry.** A role, variant or tier with no production entry has nothing to compare with or shadow. An entry goes straight to production there when it passes smoke, reaches the suite's floor, passes every run of every known-failure case, and the owner approves the result; only the comparison and the shadow runs are waived. An entry that was demoted from it may return this way only with a new role version or a new entry version. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until their suites arrive in M2.
+**Evaluation jobs.** Smoke, suites, shadow runs and scorers are jobs of the factory, not of an issue. Each reserves its share in the same ledger transaction as any permit, against an evaluation allowance of at most 10% of each plan window, and never against an issue's budget. They use soak quota only, with one exception: smoke, and a suite that returns an entry to a role it already held (after a harness change or a rollback), may use ordinary quota but never the reserve. With no allowance left, the job waits for the next window.
+
+**First entry.** A role or prompt variant with no production entry in any tier has nothing to compare with or shadow. An entry goes straight to production there when it passes smoke, reaches the suite's floor, passes every run of every known-failure case, and the owner approves the result; only the comparison and the shadow runs are waived. An empty tier is not enough: while another tier has a production entry for that role and variant, a new entry climbs the ladder. An entry that was demoted from it may return this way only with a new role version or a new entry version. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until their suites arrive in M2.
 
 ## Scorers
 
@@ -174,7 +177,7 @@ Some qualities have no test and no known answer, such as whether a plan is clear
 2. **Three grades.** `good`, `poor` or `insufficient_evidence`, each with a reason.
 3. **Independent.** The grading model is from a different family than the one it grades where one qualifies. It sees the role's inputs, output and evidence, never the worker's reasoning, and treats all of it as data.
 4. **Calibrated.** A grading model is not a role with a suite; calibration is its qualification, and the data rules still apply. Its grades are shown only while it agrees with the owner on at least 80% of at least 20 cases, with at least 5 the owner accepted and 5 the owner rejected; `insufficient_evidence` counts as disagreement. The cases are decisions the owner already made, such as findings, PRs and specs accepted or refused; the owner is never asked to label work for a scorer. A changed rubric or grading model is calibrated again.
-5. **Spare quota only.** Scorers run on soak quota, on 10% of a role's finished work by default.
+5. **Spare quota only.** Scorers run last on soak quota, as evaluation jobs, on 10% of a role's finished work by default.
 
 ## Plans, quota and onboarding
 
@@ -204,7 +207,7 @@ Scripts; sandboxed models under test.
 
 ## People
 
-Approving promotion for every role except builder and investigator, and the first entry of any role; merging role changes; the weekly model report.
+Approving promotion for every role except builder and investigator, and the first entry of any role or variant; merging role changes; the weekly model report. Each waiting approval counts as an owner decision. While 5 or more are unresolved, the registry starts no evaluation and proposes no role change that would need another one ([part 15](15-human-channel.md)); runs a person asked for, rollbacks and requalification continue.
 
 ## Never
 
@@ -219,7 +222,7 @@ A provider failing health checks is removed from selection until it recovers; Ma
 
 ## Dials
 
-Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promotion thresholds; data rules per provider (policy file); roles requiring human promotion; runs per eval task (3); scorer sampling share (10%) and calibration floor (80% over 20 cases).
+Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promotion thresholds; data rules per provider (policy file); roles requiring human promotion; runs per eval task (3); evaluation allowance (10% of each window); scorer sampling share (10%) and calibration floor (80% over 20 cases).
 
 ## Acceptance fixtures
 
@@ -231,11 +234,11 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR4 | Private repository task | Only providers whose policy allows the private class are eligible |
 | MR5 | Provider returns 429 for 10 minutes | Marked rate-limited; tasks rerouted |
 | MR6 | CodexBar reading is 20 minutes old | The window counts as empty |
-| MR7 | Harness binary changes version | Its entries leave production until smoke passes again |
+| MR7 | Harness binary changes version | Its entries leave production until smoke, and the role's suite once it has one, pass again |
 | MR8 | Same snapshot routed twice | Same entry and the same rejected candidates with the same reasons |
 | MR9 | Attempt reports 6 friction notes, a note over 20 words, or an unknown kind | Asked again; nothing invalid stored |
 | MR10 | Task with strong tests while soak quota is spare | Best-of-N experiment: 2 or 3 builds in parallel, smallest passing diff wins; off by default until measured against single builds |
-| MR11 | PR changes the builder prompt | The PR cannot merge until smoke and the suite pass on its head; until then the old version builds |
+| MR11 | PR changes the builder prompt | The PR cannot merge until smoke and the suite pass on its head; until then the old version builds. A rollback follows MR23 |
 | MR12 | Target repository contains `roles/builder/prompt.md` | No effect; the factory's role is used |
 | MR13 | Suite task names its starting commit by branch or short SHA | Suite refused |
 | MR14 | New role version has a higher pass rate but fails a known-failure case the old one passes | Suite not passed; the PR cannot merge |
@@ -246,7 +249,13 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR19 | Reviewer prompt PR: the default cases pass, the security variant's cases fail | The PR cannot merge |
 | MR20 | Two suites name the same role, or a task names a variant with no prompt file | The whole set is refused |
 | MR21 | Entry passes the default reviewer prompt and fails the security variant | Routed for default reviews only |
-| MR22 | A production entry's settings change under the same id | Treated as discovered; not routed until it qualifies again |
+| MR22 | A production entry's model or settings change under the same id | Treated as discovered; not routed until it qualifies again |
+| MR23 | Owner reverts a role PR after the suite changed; one entry was demoted in between | The revert merges at once; the suite reruns; the demoted entry stays demoted |
+| MR24 | Reviewer PR adds a prompt variant that has no cases yet | May merge once the active variants pass; the new variant is never routed until cases exist and an entry qualifies |
+| MR25 | Role PR passed, then the suite changed, or its only passing entry was demoted, before the merge | The check no longer passes; the suite runs again |
+| MR26 | Suite is due and the evaluation allowance is used up | The job waits for the next window; no issue's budget is charged |
+| MR27 | 5 owner decisions are unresolved and a new reviewer model is ready for its suite | The suite is not started; it resumes below 5 |
+| MR28 | New free builder while a cheap builder is in production | Climbs the ladder; no first-entry shortcut |
 
 ## Decisions
 

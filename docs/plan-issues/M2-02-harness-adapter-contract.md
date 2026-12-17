@@ -7,11 +7,11 @@ Labels: milestone:M2, part:13, size:M
 
 ## Goal
 
-This PR delivers the harness adapter contract and the three baseline adapters: Claude Code, Codex and OpenCode. An adapter is declared with typed fields (executable path and version, how the prompt is passed, model flags, timeouts, exit-code mapping) and no free-form command templates, and it must provide `probe`, `start`, `observe`, `cancel`, `collect`, `usage` and `reconcile` or it stays disabled. Every adapter runs inside the attempt's sandbox and calls models only through the credential broker. When a harness binary changes version, its entries leave production until the smoke suite passes again. A harness's own permission prompt is refused at once and recorded, so a lane never waits for an answer nobody can give. `collect` also returns the attempt's friction notes (owner, 2026-12-14): at most 5, each 20 words or fewer, each with a kind (`navigation`, `checks`, `standards`, `tools`, `info`, `other`). They are stored in the ledger as agent-written fields, counted per kind in the daily digest, and read by the corrections-to-checks epic (E3-05).
+This PR delivers the harness adapter contract and the three baseline adapters: Claude Code, Codex and OpenCode. An adapter is declared with typed fields (executable path and version, how the prompt is passed, model flags, timeouts, exit-code mapping) and no free-form command templates, and it must provide `probe`, `start`, `observe`, `cancel`, `collect`, `usage` and `reconcile` or it stays disabled. Every adapter runs inside the attempt's sandbox and calls models only through the credential broker. When a harness binary changes version, its entries leave production until smoke, and the role's eval suite once it has one, pass again. A harness's own permission prompt is refused at once and recorded, so a lane never waits for an answer nobody can give. `collect` also returns the attempt's friction notes (owner, 2026-12-14): at most 5, each 20 words or fewer, each with a kind (`navigation`, `checks`, `standards`, `tools`, `info`, `other`). They are stored in the ledger as agent-written fields, counted per kind in the daily digest, and read by the corrections-to-checks epic (E3-05).
 
 ## Acceptance fixtures
 
-- `MR7`: Its entries leave production until smoke passes again
+- `MR7`: Its entries leave production until smoke, and the role's suite once it has one, pass again
 - `MR18`: Refused at once and recorded; the lane does not wait
 - `MR9`: Asked again; nothing invalid stored
 

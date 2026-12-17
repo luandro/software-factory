@@ -44,4 +44,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-S: under 150 changed lines. One small table, one station module and six fixture tests; the investigator adapter already exists from M0-04.
+S: under 150 changed lines. One small table, one station module and six fixture tests, plus the investigator adapter.

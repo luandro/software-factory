@@ -30,7 +30,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
 | Lanes | Each repository starts with 1. Over a rolling 4 weeks with at least 20 dispatched tasks, add one lane when ready tasks with no declared-file overlap wait a median of more than 1 day and under 20% of ready tasks overlap; drop one when integration failures plus forced re-reviews exceed 10% of merges. Automatic, no owner grant, told in the digest; never bypasses an owner gate ([part 03](03-issue-pool-and-dispatcher.md)) | Pool, Planner |
 | Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
-| Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3, shadow work and eval suites, then scorers | Build, Pool |
+| Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3, shadow work and eval suites, then scorers; evaluation jobs use at most 10% of a window | Build, Pool |
 | CI rounds per task | 2 | Build |
 | Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
@@ -92,6 +92,7 @@ confidence_floor = 0.7
 [quota]
 plan_reserve_share = 0.30    # of each plan window, for evidence-based P0 and P1
 soak_from = 0.80             # share of a window elapsed after which unused quota runs maintenance, P3, shadow, eval suites, then scorers
+eval_share = 0.10            # most of a window evaluation jobs may use
 
 [limits]
 ci_rounds = 2

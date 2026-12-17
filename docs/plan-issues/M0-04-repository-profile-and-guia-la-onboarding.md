@@ -27,7 +27,7 @@ The profile also declares the environment its sandboxes are built from (images p
 
 ## Dependencies
 
-M0-03, M0-09
+M0-03
 
 ## Declared files
 
@@ -38,13 +38,13 @@ All in `transistir/factory-runtime`.
 - `policy/factory.toml`: the `luandro/guia-la` entry, data class public
 - `crates/policy/src/profile.rs`: the profile loader; a profile cannot raise automation or remove protected paths
 - `crates/control-plane/Cargo.toml` and `crates/control-plane/src/profile.rs`: `profile.version` and the baseline check of the profile's commands on `main`
-- `crates/adapters/src/investigator.rs`: the cheap read-only agent that drafts a profile
 - `crates/factory-cli/src/cmd/setup.rs`: `factory setup` and `factory discover`
 - `crates/conformance/tests/part18_profile.rs`: the fixture tests
 
 ## Out of scope
 
 - The eligibility check and the factory fork: M0-06.
+- Drafting a profile with a model: a person writes the guia-la profile; drafting comes with E5-03, once the investigator is qualified.
 - Context packs and tool sets per role: M2-11.
 - Weekly drift checks between profile and repository: the maintenance cron, E5-03.
 - Reflection proposals after merge: E4-05.

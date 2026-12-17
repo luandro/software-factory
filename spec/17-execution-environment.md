@@ -22,7 +22,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 1. Check the action is the current decision and the task is dispatchable.
 2. Check action-specific authority and that bindings (candidate commit, base commit, spec hash, policy version, grant; [part 11](11-ledger.md)) are current.
-3. Check plan quota and reservations, and the owner fence.
+3. Check plan quota and reservations (the issue's budget, or the evaluation allowance for an evaluation job), and the owner fence.
 4. Persist the intent and consume any single-use grant in the same transaction.
 5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it.
 

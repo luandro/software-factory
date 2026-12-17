@@ -34,9 +34,9 @@ All in `transistir/factory-runtime`.
 
 ## Out of scope
 
-- Running suites, and the check that blocks a role PR until they pass: M2-20.
+- Running suites, and the check that blocks a role PR until they pass: M2-20 and M2-22.
 - Other roles: each is added by the issue that first uses it.
-- Scorers: E3-06.
+- Scorers: E5-05.
 
 ## Size
 

@@ -34,7 +34,7 @@ All in `transistir/factory-runtime`.
 - `crates/registry/src/health.rs`: health and quota checks every 5 minutes, rate-limited and down marks, freshness rules
 - `crates/registry/src/discovery.rs`: daily discovery through `model-catalog-discover.py` and `model-detect-new.py`; entries start as discovered
 - `crates/registry/src/route.rs`: the pure route decision with its rejected candidates and input hash
-- `crates/ledger/src/records.rs`: the Route decision record and the role-stage records
+- `crates/ledger/src/records.rs`: the Route decision record with its qualification key, and the role-stage records
 - `crates/conformance/tests/part13_registry.rs`: the fixture tests
 
 ## Out of scope
