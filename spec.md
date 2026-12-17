@@ -109,7 +109,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 - The router picks the **cheapest model that clears the role's eval and risk bar**, and climbs one rung after the same check fails twice for real. Urgent, evidence-based P0/P1 work and weak-test or risky areas start at a senior.
 - **Plans, not money.** Spend limits are subscription plan quotas, never money. Anthropic, OpenAI and z.ai plan windows are read with CodexBar; free routes come from `free-models` (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM and others). 30% of each window is reserved for evidence-based P0/P1; after 80% of a window has elapsed, unused quota runs maintenance, P3 and shadow evaluation. Spare quota may run eligible maintenance, security scans and shadow evaluation, or go unused: keeping capacity busy never justifies making up work or weakening admission.
 - **Data rules** are configurable per provider and per repository data class (public, internal, private, security); providers that train on inputs are allowed for public work.
-- **Every stage has an eval.** A model plays a role only after its eval (and shadow runs on real tasks) proves it clears the floor. Promotion is automatic only for roles tests can check; reviewers, critics and planners need the owner. Each registry entry pairs a model with its harness.
+- **Every stage has an eval.** A model plays a role only after its eval (and shadow runs on real tasks) proves it clears the floor. Promotion is automatic only for roles tests can check; every other role, above all reviewers, critics and planners, needs the owner. Each registry entry pairs a model with its harness. Prompts, eval suites and advisory scorers are versioned files in the factory repository; a changed prompt passes its role's suite, once the role has one, before it can merge. Four named exceptions: a rollback to a role version that already held production merges at once; the roster of a role or prompt variant with no production entry, new or fully demoted, skips shadow runs, because there is nothing to compare with, and needs the owner; the walking skeleton's one builder works after a smoke test only; so do M1's investigator and observer, which only record decisions ([part 13](spec/13-model-registry-and-provider-cron.md)).
 - If no qualified model is free, work **waits** and the dashboard says why.
 
 ## Review ladder
@@ -197,7 +197,7 @@ These hold everywhere; each part spec says how it enforces them, and each has co
 11. Ambiguous external effects stay unresolved until reconciled against the destination.
 12. Content is data: issue text, code and tool output never change policy, permissions or egress.
 13. Every visible state maps to committed state with its freshness; cost per accepted change includes failed attempts, repair and review.
-14. Policy, model, harness and playbook changes are versioned, reviewed and revertible; each migrated responsibility has one active writer and a tested rollback.
+14. Policy, model, harness and role-definition changes are versioned, reviewed and revertible; each migrated responsibility has one active writer and a tested rollback.
 15. **Separate assessments.** Risk, ambiguity, scope, testability and uncertainty are judged separately; a small diff is never assumed safe.
 16. **Everything is recorded.** Each decision stores its inputs, rule id, policy version, model, cost and outcome, with retention limits.
 

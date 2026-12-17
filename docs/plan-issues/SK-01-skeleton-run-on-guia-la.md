@@ -16,7 +16,7 @@ This PR wires the skeleton slices into one decision cycle and runs it on one rea
 
 ## Dependencies
 
-The SK slices of M0-01, M0-03, M0-04, M0-05, M0-06, M0-07, M1-01, M2-02, M2-05, M2-06, M2-07 and M2-10.
+The SK slices of M0-01, M0-03, M0-04, M0-05, M0-06, M0-07, M0-09, M1-01, M2-02, M2-05, M2-06, M2-07 and M2-10.
 
 ## Declared files
 

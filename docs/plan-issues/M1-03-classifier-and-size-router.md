@@ -25,7 +25,7 @@ This PR delivers the classifier router: type, priority, size, the evidence-based
 
 ## Dependencies
 
-M0-02, M0-03, M1-02
+M0-02, M0-03, M0-09, M1-02
 
 ## Declared files
 

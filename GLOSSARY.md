@@ -87,6 +87,9 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; the lane rule adds one at a time when independent work waits and drops one when integration failures rise. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
 | **Policy file** | Every dial and data rule, plus the rule rows the running factory loads, generated from the part specs that own them, in TOML validated by JSON Schema, changed only by reviewed PR. |
+| **Role definition** | The versioned files that say what a model is asked to do in one role: its prompt, inputs, output and pinned skills. Changed only by reviewed PR. |
+| **Eval suite** | The repeatable test of one role: real tasks on pinned commits with a check or a known answer. A changed prompt or a new model must pass it. |
+| **Scorer** | A model that grades a sample of finished work against a written rubric. Advisory only: it never accepts a change, promotes a model or decides a route. |
 | **Plan window** | A subscription's usage period (for example 5 hours or a week), read with CodexBar. |
 | **Shadow** | The factory does the work and records what it would decide, but a person acts. |
 | **Checkpoint** | A work-in-progress commit on the factory fork, so a task resumes without losing work. |

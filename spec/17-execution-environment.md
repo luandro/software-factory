@@ -12,7 +12,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 | Component | Role |
 | --- | --- |
 | Worker sandbox | One fresh sandbox per attempt, started from the repository's warm image, with the task branch checked out, a curated tool set, no secrets and no direct network. Egress goes only through the broker and its proxy: model calls through the credential broker, package registries through the proxy |
-| Warm image | Per repository: dependencies installed, caches primed, rebuilt nightly and on lockfile change |
+| Warm image | Per repository, built from the environment its profile declares ([part 18](18-repository-profile-and-context.md)): dependencies installed, caches primed, rebuilt nightly and when the lockfile or that environment changes. Setup commands run in a sandbox with the same network rule as workers and no secrets |
 | Verifier sandbox | A separate sandbox that runs the pinned plan on the exact candidate; read-only access to the candidate; the same network rule as workers |
 | Factory fork | Where candidates, checkpoints (`factory/wip/*`) and PR branches are pushed; Actions are disabled on it and nothing is connected to it (no webhooks, deploy keys or apps other than the factory's own GitHub App, which pushes and runs no code); CI on PRs from it gets no repository secrets |
 | Permit gate | Turns a proposed action into a one-time permit after checking authority, revisions, plan quota and fences |
@@ -22,7 +22,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 1. Check the action is the current decision and the task is dispatchable.
 2. Check action-specific authority and that bindings (candidate commit, base commit, spec hash, policy version, grant; [part 11](11-ledger.md)) are current.
-3. Check plan quota and reservations, and the owner fence.
+3. Check plan quota and reservations (the issue's budget, or the evaluation allowance for an evaluation job), and the owner fence.
 4. Persist the intent and consume any single-use grant in the same transaction.
 5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it.
 

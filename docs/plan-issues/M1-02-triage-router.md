@@ -23,7 +23,7 @@ Failure fingerprints (owner, 2026-12-14): every machine-reported failure (Sentry
 
 ## Dependencies
 
-M0-02, M1-01
+M0-02, M0-09, M1-01
 
 ## Declared files
 
@@ -44,4 +44,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-S: under 150 changed lines. One small table, one station module and six fixture tests; the investigator adapter already exists from M0-04.
+S: under 150 changed lines. One small table, one station module and six fixture tests, plus the investigator adapter.

@@ -13,7 +13,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe sets the lane ceiling; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
-| Config | Policy file, model registry, repository profiles and people routing as TOML validated by JSON Schema | Decided |
+| Config | Policy file, model registry, repository profiles, people routing, role definitions and eval suites as TOML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
 | Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. Backend open between rootless Bubblewrap, a Docker container per attempt, and a microVM (microsandbox); the M2-04 spike decides ([17 Execution environment](../spec/17-execution-environment.md)) | Open (M2-04) |
 | Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; broker-only egress, so workers hold no credentials and never reach a model endpoint directly | Decided |

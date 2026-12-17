@@ -40,7 +40,7 @@ Security items never pass through TR1 to TR5 publicly: they go straight to the s
 
 ## Who does the work
 
-Rules first. One cheap read-only investigator when needed, limited to 10 minutes and a small token budget.
+Rules first. One cheap read-only investigator when needed, limited to 10 minutes and a small token budget. Before a priority exists, its cost is charged to the incoming item at the P3 default budget, and carried over to the issue the item becomes.
 
 ## People
 

@@ -12,9 +12,10 @@ The repository profile is what makes the factory general: everything specific to
 | Field | Example |
 | --- | --- |
 | Commands | install, build, lint, type check, unit test, full test, end-to-end test |
+| Environment | Base image and the images of services the tests need, each pinned by digest; setup commands; and the CPU, memory and disk one sandbox needs; the warm image is built from it ([part 17](17-execution-environment.md)) |
 | Module map | Folders to modules, owners, contracts between them |
 | Domain rules | Which paths are public interfaces, schemas and migrations, generated outputs, dependency manifests, configuration, shared runtime behaviour, test infrastructure and documentation contracts; the dispatcher derives claims from them ([part 03](03-issue-pool-and-dispatcher.md)) |
-| Protected paths | Proposed by the profile, confirmed in the policy file |
+| Protected paths | Proposed by the profile, confirmed in the policy file: for each default area (auth, payments, data migrations, CI workflows, infrastructure), its paths or a plain statement that the repository has none |
 | Test strength | Coverage or mutation score per module, refreshed weekly |
 | Rule files | AGENTS.md, CLAUDE.md, contributing guide, style guides |
 | Tool sets | Which tools each role gets (for example browser for UI tasks, database shell for migrations) |
@@ -24,7 +25,7 @@ The repository profile is what makes the factory general: everything specific to
 
 ## Behaviour
 
-1. **Onboarding.** A cheap read-only agent drafts the profile from the repository; a person reviews it in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
+1. **Onboarding.** A person writes the first profiles, starting with `guia-la`. Once the investigator has a production entry, it may draft them from the repository. Either way a person reviews the profile in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
 2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
 3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. Each drift review also asks the owner to confirm the factory fork's settings and the complete list of systems connected to the target repository, which keeps pushes eligible for the confirmation period ([part 17](17-execution-environment.md)). A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
 4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.
@@ -69,6 +70,9 @@ Tool sets per role; context pack size limits; drift check frequency.
 | RP5 | A reflection PR that only updates AGENTS.md merges | Normal checks, review and watch; no new reflection proposal |
 | RP6 | Profile lacks a `provides` entry the factory expects (test, build, run-app, feature map) | Loader reports it; readiness lowered |
 | RP7 | Repository AGENTS.md holds process rules that conflict with the factory's | Worker stops, records the conflict and reports it |
+| RP8 | Environment names its base image by tag, without a digest | Refused |
+| RP9 | Environment asks for more memory than the policy's sandbox limit | Refused; the owner raises the limit or changes the profile |
+| RP10 | Profile does not say where payments code lives, nor that there is none | Refused until it says one or the other |
 
 ## Decisions
 

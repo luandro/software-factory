@@ -11,12 +11,19 @@ This PR delivers the repository profile in TOML with its loader, and onboards th
 
 Process and product stay apart (owner, 2026-12-14): how the factory works (process rules, skills, review habits) lives only in the factory's pinned skills, never in the profile or the product repository. The profile holds product facts only, and declares what the repository provides: `test`, `build`, `run-app` and the feature map for the simulated user (M2-18). Every worker is told that if repository files such as AGENTS.md contain process instructions that conflict with the factory's, it stops, records the conflict and reports it. The loader reports a missing `provides` entry.
 
+The profile also declares the environment its sandboxes are built from (images pinned by digest, setup commands, CPU, memory and disk within the policy's limits) and, for each default protected area, its paths or that there are none.
+
 ## Acceptance fixtures
 
 - `RP1`: Factory runs it in shadow with no code changes
 - `RP2`: No change to review obligations
 - `RP3`: Repository degraded; autopilot suspended
-- needs fixture: a profile missing a `provides` entry the factory expects is reported by the loader, and a worker that finds conflicting process rules in the repository stops and records it.
+- `RP6`: Loader reports it; readiness lowered
+- `RP7`: Worker stops, records the conflict and reports it
+- `RP8`: Refused
+- `RP9`: Refused; the owner raises the limit or changes the profile
+- `RP10`: Refused until it says one or the other
+- `PO6`: The default and factory-wide protected paths still apply
 
 ## Dependencies
 
@@ -31,17 +38,17 @@ All in `transistir/factory-runtime`.
 - `policy/factory.toml`: the `luandro/guia-la` entry, data class public
 - `crates/policy/src/profile.rs`: the profile loader; a profile cannot raise automation or remove protected paths
 - `crates/control-plane/Cargo.toml` and `crates/control-plane/src/profile.rs`: `profile.version` and the baseline check of the profile's commands on `main`
-- `crates/adapters/src/investigator.rs`: the cheap read-only agent that drafts a profile
 - `crates/factory-cli/src/cmd/setup.rs`: `factory setup` and `factory discover`
 - `crates/conformance/tests/part18_profile.rs`: the fixture tests
 
 ## Out of scope
 
 - The eligibility check and the factory fork: M0-06.
+- Drafting a profile with a model: a person writes the guia-la profile; drafting comes with E5-03, once the investigator is qualified.
 - Context packs and tool sets per role: M2-11.
 - Weekly drift checks between profile and repository: the maintenance cron, E5-03.
 - Reflection proposals after merge: E4-05.
 
 ## Size
 
-S: under 150 changed lines. One profile file, one schema, one loader module and three fixture tests.
+S: under 150 changed lines. One profile file, one schema, one loader module and nine fixture tests.

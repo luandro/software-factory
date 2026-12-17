@@ -22,7 +22,7 @@ Each part owns one decision or one service, reads from the ledger, and writes it
 | 10 | [Watch](10-watch.md) | 24-hour post-merge watch, incident links, reverts | `watch.*`, `revert.*`, `incident.linked`, `issue.*` | Close an issue that caused new errors |
 | 11 | [Ledger](11-ledger.md) | Events, snapshots, obligations, grants, costs, state-file exports | everything, append-only | Be edited by a worker |
 | 12 | [Policy file](12-policy-file.md) | Every dial and data rule, and the rule rows generated from the part specs | changes only through a reviewed PR | Change itself |
-| 13 | [Model registry and provider cron](13-model-registry-and-provider-cron.md) | Which model may do which role, now | `model.*`, `provider.*` | Send a task to a provider whose data rules do not allow its class |
+| 13 | [Model registry and provider cron](13-model-registry-and-provider-cron.md) | Which model may do which role, now; role definitions, eval suites and scorers | `model.*`, `provider.*`, `eval.completed`, `eval.scored` | Send a task to a provider whose data rules do not allow its class |
 | 14 | [Maestro](14-maestro.md) | Detecting stuck work and recovering it | `maestro.*` | Skip checks, merge, delete work, lower priority, edit policy |
 | 15 | [Human channel](15-human-channel.md) | Every message to and from people | `ask.*`, `answer.*` | Ask the same question twice; ask what the code can answer |
 | 16 | [Security track](16-security-track.md) | Incidents, private vulnerabilities, dependency patches | `security.*` | Discuss a vulnerability in public before a fix ships |
