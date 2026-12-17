@@ -38,6 +38,9 @@ ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"
 CHANNEL_ID = re.compile(r'"channelId":"(UC[A-Za-z0-9_-]+)"')
 CANONICAL = re.compile(r'canonical" href="https://www\.youtube\.com/channel/(UC[A-Za-z0-9_-]+)"')
 KINDS = ("youtube-channel", "github-repo")
+# A match only counts when the identifier is not a prefix of a longer one.
+YOUTUBE_TAIL = r"(?![A-Za-z0-9_-])"
+REPO_TAIL = r"(?![A-Za-z0-9_.-])"
 
 
 class ConfigError(Exception):
@@ -75,9 +78,20 @@ def load_config(path):
             repo = source.get("repo")
             if not isinstance(repo, str) or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo or ""):
                 raise ConfigError(f"{where}.repo must be owner/name")
-        for key in ("ignore_title_patterns",):
-            if key in source and not all(isinstance(p, str) for p in source[key]):
-                raise ConfigError(f"{where}.{key} must be a list of strings")
+        if "enabled" in source and not isinstance(source["enabled"], bool):
+            raise ConfigError(f"{where}.enabled must be true or false")
+        if "max_items" in source:
+            limit = source["max_items"]
+            if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+                raise ConfigError(f"{where}.max_items must be a positive integer")
+        patterns = source.get("ignore_title_patterns", [])
+        if not isinstance(patterns, list) or not all(isinstance(p, str) for p in patterns):
+            raise ConfigError(f"{where}.ignore_title_patterns must be a list of strings")
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as error:
+                raise ConfigError(f"{where}.ignore_title_patterns: {pattern!r}: {error}") from error
         out.append(source)
     return out
 
@@ -115,7 +129,11 @@ def parse_rss(text):
         try:
             when = dt.datetime.fromisoformat(published.replace("Z", "+00:00"))
         except ValueError:
-            when = dt.datetime.now(dt.timezone.utc)
+            # An undated entry cannot be filtered, so it is dropped instead of
+            # being treated as new today.
+            print(f"research_scan: no usable date for video {video_id}; skipped",
+                  file=sys.stderr)
+            continue
         items.append({
             "id": video_id,
             "title": title,
@@ -140,17 +158,20 @@ def parse_repo(repo, payload):
 
 
 def is_seen(item, corpus):
-    """True when the corpus already mentions this item."""
-    haystack = corpus.lower()
-    url = item["url"].lower()
-    identifiers = [url, url.removeprefix("https://").removeprefix("http://")]
+    """True when the corpus already mentions this item.
+
+    Matches are bounded so a mention of ``owner/name-fork`` does not hide
+    ``owner/name``. YouTube ids are case sensitive; repository paths are not.
+    """
+    url = item["url"]
     if url.startswith("https://www.youtube.com/watch?v="):
-        video_id = item["id"].lower()
-        identifiers += [f"youtu.be/{video_id}", f"watch?v={video_id}"]
-    for identifier in identifiers:
-        if identifier in haystack:
-            return True
-    return False
+        video_id = item["id"]  # never lowercased: YouTube ids are case sensitive
+        for needle in (f"youtu.be/{video_id}", f"watch?v={video_id}"):
+            if re.search(re.escape(needle) + YOUTUBE_TAIL, corpus):
+                return True
+        return False
+    path = re.sub(r"^https?://(www\.)?github\.com/", "", url).strip("/")
+    return re.search(re.escape(path) + REPO_TAIL, corpus, re.IGNORECASE) is not None
 
 
 def clip(text, limit=DEFAULT_DESCRIPTION_CHARS):
@@ -172,16 +193,29 @@ def collect(source, since, corpus, max_items, get=http_get, token=None, today=No
         payload = json.loads(get(f"https://api.github.com/repos/{source['repo']}", token=token))
         items = [parse_repo(source["repo"], payload)]
     patterns = [re.compile(p, re.IGNORECASE) for p in source.get("ignore_title_patterns", [])]
+    limit = min(source.get("max_items", max_items), max_items)
     new = []
+    seen_ids = set()
     for item in items:
-        if item["published"] and item["published"] < since.isoformat():
+        if item["id"] in seen_ids:
             continue
+        seen_ids.add(item["id"])
+        published = item.get("published") or ""
+        if not published:
+            print(f"research_scan: {source['id']}: skipping {item['id']} without a date",
+                  file=sys.stderr)
+            continue
+        if published < since.isoformat():
+            continue
+        if published > today.isoformat():
+            # Future dates are clock skew, not new information.
+            item["published"] = today.isoformat()
         if any(pattern.search(item["title"]) for pattern in patterns):
             continue
         if is_seen(item, corpus):
             continue
         new.append(item)
-        if len(new) >= max_items:
+        if len(new) >= limit:
             break
     return new
 
@@ -265,11 +299,12 @@ def main(argv=None):
     digests = os.path.join(args.out_dir, "digests")
     os.makedirs(digests, exist_ok=True)
     written = 0
+    taken = []  # urls already digested in this run, so sources cannot overlap
     for source in sources:
         if source.get("enabled", True) is False:
             continue
         try:
-            items = collect(source, since, corpus, args.max_items,
+            items = collect(source, since, "\n".join([corpus, *taken]), args.max_items,
                             get=http_get, token=token, today=today)
         except Exception as error:  # one bad source must not fail the run
             print(f"research_scan: {source['id']}: {error}", file=sys.stderr)
@@ -277,6 +312,7 @@ def main(argv=None):
         if not items:
             print(f"{source['id']}: nothing new")
             continue
+        taken.extend(item["url"] for item in items)
         title, body = render_digest(source, items, today)
         with open(os.path.join(digests, f"{source['id']}.json"), "w", encoding="utf-8") as handle:
             json.dump({"title": title, "body": body, "items": items}, handle, indent=2)

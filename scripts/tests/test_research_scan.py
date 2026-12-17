@@ -86,6 +86,12 @@ class ResearchScanTest(unittest.TestCase):
             [{"id": "a", "kind": "youtube-channel"}],
             [{"id": "a", "kind": "youtube-channel", "channel_id": "bad",
               "ignore_title_patterns": "nope"}],
+            [{"id": "a", "kind": "github-repo", "repo": "o/n", "max_items": 0}],
+            [{"id": "a", "kind": "github-repo", "repo": "o/n", "max_items": "3"}],
+            [{"id": "a", "kind": "github-repo", "repo": "o/n", "enabled": "yes"}],
+            # An invalid regex would otherwise silently disable the source.
+            [{"id": "a", "kind": "github-repo", "repo": "o/n",
+              "ignore_title_patterns": ["("]}],
         ]
         for sources in cases:
             with self.subTest(sources=sources):
@@ -126,6 +132,40 @@ class ResearchScanTest(unittest.TestCase):
         self.assertEqual(items[0]["stars"], 20400)
         self.assertEqual(r.collect(source, dt.date(2026, 12, 1), "github.com/nvidia/auto-ontology",
                                    10, get=fake_get), [])
+        # A bare owner/name mention counts too.
+        self.assertEqual(r.collect(source, dt.date(2026, 12, 1), "see NVIDIA/auto-ontology",
+                                   10, get=fake_get), [])
+        # A longer, different repository must not hide it.
+        self.assertEqual(len(r.collect(source, dt.date(2026, 12, 1),
+                                       "https://github.com/NVIDIA/auto-ontology-fork",
+                                       10, get=fake_get)), 1)
+
+    def test_dedupe_is_case_sensitive_for_youtube_ids(self):
+        source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc"}
+        since = dt.date(2026, 12, 10)
+        items = r.collect(source, since, "", 10, get=fake_get)
+        self.assertEqual([i["id"] for i in items], ["NEW1"])
+        # An id that only differs in case is a different video, not a duplicate.
+        self.assertEqual(len(r.collect(source, since, "youtu.be/new1", 10, get=fake_get)), 1)
+        # A longer id is not a prefix match either.
+        self.assertEqual(r.collect(source, since, "youtu.be/NEW1x", 10, get=fake_get), items)
+
+    def test_undated_entries_are_skipped(self):
+        feed = FEED.replace("<published>2026-12-16T20:00:29+00:00</published>",
+                            "<published>not a date</published>")
+        items = r.parse_rss(feed)
+        self.assertEqual([i["id"] for i in items], ["OLD1"])
+
+    def test_future_dates_are_clamped_to_today(self):
+        source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc"}
+        items = r.collect(source, dt.date(2026, 1, 1), "", 10, get=fake_get,
+                          today=dt.date(2026, 12, 1))
+        self.assertEqual(items[0]["published"], "2026-12-01")
+
+    def test_source_max_items_wins(self):
+        source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc",
+                  "max_items": 1}
+        self.assertEqual(len(r.collect(source, dt.date(2026, 1, 1), "", 10, get=fake_get)), 1)
 
     def test_resolve_channel_id(self):
         self.assertEqual(

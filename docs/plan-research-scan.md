@@ -25,7 +25,9 @@ plus the NVIDIA/auto-ontology repository.
 
 - **No state file.** Dedupe is against the permanent record (the text of existing
   research issues). A lost run, a deleted issue or a fresh runner all self-heal;
-  nothing can drift. The cost is one `gh issue list` per run.
+  nothing can drift. The cost is one paginated GitHub API read per run (the corpus
+  is never truncated at an arbitrary issue count), and identifier matches are
+  bounded so `owner/name-fork` does not hide `owner/name`.
 - **RSS, not scraping.** A channel's public feed
   (`youtube.com/feeds/videos.xml?channel_id=...`) is small, stable, and carries
   title, date and description. Channel ids are the `UC...` values, recorded in the
@@ -43,9 +45,11 @@ plus the NVIDIA/auto-ontology repository.
   PRs, or decides the roadmap. Rules and the owner do that.
 - **Public repositories only.** A scheduled job on a public repo with a model
   secret could leak that secret if a scanned item contained a prompt injection.
-  The agent runs with `--tools none` so it cannot act on injected text, and the
-  digest text is treated as data. Keep private repositories out of this workflow
-  (scan them from the private factory host instead).
+  The agent runs with `--tool-profile none` so it cannot act on injected text, the
+  digest is fenced and labelled as untrusted data, and the step is the only place
+  the model key is in scope (it holds the issue token, never the checkout). Keep
+  private repositories out of this workflow (scan them from the private factory
+  host instead). Agent stderr goes to an artifact, not the public run log.
 
 ## Model access
 
@@ -58,9 +62,11 @@ variables:
 | --- | --- | --- |
 | `RESEARCH_MODEL_PROVIDER` | `auto` | passed as `--provider` |
 | `RESEARCH_MODEL` | provider default | passed as `--model` |
+| `JCODE_VERSION` | latest release | release tag pinned for the installer |
 
-Without a key the scan still files issues; only the comment step is skipped
-(logged as a failure of that step, not of the run).
+Without a key the scan still files issues and the agent steps are skipped
+entirely (`AGENT_KEY_SET` gates them), so a run without a key is green, not red.
+Pin `JCODE_VERSION` if you want the installed CLI to be reproducible.
 
 ## Adding a source
 
@@ -86,8 +92,12 @@ with `dry_run` to fetch and inspect digests without filing anything.
 
 ## Noise controls
 
-- `ignore_title_patterns` per source drops recurring formats (shorts).
-- `max_items` caps one digest.
+- `ignore_title_patterns` per source drops recurring formats (shorts). Patterns
+  are validated (and compiled) by `--check`, so a typo cannot silently disable a
+  source.
+- `max_items` caps one digest, per source or globally.
+- Items without a usable date are skipped rather than treated as new; future
+  dates are clamped to today.
 - Description text is clipped (1200 chars) and kept as data, so sponsor blocks do
   not become claims; the agent prompt says to ground claims in the digest only.
 - Dedupe covers repeats across days and across sources.
