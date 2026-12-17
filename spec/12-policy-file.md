@@ -93,6 +93,7 @@ confidence_floor = 0.7
 plan_reserve_share = 0.30    # of each plan window, for evidence-based P0 and P1
 soak_from = 0.80             # share of a window elapsed after which unused quota runs maintenance, P3, shadow, eval suites, then scorers
 eval_share = 0.10            # most of a window evaluation jobs may use
+eval_runs_per_day = 20       # used instead until live quota readings exist
 
 [limits]
 ci_rounds = 2
@@ -192,7 +193,7 @@ Which model may see which work is fully configurable, and nothing about it is ha
 1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
 2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
 3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
-4. Every model call, including grooming, reflection and pre-checks, only considers models qualified for the role whose provider allows the task's class; with no permitted qualified provider, the item is left unchanged. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed.
+4. Every model call, including grooming, reflection and pre-checks, only considers models qualified for the role whose provider allows the task's class; with no permitted qualified provider, the item is left unchanged. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed. Evaluation jobs may call entries that are not qualified yet, because they are what qualifies them; every other data rule applies to them ([part 13](13-model-registry-and-provider-cron.md)).
 5. Every model call records the provider, the class sent and the rule that allowed it.
 
 ## Decision records

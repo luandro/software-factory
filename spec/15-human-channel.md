@@ -44,7 +44,7 @@ People and their routing live in the factory repository (`people.toml`): each pe
 | Maestro summary | Maestro rung 6 | Pick an option or reply |
 | Budget increase | Issue budget used up (D6, B7) | Raise it by an amount, or stop |
 | Autopilot grant | A type qualifies in a repository ([part 09](09-merge-router-and-queue.md)) | Grant, or keep in shadow |
-| Model promotion | Registry: the first entry of any role or variant, and every promotion except builder and investigator | Approve, or keep it where it is |
+| Model promotion | Registry: the first roster of any role or variant, and every promotion except builder and investigator | Approve, or keep it where it is |
 | Role change | A role PR that passed its check, or a rollback | Merge or hold |
 
 ## When the factory calls a person

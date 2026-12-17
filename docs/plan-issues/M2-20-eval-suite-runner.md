@@ -11,7 +11,7 @@ This PR delivers `evals/`, its two schemas, the runner and the builder's suite. 
 
 A run compares the configurations named when it starts, with everything else fixed, and runs each task at least 3 times per configuration. An incomplete run is never a pass. A suite passes only when the pass rate is at or above its floor, every run of every known-failure case passes, and the result is no worse than the comparison part 13 names. Each result is written to the ledger as `eval.completed`, with the full qualification key of every configuration.
 
-Runs are evaluation jobs: sandboxed, with no private data, secrets or external effects, reserved against the evaluation allowance and never against an issue's budget. The model sees only what its role receives in real work. A role or variant with no production entry in any tier gets one when an entry passes smoke and its suite and the owner approves the result.
+Runs are evaluation jobs: sandboxed, with no private data, secrets or external effects, reserved against the evaluation allowance and never against an issue's budget. The model sees only what its role receives in real work. A role or variant with no production entry gets its first roster, at most one entry per tier and per needed model family, when those entries pass smoke and the suite and the owner approves them in one decision.
 
 ## Acceptance fixtures
 
@@ -20,6 +20,7 @@ Runs are evaluation jobs: sandboxed, with no private data, secrets or external e
 - `MR24`: May merge once the active variants pass; the new variant is never routed until cases exist and an entry qualifies
 - `MR26`: The job waits for the next window; no issue's budget is charged
 - `MR28`: Climbs the ladder; no first-entry shortcut
+- `MR29`: The owner approves the roster in one decision; all three enter production
 
 ## Dependencies
 
@@ -34,17 +35,16 @@ All in `transistir/factory-runtime`.
 - `evals/suite.schema.json`
 - `evals/task.schema.json`
 - `crates/registry/src/evals.rs`: the runner, the passing rule and first entry
-- `crates/ledger/src/records.rs`: the Eval result and Evaluation allowance records, and `eval.completed`
-- `crates/ledger/src/reservation.rs`: reservations against the evaluation allowance
+- `crates/ledger/src/records.rs`: the Eval result record and `eval.completed`
 - `crates/conformance/tests/part13_registry.rs`: the fixture tests
 
 ## Out of scope
 
 - The suites of the investigator, observer and scope judge: M2-21.
 - The required check on a role PR: M2-22.
-- Continuous shadow replay and promotion: E5-02.
+- Further entries after the first roster: E3-07. Continuous shadow replay and automatic promotion: E5-02.
 - The reviewer suite: E3-06. Scorers: E5-05.
 
 ## Size
 
-M: under 400 changed lines. One suite with its tasks, two schemas, one runner and five fixture tests.
+M: under 400 changed lines. One suite with its tasks, two schemas, one runner and six fixture tests.

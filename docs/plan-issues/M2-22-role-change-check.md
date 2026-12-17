@@ -7,9 +7,9 @@ Labels: milestone:M2, part:13, size:S
 
 ## Goal
 
-This PR makes the eval suite a required check on every PR that changes a role or a skill it pins. Once the role has a suite, the PR cannot merge until smoke and the suite pass on its head for every active variant, as rule 2 says; until then the old version keeps working. A result counts only for the exact role version, suite version, entry versions and comparison entry it ran with, so the check reads the ledger again before it passes and reruns the suite if any of them changed. An entry demoted in the meantime never gets its stage back through the merge.
+This PR makes the eval suite a required check on every PR that changes a role or a skill it pins. Once the role has a suite, the PR cannot merge until smoke and the suite pass on its head for every active variant, as rule 2 says; until then the old version keeps working. A result counts only for the exact role version, suite version, entry versions and comparison entry it ran with, so when any of them changes, or an entry that passed is demoted, the factory withdraws a status it already published and reruns the suite. After the merge it checks once more before it uses the new version, as rule 2 says. An entry demoted in the meantime never gets its stage back through the merge.
 
-A rollback is the one exception. When the PR restores, by hash, a role version that already held production and changes no other role and no suite, the check passes without a new run. If the suite has changed since, it reruns at once after the merge.
+A rollback is the one exception. When the PR restores, by hash, a role version that already held production and changes no other role, the check passes without a new run. The only suite change it may hold is removing the cases of variants the restored version does not have. If the suite has changed since, it reruns at once after the merge.
 
 ## Acceptance fixtures
 
@@ -17,7 +17,8 @@ A rollback is the one exception. When the PR restores, by hash, a role version t
 - `MR14`: Suite not passed; the PR cannot merge
 - `MR19`: The PR cannot merge
 - `MR23`: The revert merges at once; the suite reruns; the demoted entry stays demoted
-- `MR25`: The check no longer passes; the suite runs again
+- `MR25`: The passed status is withdrawn, so the PR cannot merge; the suite runs again
+- `MR31`: The revert also removes exactly those cases; the set loads and the old role version is in use
 
 ## Dependencies
 
@@ -27,8 +28,8 @@ M2-20
 
 All in `transistir/factory-runtime`.
 
-- `crates/registry/src/role_check.rs`: the check, the ledger recheck before it passes and the rollback exception
-- `crates/control-plane/src/role_check.rs`: run the check on the factory host for a role PR and report it as a required status
+- `crates/registry/src/role_check.rs`: the check, its withdrawal when an input changes, the check after the merge and the rollback exception
+- `crates/control-plane/src/role_check.rs`: run the check on the factory host for a role PR, publish it as a required status and withdraw it
 - `crates/conformance/tests/part13_registry.rs`: the fixture tests
 
 ## Out of scope
@@ -38,4 +39,4 @@ All in `transistir/factory-runtime`.
 
 ## Size
 
-S: under 150 changed lines. One check on the existing runner and five fixture tests.
+S: under 150 changed lines. One check on the existing runner and six fixture tests.

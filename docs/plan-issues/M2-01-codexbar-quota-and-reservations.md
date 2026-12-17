@@ -7,7 +7,7 @@ Labels: milestone:M2, part:13, size:S
 
 ## Goal
 
-This PR delivers the CodexBar quota reader and ledger-backed reservations, and replaces `runtime_state.py`. Every 5 minutes the reader runs the CodexBar command-line tool and records each window's remaining share and reset time; it never reads credential fields. Before any call or attempt that spends quota, the ledger reserves the issue's allowance and the window's share in one transaction, so parallel lanes cannot spend the same allowance twice. A stale reading counts as empty.
+This PR delivers the CodexBar quota reader and ledger-backed reservations, and replaces `runtime_state.py`. Every 5 minutes the reader runs the CodexBar command-line tool and records each window's remaining share and reset time; it never reads credential fields. Before any call or attempt that spends quota, the ledger reserves the allowance (the issue's, or the evaluation allowance for an evaluation job) and the window's share in one transaction, so parallel lanes cannot spend the same allowance twice. A stale reading counts as empty.
 
 ## Acceptance fixtures
 
@@ -23,8 +23,7 @@ All in `transistir/factory-runtime`.
 
 - `crates/adapters/src/codexbar.rs`: run the CodexBar CLI every 5 minutes and parse its JSON
 - `crates/registry/src/quota.rs`: window readings and their freshness, the 30% reserve and the soak from 80%
-- `crates/ledger/src/reservation.rs`: reserve, release or settle exactly once, for the issue allowance and the plan window together
-- `crates/ledger/src/records.rs`: the Issue budget record
+- `crates/ledger/src/reservation.rs`: extend the M0-05 reservations to the plan window, in the same transaction
 - `crates/conformance/tests/part13_registry.rs`: the `MR6` test
 
 ## Out of scope
