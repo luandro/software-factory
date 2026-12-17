@@ -1,0 +1,114 @@
+name: Research scan
+
+# Daily: read the research sources (.github/research-sources.json), file one
+# research issue per source with new items, then let an agent write a short
+# research read as a comment. Design notes: docs/plan-research-scan.md.
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # daily, 11:17 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Fetch sources and show the digests without filing issues"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: research-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      # Optional repository variables:
+      #   RESEARCH_MODEL_PROVIDER  provider for `jcode run` (default: auto-detect)
+      #   RESEARCH_MODEL           model name (default: the provider's default)
+      MODEL_PROVIDER: ${{ vars.RESEARCH_MODEL_PROVIDER || 'auto' }}
+      MODEL_NAME: ${{ vars.RESEARCH_MODEL }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the text of existing research issues
+        run: |
+          mkdir -p out
+          gh issue list --label research --state all --limit 1000 \
+            --json number,title,body \
+            | jq -r '.[] | "# Research issue \(.number): \(.title)\n\(.body // "")"' \
+            > out/corpus.txt
+          wc -c out/corpus.txt
+
+      - name: Scan sources for new items
+        run: python3 scripts/research_scan.py --out-dir out --corpus out/corpus.txt
+
+      - name: Upload digests (dry run)
+        if: env.DRY_RUN == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-digests
+          path: out/digests
+          if-no-files-found: ignore
+
+      - name: File one research issue per digest
+        if: env.DRY_RUN != '1'
+        run: |
+          mkdir -p out/urls
+          for digest in out/digests/*.json; do
+            [ -e "$digest" ] || continue
+            id=$(basename "$digest" .json)
+            jq -r .body "$digest" > "out/$id.md"
+            url=$(gh issue create --label research \
+              --title "$(jq -r .title "$digest")" --body-file "out/$id.md")
+            printf '%s\n' "$url" > "out/urls/$id.txt"
+            echo "filed $url"
+          done
+
+      - name: Install jcode
+        if: env.DRY_RUN != '1'
+        run: |
+          curl -fsSL https://jcode.sh/install | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Agent read, one comment per issue
+        if: env.DRY_RUN != '1'
+        continue-on-error: true # the issues are already filed; a read is best effort
+        env:
+          # Set whichever provider key you use as a repository secret.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          for digest in out/digests/*.json; do
+            [ -e "$digest" ] || continue
+            id=$(basename "$digest" .json)
+            url=$(cat "out/urls/$id.txt")
+            {
+              cat .github/research-agent-prompt.md
+              echo
+              echo "## Digest"
+              echo
+              jq -r .body "$digest"
+            } > "out/$id.prompt.md"
+            jcode run --quiet --no-update --tools none \
+              --provider "$MODEL_PROVIDER" ${MODEL_NAME:+--model "$MODEL_NAME"} \
+              "$(cat "out/$id.prompt.md")" > "out/$id.read.md" 2> "out/$id.err" || true
+            if [ -s "out/$id.read.md" ]; then
+              gh issue comment "$url" --body-file "out/$id.read.md"
+              echo "read posted on $url"
+            else
+              echo "agent read failed for $id"
+              cat "out/$id.err" || true
+            fi
+          done
+
+      - name: Keep failures visible
+        if: failure()
+        run: echo "::error::research scan failed; check the logs above"
