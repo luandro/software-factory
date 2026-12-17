@@ -99,20 +99,20 @@ jobs:
           curl -fsSL https://jcode.sh/install | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Agent read, one comment per issue
+      - name: Agent read, one file per issue
+        # No GH_TOKEN here on purpose: jcode only generates text, it cannot act
+        # on the repository even if a digest tries to steer it.
         if: env.DRY_RUN != '1' && env.AGENT_KEY_SET == 'true'
         continue-on-error: true # the issues are already filed; a read is best effort
         env:
-          GH_TOKEN: ${{ github.token }}
-          # Set whichever provider key you use as a repository secret. No other
-          # token is in scope, so the agent cannot act on the repository.
+          # Set whichever provider key you use as a repository secret.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           for digest in out/digests/*.json; do
             [ -e "$digest" ] || continue
             id=$(basename "$digest" .json)
-            url=$(cat "out/urls/$id.txt" 2>/dev/null) || continue # issue was never filed
+            [ -e "out/urls/$id.txt" ] || continue # issue was never filed
             {
               cat .github/research-agent-prompt.md
               echo
@@ -133,18 +133,30 @@ jobs:
               echo "agent read failed for $id"
               continue
             fi
-            if [ -s "out/$id.read.md" ]; then
-              gh issue comment "$url" --body-file "out/$id.read.md"
-              echo "read posted on $url"
-            else
-              echo "agent read returned nothing for $id"
-            fi
+            [ -s "out/$id.read.md" ] || echo "agent read returned nothing for $id"
+          done
+
+      - name: Post the agent reads
+        # Only successful, non-empty reads are posted, from a step that never
+        # runs the model.
+        if: env.DRY_RUN != '1' && env.AGENT_KEY_SET == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for read in out/*.read.md; do
+            [ -s "$read" ] || continue
+            id=$(basename "$read" .read.md)
+            url=$(cat "out/urls/$id.txt")
+            gh issue comment "$url" --body-file "$read"
+            echo "read posted on $url"
           done
 
       - name: Upload agent logs
         # stderr may mention provider details, so it goes to an artifact instead
-        # of the public run log.
+        # of the public run log. Best effort: a log upload never fails the run.
         if: env.DRY_RUN != '1' && hashFiles('out/*.err') != ''
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: research-agent-logs

@@ -135,10 +135,12 @@ class ResearchScanTest(unittest.TestCase):
         # A bare owner/name mention counts too.
         self.assertEqual(r.collect(source, dt.date(2026, 12, 1), "see NVIDIA/auto-ontology",
                                    10, get=fake_get), [])
-        # A longer, different repository must not hide it.
-        self.assertEqual(len(r.collect(source, dt.date(2026, 12, 1),
-                                       "https://github.com/NVIDIA/auto-ontology-fork",
-                                       10, get=fake_get)), 1)
+        # A longer, different repository must not hide it, on either side.
+        for mention in ("https://github.com/NVIDIA/auto-ontology-fork",
+                        "otherNVIDIA/auto-ontology"):
+            with self.subTest(mention=mention):
+                self.assertEqual(len(r.collect(source, dt.date(2026, 12, 1), mention,
+                                               10, get=fake_get)), 1)
 
     def test_dedupe_is_case_sensitive_for_youtube_ids(self):
         source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc"}
@@ -156,11 +158,11 @@ class ResearchScanTest(unittest.TestCase):
         items = r.parse_rss(feed)
         self.assertEqual([i["id"] for i in items], ["OLD1"])
 
-    def test_future_dates_are_clamped_to_today(self):
+    def test_future_dates_are_skipped(self):
         source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc"}
         items = r.collect(source, dt.date(2026, 1, 1), "", 10, get=fake_get,
                           today=dt.date(2026, 12, 1))
-        self.assertEqual(items[0]["published"], "2026-12-01")
+        self.assertEqual([i["id"] for i in items], ["OLD1"])
 
     def test_source_max_items_wins(self):
         source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc",

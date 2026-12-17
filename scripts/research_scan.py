@@ -38,9 +38,9 @@ ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"
 CHANNEL_ID = re.compile(r'"channelId":"(UC[A-Za-z0-9_-]+)"')
 CANONICAL = re.compile(r'canonical" href="https://www\.youtube\.com/channel/(UC[A-Za-z0-9_-]+)"')
 KINDS = ("youtube-channel", "github-repo")
-# A match only counts when the identifier is not a prefix of a longer one.
-YOUTUBE_TAIL = r"(?![A-Za-z0-9_-])"
-REPO_TAIL = r"(?![A-Za-z0-9_.-])"
+# A match only counts on whole identifiers: no longer id on either side.
+ID_EDGE = r"[A-Za-z0-9_-]"
+REPO_EDGE = (r"(?<![A-Za-z0-9_.-])", r"(?![A-Za-z0-9_.-])")
 
 
 class ConfigError(Exception):
@@ -167,11 +167,12 @@ def is_seen(item, corpus):
     if url.startswith("https://www.youtube.com/watch?v="):
         video_id = item["id"]  # never lowercased: YouTube ids are case sensitive
         for needle in (f"youtu.be/{video_id}", f"watch?v={video_id}"):
-            if re.search(re.escape(needle) + YOUTUBE_TAIL, corpus):
+            if re.search(rf"(?<!{ID_EDGE})" + re.escape(needle) + rf"(?!{ID_EDGE})", corpus):
                 return True
         return False
     path = re.sub(r"^https?://(www\.)?github\.com/", "", url).strip("/")
-    return re.search(re.escape(path) + REPO_TAIL, corpus, re.IGNORECASE) is not None
+    left, right = REPO_EDGE
+    return re.search(left + re.escape(path) + right, corpus, re.IGNORECASE) is not None
 
 
 def clip(text, limit=DEFAULT_DESCRIPTION_CHARS):
@@ -208,8 +209,10 @@ def collect(source, since, corpus, max_items, get=http_get, token=None, today=No
         if published < since.isoformat():
             continue
         if published > today.isoformat():
-            # Future dates are clock skew, not new information.
-            item["published"] = today.isoformat()
+            # Clock skew or a bad feed date: not provably new, so it is dropped.
+            print(f"research_scan: {source['id']}: skipping {item['id']} dated in the future",
+                  file=sys.stderr)
+            continue
         if any(pattern.search(item["title"]) for pattern in patterns):
             continue
         if is_seen(item, corpus):
