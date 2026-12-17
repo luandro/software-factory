@@ -231,6 +231,7 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 
 ## Decisions
 
+- Sandbox maximum: 4 CPU, 8 GB memory and 20 GB disk; 60 minutes per attempt (owner, 2026-12-16).
 - Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format: the Markdown files beside role definitions and scorers ([part 13](13-model-registry-and-provider-cron.md)) hold prose only, never settings.
 - Every router is first-match. Most are walked again after each action; the classifier walks once per output and its size table once, as described under Rule rows.
 - Only the owner approves policy PRs for now.

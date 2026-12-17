@@ -60,7 +60,9 @@ turn.
   by policy default, that covers every attempt and is never refilled; when it runs out, the
   issue parks and asks (evidence-based P1 gets one grace extension; P0 and security continue).
 - **Evals for every part.** Every stage has an eval that maps which model can do it safely.
-  No model plays a role until its eval proves it clears the quality floor.
+  No model plays a role until its eval proves it clears the quality floor. Two exceptions
+  work after a smoke test only: the walking skeleton's one builder, and M1's investigator
+  and observer, which only record decisions (owner, 2026-12-16).
 - **Only act when a good-enough model is available.** A task starts only when a model that
   clears its floor is free. Small tasks let cheap models start on simple parts while better
   models recover.

@@ -254,6 +254,9 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 - Plan windows are tracked with CodexBar, with guided onboarding for CodexBar and the free providers.
 - Free models, including those that train on inputs, are allowed wherever the policy's data rules allow them.
 - Role definitions, eval suites and scorers are files in the factory repository. The idea comes from Warp's [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) v0.2.0; its file format, agent-driven routing and auto-updating shared components are not adopted, because rules decide here and every prompt change is reviewed.
+- A prompt change passes its role's eval suite before merge and does not repeat the 2-week canary (owner, 2026-12-16).
+- The walking skeleton's builder, and M1's investigator and observer, work after a smoke test only (owner, 2026-12-16).
+- Scorers grade 10% of a role's finished work and must agree with the owner on 80% of at least 20 cases (owner, 2026-12-16).
 - Shadow evaluation runs mainly on soak quota, up to 5% of completed tasks.
 - Frontier-tier entries prefer the Freehand harness wherever the provider allows it; lower tiers and Claude plan accounts keep their first-party harness. A Freehand entry climbs the same ladder per role as any entry, and the first-party entry keeps each role until then. For builder roles with a first-party entry for the same model, production also needs shadow runs that match or beat it on acceptance and on cost per accepted change.
 - Each attempt may report up to 5 friction notes of 20 words or fewer, of kind navigation, checks, standards, tools, info or other; the digest counts them (owner, 2026-12-14).
