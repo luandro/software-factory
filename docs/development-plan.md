@@ -88,7 +88,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
-| [M2-01](plan-issues/M2-01-codexbar-quota-and-reservations.md) | CodexBar quota reader and reservations | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR6` | M1-05 | S |
+| [M2-01](plan-issues/M2-01-codexbar-quota-and-reservations.md) | CodexBar quota reader and reservations | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR6` | M0-05, M1-05 | S |
 | [M2-02](plan-issues/M2-02-harness-adapter-contract.md) | Harness adapter contract and baseline adapters | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR7`, `MR9`, `MR18` | M0-07, M1-05 | M |
 | [M2-03](plan-issues/M2-03-single-task-planner.md) | Single-task planner and declared files | [part 06](../spec/06-planner-router.md) | `PN1`, `PN4`, `PN5` | M0-02, M1-03 | S |
 | [M2-04](plan-issues/M2-04-sandbox-spike.md) | Sandbox spike | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX10` | M0-06, M0-07 | M |
@@ -104,7 +104,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M2-14](plan-issues/M2-14-basic-security-track.md) | Basic security track and secret-leak stop | [part 16](../spec/16-security-track.md) | `SC1`, `SC3`, `SC5` | M0-07, M1-01 | S |
 | [M2-15](plan-issues/M2-15-backup-and-restore-drill.md) | Backup to Cloudflare R2 and restore drill | [part 11](../spec/11-ledger.md) | needs fixture | M0-01 | S |
 | [M2-16](plan-issues/M2-16-migration-handover-cli.md) | Migration handover CLI | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M1-04, M2-01 | S |
-| [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14, M2-20, M2-21 | S |
+| [M2-17](plan-issues/M2-17-walking-skeleton-end-to-end.md) | End-to-end walking skeleton on guia-la | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-10, M2-11, M2-12, M2-13, M2-14, M2-20, M2-21, M2-22 | S |
 | [M2-18](plan-issues/M2-18-simulated-user.md) | Simulated user | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | M |
 | [M2-19](plan-issues/M2-19-weakened-test-check.md) | Weakened-test check | [part 07](../spec/07-build-loop-and-checks.md) | needs fixture | M2-06, M2-07 | S |
 | [M2-20](plan-issues/M2-20-eval-suite-runner.md) | Eval suite runner | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR13`, `MR20`, `MR24`, `MR26`, `MR28`, `MR29` | M0-09, M2-01, M2-02, M2-05, M2-07 | M |

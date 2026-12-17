@@ -19,13 +19,13 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Work item and issue | Source, content revision, type, priority, evidence-based flag, state |
 | Obligation | Required check, who added it and why, status; never deleted, only satisfied or reassessed |
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
-| Attempt | Task, rung, model and harness version, the qualification key (entry id and content hash, role version, prompt variant), checkpoint, result, tokens and plan-window share used |
+| Attempt | Task, rung, model and harness version, the qualification key (entry id and content hash, role version, prompt variant) or, for a script with no model, the script and its version, checkpoint, result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
 | Effect intent | External action (push, comment, merge) persisted before it runs, with its state and outcome: done, failed, unknown, reconciled or cancelled, moving only as the retry table under [Effect intent](#effect-intent) says |
 | Claim and lane | Declared files held by a running task; lane state |
 | Human decision | Question, answer, who, when; reused instead of asking again |
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
-| Route decision | Chosen registry entry and its qualification key, every rejected candidate with its reason code, and the hash of the inputs, so the same inputs give the same decision ([part 13](13-model-registry-and-provider-cron.md)) |
+| Route decision | Chosen registry entry and its qualification key (none when a script does the work), every rejected candidate with its reason code, and the hash of the inputs, so the same inputs give the same decision ([part 13](13-model-registry-and-provider-cron.md)) |
 | Eval result | Suite version, the qualification key of every configuration compared, result per task and run, plan-window share and time; scorer grades are stored apart, marked advisory ([part 13](13-model-registry-and-provider-cron.md)) |
 | Evidence manifest | What ran on which candidate and with what result ([part 07](07-build-loop-and-checks.md)) |
 | Automation authority | Per repository and type: the effective level, `automation.granted` (by the authenticated owner) and `automation.demoted` (the confirmed regression); the qualifying shadow decisions, each for one distinct PR on its exact candidate and recorded before the owner's comparable outcome; and the clean count, which an unsafe call resets ([part 09](09-merge-router-and-queue.md)) |

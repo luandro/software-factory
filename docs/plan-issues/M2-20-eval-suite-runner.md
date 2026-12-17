@@ -41,7 +41,7 @@ All in `transistir/factory-runtime`.
 ## Out of scope
 
 - The suites of the investigator, observer and scope judge: M2-21.
-- The required check on a role PR: M2-22.
+- The required check on a role PR: M2-22. Until it lands, the owner merges no change to a role that has a suite.
 - Further entries after the first roster: E3-07. Continuous shadow replay and automatic promotion: E5-02.
 - The reviewer suite: E3-06. Scorers: E5-05.
 

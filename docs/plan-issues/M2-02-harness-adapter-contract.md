@@ -11,7 +11,7 @@ This PR delivers the harness adapter contract and the three baseline adapters: C
 
 ## Acceptance fixtures
 
-- `MR7`: Its entries leave production until smoke, and the role's suite once it has one, pass again
+- `MR7`: Its entries leave production until smoke, and the role's suite once it has one, pass again, also when one of them was the role's only production entry; no new owner approval is needed
 - `MR18`: Refused at once and recorded; the lane does not wait
 - `MR9`: Asked again; nothing invalid stored
 
@@ -35,7 +35,7 @@ All in `transistir/factory-runtime`.
 - The challenger harnesses Pi and mini-swe-agent from [docs/stack.md](../../docs/stack.md): no issue in this plan adds them.
 - The sandbox the adapters run in: M2-05.
 - The build router that picks an entry: M2-09.
-- Shadow evaluation and promotion: E5-02.
+- Shadow evaluation and promotion: E3-07 and E5-02.
 
 ## Size
 

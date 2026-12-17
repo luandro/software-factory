@@ -16,7 +16,7 @@ This PR runs the walking skeleton end to end on `luandro/guia-la` in its thinnes
 
 ## Dependencies
 
-M2-10, M2-11, M2-12, M2-13, M2-14, M2-20, M2-21
+M2-10, M2-11, M2-12, M2-13, M2-14, M2-20, M2-21, M2-22
 
 ## Declared files
 

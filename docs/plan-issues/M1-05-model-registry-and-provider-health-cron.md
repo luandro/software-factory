@@ -41,7 +41,7 @@ All in `transistir/factory-runtime`.
 
 - CodexBar readings and quota reservations: M2-01 (`MR6`).
 - Harness adapters and requalification after a version change: M2-02 (`MR7`).
-- Shadow evaluation and promotion: E5-02 (`MR2`, `MR3`).
+- Shadow evaluation and promotion: E3-07 and E5-02 (`MR2`, `MR3`).
 
 ## Size
 

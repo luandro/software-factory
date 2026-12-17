@@ -15,7 +15,7 @@ This PR delivers the CodexBar quota reader and ledger-backed reservations, and r
 
 ## Dependencies
 
-M1-05
+M0-05, M1-05
 
 ## Declared files
 
