@@ -1,3 +1,6 @@
 rank,model_name,creator,aa_slug,tier,capability_score,intelligence,coding,agentic,score_source,score_inherited_from,agent_ready,context,tool_call,reasoning,provider,route_model,route_source,api_base,verification,verified_free,requires_provider_key,stale_mirror,route_match_confidence
-1,DeepSeek V4.1 Flash (Max),DeepSeek,deepseek-v4-1-flash,strong,32.4,32.4,38.44,36.24,inherited,deepseek-v4-1-flash-1017,True,1000000,True,True,opencode,deepseek-v4.1-flash-free,opencode,,zero-priced,True,False,False,1.0
-2,MiMo-V2.6-Flash,Xiaomi,mimo-v2-6-flash,strong,26.8,26.8,32.14,30.62,own,,True,1048576,True,True,opencode,mimo-v2.6-flash-free,opencode,,zero-priced,True,False,False,1.0
+1,DeepSeek V4.1 Flash 1214 (Max),DeepSeek,deepseek-v4-1-flash,strong,41.0,41.0,38.35,36.31,own,,True,1000000,True,True,opencode,deepseek-v4.1-flash-free,opencode,,zero-priced,True,False,False,1.0
+2,Muse Ember 1.1 (Max),Meta,muse-ember-1-1,strong,41.0,41.0,,34.21,own,,True,1048576,True,True,opencode,muse-ember-1.1-free,opencode,,zero-priced,True,False,False,1.0
+3,GLM-5.3 (Max),Z.ai,glm-5-3,strong,32.0,32.0,37.59,35.18,own,,True,1000000,True,True,kilo,z-ai/glm-5.3:free,kilo,,zero-priced,True,False,False,1.0
+3,GLM-5.3 (Max),Z.ai,glm-5-3,strong,32.0,32.0,37.59,35.18,own,,True,1000000,True,True,openrouter,z-ai/glm-5.3:free,openrouter,,zero-priced,True,False,False,1.0
+4,MiMo-V2.6-Flash,Xiaomi,mimo-v2-6-flash,strong,27.0,27.0,32.0,30.78,own,,True,1048576,True,True,opencode,mimo-v2.6-flash-free,opencode,,zero-priced,True,False,False,1.0

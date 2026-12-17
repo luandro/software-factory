@@ -40,7 +40,8 @@ CANONICAL = re.compile(r'canonical" href="https://www\.youtube\.com/channel/(UC[
 KINDS = ("youtube-channel", "github-repo")
 # A match only counts on whole identifiers: no longer id on either side.
 ID_EDGE = r"[A-Za-z0-9_-]"
-REPO_EDGE = (r"(?<![A-Za-z0-9_.-])", r"(?![A-Za-z0-9_.-])")
+# Sentence punctuation after a repository path is not part of the name.
+REPO_EDGE = (r"(?<![A-Za-z0-9_.-])", r"(?![A-Za-z0-9_-]|\.[A-Za-z0-9_-])")
 
 
 class ConfigError(Exception):
@@ -51,6 +52,8 @@ def load_config(path):
     """Read and validate the sources file. Returns a list of source dicts."""
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ConfigError("the sources file must be a JSON object")
     sources = data.get("sources")
     if not isinstance(sources, list) or not sources:
         raise ConfigError("sources must be a non-empty list")
@@ -72,7 +75,10 @@ def load_config(path):
         if kind == "youtube-channel":
             if not (source.get("channel_id") or source.get("channel_url")):
                 raise ConfigError(f"{where} needs channel_id or channel_url")
-            if source.get("channel_id") and not re.fullmatch(r"UC[A-Za-z0-9_-]+", source["channel_id"]):
+            channel_id = source.get("channel_id")
+            if channel_id is not None and (
+                    not isinstance(channel_id, str)
+                    or not re.fullmatch(r"UC[A-Za-z0-9_-]+", channel_id)):
                 raise ConfigError(f"{where}.channel_id must look like UC...")
         else:
             repo = source.get("repo")
@@ -294,23 +300,37 @@ def main(argv=None):
 
     if not args.out_dir:
         parser.error("--out-dir is required unless --check")
-    today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
-    since = (dt.date.fromisoformat(args.since) if args.since
-             else today - dt.timedelta(days=7))
+    if args.max_items < 1:
+        parser.error("--max-items must be a positive integer")
+    try:
+        today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
+        since = (dt.date.fromisoformat(args.since) if args.since
+                 else today - dt.timedelta(days=7))
+    except ValueError as error:
+        parser.error(f"--since/--today must be ISO dates: {error}")
     corpus = read_corpus(args.corpus) if args.corpus else ""
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     digests = os.path.join(args.out_dir, "digests")
+    # A fresh directory per run: a stale digest from an earlier run must never
+    # be filed again because this run had nothing new for that source.
+    if os.path.isdir(digests) and os.listdir(digests):
+        print(f"research_scan: {digests} is not empty; refusing to mix runs",
+              file=sys.stderr)
+        return 2
     os.makedirs(digests, exist_ok=True)
     written = 0
+    attempted = failed = 0
     taken = []  # urls already digested in this run, so sources cannot overlap
     for source in sources:
         if source.get("enabled", True) is False:
             continue
+        attempted += 1
         try:
             items = collect(source, since, "\n".join([corpus, *taken]), args.max_items,
                             get=http_get, token=token, today=today)
         except Exception as error:  # one bad source must not fail the run
             print(f"research_scan: {source['id']}: {error}", file=sys.stderr)
+            failed += 1
             continue
         if not items:
             print(f"{source['id']}: nothing new")
@@ -322,6 +342,10 @@ def main(argv=None):
         written += 1
         print(f"{source['id']}: {len(items)} new item(s)")
     print(f"{written} digest(s) written")
+    if attempted and failed == attempted:
+        # Every source broke: a green run would hide that the scan is dead.
+        print("research_scan: every enabled source failed", file=sys.stderr)
+        return 1
     return 0
 
 

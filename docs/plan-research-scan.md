@@ -47,9 +47,10 @@ plus the NVIDIA/auto-ontology repository.
   secret could leak that secret if a scanned item contained a prompt injection.
   The agent runs with `--tool-profile none` so it cannot act on injected text, the
   digest is fenced and labelled as untrusted data, and the step is the only place
-  the model key is in scope (it holds the issue token, never the checkout). Keep
-  private repositories out of this workflow (scan them from the private factory
-  host instead). Agent stderr goes to an artifact, not the public run log.
+  the model key is in scope (it holds no GitHub token, and checkout does not
+  persist one). Keep private repositories out of this workflow (scan them from
+  the private factory host instead). Agent stderr is never published: failures
+  are reported as a warning without the text.
 
 ## Model access
 
@@ -63,6 +64,9 @@ secrets, whichever provider you use: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or
 | `RESEARCH_MODEL` | provider default | passed as `--model` |
 | `RESEARCH_MODEL_API_BASE` | unset | base URL of any OpenAI-compatible endpoint |
 | `JCODE_VERSION` | latest release | release tag pinned for the installer |
+
+The CLI is installed from a pinned release archive whose SHA-256 is checked
+against the release's `SHA256SUMS`, not from an installer piped into bash.
 
 With `RESEARCH_MODEL_API_BASE` set the provider becomes `openai-compatible`, which
 accepts any model name, so `RESEARCH_MODEL` can be whatever the endpoint serves

@@ -1,9 +1,9 @@
 {
   "summary": {
     "artificial_analysis_index_version": 5.0,
-    "aa_models_considered": 772,
-    "free_underlying_models_matched": 8,
-    "selected_underlying_models": 2,
+    "aa_models_considered": 801,
+    "free_underlying_models_matched": 9,
+    "selected_underlying_models": 4,
     "intelligence_floor": 25.0,
     "intelligence_floor_source": "--min-intelligence",
     "adaptive_filter_enabled": false,
@@ -24,23 +24,23 @@
         "included_in_output": false
       },
       "agent_ready": {
-        "required_for_selection": true,
-        "min_context": 32000,
+        "required_for_selection": false,
+        "min_context": 65536,
         "tool_calling_required": true
       }
     },
     "benchmark_coverage": {
-      "aa_catalogue_models_with_intelligence_score": 161,
+      "aa_catalogue_models_with_intelligence_score": 189,
       "aa_catalogue_models_with_coding_or_agentic_score": 0,
       "coding_agentic_available": false,
-      "free_candidates_scored": 7,
-      "free_candidates_scored_own": 6,
-      "free_candidates_scored_inherited": 1,
+      "free_candidates_scored": 8,
+      "free_candidates_scored_own": 8,
+      "free_candidates_scored_inherited": 0,
       "free_candidates_unscored": 1,
       "adaptive_pool": "free candidates with a score"
     },
     "stealthmark": {
-      "models_gathered": 40,
+      "models_gathered": 42,
       "routes_matched": 1,
       "models_promoted": 0,
       "selected_models": 0,
@@ -62,26 +62,26 @@
       "measured_models_treated_as_exact": true,
       "seed": 20261113,
       "fitted": true,
-      "widest": 2
+      "widest": 4
     },
-    "generated_unix": 1796060157,
-    "runtime_seconds": 76.564,
+    "generated_unix": 1797522851,
+    "runtime_seconds": 49.937,
     "sources_requested": "all",
     "routes_by_source": {
-      "f24": 67,
-      "openrouter": 11,
+      "f24": 62,
+      "openrouter": 14,
       "opencode": 11,
-      "kilo": 10
+      "kilo": 12
     },
     "source_errors": [],
-    "free_routes_seen": 32,
-    "free_routes_unmatched_to_aa": 17,
+    "free_routes_seen": 37,
+    "free_routes_unmatched_to_aa": 21,
     "routes_by_verification": {
-      "zero-priced": 32,
+      "zero-priced": 37,
       "free-tier": 0,
       "mirror-listed": 0
     },
-    "free_tier_routes_skipped": 67,
+    "free_tier_routes_skipped": 62,
     "mirror_routes_skipped": 0,
     "include_free_tier": false,
     "include_unscored": false,
@@ -89,31 +89,31 @@
     "unbenchmarked_routes": 0,
     "stealthmark_models": 0,
     "stealthmark_routes": 0,
-    "stealthmark_models_gathered": 40,
+    "stealthmark_models_gathered": 42,
     "stealthmark_feed_error": null,
     "published_models": 5,
-    "published_routes": 7,
-    "published_models_gathered": 424,
+    "published_routes": 9,
+    "published_models_gathered": 442,
     "published_feed_error": null,
     "published_min_score": 0.0,
     "calibrated_models": 0,
     "calibrated_routes": 0,
-    "specialized_scores_from_llmstats": 6,
+    "specialized_scores_from_llmstats": 8,
     "calibration": {
       "method": "least squares on non-variant AA entries matched to llm-stats; band is an 80% prediction interval, not the residual spread",
-      "fitted_on": 26,
-      "slope": 1.0382,
-      "intercept": -19.096,
-      "residual_sd": 4.296,
-      "residual_df": 24,
-      "composite_mean": 35.679,
+      "fitted_on": 29,
+      "slope": 1.0528,
+      "intercept": -18.037,
+      "residual_sd": 6.134,
+      "residual_df": 27,
+      "composite_mean": 35.672,
       "band_coverage": "80%",
-      "aa_rows_seen": 772,
-      "aa_rows_variant_excluded": 474,
-      "aa_rows_used": 26,
+      "aa_rows_seen": 801,
+      "aa_rows_variant_excluded": 497,
+      "aa_rows_used": 29,
       "source": "llm-stats composite to AA intelligence"
     },
-    "models_dev_entries_seen": 665,
+    "models_dev_entries_seen": 703,
     "models_dev_error": null,
     "attribution": {
       "Artificial Analysis": "https://artificialanalysis.ai/",
@@ -126,8 +126,8 @@
       "llm-stats": "https://llm-stats.com/methodology/llm-stats-score"
     },
     "published": {
-      "models_gathered": 424,
-      "routes_matched": 7,
+      "models_gathered": 442,
+      "routes_matched": 9,
       "models_promoted": 5,
       "selected_models": 5,
       "models_below_floor": 0,
@@ -139,21 +139,21 @@
       "enabled": true,
       "feed_error": null,
       "models_selected": 5,
-      "routes_selected": 7,
+      "routes_selected": 9,
       "models_calibrated": 0,
       "models_promoted_to_register": 0,
       "calibration": {
         "method": "least squares on non-variant AA entries matched to llm-stats; band is an 80% prediction interval, not the residual spread",
-        "fitted_on": 26,
-        "slope": 1.0382,
-        "intercept": -19.096,
-        "residual_sd": 4.296,
-        "residual_df": 24,
-        "composite_mean": 35.679,
+        "fitted_on": 29,
+        "slope": 1.0528,
+        "intercept": -18.037,
+        "residual_sd": 6.134,
+        "residual_df": 27,
+        "composite_mean": 35.672,
         "band_coverage": "80%",
-        "aa_rows_seen": 772,
-        "aa_rows_variant_excluded": 474,
-        "aa_rows_used": 26,
+        "aa_rows_seen": 801,
+        "aa_rows_variant_excluded": 497,
+        "aa_rows_used": 29,
         "source": "llm-stats composite to AA intelligence"
       }
     }
@@ -169,7 +169,7 @@
       "quality": {
         "tier": "below-floor",
         "selected": false,
-        "capability_score": 40.95,
+        "capability_score": 40.54,
         "intelligence": null,
         "coding": null,
         "agentic": null,
@@ -177,24 +177,24 @@
         "score_inherited_from": null,
         "score_scale": "llm-stats composite (0-100, relative ranking); not Artificial Analysis and not comparable with it",
         "llmstats": {
-          "general": 40.95,
-          "reasoning": 40.67,
-          "coding": 23.99,
-          "agentic": 27.83,
+          "general": 40.54,
+          "reasoning": 40.3,
+          "coding": 23.8,
+          "agentic": 27.8,
           "release_date": "2026-11-16",
           "source_url": "https://llm-stats.com/leaderboards/llm-leaderboard"
         },
         "reasons_not_selected": [],
         "calibration_preview": {
-          "aa_equivalent": 23.418,
-          "band_low": 17.622,
-          "band_high": 29.214,
+          "aa_equivalent": 24.642,
+          "band_low": 16.415,
+          "band_high": 32.87,
           "note": "shown for context only; this record stays on the llm-stats scale"
         }
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -248,6 +248,154 @@
     },
     {
       "model": {
+        "name": "Flint 1.1",
+        "llmstats_id": "flint-1.1",
+        "organization": "Recursive",
+        "page_url": "https://llm-stats.com/models/flint-1.1"
+      },
+      "quality": {
+        "tier": "below-floor",
+        "selected": false,
+        "capability_score": 38.03,
+        "intelligence": null,
+        "coding": null,
+        "agentic": null,
+        "score_source": "published-composite",
+        "score_inherited_from": null,
+        "score_scale": "llm-stats composite (0-100, relative ranking); not Artificial Analysis and not comparable with it",
+        "llmstats": {
+          "general": 38.03,
+          "reasoning": 37.82,
+          "coding": 29.99,
+          "agentic": 22.13,
+          "release_date": "2026-12-02",
+          "source_url": "https://llm-stats.com/leaderboards/llm-leaderboard"
+        },
+        "reasons_not_selected": [],
+        "calibration_preview": {
+          "aa_equivalent": 22.0,
+          "band_low": 13.797,
+          "band_high": 30.203,
+          "note": "shown for context only; this record stays on the llm-stats scale"
+        }
+      },
+      "agent_readiness": {
+        "status": true,
+        "min_context_required": 65536,
+        "reasons": [],
+        "models_dev": {
+          "matched": true,
+          "id": "recursive/flint-v1.1",
+          "name": "Flint 1.1",
+          "context": 262144,
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": false,
+          "structured_output": null,
+          "modalities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "release_date": "2026-12-02",
+          "match_confidence": 1.0,
+          "match_method": "exact"
+        }
+      },
+      "free_routes": [
+        {
+          "provider": "kilo",
+          "route_model": "recursive/flint-v1.1:free",
+          "model_name": "Recursive: Flint 1.1 (free)",
+          "api_base": null,
+          "source": "kilo",
+          "source_label": "Kilo Gateway public models API (zero-priced)",
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": true,
+          "llmstats_match_confidence": 0.9333,
+          "llmstats_match_method": "fuzzy"
+        },
+        {
+          "provider": "kilo",
+          "route_model": "~recursive/flint-latest:free",
+          "model_name": "Recursive: Flint Latest (free)",
+          "api_base": null,
+          "source": "kilo",
+          "source_label": "Kilo Gateway public models API (zero-priced)",
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": true,
+          "llmstats_match_confidence": 0.8333,
+          "llmstats_match_method": "fuzzy"
+        },
+        {
+          "provider": "opencode",
+          "route_model": "flint-v1.1-free",
+          "model_name": "Flint 1.1 Free",
+          "api_base": null,
+          "source": "opencode",
+          "source_label": "OpenCode provider catalogue (zero-priced)",
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": false,
+          "llmstats_match_confidence": 1.0,
+          "llmstats_match_method": "exact"
+        },
+        {
+          "provider": "openrouter",
+          "route_model": "recursive/flint-v1.1:free",
+          "model_name": "Recursive: Flint 1.1 (free)",
+          "api_base": null,
+          "source": "openrouter",
+          "source_label": "OpenRouter public models API (zero-priced)",
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": false,
+          "llmstats_match_confidence": 0.9333,
+          "llmstats_match_method": "fuzzy"
+        },
+        {
+          "provider": "openrouter",
+          "route_model": "~recursive/flint-latest:free",
+          "model_name": "Recursive: Flint Latest (free)",
+          "api_base": null,
+          "source": "openrouter",
+          "source_label": "OpenRouter public models API (zero-priced)",
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": false,
+          "llmstats_match_confidence": 0.8333,
+          "llmstats_match_method": "fuzzy"
+        }
+      ],
+      "route_count": 5,
+      "best_route_match_confidence": 1.0,
+      "sources": {
+        "free_routes": [
+          "Kilo Gateway public models API (zero-priced)",
+          "OpenCode provider catalogue (zero-priced)",
+          "OpenRouter public models API (zero-priced)"
+        ],
+        "benchmarks": "llm-stats composite (provider-reported rows; not Artificial Analysis)",
+        "capabilities": "models.dev"
+      }
+    },
+    {
+      "model": {
         "name": "Gemma 4 31B",
         "llmstats_id": "gemma-4-31b-it",
         "organization": "Google",
@@ -256,7 +404,7 @@
       "quality": {
         "tier": "below-floor",
         "selected": false,
-        "capability_score": 32.19,
+        "capability_score": 31.98,
         "intelligence": null,
         "coding": null,
         "agentic": null,
@@ -264,24 +412,24 @@
         "score_inherited_from": null,
         "score_scale": "llm-stats composite (0-100, relative ranking); not Artificial Analysis and not comparable with it",
         "llmstats": {
-          "general": 32.19,
-          "reasoning": 32.78,
+          "general": 31.98,
+          "reasoning": 32.59,
           "coding": null,
-          "agentic": 12.7,
+          "agentic": 12.62,
           "release_date": "2026-04-02",
           "source_url": "https://llm-stats.com/leaderboards/llm-leaderboard"
         },
         "reasons_not_selected": [],
         "calibration_preview": {
-          "aa_equivalent": 14.324,
-          "band_low": 8.542,
-          "band_high": 20.105,
+          "aa_equivalent": 15.631,
+          "band_low": 7.417,
+          "band_high": 23.845,
           "note": "shown for context only; this record stays on the llm-stats scale"
         }
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -335,109 +483,6 @@
     },
     {
       "model": {
-        "name": "Particle-1",
-        "llmstats_id": "particle-1",
-        "organization": "Particle AI",
-        "page_url": "https://llm-stats.com/models/particle-1"
-      },
-      "quality": {
-        "tier": "below-floor",
-        "selected": false,
-        "capability_score": 31.58,
-        "intelligence": null,
-        "coding": null,
-        "agentic": null,
-        "score_source": "published-composite",
-        "score_inherited_from": null,
-        "score_scale": "llm-stats composite (0-100, relative ranking); not Artificial Analysis and not comparable with it",
-        "llmstats": {
-          "general": 31.58,
-          "reasoning": 30.9,
-          "coding": null,
-          "agentic": null,
-          "release_date": "2026-10-28",
-          "source_url": "https://llm-stats.com/leaderboards/llm-leaderboard"
-        },
-        "reasons_not_selected": [],
-        "calibration_preview": {
-          "aa_equivalent": 13.69,
-          "band_low": 7.905,
-          "band_high": 19.476,
-          "note": "shown for context only; this record stays on the llm-stats scale"
-        }
-      },
-      "agent_readiness": {
-        "status": true,
-        "min_context_required": 32000,
-        "reasons": [],
-        "models_dev": {
-          "matched": true,
-          "id": "particle-ai/particle-1",
-          "name": "Particle-1",
-          "context": 1048576,
-          "tool_call": true,
-          "reasoning": true,
-          "attachment": true,
-          "structured_output": null,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "release_date": "2026-10-28",
-          "match_confidence": 1.0,
-          "match_method": "exact"
-        }
-      },
-      "free_routes": [
-        {
-          "provider": "kilo",
-          "route_model": "particle-ai/particle-1:free",
-          "model_name": "Particle AI: Particle-1 (free)",
-          "api_base": null,
-          "source": "kilo",
-          "source_label": "Kilo Gateway public models API (zero-priced)",
-          "verification": "zero-priced",
-          "verified_free": true,
-          "requires_provider_key": false,
-          "stale_mirror": false,
-          "trains_on_prompts": true,
-          "llmstats_match_confidence": 1.0,
-          "llmstats_match_method": "exact"
-        },
-        {
-          "provider": "openrouter",
-          "route_model": "particle-ai/particle-1:free",
-          "model_name": "Particle AI: Particle-1 (free)",
-          "api_base": null,
-          "source": "openrouter",
-          "source_label": "OpenRouter public models API (zero-priced)",
-          "verification": "zero-priced",
-          "verified_free": true,
-          "requires_provider_key": false,
-          "stale_mirror": false,
-          "trains_on_prompts": false,
-          "llmstats_match_confidence": 1.0,
-          "llmstats_match_method": "exact"
-        }
-      ],
-      "route_count": 2,
-      "best_route_match_confidence": 1.0,
-      "sources": {
-        "free_routes": [
-          "Kilo Gateway public models API (zero-priced)",
-          "OpenRouter public models API (zero-priced)"
-        ],
-        "benchmarks": "llm-stats composite (provider-reported rows; not Artificial Analysis)",
-        "capabilities": "models.dev"
-      }
-    },
-    {
-      "model": {
         "name": "Gemma 4 26B-A4B",
         "llmstats_id": "gemma-4-26b-a4b-it",
         "organization": "Google",
@@ -446,7 +491,7 @@
       "quality": {
         "tier": "below-floor",
         "selected": false,
-        "capability_score": 28.71,
+        "capability_score": 28.53,
         "intelligence": null,
         "coding": null,
         "agentic": null,
@@ -454,24 +499,24 @@
         "score_inherited_from": null,
         "score_scale": "llm-stats composite (0-100, relative ranking); not Artificial Analysis and not comparable with it",
         "llmstats": {
-          "general": 28.71,
-          "reasoning": 28.36,
+          "general": 28.53,
+          "reasoning": 28.2,
           "coding": null,
-          "agentic": 11.7,
+          "agentic": 11.63,
           "release_date": "2026-04-02",
           "source_url": "https://llm-stats.com/leaderboards/llm-leaderboard"
         },
         "reasons_not_selected": [],
         "calibration_preview": {
-          "aa_equivalent": 10.711,
-          "band_low": 4.895,
-          "band_high": 16.526,
+          "aa_equivalent": 11.999,
+          "band_low": 3.735,
+          "band_high": 20.262,
           "note": "shown for context only; this record stays on the llm-stats scale"
         }
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -533,7 +578,7 @@
       "quality": {
         "tier": "below-floor",
         "selected": false,
-        "capability_score": 25.0,
+        "capability_score": 24.8,
         "intelligence": null,
         "coding": null,
         "agentic": null,
@@ -541,33 +586,33 @@
         "score_inherited_from": null,
         "score_scale": "llm-stats composite (0-100, relative ranking); not Artificial Analysis and not comparable with it",
         "llmstats": {
-          "general": 25.0,
-          "reasoning": 21.14,
-          "coding": 6.9,
-          "agentic": 16.84,
+          "general": 24.8,
+          "reasoning": 20.93,
+          "coding": 6.68,
+          "agentic": 16.7,
           "release_date": "2026-10-27",
           "source_url": "https://llm-stats.com/leaderboards/llm-leaderboard"
         },
         "reasons_not_selected": [],
         "calibration_preview": {
-          "aa_equivalent": 6.859,
-          "band_low": 0.982,
-          "band_high": 12.735,
+          "aa_equivalent": 8.072,
+          "band_low": -0.281,
+          "band_high": 16.425,
           "note": "shown for context only; this record stays on the llm-stats scale"
         }
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
-          "id": "liquid/lfm-3-1.7b:free",
-          "name": "LiquidAI: LFM3-1.7B (free)",
+          "id": "liquid/lfm3-1.7b",
+          "name": "LFM3-1.7B",
           "context": 262144,
           "tool_call": true,
           "reasoning": true,
-          "attachment": null,
+          "attachment": false,
           "structured_output": null,
           "modalities": {
             "input": [
@@ -577,27 +622,12 @@
               "text"
             ]
           },
-          "release_date": "2026-11-06",
-          "match_confidence": null,
-          "match_method": "feed-metadata"
+          "release_date": "2026-10-27",
+          "match_confidence": 1.0,
+          "match_method": "exact"
         }
       },
       "free_routes": [
-        {
-          "provider": "kilo",
-          "route_model": "liquid/lfm-3-1.7b:free",
-          "model_name": "LiquidAI: LFM3-1.7B (free)",
-          "api_base": null,
-          "source": "kilo",
-          "source_label": "Kilo Gateway public models API (zero-priced)",
-          "verification": "zero-priced",
-          "verified_free": true,
-          "requires_provider_key": false,
-          "stale_mirror": false,
-          "trains_on_prompts": true,
-          "llmstats_match_confidence": 1.0,
-          "llmstats_match_method": "exact"
-        },
         {
           "provider": "openrouter",
           "route_model": "liquid/lfm-3-1.7b:free",
@@ -614,11 +644,10 @@
           "llmstats_match_method": "exact"
         }
       ],
-      "route_count": 2,
+      "route_count": 1,
       "best_route_match_confidence": 1.0,
       "sources": {
         "free_routes": [
-          "Kilo Gateway public models API (zero-priced)",
           "OpenRouter public models API (zero-priced)"
         ],
         "benchmarks": "llm-stats composite (provider-reported rows; not Artificial Analysis)",

@@ -47,6 +47,10 @@ jobs:
       AGENT_KEY_SET: ${{ (secrets.ANTHROPIC_API_KEY != '' || secrets.OPENAI_API_KEY != '' || secrets.OPENAI_COMPAT_API_KEY != '') && (vars.RESEARCH_MODEL_API_BASE == '' || secrets.OPENAI_COMPAT_API_KEY != '') }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The token is not left in the checkout's git config for later steps
+          # (installer, agent) to read.
+          persist-credentials: false
 
       - name: Collect the text of existing research issues
         env:
@@ -98,10 +102,32 @@ jobs:
           && hashFiles('out/digests/*.json') != ''
         continue-on-error: true # the issues are already filed
         env:
+          # Set JCODE_VERSION (a release tag) to pin; empty means the latest release.
           JCODE_VERSION: ${{ vars.JCODE_VERSION }}
         run: |
-          curl -fsSL https://jcode.sh/install | bash
+          # A pinned release archive verified against its published SHA-256, not
+          # an installer piped from the network into bash.
+          version="$JCODE_VERSION"
+          if [ -z "$version" ]; then
+            version=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+              https://github.com/1jehuang/jcode/releases/latest | sed 's#.*/tag/##')
+          fi
+          base="https://github.com/1jehuang/jcode/releases/download/$version"
+          asset="jcode-linux-x86_64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/jcode"
+          curl -fsSL --retry 2 "$base/$asset" -o "$RUNNER_TEMP/jcode/$asset"
+          curl -fsSL --retry 2 "$base/SHA256SUMS" -o "$RUNNER_TEMP/jcode/SHA256SUMS"
+          expected=$(awk -v a="$asset" '$2 == a { print tolower($1) }' "$RUNNER_TEMP/jcode/SHA256SUMS")
+          actual=$(sha256sum "$RUNNER_TEMP/jcode/$asset" | awk '{ print tolower($1) }')
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "::error::jcode $version checksum mismatch; not installing"
+            exit 1
+          fi
+          tar xzf "$RUNNER_TEMP/jcode/$asset" -C "$RUNNER_TEMP/jcode"
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 "$RUNNER_TEMP/jcode/jcode-linux-x86_64.bin" "$HOME/.local/bin/jcode"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/jcode" --version
 
       - name: Agent read, one file per issue
         # No GH_TOKEN here on purpose: jcode only generates text, it cannot act
@@ -116,10 +142,11 @@ jobs:
           OPENAI_COMPAT_API_KEY: ${{ secrets.OPENAI_COMPAT_API_KEY }}
           JCODE_OPENAI_COMPAT_API_BASE: ${{ vars.RESEARCH_MODEL_API_BASE }}
         run: |
-          # A base URL means openai-compatible, which accepts any model name.
+          # A base URL always means openai-compatible, whatever the provider var
+          # says: it accepts any model name and is the provider that base serves.
           provider="$MODEL_PROVIDER"
           if [ -n "$JCODE_OPENAI_COMPAT_API_BASE" ]; then
-            provider="${MODEL_PROVIDER/auto/openai-compatible}"
+            provider="openai-compatible"
           fi
           for digest in out/digests/*.json; do
             [ -e "$digest" ] || continue
@@ -139,13 +166,21 @@ jobs:
               jq -r .body "$digest" | sed -E 's/`{3,}/~~~/g'
               echo '```'
             } > "out/$id.prompt.md"
+            # Written to a temp file and renamed only on success, so a partial
+            # stream from a failed run is never posted.
             if ! jcode run --quiet --no-update --tool-profile none \
               --provider "$provider" ${MODEL_NAME:+--model "$MODEL_NAME"} \
-              "$(cat "out/$id.prompt.md")" > "out/$id.read.md" 2> "out/$id.err"; then
+              "$(cat "out/$id.prompt.md")" > "out/$id.read.part" 2> "out/$id.err"; then
               echo "agent read failed for $id"
+              rm -f "out/$id.read.part"
               continue
             fi
-            [ -s "out/$id.read.md" ] || echo "agent read returned nothing for $id"
+            if [ -s "out/$id.read.part" ]; then
+              mv "out/$id.read.part" "out/$id.read.md"
+            else
+              rm -f "out/$id.read.part"
+              echo "agent read returned nothing for $id"
+            fi
           done
 
       - name: Post the agent reads
@@ -164,16 +199,16 @@ jobs:
             echo "read posted on $url"
           done
 
-      - name: Upload agent logs
-        # stderr may mention provider details, so it goes to an artifact instead
-        # of the public run log. Best effort: a log upload never fails the run.
+      - name: Report agent failures
+        # Agent stderr can name endpoints or auth details, so it is never
+        # published (no log line, no artifact); only the failure is reported.
         if: env.DRY_RUN != '1' && hashFiles('out/*.err') != ''
         continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: research-agent-logs
-          path: out/*.err
-          if-no-files-found: ignore
+        run: |
+          for err in out/*.err; do
+            [ -e "$err" ] || continue
+            echo "::warning::agent read failed for $(basename "$err" .err); set ANTHROPIC_API_KEY, OPENAI_API_KEY or OPENAI_COMPAT_API_KEY and the endpoint variables"
+          done
 
       - name: Keep failures visible
         if: failure()

@@ -1,9 +1,9 @@
 {
   "summary": {
     "artificial_analysis_index_version": 5.0,
-    "aa_models_considered": 772,
-    "free_underlying_models_matched": 8,
-    "selected_underlying_models": 2,
+    "aa_models_considered": 801,
+    "free_underlying_models_matched": 9,
+    "selected_underlying_models": 4,
     "intelligence_floor": 25.0,
     "intelligence_floor_source": "--min-intelligence",
     "adaptive_filter_enabled": false,
@@ -24,23 +24,23 @@
         "included_in_output": false
       },
       "agent_ready": {
-        "required_for_selection": true,
-        "min_context": 32000,
+        "required_for_selection": false,
+        "min_context": 65536,
         "tool_calling_required": true
       }
     },
     "benchmark_coverage": {
-      "aa_catalogue_models_with_intelligence_score": 161,
+      "aa_catalogue_models_with_intelligence_score": 189,
       "aa_catalogue_models_with_coding_or_agentic_score": 0,
       "coding_agentic_available": false,
-      "free_candidates_scored": 7,
-      "free_candidates_scored_own": 6,
-      "free_candidates_scored_inherited": 1,
+      "free_candidates_scored": 8,
+      "free_candidates_scored_own": 8,
+      "free_candidates_scored_inherited": 0,
       "free_candidates_unscored": 1,
       "adaptive_pool": "free candidates with a score"
     },
     "stealthmark": {
-      "models_gathered": 40,
+      "models_gathered": 42,
       "routes_matched": 1,
       "models_promoted": 0,
       "selected_models": 0,
@@ -62,26 +62,26 @@
       "measured_models_treated_as_exact": true,
       "seed": 20261113,
       "fitted": true,
-      "widest": 2
+      "widest": 4
     },
-    "generated_unix": 1796060157,
-    "runtime_seconds": 76.564,
+    "generated_unix": 1797522851,
+    "runtime_seconds": 49.937,
     "sources_requested": "all",
     "routes_by_source": {
-      "f24": 67,
-      "openrouter": 11,
+      "f24": 62,
+      "openrouter": 14,
       "opencode": 11,
-      "kilo": 10
+      "kilo": 12
     },
     "source_errors": [],
-    "free_routes_seen": 32,
-    "free_routes_unmatched_to_aa": 17,
+    "free_routes_seen": 37,
+    "free_routes_unmatched_to_aa": 21,
     "routes_by_verification": {
-      "zero-priced": 32,
+      "zero-priced": 37,
       "free-tier": 0,
       "mirror-listed": 0
     },
-    "free_tier_routes_skipped": 67,
+    "free_tier_routes_skipped": 62,
     "mirror_routes_skipped": 0,
     "include_free_tier": false,
     "include_unscored": false,
@@ -89,31 +89,31 @@
     "unbenchmarked_routes": 0,
     "stealthmark_models": 0,
     "stealthmark_routes": 0,
-    "stealthmark_models_gathered": 40,
+    "stealthmark_models_gathered": 42,
     "stealthmark_feed_error": null,
     "published_models": 5,
-    "published_routes": 7,
-    "published_models_gathered": 424,
+    "published_routes": 9,
+    "published_models_gathered": 442,
     "published_feed_error": null,
     "published_min_score": 0.0,
     "calibrated_models": 0,
     "calibrated_routes": 0,
-    "specialized_scores_from_llmstats": 6,
+    "specialized_scores_from_llmstats": 8,
     "calibration": {
       "method": "least squares on non-variant AA entries matched to llm-stats; band is an 80% prediction interval, not the residual spread",
-      "fitted_on": 26,
-      "slope": 1.0382,
-      "intercept": -19.096,
-      "residual_sd": 4.296,
-      "residual_df": 24,
-      "composite_mean": 35.679,
+      "fitted_on": 29,
+      "slope": 1.0528,
+      "intercept": -18.037,
+      "residual_sd": 6.134,
+      "residual_df": 27,
+      "composite_mean": 35.672,
       "band_coverage": "80%",
-      "aa_rows_seen": 772,
-      "aa_rows_variant_excluded": 474,
-      "aa_rows_used": 26,
+      "aa_rows_seen": 801,
+      "aa_rows_variant_excluded": 497,
+      "aa_rows_used": 29,
       "source": "llm-stats composite to AA intelligence"
     },
-    "models_dev_entries_seen": 665,
+    "models_dev_entries_seen": 703,
     "models_dev_error": null,
     "attribution": {
       "Artificial Analysis": "https://artificialanalysis.ai/",
@@ -126,8 +126,8 @@
       "llm-stats": "https://llm-stats.com/methodology/llm-stats-score"
     },
     "published": {
-      "models_gathered": 424,
-      "routes_matched": 7,
+      "models_gathered": 442,
+      "routes_matched": 9,
       "models_promoted": 5,
       "selected_models": 5,
       "models_below_floor": 0,
@@ -139,21 +139,21 @@
       "enabled": true,
       "feed_error": null,
       "models_selected": 5,
-      "routes_selected": 7,
+      "routes_selected": 9,
       "models_calibrated": 0,
       "models_promoted_to_register": 0,
       "calibration": {
         "method": "least squares on non-variant AA entries matched to llm-stats; band is an 80% prediction interval, not the residual spread",
-        "fitted_on": 26,
-        "slope": 1.0382,
-        "intercept": -19.096,
-        "residual_sd": 4.296,
-        "residual_df": 24,
-        "composite_mean": 35.679,
+        "fitted_on": 29,
+        "slope": 1.0528,
+        "intercept": -18.037,
+        "residual_sd": 6.134,
+        "residual_df": 27,
+        "composite_mean": 35.672,
         "band_coverage": "80%",
-        "aa_rows_seen": 772,
-        "aa_rows_variant_excluded": 474,
-        "aa_rows_used": 26,
+        "aa_rows_seen": 801,
+        "aa_rows_variant_excluded": 497,
+        "aa_rows_used": 29,
         "source": "llm-stats composite to AA intelligence"
       }
     }
@@ -161,139 +161,40 @@
   "rejected_models": [
     {
       "model": {
-        "aa_id": "0cb139e2-02de-4c49-b7b4-b174937a83fc",
-        "aa_slug": "ernie-5-5-flash",
-        "name": "ERNIE 5.5 Flash Preview",
-        "creator": "Baidu",
-        "release_date": "2026-11-23"
+        "aa_id": "c59f8f9b-343a-4baf-9ac9-1845f16232b7",
+        "aa_slug": "solar-mini-4-5",
+        "name": "Solar Mini 4.5",
+        "creator": "Upstage",
+        "release_date": "2026-12-08"
       },
       "quality": {
-        "tier": "strong",
+        "tier": "useful",
         "selected": false,
-        "capability_score": 31.3,
-        "intelligence": 31.3,
-        "coding": 37.31,
-        "agentic": 38.01,
+        "capability_score": 24.0,
+        "intelligence": 24.0,
+        "coding": 27.57,
+        "agentic": 28.26,
         "score_source": "own",
         "score_inherited_from": null,
         "reasons_not_selected": [
-          "models.dev metadata incomplete"
+          "intelligence 24.0 < 25.0",
+          "coding/agentic score unavailable (AA free tier)"
         ],
         "specialized_source": "llm-stats"
       },
       "performance": {
-        "tokens_per_second": 249.4,
-        "time_to_first_token_seconds": 3.11
-      },
-      "agent_readiness": {
-        "status": null,
-        "min_context_required": 32000,
-        "reasons": [
-          "models.dev metadata incomplete"
-        ],
-        "models_dev": {
-          "matched": false,
-          "id": null,
-          "name": null,
-          "context": null,
-          "tool_call": null,
-          "reasoning": null,
-          "attachment": null,
-          "structured_output": null,
-          "modalities": null,
-          "release_date": null,
-          "match_confidence": null,
-          "match_method": "below-threshold:fuzzy"
-        }
-      },
-      "free_routes": [
-        {
-          "provider": "kilo",
-          "route_model": "baidu/ernie-5.5-flash-preview:free",
-          "model_name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
-          "api_base": null,
-          "aliases": [
-            "baidu/ernie-5.5-flash-preview",
-            "ernie-5.5-flash-preview",
-            "Baidu: ERNIE-5.5-Flash-Preview (free)",
-            "ERNIE-5.5-Flash-Preview (free)"
-          ],
-          "verification": "zero-priced",
-          "verified_free": true,
-          "requires_provider_key": false,
-          "stale_mirror": false,
-          "trains_on_prompts": true,
-          "match_confidence": 1.0,
-          "match_method": "exact",
-          "source": "kilo"
-        },
-        {
-          "provider": "openrouter",
-          "route_model": "baidu/ernie-5.5-flash-preview:free",
-          "model_name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
-          "api_base": null,
-          "aliases": [
-            "baidu/ernie-5.5-flash-preview",
-            "ernie-5.5-flash-preview",
-            "Baidu: ERNIE-5.5-Flash-Preview (free)",
-            "ERNIE-5.5-Flash-Preview (free)"
-          ],
-          "verification": "zero-priced",
-          "verified_free": true,
-          "requires_provider_key": false,
-          "stale_mirror": false,
-          "trains_on_prompts": false,
-          "match_confidence": 1.0,
-          "match_method": "exact",
-          "source": "openrouter"
-        }
-      ],
-      "route_count": 2,
-      "best_route_match_confidence": 1.0,
-      "sources": {
-        "free_routes": [
-          "Kilo Gateway public models API (zero-priced)",
-          "OpenRouter public models API (zero-priced)"
-        ],
-        "benchmarks": "Artificial Analysis",
-        "capabilities": "models.dev"
-      }
-    },
-    {
-      "model": {
-        "aa_id": "69468cce-7b5c-414a-b498-41df4c34df85",
-        "aa_slug": "reflection-beam",
-        "name": "Beam 1.0",
-        "creator": "Reflection",
-        "release_date": "2026-10-16"
-      },
-      "quality": {
-        "tier": "weak",
-        "selected": false,
-        "capability_score": 17.7,
-        "intelligence": 17.7,
-        "coding": null,
-        "agentic": null,
-        "score_source": "own",
-        "score_inherited_from": null,
-        "reasons_not_selected": [
-          "intelligence 17.7 < 25.0",
-          "coding/agentic score unavailable (AA free tier)"
-        ]
-      },
-      "performance": {
-        "tokens_per_second": 411.94,
-        "time_to_first_token_seconds": 0.5
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
-          "id": "reflection/beam-1.0-501b-a23b",
-          "name": "Beam 1.0 501B A23B",
-          "context": 1048576,
+          "id": "upstage/solar-mini-4-5",
+          "name": "Solar Mini 4.5",
+          "context": 524288,
           "tool_call": true,
           "reasoning": true,
           "attachment": false,
@@ -306,7 +207,7 @@
               "text"
             ]
           },
-          "release_date": "2026-10-05",
+          "release_date": "2026-12-03",
           "match_confidence": 1.0,
           "match_method": "exact"
         }
@@ -314,14 +215,14 @@
       "free_routes": [
         {
           "provider": "kilo",
-          "route_model": "reflection/beam-free",
-          "model_name": "Reflection: Beam 1.0 (Free)",
+          "route_model": "upstage/solar-mini-4-5-free",
+          "model_name": "Upstage: Solar Mini 4.5 (free)",
           "api_base": null,
           "aliases": [
-            "reflection/beam",
-            "beam",
-            "Reflection: Beam 1.0 (Free)",
-            "Beam 1.0 (Free)"
+            "upstage/solar-mini-4-5",
+            "solar-mini-4-5",
+            "Upstage: Solar Mini 4.5 (free)",
+            "Solar Mini 4.5 (free)"
           ],
           "verification": "zero-priced",
           "verified_free": true,
@@ -354,25 +255,25 @@
       "quality": {
         "tier": "weak",
         "selected": false,
-        "capability_score": 13.6,
-        "intelligence": 13.6,
-        "coding": 20.64,
-        "agentic": 15.37,
+        "capability_score": 14.0,
+        "intelligence": 14.0,
+        "coding": 20.36,
+        "agentic": 15.21,
         "score_source": "own",
         "score_inherited_from": null,
         "reasons_not_selected": [
-          "intelligence 13.6 < 25.0",
+          "intelligence 14.0 < 25.0",
           "coding/agentic score unavailable (AA free tier)"
         ],
         "specialized_source": "llm-stats"
       },
       "performance": {
-        "tokens_per_second": 418.05,
-        "time_to_first_token_seconds": 0.64
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -480,25 +381,25 @@
       "quality": {
         "tier": "weak",
         "selected": false,
-        "capability_score": 11.8,
-        "intelligence": 11.8,
-        "coding": 19.36,
-        "agentic": 11.06,
+        "capability_score": 12.0,
+        "intelligence": 12.0,
+        "coding": 19.03,
+        "agentic": 10.85,
         "score_source": "own",
         "score_inherited_from": null,
         "reasons_not_selected": [
-          "intelligence 11.8 < 25.0",
+          "intelligence 12.0 < 25.0",
           "coding/agentic score unavailable (AA free tier)"
         ],
         "specialized_source": "llm-stats"
       },
       "performance": {
-        "tokens_per_second": 288.07,
-        "time_to_first_token_seconds": 1.07
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -586,25 +487,25 @@
       "quality": {
         "tier": "weak",
         "selected": false,
-        "capability_score": 5.5,
-        "intelligence": 5.5,
-        "coding": 7.73,
-        "agentic": 4.06,
+        "capability_score": 6.0,
+        "intelligence": 6.0,
+        "coding": 7.51,
+        "agentic": 3.91,
         "score_source": "own",
         "score_inherited_from": null,
         "reasons_not_selected": [
-          "intelligence 5.5 < 25.0",
+          "intelligence 6.0 < 25.0",
           "coding/agentic score unavailable (AA free tier)"
         ],
         "specialized_source": "llm-stats"
       },
       "performance": {
-        "tokens_per_second": 364.57,
-        "time_to_first_token_seconds": 0.53
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -727,7 +628,7 @@
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,

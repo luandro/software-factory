@@ -92,11 +92,19 @@ class ResearchScanTest(unittest.TestCase):
             # An invalid regex would otherwise silently disable the source.
             [{"id": "a", "kind": "github-repo", "repo": "o/n",
               "ignore_title_patterns": ["("]}],
+            # Wrong types must be a config error, not a traceback.
+            [{"id": "a", "kind": "youtube-channel", "channel_id": 42}],
         ]
         for sources in cases:
             with self.subTest(sources=sources):
                 with self.assertRaises(r.ConfigError):
                     r.load_config(self.config(sources))
+
+    def test_load_config_rejects_non_object_root(self):
+        path = self.root / "list.json"
+        path.write_text("[]", encoding="utf-8")
+        with self.assertRaises(r.ConfigError):
+            r.load_config(str(path))
 
     def test_parse_rss(self):
         items = r.parse_rss(FEED)
@@ -141,6 +149,12 @@ class ResearchScanTest(unittest.TestCase):
             with self.subTest(mention=mention):
                 self.assertEqual(len(r.collect(source, dt.date(2026, 12, 1), mention,
                                                10, get=fake_get)), 1)
+        # Sentence punctuation after the name is not part of it.
+        for mention in ("https://github.com/NVIDIA/auto-ontology.",
+                        "see NVIDIA/auto-ontology, then this"):
+            with self.subTest(mention=mention):
+                self.assertEqual(r.collect(source, dt.date(2026, 12, 1), mention,
+                                           10, get=fake_get), [])
 
     def test_dedupe_is_case_sensitive_for_youtube_ids(self):
         source = {"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc"}
@@ -222,6 +236,30 @@ class ResearchScanTest(unittest.TestCase):
         self.assertEqual(digest["title"], "Research digest: chan (2026-12-17)")
         self.assertEqual([i["id"] for i in digest["items"]], ["NEW1"])
         self.assertTrue((out / "digests" / "repo.json").exists())
+
+    def test_main_refuses_to_reuse_a_digest_directory(self):
+        path = self.config([{"id": "chan", "kind": "youtube-channel", "channel_id": "UCabc"}])
+        out = self.root / "out"
+        (out / "digests").mkdir(parents=True)
+        (out / "digests" / "chan.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(r.main(["--config", path, "--out-dir", str(out),
+                                 "--since", "2026-12-10", "--today", "2026-12-17"]), 2)
+
+    def test_main_fails_when_every_source_fails(self):
+        path = self.config([
+            {"id": "a", "kind": "github-repo", "repo": "o/n"},
+            {"id": "b", "kind": "github-repo", "repo": "o/m", "enabled": False},
+        ])
+
+        def broken(*args, **kwargs):
+            raise OSError("network down")
+
+        original = r.http_get
+        r.http_get = broken
+        try:
+            self.assertEqual(r.main(["--config", path, "--out-dir", str(self.root / "o")]), 1)
+        finally:
+            r.http_get = original
 
 
 if __name__ == "__main__":
