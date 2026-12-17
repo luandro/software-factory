@@ -34,13 +34,17 @@ jobs:
       # Optional repository variables:
       #   RESEARCH_MODEL_PROVIDER  provider for `jcode run` (default: auto-detect)
       #   RESEARCH_MODEL           model name (default: the provider's default)
+      #   RESEARCH_MODEL_API_BASE  base URL for any OpenAI-compatible endpoint
       #   JCODE_VERSION            release tag to install, e.g. v1.9.0 (default: latest)
       MODEL_PROVIDER: ${{ vars.RESEARCH_MODEL_PROVIDER || 'auto' }}
       MODEL_NAME: ${{ vars.RESEARCH_MODEL }}
+      # With a base URL set, the provider defaults to openai-compatible so any
+      # model name is accepted; pair it with the COMPAT key below.
+      MODEL_API_BASE: ${{ vars.RESEARCH_MODEL_API_BASE }}
       DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
-      # A boolean, never the key itself, so a step can decide without the secret
-      # being exposed to it.
-      AGENT_KEY_SET: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.OPENAI_API_KEY != '' }}
+      # Booleans, never the keys themselves, so a step can decide without the
+      # secret being exposed to it. A custom endpoint needs the compat key.
+      AGENT_KEY_SET: ${{ (secrets.ANTHROPIC_API_KEY != '' || secrets.OPENAI_API_KEY != '' || secrets.OPENAI_COMPAT_API_KEY != '') && (vars.RESEARCH_MODEL_API_BASE == '' || secrets.OPENAI_COMPAT_API_KEY != '') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -108,7 +112,15 @@ jobs:
           # Set whichever provider key you use as a repository secret.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Any OpenAI-compatible endpoint (RESEARCH_MODEL_API_BASE + this key).
+          OPENAI_COMPAT_API_KEY: ${{ secrets.OPENAI_COMPAT_API_KEY }}
+          JCODE_OPENAI_COMPAT_API_BASE: ${{ vars.RESEARCH_MODEL_API_BASE }}
         run: |
+          # A base URL means openai-compatible, which accepts any model name.
+          provider="$MODEL_PROVIDER"
+          if [ -n "$JCODE_OPENAI_COMPAT_API_BASE" ]; then
+            provider="${MODEL_PROVIDER/auto/openai-compatible}"
+          fi
           for digest in out/digests/*.json; do
             [ -e "$digest" ] || continue
             id=$(basename "$digest" .json)
@@ -128,7 +140,7 @@ jobs:
               echo '```'
             } > "out/$id.prompt.md"
             if ! jcode run --quiet --no-update --tool-profile none \
-              --provider "$MODEL_PROVIDER" ${MODEL_NAME:+--model "$MODEL_NAME"} \
+              --provider "$provider" ${MODEL_NAME:+--model "$MODEL_NAME"} \
               "$(cat "out/$id.prompt.md")" > "out/$id.read.md" 2> "out/$id.err"; then
               echo "agent read failed for $id"
               continue

@@ -54,17 +54,20 @@ plus the NVIDIA/auto-ontology repository.
 ## Model access
 
 `jcode run` needs a provider login. On a runner, set one of these repository
-secrets, whichever provider you use: `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`
-(the workflow passes both through; `jcode` auto-detects). Optional repository
-variables:
+secrets, whichever provider you use: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or
+`OPENAI_COMPAT_API_KEY` for a custom endpoint. Optional repository variables:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `RESEARCH_MODEL_PROVIDER` | `auto` | passed as `--provider` |
 | `RESEARCH_MODEL` | provider default | passed as `--model` |
+| `RESEARCH_MODEL_API_BASE` | unset | base URL of any OpenAI-compatible endpoint |
 | `JCODE_VERSION` | latest release | release tag pinned for the installer |
 
-Without a key the scan still files issues and the agent steps are skipped
+With `RESEARCH_MODEL_API_BASE` set the provider becomes `openai-compatible`, which
+accepts any model name, so `RESEARCH_MODEL` can be whatever the endpoint serves
+(vLLM, Ollama, OpenRouter, a gateway). `OPENAI_COMPAT_API_KEY` is then required.
+Without any key the scan still files issues and the agent steps are skipped
 entirely (`AGENT_KEY_SET` gates them), so a run without a key is green, not red.
 Pin `JCODE_VERSION` if you want the installed CLI to be reproducible.
 
