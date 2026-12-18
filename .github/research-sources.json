@@ -1,0 +1,27 @@
+{
+  "sources": [
+    {
+      "id": "in-the-world-of-ai",
+      "kind": "youtube-channel",
+      "label": "In The World of AI",
+      "channel_url": "https://www.youtube.com/@intheworldofai/videos",
+      "channel_id": "UC2WmuBuFq6gL08QYG-JjXKw",
+      "ignore_title_patterns": ["#shorts"],
+      "max_items": 10
+    },
+    {
+      "id": "ai-engineer",
+      "kind": "youtube-channel",
+      "label": "AI Engineer",
+      "channel_url": "https://www.youtube.com/@aiDotEngineer/videos",
+      "channel_id": "UCLKPca3kwwd-B59HNr-_lvA",
+      "max_items": 10
+    },
+    {
+      "id": "nvidia-auto-ontology",
+      "kind": "github-repo",
+      "label": "NVIDIA auto-ontology",
+      "repo": "NVIDIA/auto-ontology"
+    }
+  ]
+}

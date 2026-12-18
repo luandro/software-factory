@@ -1,9 +1,9 @@
 {
   "summary": {
     "artificial_analysis_index_version": 5.0,
-    "aa_models_considered": 772,
-    "free_underlying_models_matched": 8,
-    "selected_underlying_models": 2,
+    "aa_models_considered": 801,
+    "free_underlying_models_matched": 9,
+    "selected_underlying_models": 4,
     "intelligence_floor": 25.0,
     "intelligence_floor_source": "--min-intelligence",
     "adaptive_filter_enabled": false,
@@ -24,23 +24,23 @@
         "included_in_output": false
       },
       "agent_ready": {
-        "required_for_selection": true,
-        "min_context": 32000,
+        "required_for_selection": false,
+        "min_context": 65536,
         "tool_calling_required": true
       }
     },
     "benchmark_coverage": {
-      "aa_catalogue_models_with_intelligence_score": 161,
+      "aa_catalogue_models_with_intelligence_score": 189,
       "aa_catalogue_models_with_coding_or_agentic_score": 0,
       "coding_agentic_available": false,
-      "free_candidates_scored": 7,
-      "free_candidates_scored_own": 6,
-      "free_candidates_scored_inherited": 1,
+      "free_candidates_scored": 8,
+      "free_candidates_scored_own": 8,
+      "free_candidates_scored_inherited": 0,
       "free_candidates_unscored": 1,
       "adaptive_pool": "free candidates with a score"
     },
     "stealthmark": {
-      "models_gathered": 40,
+      "models_gathered": 42,
       "routes_matched": 1,
       "models_promoted": 0,
       "selected_models": 0,
@@ -62,26 +62,26 @@
       "measured_models_treated_as_exact": true,
       "seed": 20261113,
       "fitted": true,
-      "widest": 2
+      "widest": 4
     },
-    "generated_unix": 1796060157,
-    "runtime_seconds": 76.564,
+    "generated_unix": 1797522851,
+    "runtime_seconds": 49.937,
     "sources_requested": "all",
     "routes_by_source": {
-      "f24": 67,
-      "openrouter": 11,
+      "f24": 62,
+      "openrouter": 14,
       "opencode": 11,
-      "kilo": 10
+      "kilo": 12
     },
     "source_errors": [],
-    "free_routes_seen": 32,
-    "free_routes_unmatched_to_aa": 17,
+    "free_routes_seen": 37,
+    "free_routes_unmatched_to_aa": 21,
     "routes_by_verification": {
-      "zero-priced": 32,
+      "zero-priced": 37,
       "free-tier": 0,
       "mirror-listed": 0
     },
-    "free_tier_routes_skipped": 67,
+    "free_tier_routes_skipped": 62,
     "mirror_routes_skipped": 0,
     "include_free_tier": false,
     "include_unscored": false,
@@ -89,31 +89,31 @@
     "unbenchmarked_routes": 0,
     "stealthmark_models": 0,
     "stealthmark_routes": 0,
-    "stealthmark_models_gathered": 40,
+    "stealthmark_models_gathered": 42,
     "stealthmark_feed_error": null,
     "published_models": 5,
-    "published_routes": 7,
-    "published_models_gathered": 424,
+    "published_routes": 9,
+    "published_models_gathered": 442,
     "published_feed_error": null,
     "published_min_score": 0.0,
     "calibrated_models": 0,
     "calibrated_routes": 0,
-    "specialized_scores_from_llmstats": 6,
+    "specialized_scores_from_llmstats": 8,
     "calibration": {
       "method": "least squares on non-variant AA entries matched to llm-stats; band is an 80% prediction interval, not the residual spread",
-      "fitted_on": 26,
-      "slope": 1.0382,
-      "intercept": -19.096,
-      "residual_sd": 4.296,
-      "residual_df": 24,
-      "composite_mean": 35.679,
+      "fitted_on": 29,
+      "slope": 1.0528,
+      "intercept": -18.037,
+      "residual_sd": 6.134,
+      "residual_df": 27,
+      "composite_mean": 35.672,
       "band_coverage": "80%",
-      "aa_rows_seen": 772,
-      "aa_rows_variant_excluded": 474,
-      "aa_rows_used": 26,
+      "aa_rows_seen": 801,
+      "aa_rows_variant_excluded": 497,
+      "aa_rows_used": 29,
       "source": "llm-stats composite to AA intelligence"
     },
-    "models_dev_entries_seen": 665,
+    "models_dev_entries_seen": 703,
     "models_dev_error": null,
     "attribution": {
       "Artificial Analysis": "https://artificialanalysis.ai/",
@@ -126,8 +126,8 @@
       "llm-stats": "https://llm-stats.com/methodology/llm-stats-score"
     },
     "published": {
-      "models_gathered": 424,
-      "routes_matched": 7,
+      "models_gathered": 442,
+      "routes_matched": 9,
       "models_promoted": 5,
       "selected_models": 5,
       "models_below_floor": 0,
@@ -139,21 +139,21 @@
       "enabled": true,
       "feed_error": null,
       "models_selected": 5,
-      "routes_selected": 7,
+      "routes_selected": 9,
       "models_calibrated": 0,
       "models_promoted_to_register": 0,
       "calibration": {
         "method": "least squares on non-variant AA entries matched to llm-stats; band is an 80% prediction interval, not the residual spread",
-        "fitted_on": 26,
-        "slope": 1.0382,
-        "intercept": -19.096,
-        "residual_sd": 4.296,
-        "residual_df": 24,
-        "composite_mean": 35.679,
+        "fitted_on": 29,
+        "slope": 1.0528,
+        "intercept": -18.037,
+        "residual_sd": 6.134,
+        "residual_df": 27,
+        "composite_mean": 35.672,
         "band_coverage": "80%",
-        "aa_rows_seen": 772,
-        "aa_rows_variant_excluded": 474,
-        "aa_rows_used": 26,
+        "aa_rows_seen": 801,
+        "aa_rows_variant_excluded": 497,
+        "aa_rows_used": 29,
         "source": "llm-stats composite to AA intelligence"
       }
     }
@@ -161,21 +161,21 @@
   "models": [
     {
       "model": {
-        "aa_id": "dbe7c625-3100-4463-b479-a228c41f75dd",
+        "aa_id": "80ecf181-9035-4955-b4b1-5fe885ebeb1d",
         "aa_slug": "deepseek-v4-1-flash",
-        "name": "DeepSeek V4.1 Flash (Max)",
+        "name": "DeepSeek V4.1 Flash 1214 (Max)",
         "creator": "DeepSeek",
-        "release_date": "2026-09-10"
+        "release_date": "2026-12-14"
       },
       "quality": {
         "tier": "strong",
         "selected": true,
-        "capability_score": 32.4,
-        "intelligence": 32.4,
-        "coding": 38.44,
-        "agentic": 36.24,
-        "score_source": "inherited",
-        "score_inherited_from": "deepseek-v4-1-flash-1017",
+        "capability_score": 41.0,
+        "intelligence": 41.0,
+        "coding": 38.35,
+        "agentic": 36.31,
+        "score_source": "own",
+        "score_inherited_from": null,
         "reasons_not_selected": [],
         "specialized_source": "llm-stats",
         "rank_interval": {
@@ -188,12 +188,12 @@
         }
       },
       "performance": {
-        "tokens_per_second": 229.97,
-        "time_to_first_token_seconds": 0.62
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
@@ -222,10 +222,11 @@
         {
           "provider": "opencode",
           "route_model": "deepseek-v4.1-flash-free",
-          "model_name": "DeepSeek V4.1 Flash Free",
+          "model_name": "DeepSeek V4.1 Flash 1214 Free",
           "api_base": null,
           "aliases": [
-            "deepseek-v4.1-flash"
+            "deepseek-v4.1-flash",
+            "DeepSeek V4.1 Flash 1214"
           ],
           "verification": "zero-priced",
           "verified_free": true,
@@ -249,19 +250,19 @@
     },
     {
       "model": {
-        "aa_id": "127de816-57d3-4037-8484-480a613cd413",
-        "aa_slug": "mimo-v2-6-flash",
-        "name": "MiMo-V2.6-Flash",
-        "creator": "Xiaomi",
-        "release_date": "2026-09-21"
+        "aa_id": "77d3633a-0341-4326-965b-6dd3fc23cb55",
+        "aa_slug": "muse-ember-1-1",
+        "name": "Muse Ember 1.1 (Max)",
+        "creator": "Meta",
+        "release_date": "2026-12-08"
       },
       "quality": {
         "tier": "strong",
         "selected": true,
-        "capability_score": 26.8,
-        "intelligence": 26.8,
-        "coding": 32.14,
-        "agentic": 30.62,
+        "capability_score": 41.0,
+        "intelligence": 41.0,
+        "coding": null,
+        "agentic": 34.21,
         "score_source": "own",
         "score_inherited_from": null,
         "reasons_not_selected": [],
@@ -276,12 +277,214 @@
         }
       },
       "performance": {
-        "tokens_per_second": 40.47,
-        "time_to_first_token_seconds": 2.61
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
       },
       "agent_readiness": {
         "status": true,
-        "min_context_required": 32000,
+        "min_context_required": 65536,
+        "reasons": [],
+        "models_dev": {
+          "matched": true,
+          "id": "meta/muse-ember-1.1",
+          "name": "Muse Ember 1.1",
+          "context": 1048576,
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "structured_output": null,
+          "modalities": {
+            "input": [
+              "text",
+              "image",
+              "video",
+              "pdf",
+              "audio"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "release_date": "2026-12-08",
+          "match_confidence": 1.0,
+          "match_method": "exact"
+        }
+      },
+      "free_routes": [
+        {
+          "provider": "opencode",
+          "route_model": "muse-ember-1.1-free",
+          "model_name": "Muse Ember 1.1 Free",
+          "api_base": null,
+          "aliases": [
+            "muse-ember-1.1"
+          ],
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": false,
+          "match_confidence": 1.0,
+          "match_method": "exact",
+          "source": "opencode"
+        }
+      ],
+      "route_count": 1,
+      "best_route_match_confidence": 1.0,
+      "sources": {
+        "free_routes": [
+          "OpenCode provider catalogue (zero-priced)"
+        ],
+        "benchmarks": "Artificial Analysis",
+        "capabilities": "models.dev"
+      }
+    },
+    {
+      "model": {
+        "aa_id": "cd684ea4-b475-4269-b001-d469d06d8a7a",
+        "aa_slug": "glm-5-3",
+        "name": "GLM-5.3 (Max)",
+        "creator": "Z.ai",
+        "release_date": "2026-08-18"
+      },
+      "quality": {
+        "tier": "strong",
+        "selected": true,
+        "capability_score": 32.0,
+        "intelligence": 32.0,
+        "coding": 37.59,
+        "agentic": 35.18,
+        "score_source": "own",
+        "score_inherited_from": null,
+        "reasons_not_selected": [],
+        "specialized_source": "llm-stats",
+        "rank_interval": {
+          "median": 3,
+          "low": 3,
+          "high": 3,
+          "p_first": 0.0,
+          "draws": 4000,
+          "coverage": 0.8
+        }
+      },
+      "performance": {
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
+      },
+      "agent_readiness": {
+        "status": true,
+        "min_context_required": 65536,
+        "reasons": [],
+        "models_dev": {
+          "matched": true,
+          "id": "zhipuai/glm-5.3",
+          "name": "GLM-5.3",
+          "context": 1000000,
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": false,
+          "structured_output": null,
+          "modalities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "release_date": "2026-08-14",
+          "match_confidence": 1.0,
+          "match_method": "exact"
+        }
+      },
+      "free_routes": [
+        {
+          "provider": "kilo",
+          "route_model": "z-ai/glm-5.3:free",
+          "model_name": "Z.ai: GLM 5.3 (free)",
+          "api_base": null,
+          "aliases": [
+            "z-ai/glm-5.3",
+            "glm-5.3",
+            "Z.ai: GLM 5.3 (free)",
+            "GLM 5.3 (free)"
+          ],
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": true,
+          "match_confidence": 1.0,
+          "match_method": "exact",
+          "source": "kilo"
+        },
+        {
+          "provider": "openrouter",
+          "route_model": "z-ai/glm-5.3:free",
+          "model_name": "Z.ai: GLM 5.3 (free)",
+          "api_base": null,
+          "aliases": [
+            "z-ai/glm-5.3",
+            "glm-5.3",
+            "Z.ai: GLM 5.3 (free)",
+            "GLM 5.3 (free)"
+          ],
+          "verification": "zero-priced",
+          "verified_free": true,
+          "requires_provider_key": false,
+          "stale_mirror": false,
+          "trains_on_prompts": false,
+          "match_confidence": 1.0,
+          "match_method": "exact",
+          "source": "openrouter"
+        }
+      ],
+      "route_count": 2,
+      "best_route_match_confidence": 1.0,
+      "sources": {
+        "free_routes": [
+          "Kilo Gateway public models API (zero-priced)",
+          "OpenRouter public models API (zero-priced)"
+        ],
+        "benchmarks": "Artificial Analysis",
+        "capabilities": "models.dev"
+      }
+    },
+    {
+      "model": {
+        "aa_id": "127de816-57d3-4037-8484-480a613cd413",
+        "aa_slug": "mimo-v2-6-flash",
+        "name": "MiMo-V2.6-Flash",
+        "creator": "Xiaomi",
+        "release_date": "2026-09-21"
+      },
+      "quality": {
+        "tier": "strong",
+        "selected": true,
+        "capability_score": 27.0,
+        "intelligence": 27.0,
+        "coding": 32.0,
+        "agentic": 30.78,
+        "score_source": "own",
+        "score_inherited_from": null,
+        "reasons_not_selected": [],
+        "specialized_source": "llm-stats",
+        "rank_interval": {
+          "median": 4,
+          "low": 4,
+          "high": 4,
+          "p_first": 0.0,
+          "draws": 4000,
+          "coverage": 0.8
+        }
+      },
+      "performance": {
+        "tokens_per_second": null,
+        "time_to_first_token_seconds": null
+      },
+      "agent_readiness": {
+        "status": true,
+        "min_context_required": 65536,
         "reasons": [],
         "models_dev": {
           "matched": true,
