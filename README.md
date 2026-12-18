@@ -26,6 +26,7 @@
 
 <p>
   <a href="https://github.com/luandro/software-factory/actions/workflows/architecture.yml"><img alt="Spec checks" src="https://github.com/luandro/software-factory/actions/workflows/architecture.yml/badge.svg"></a>
+  <a href="https://github.com/luandro/software-factory/actions/workflows/research-scan.yml"><img alt="Research scan" src="https://github.com/luandro/software-factory/actions/workflows/research-scan.yml/badge.svg"></a>
   <a href="https://luandro.github.io/software-factory/"><img alt="GitHub Pages" src="https://img.shields.io/badge/tour-GitHub%20Pages-2563eb"></a>
   <img alt="Status" src="https://img.shields.io/badge/status-walking%20skeleton-a15c00">
   <img alt="Control plane" src="https://img.shields.io/badge/control%20plane-Rust-b7410e">
@@ -41,6 +42,7 @@
     <li><a href="#built-with">Built with</a></li>
     <li><a href="#getting-started">Getting started</a></li>
     <li><a href="#repository-map">Repository map</a></li>
+    <li><a href="#research-scan">Research scan</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#acknowledgments">Acknowledgments</a></li>
@@ -146,7 +148,21 @@ architecture/model.json source of the generated architecture map
 docs/                   stack, development plan, assets
 index.html              the interactive tour served on GitHub Pages
 scripts/                generators and their tests
+.github/research-sources.json  sources watched by the daily research scan
 ```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Research scan
+
+A daily GitHub Action (`.github/workflows/research-scan.yml`, 11:17 UTC) watches the sources in [.github/research-sources.json](.github/research-sources.json): the [In The World of AI](https://www.youtube.com/@intheworldofai/videos) and [AI Engineer](https://www.youtube.com/@aiDotEngineer/videos) channels through their public RSS feeds, plus the [NVIDIA/auto-ontology](https://github.com/NVIDIA/auto-ontology) repository through the API.
+
+For each source it files one issue labelled `research` with the items published in the last 7 days that no earlier research issue mentions, then an agent posts a short research read as a comment: relevance to the factory, ideas worth adopting, what to verify, and whether it is a roadmap candidate. The agent is advisory; it never edits the spec or opens pull requests.
+
+- Dedupe is against the permanent record (the text of existing `research` issues), so there is no state file to drift.
+- One issue per source per day, so the owner's attention stays batched.
+- `python3 scripts/research_scan.py --check` validates the config; dispatch the workflow with `dry_run` to inspect digests without filing anything.
+- Design notes: [docs/plan-research-scan.md](docs/plan-research-scan.md). Optional model settings (`RESEARCH_MODEL`, `RESEARCH_MODEL_API_BASE`) and their secrets are documented there.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
