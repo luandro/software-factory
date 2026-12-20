@@ -22,13 +22,13 @@ M2-01, M2-02, M2-07, M2-08
 
 ## Declared files
 
-All in `transistir/factory-runtime`.
+In `transistir/factory-runtime` unless marked as the settings repository.
 
 - `crates/rules/src/build.rs`: the pure walk that picks the builder for an attempt
 - `crates/control-plane/src/build.rs`: the lane's build loop, from sandbox start to verified candidate, and the `build.*`, `verify.*` and `ci.round` events
 - `crates/registry/src/route.rs`: the cheapest qualified entry for the chosen rung
 - `crates/ledger/src/records.rs`: the Attempt record (rung, model and harness versions, checkpoint, result, tokens, plan-window share)
-- `policy/factory.toml`: the ladder per task type and the frontier reserve share
+- Settings repository, `policy/factory.toml`: the ladder per task type and the frontier reserve share
 - `crates/conformance/tests/part07_build.rs`: the fixture tests
 
 ## Out of scope

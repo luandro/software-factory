@@ -7,7 +7,7 @@ Labels: milestone:M0, part:12, size:M
 
 ## Goal
 
-This PR splits what one deployment decides from what every deployment shares (owner, 2026-12-20). A new private repository, `transistir/factory-settings`, holds the policy file, the registry, people routing and one folder per target repository (`targets/<owner>/<repo>/`) with its profile, warm-image recipe and image check, starting with `luandro/guia-la`. `transistir/factory-runtime` keeps the code, the schemas, role definitions, eval suites and scorers, and names no target repository: its tests use a neutral fixture repository instead of guia-la, and its CI builds no target's image. The settings repository's own CI validates every commit against the factory's schemas and builds and checks each target's image.
+This PR splits what one deployment decides from what every deployment shares (owner, 2026-12-20). A new private repository, `transistir/factory-settings`, holds the policy file, the registry, people routing and one folder per target repository (`targets/<owner>/<repo>/`) with its profile, warm-image recipe and image check, starting with `luandro/guia-la`. `transistir/factory-runtime` keeps the code, the schemas, role definitions, eval suites and scorers, and names no target repository: its tests use a neutral fixture repository instead of guia-la, and its CI builds no target's image. Code that serves one kind of repository is named for that kind, never for a target: the runner adapter is `runners/vitest/` (M2-06), and a profile names the runner it uses. The settings repository's own CI validates every commit against the factory's schemas and builds and checks each target's image.
 
 The factory loads settings from a path given on the command line, at one commit. It validates the whole commit before loading it, refuses a profile whose repository is the settings repository, and records the settings commit with the policy version on every decision. The host setup script sets up the host from the factory repository and each target from the settings repository. The factory's credential for the settings repository can read it and open pull requests into it from the factory's fork of it, with no write access to its contents, so it can propose a change but never push or merge one; the default branch requires a person's review. Only the control plane holds it.
 
@@ -25,7 +25,7 @@ M0-03, M0-04
 
 In `transistir/factory-settings` (new):
 
-- `policy/factory.toml`, `registry.toml`, `people.toml`: moved from the factory repository
+- `policy/factory.toml`: moved from the factory repository. `registry.toml` and `people.toml` do not exist yet; M1-05 and the people-routing issue create them here
 - `targets/luandro/guia-la/profile.toml`, `Dockerfile`, `check.sh`, `run.example.toml`: moved from the factory repository
 - `.github/workflows/validate.yml`: schema and contract check of every commit; build and check of each target's image
 
