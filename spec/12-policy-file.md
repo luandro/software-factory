@@ -9,10 +9,19 @@ The policy file holds every dial and the values the rule tables read in one vers
 
 ## Where it lives and how it changes
 
-1. A TOML file in the factory's own repository (`policy/factory.toml`), not in any target repository, so a candidate can never change it.
+1. A TOML file in the settings repository (`policy/factory.toml`, see [Settings repository](#settings-repository)), not in any target repository, so a candidate can never change it.
 2. Changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
 3. Each merged version gets a number; every decision records the version it used.
 4. A new version is validated (schema, the [configuration contract](#configuration-contract), fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
+
+## Settings repository
+
+Two repositories hold the factory. The **factory repository** (`transistir/factory-runtime`) holds what every deployment shares: the code, role definitions, eval suites, scorers and every JSON Schema. It names no target repository. The **settings repository** (for example `transistir/factory-settings`, private) holds what one deployment decides: the policy file, the model registry ([part 13](13-model-registry-and-provider-cron.md)), people routing ([part 15](15-human-channel.md)) and one folder per target repository with its profile, its warm-image recipe and the check of that image ([part 18](18-repository-profile-and-context.md)). A new repository joins by a PR to the settings repository alone, with no change to the factory repository.
+
+1. **Never a target.** The settings repository is never a target repository: a profile for it is refused, and the factory's credentials can only read it. A candidate in any target, the factory repository included, cannot reach it.
+2. **Changed only by a person.** Every change is a reviewed PR merged by a person, as for the policy file today. The factory may open PRs there (policy changes with evidence, profile drift; [part 18](18-repository-profile-and-context.md)), never merge them.
+3. **Pinned.** The factory loads the settings repository at one commit, validates it whole (rule 4 above), and records that commit with the policy version on every decision, so replay uses the same settings. A commit that fails validation is refused and the old one stays.
+4. **The factory as a target.** Because no profile lives in a target, the factory repository can be a target like any other: its profile is in the settings repository, so a candidate for the factory cannot change the checks it is judged by.
 
 ## Default dials
 
@@ -177,7 +186,7 @@ Two tables in the policy file are not routers and are not walked this way. `[gat
 
 ## Configuration contract
 
-These rules hold for every TOML file in the factory repository: the policy file, the model registry, repository profiles, people routing, role definitions, eval suites and scorers.
+These rules hold for every TOML file in the factory and settings repositories: the policy file, the model registry, repository profiles, people routing, role definitions, eval suites and scorers.
 
 1. **Shape and content.** `schema_version` is the shape of a file; one the running binary does not know is refused. The policy file's `version` numbers its content; the other files are identified by content hash.
 2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default; one that has no default, such as a repository's `data_class`, is refused.
@@ -230,10 +239,13 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 | PO6 | A repository sets `protected_paths = []` | The default and factory-wide protected paths still apply |
 | PO7 | Registry entry names a role with no definition | The whole set is refused; the old one stays |
 | PO8 | File carries a `schema_version` newer than the binary knows | Refused; the old set stays |
+| PO9 | Settings commit has a profile whose repository is the settings repository | Refused; the old commit stays |
+| PO10 | Decision made after a new settings commit loads | Records the new commit; replay of an older decision uses the commit it recorded |
 
 ## Decisions
 
 - Sandbox maximum: 4 CPU, 8 GB memory and 20 GB disk; 60 minutes per attempt (owner, 2026-12-16).
-- Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format: the Markdown files beside role definitions and scorers ([part 13](13-model-registry-and-provider-cron.md)) hold prose only, never settings.
+- Deployment settings live in a separate settings repository; the factory repository names no target repository (owner, 2026-12-20).
+- Format: TOML validated by JSON Schema, in the settings repository; the schemas, role definitions, eval suites and scorers are in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format: the Markdown files beside role definitions and scorers ([part 13](13-model-registry-and-provider-cron.md)) hold prose only, never settings.
 - Every router is first-match. Most are walked again after each action; the classifier walks once per output and its size table once, as described under Rule rows.
 - Only the owner approves policy PRs for now.

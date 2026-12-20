@@ -46,6 +46,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
 | **Backlog grooming** | Weekly cron over open, unstarted, self-generated P3 work with no defect evidence, security status or owner commitment: merges duplicates into one issue, parks or closes what is not worth pursuing (clairic facts, clef score, policy thresholds); uncertain items stay unchanged; every change can be undone; never creates work. |
 | **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
+| **Settings repository** | The private repository (`transistir/factory-settings`) that holds what one deployment decides: policy, registry, people routing and one folder per target repository with its profile and warm image. Never a target; changed only by PRs a person merges. The factory repository holds the shared code and names no target. |
 | **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
 ## Operating rules

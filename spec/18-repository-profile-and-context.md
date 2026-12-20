@@ -25,9 +25,9 @@ The repository profile is what makes the factory general: everything specific to
 
 ## Behaviour
 
-1. **Onboarding.** A person writes the first profiles, starting with `guia-la`. Once the investigator has a production entry, it may draft them from the repository. Either way a person reviews the profile in a PR to the factory repository. The eligibility check ([part 17](17-execution-environment.md)) must pass.
+1. **Onboarding.** A person writes the first profiles, starting with `guia-la`. Once the investigator has a production entry, it may draft them from the repository. Either way a person reviews the profile in a PR to the settings repository ([part 12](12-policy-file.md#settings-repository)). The eligibility check ([part 17](17-execution-environment.md)) must pass.
 2. **Context packs.** Each worker gets a small, role-specific pack: the WorkSpec slice, relevant rule files, the module map for touched modules, commands and tools. Not the whole repository or conversation.
-3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings. Each drift review also asks the owner to confirm the factory fork's settings and the complete list of systems connected to the target repository, which keeps pushes eligible for the confirmation period ([part 17](17-execution-environment.md)). A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
+3. **Drift.** The maintenance cron compares the profile with the repository weekly and proposes updates as findings, or as a PR to the settings repository that a person merges. Each drift review also asks the owner to confirm the factory fork's settings and the complete list of systems connected to the target repository, which keeps pushes eligible for the confirmation period ([part 17](17-execution-environment.md)). A change to the base branch, required checks or domain rules invalidates the affected plans, claims, approvals and pending effects.
 4. **Repository content is data.** Rule files guide workers but cannot change policy, permissions, egress or obligations.
 
 ## Reflection
@@ -76,6 +76,6 @@ Tool sets per role; context pack size limits; drift check frequency.
 
 ## Decisions
 
-- Profiles live in the factory repository, in TOML validated by JSON Schema, the same format as the policy file.
+- Profiles live in the settings repository, one folder per target repository with its profile, warm-image recipe and image check, in TOML validated by JSON Schema, the same format as the policy file (owner, 2026-12-20).
 - Pilot: luandro/guia-la, data class public, with deploy events available to the watch.
 - Process lives only in the factory's pinned skills; the profile and the product repository hold product facts only, and the profile declares what the repository provides (owner, 2026-12-14).
