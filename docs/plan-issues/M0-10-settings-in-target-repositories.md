@@ -35,8 +35,8 @@ In `luandro/guia-la` (a PR the owner reviews):
 
 In `transistir/factory-runtime`:
 
-- `crates/policy/src/settings.rs`: loads a target's `.factory/` at the base commit, the host file and the defaults as one set; adds `.factory/**` to every repository's protected paths; applies the host's ceiling and data-class minimum; voids the owner's confirmation when the CODEOWNERS file changes
-- `crates/ledger/src/event.rs`: every decision records the factory revision, the host file's hash and the target's base commit
+- `crates/policy/src/settings.rs`: loads a target's `.factory/` at the base commit, the host file and the defaults as one set; adds `.factory/**` to every repository's protected paths; applies the host's ceiling and data-class minimum; voids the owner's confirmation when a file in any CODEOWNERS location changes
+- `crates/ledger/src/event.rs`: every decision records the factory revision, the target's base commit, the host file's hash and the host values it used, never contacts or quiet hours
 - `crates/factory-cli/src/main.rs`: reads the host file; `factory setup <repo>` checks a target's `.factory/` and builds its image
 - `deploy/host.example.toml`: the host file's shape, with no real repository in it
 - `tests/fixtures/sample-target/`: the neutral fixture repository with its own `.factory/`; tests stop reading guia-la's files
