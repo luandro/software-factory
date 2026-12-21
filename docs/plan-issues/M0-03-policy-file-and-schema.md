@@ -7,7 +7,7 @@ Labels: milestone:M0, part:12, size:M
 
 ## Goal
 
-This PR delivers `policy/factory.toml`, its JSON Schema and the Rust loader that validates every version before the factory loads it. Each merged version gets a number, and every decision records the version it used. A version that fails the schema, or that carries a router row without a fixture, is refused and the old version stays. The file lives in the factory repository, so no candidate can change it. The loader also enforces the configuration contract: unknown keys and unknown schema versions are refused, protected paths only add, and the `[sandbox]` limits are loaded for the profile check.
+This PR delivers `policy/factory.toml`, its JSON Schema and the Rust loader that validates every version before the factory loads it. Each merged version gets a number, and every decision records the version it used. A version that fails the schema, or that carries a router row without a fixture, is refused and the old version stays. The defaults live in the factory repository and each target's entry in its own `.factory/policy.toml` (M0-10); both are protected paths read from the default branch, so no candidate can change them. The loader also enforces the configuration contract: unknown keys and unknown schema versions are refused, protected paths only add, and the `[sandbox]` limits are loaded for the profile check.
 
 ## Acceptance fixtures
 

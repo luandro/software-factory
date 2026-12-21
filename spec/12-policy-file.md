@@ -9,10 +9,27 @@ The policy file holds every dial and the values the rule tables read in one vers
 
 ## Where it lives and how it changes
 
-1. A TOML file in the factory's own repository (`policy/factory.toml`), not in any target repository, so a candidate can never change it.
+1. Two TOML files: the factory-wide defaults in the factory repository (`policy/factory.toml`), and each target repository's own entry in that repository (`.factory/policy.toml`, see [Where settings live](#where-settings-live)). A candidate can change neither: both are protected paths, and both are read from the default branch, never from a candidate.
 2. Changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
 3. Each merged version gets a number; every decision records the version it used.
 4. A new version is validated (schema, the [configuration contract](#configuration-contract), fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
+
+## Where settings live
+
+Settings live next to what they describe, so a new repository joins by adding one folder to itself, and another organisation runs the factory with no repository of settings to keep in step.
+
+- **Each target repository** holds its own settings in `.factory/`: `profile.toml` (the repository's facts: commands, runner, environment and warm-image recipe, protected areas, systems that run code on push; [part 18](18-repository-profile-and-context.md)) and `policy.toml` (its policy entry: data class, owners whose labels count, requested automation levels, added protected paths, connected sources).
+- **The factory repository** holds what every deployment shares: the code, every JSON Schema, role definitions, eval suites, scorers, the model registry ([part 13](13-model-registry-and-provider-cron.md)) and the factory-wide default dials (`policy/factory.toml`). It names no target repository; its own tests use a neutral fixture repository.
+- **The host file** on the factory machine (`/etc/factory/host.toml`, never in a repository) holds what one deployment decides and what is personal: the target repositories this factory works on, the ceiling of automation and the minimum data class it allows each one, any protected paths it adds, people routing with contacts and quiet hours ([part 15](15-human-channel.md)), and the provider accounts the registry's entries use. Credentials stay in the environment and the credential broker, never in any of these files.
+
+Settings in a target repository are safe from the code the factory writes there because of four rules:
+
+1. **Read from the default branch only.** The factory reads `.factory/` at the base commit it builds on, never from a candidate, a fork or a pull request.
+2. **Always protected.** `.factory/**` is a protected path in every repository, whatever its profile says. A candidate that touches it is refused; the factory may propose a settings change only as a PR of its own for the owner (profile drift, policy evidence), never merge it.
+3. **Owner review.** A CODEOWNERS rule, in the file GitHub uses (the first of `.github/CODEOWNERS`, `CODEOWNERS` and `docs/CODEOWNERS`), covers `.factory/` and all three CODEOWNERS locations, and the default branch requires code-owner review. Reading the branch's review rules needs admin rights the factory lacks, so the owner confirms them at onboarding and at each drift review, like the fork settings ([part 17](17-execution-environment.md)). The repository is ineligible while the confirmation is missing or stale, and a commit on the default branch that adds, changes or removes a file in any of the three CODEOWNERS locations voids it until the owner confirms again.
+4. **The host has the last word.** A repository can ask for less automation, a stricter data class and more protections, never more automation than the host's ceiling, a looser data class than the host's minimum, or fewer protections: the effective automation level is the lower of the two, the effective data class the stricter of the two, and protected paths only add.
+
+The factory repository is a target like any other: its `.factory/` and its `policy/` are protected the same way, so a candidate for the factory cannot change the defaults or checks it is judged by.
 
 ## Default dials
 
@@ -177,14 +194,14 @@ Two tables in the policy file are not routers and are not walked this way. `[gat
 
 ## Configuration contract
 
-These rules hold for every TOML file in the factory repository: the policy file, the model registry, repository profiles, people routing, role definitions, eval suites and scorers.
+These rules hold for every settings TOML file, wherever it lives: the policy defaults, each repository's `.factory/policy.toml` and `.factory/profile.toml`, the host file, the model registry, role definitions, eval suites and scorers.
 
 1. **Shape and content.** `schema_version` is the shape of a file; one the running binary does not know is refused. The policy file's `version` numbers its content; the other files are identified by content hash.
 2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default; one that has no default, such as a repository's `data_class`, is refused.
-3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository, then the factory-wide value, then the default. A list set at a lower level replaces the one above it.
-4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing. The default areas (auth, payments, data migrations, CI workflows, infrastructure) become paths in each repository's profile, which lists the paths of every area or states that the repository has none. Every rule that reads protected paths uses the combined list: the profile's area paths plus the factory-wide and repository lists ([part 18](18-repository-profile-and-context.md)).
+3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository (`.factory/policy.toml`), then the host file, then the factory-wide value, then the default. Automation levels and the data class are the exceptions: the effective level is the lower of what the repository asks and the host's ceiling, and the effective data class is the stricter of the repository's and the host's minimum. A list set at a lower level replaces the one above it.
+4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing. The default areas (auth, payments, data migrations, CI workflows, infrastructure) become paths in each repository's profile, which lists the paths of every area or states that the repository has none. Every rule that reads protected paths uses the combined list: the profile's area paths plus the factory-wide, host and repository lists, and `.factory/**` ([part 18](18-repository-profile-and-context.md)).
 5. **References resolve.** Every role a registry entry, suite or scorer names has a definition; a role has at most one suite, and every variant a task names has a prompt file; every provider in the registry has a data rule; every repository with a profile has a policy entry, and the environment its profile asks for fits the `[sandbox]` limits. That an entry passed its role's suite is checked from the ledger when its stage rises ([part 13](13-model-registry-and-provider-cron.md)).
-6. **One set.** The files load together from one commit. If any check fails, the whole set is refused and the old one stays; with no old set, the factory does not start. The same checks run in CI on every PR.
+6. **One set.** A set is the factory revision the running binary was built from, the host file, and each target repository's `.factory/` at the base commit of the work. They are checked together before the work starts, and every decision records the factory revision, the target's base commit, the host file's hash and the host values it used (the repository's automation ceiling, data-class minimum and added protected paths, never contacts or quiet hours), so replay uses the same settings even after the host file changes. If any check fails, that repository's work waits and the person is told; a failing factory-wide set refuses to load and the old one stays, and with no old set the factory does not start. The same checks run in CI on every PR to the factory repository. A target repository runs a check the factory publishes on every PR that touches `.factory/`, onboarding included: it validates the proposed `.factory/` files against the schemas of the factory's latest release, the unknown-key rule and their references inside the repository, and it needs neither the host file nor a `.factory/` on the base. The cross-check with the host file and the running revision happens at `factory setup` and again each time the factory loads the repository's settings; a mismatch holds that repository's work and tells the person.
 
 ## Data rules
 
@@ -230,10 +247,17 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 | PO6 | A repository sets `protected_paths = []` | The default and factory-wide protected paths still apply |
 | PO7 | Registry entry names a role with no definition | The whole set is refused; the old one stays |
 | PO8 | File carries a `schema_version` newer than the binary knows | Refused; the old set stays |
+| PO9 | Candidate changes a file under `.factory/` | Refused as a protected change; the factory's own settings proposals go in a separate PR for the owner |
+| PO10 | Candidate's branch carries a `.factory/policy.toml` that raises automation | No effect: settings are read from the default branch at the base commit |
+| PO11 | Repository has no confirmed CODEOWNERS rule with code-owner review over `.factory/` | Ineligible; the owner is told what to set and confirm |
+| PO12 | `.factory/policy.toml` asks for autopilot above the host's ceiling | The host's ceiling applies; the decision records both values |
+| PO13 | `.factory/policy.toml` sets data class public where the host's minimum is internal | Internal applies; work goes only to providers allowed for internal |
+| PO14 | A default-branch commit adds, changes or removes a CODEOWNERS file in any of its three locations after the owner's confirmation | Ineligible until the owner confirms again |
 
 ## Decisions
 
 - Sandbox maximum: 4 CPU, 8 GB memory and 20 GB disk; 60 minutes per attempt (owner, 2026-12-16).
-- Format: TOML validated by JSON Schema, in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format: the Markdown files beside role definitions and scorers ([part 13](13-model-registry-and-provider-cron.md)) hold prose only, never settings.
+- Settings live with what they describe: each target repository's in its `.factory/`, the shared defaults, registry and roles in the factory repository, and what one deployment decides or what is personal in the host file on the factory machine; no separate settings repository (owner, 2026-12-21).
+- Format: TOML validated by JSON Schema; the schemas are in the factory repository. The model registry (`registry.toml`, [part 13](13-model-registry-and-provider-cron.md)), repository profiles ([part 18](18-repository-profile-and-context.md)) and people routing ([part 15](15-human-channel.md)) use the same format. There is no second configuration format: the Markdown files beside role definitions and scorers ([part 13](13-model-registry-and-provider-cron.md)) hold prose only, never settings.
 - Every router is first-match. Most are walked again after each action; the classifier walks once per output and its size table once, as described under Rule rows.
 - Only the owner approves policy PRs for now.

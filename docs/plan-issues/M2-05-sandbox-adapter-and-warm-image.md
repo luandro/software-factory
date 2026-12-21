@@ -22,14 +22,14 @@ M2-04
 
 ## Declared files
 
-All in `transistir/factory-runtime`.
+In `transistir/factory-runtime` unless another repository is named.
 
 - `crates/sandbox/Cargo.toml`
 - `crates/sandbox/src/lib.rs`: the sandbox adapter; start, stop and teardown of the whole process tree
 - `crates/sandbox/src/backend.rs`: the backend M2-04 chose
 - `crates/sandbox/src/workspace.rs`: per-run checkout and workspace paths; a path or symlink that escapes the run's root is refused
 - `crates/sandbox/src/image.rs`: warm image per repository, rebuilt nightly and when the lockfile or the declared environment changes
-- `profiles/guia-la.toml`: the environment the guia-la warm image is built from (Node 24 with pnpm)
+- `luandro/guia-la`, `.factory/profile.toml`: the environment the guia-la warm image is built from (Node 24 with pnpm)
 - `crates/factory-cli/src/cmd/doctor.rs`: launch refused when a host control is missing
 - `crates/conformance/tests/part17_environment.rs`: the fixture tests
 

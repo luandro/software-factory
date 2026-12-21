@@ -56,7 +56,7 @@ Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes 
 
 **Gate:** SK-01's run passes, the whole run replays from the ledger, and every SK fixture above is green. Then M0 to M2 thicken each stage; M2-17 repeats the walk with every M2 station and measures the M2 gate.
 
-### M0: Foundations (9 issues)
+### M0: Foundations (10 issues)
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
@@ -69,6 +69,7 @@ Owner decision, 2026-12-14: the walking skeleton is its own milestone and comes 
 | [M0-07](plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Credential broker and egress proxy | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX8`, `EX9` | M0-05 | M |
 | [M0-08](plan-issues/M0-08-component-index-and-conformance-harness.md) | Component index and conformance harness | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M0-03 | S |
 | [M0-09](plan-issues/M0-09-role-definitions.md) | Role definitions | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR12` | M0-03 | S |
+| [M0-10](plan-issues/M0-10-settings-in-target-repositories.md) | Settings in target repositories | [part 12](../spec/12-policy-file.md) | `PO9`–`PO14`, `RP1` | M0-03, M0-04 | M |
 
 Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `transistir/factory-runtime` (`crates/ledger`, `crates/factory-cli`).
 

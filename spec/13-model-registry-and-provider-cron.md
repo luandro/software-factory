@@ -9,7 +9,7 @@ The registry knows which model may do which role right now; the provider cron ke
 
 ## Registry entry
 
-The registry lives in the factory repository as `registry.toml`, the same format as the policy file ([part 12](12-policy-file.md)). Each entry is the full combination that does the work: model, provider, account, harness and settings, not a model name alone. Every entry has an immutable id and a content hash; every attempt records the registry version it used.
+The registry lives in the factory repository as `registry.toml`, the same format as the policy file ([part 12](12-policy-file.md)); the provider accounts its entries use are named in the host file on the factory machine ([part 12](12-policy-file.md#where-settings-live)). Each entry is the full combination that does the work: model, provider, account, harness and settings, not a model name alone. Every entry has an immutable id and a content hash; every attempt records the registry version it used.
 
 | Field | Meaning |
 | --- | --- |

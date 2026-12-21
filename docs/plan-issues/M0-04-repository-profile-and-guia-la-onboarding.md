@@ -31,7 +31,7 @@ M0-03
 
 ## Declared files
 
-All in `transistir/factory-runtime`.
+All in `transistir/factory-runtime`, as delivered; M0-10 later moves the guia-la profile and entry to `luandro/guia-la/.factory/`.
 
 - `profiles/guia-la.toml`: the guia-la profile
 - `profiles/repository-profile.schema.json`
