@@ -20,14 +20,14 @@ M0-04, M2-05
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+In `transistir/factory-runtime` unless another repository is named.
 
 - `contracts/runner-report.schema.json`: the report every runner adapter emits
 - `runners/vitest/package.json` and `runners/vitest/src/index.ts`: the driver
 - `runners/vitest/src/vitest.ts`: run Vitest and parse its JSON output into per-test results
 - `runners/vitest/src/report.ts`: command, runner, parser, scope, toolchain hashes and exit status
 - `crates/verifier/src/runner.rs`: the Rust side of the contract: pin a plan, run a runner adapter, compare two reports
-- Settings repository, `targets/luandro/guia-la/profile.toml`: the runner (`vitest`) and the test commands the plan pins
+- `luandro/guia-la`, `.factory/profile.toml`: the runner (`vitest`) and the test commands the plan pins
 - `crates/conformance/tests/part07_build.rs`: the fixture tests
 
 ## Out of scope

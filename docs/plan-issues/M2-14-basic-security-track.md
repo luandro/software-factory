@@ -21,14 +21,14 @@ M0-07, M1-01
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+All in `transistir/factory-runtime`.
 
 - `crates/rules/src/security.rs`: the pure walk over the rows SE1, SE3 and SE5
 - `crates/control-plane/src/security.rs`: classification, the secret-leak stop path and the `security.*` events
 - `crates/broker/src/dataguard.rs`: a registered secret found in a request or a log is reported to the control plane
 - `crates/ledger/src/records.rs`: security items stored with sensitivity security
 - `crates/adapters/src/github.rs`: read dependency advisories and secret-scanning alerts
-- Settings repository, `policy/factory.toml`: which providers may see security work, and whether dependency patches run on autopilot
+- `policy/factory.toml`: which providers may see security work, and whether dependency patches run on autopilot
 - `crates/conformance/tests/part16_security.rs`: the fixture tests
 
 ## Out of scope

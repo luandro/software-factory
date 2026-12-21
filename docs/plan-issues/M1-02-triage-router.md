@@ -27,13 +27,13 @@ M0-02, M0-09, M1-01
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+All in `transistir/factory-runtime`.
 
 - `crates/rules/src/triage.rs`: the pure walk over the triage table
 - `crates/control-plane/src/triage.rs`: deterministic checks, one investigation, the second walk and the `triage.*` events
 - `crates/adapters/src/investigator.rs`: the cheap read-only investigator, limited to 10 minutes and a small token budget; it records facts only
 - `crates/adapters/src/sentry.rs`: notes are written to the Sentry issue only
-- Settings repository, `policy/factory.toml`: the known-noise list and the duplicate window
+- `policy/factory.toml`: the known-noise list and the duplicate window
 - `crates/conformance/tests/part02_triage.rs`: the fixture tests
 
 ## Out of scope

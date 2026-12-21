@@ -29,14 +29,14 @@ M0-02, M0-03, M0-09, M1-02
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+All in `transistir/factory-runtime`.
 
 - `crates/rules/src/classify.rs`: the pure walk for type and for priority; obligations only accumulate
 - `crates/rules/src/size.rs`: the size table; a low-confidence fact reads as its more cautious value
 - `crates/control-plane/src/classify.rs`: gather facts, ask for a proposal, apply human labels, write `classify.done`
 - `crates/adapters/src/judge.rs`: `judge.py` kept as an advisory adapter behind the rules
 - `crates/adapters/src/sentry.rs`: Sentry counts per issue
-- Settings repository, `policy/factory.toml`: the `[size]` section and the priority threshold
+- `policy/factory.toml`: the `[size]` section and the priority threshold
 - `crates/conformance/tests/part04_classifier.rs`: the fixture tests
 
 ## Out of scope

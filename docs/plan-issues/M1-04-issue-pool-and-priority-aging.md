@@ -30,14 +30,14 @@ M0-04, M1-03
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+All in `transistir/factory-runtime`.
 
 - `crates/rules/src/dispatch.rs`: the pure dispatch walk and the ordering keys
 - `crates/control-plane/src/pool.rs`: the queue, the aging tick, lane allocation and the `pool.*`, `lane.*` and `claim.*` events
 - `crates/control-plane/src/claims.rs`: path and glob claims, shared areas from the profile's domain rules, wildcard claims
 - `crates/effects/src/github.rs`: write labels and the lane plan file; read a person's label change back as an input event
 - `crates/ledger/src/records.rs`: the Claim and lane record
-- Settings repository, `policy/factory.toml`: the aging interval and ceiling, the limit on pending owner decisions
+- `policy/factory.toml`: the aging interval and ceiling, the limit on pending owner decisions
 - `crates/conformance/tests/part03_pool.rs`: the fixture tests
 
 ## Out of scope

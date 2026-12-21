@@ -25,9 +25,9 @@ M0-03, M0-09
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+All in `transistir/factory-runtime`.
 
-- Settings repository, `registry.toml`: the first registry
+- `registry.toml`: the first registry
 - `registry.schema.json`
 - `crates/registry/Cargo.toml`
 - `crates/registry/src/lib.rs`: load the registry; immutable entry ids and content hashes; join the role stages the ledger holds

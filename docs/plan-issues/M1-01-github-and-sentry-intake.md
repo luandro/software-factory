@@ -25,14 +25,14 @@ M0-01, M0-04
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+In `transistir/factory-runtime` unless another repository is named.
 
 - `crates/adapters/src/github.rs`: GitHub App client; signature-checked webhooks, paged polling, re-read of an issue by id
 - `crates/adapters/src/sentry.rs`: the Sentry alert webhook client
 - `crates/control-plane/src/intake.rs`: normalize, deduplicate, mark sensitivity and write the `intake.*` events
 - `crates/control-plane/src/main.rs`: the webhook listener and the 15-minute poll
 - `crates/ledger/src/records.rs`: the work item and issue record (`dedupe_key`, `author_kind`, `sensitivity`, `revision`)
-- Settings repository, `policy/factory.toml`: connected sources per repository
+- each target's `.factory/policy.toml`: its connected sources (`luandro/guia-la` first)
 - `crates/conformance/tests/part01_intake.rs`: the fixture tests
 
 ## Out of scope

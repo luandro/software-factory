@@ -7,7 +7,7 @@ Labels: milestone:M0, part:12, size:M
 
 ## Goal
 
-This PR delivers `policy/factory.toml`, its JSON Schema and the Rust loader that validates every version before the factory loads it. Each merged version gets a number, and every decision records the version it used. A version that fails the schema, or that carries a router row without a fixture, is refused and the old version stays. The file lives in the settings repository (M0-10), so no candidate can change it; its schema and loader live in the factory repository. The loader also enforces the configuration contract: unknown keys and unknown schema versions are refused, protected paths only add, and the `[sandbox]` limits are loaded for the profile check.
+This PR delivers `policy/factory.toml`, its JSON Schema and the Rust loader that validates every version before the factory loads it. Each merged version gets a number, and every decision records the version it used. A version that fails the schema, or that carries a router row without a fixture, is refused and the old version stays. The defaults live in the factory repository and each target's entry in its own `.factory/policy.toml` (M0-10); both are protected paths read from the default branch, so no candidate can change them. The loader also enforces the configuration contract: unknown keys and unknown schema versions are refused, protected paths only add, and the `[sandbox]` limits are loaded for the profile check.
 
 ## Acceptance fixtures
 
@@ -26,7 +26,7 @@ M0-01
 
 All in `transistir/factory-runtime`.
 
-- `policy/factory.toml`: the first version, with the default dials (in the settings repository once M0-10 lands)
+- `policy/factory.toml`: the first version, with the default dials
 - `policy/factory.schema.json`
 - `crates/policy/Cargo.toml`
 - `crates/policy/src/lib.rs`: load, validate, refuse a bad version and keep the old one

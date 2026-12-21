@@ -20,13 +20,13 @@ M2-06, M2-07
 
 ## Declared files
 
-In `transistir/factory-runtime` unless marked as the settings repository.
+In `transistir/factory-runtime` unless another repository is named.
 
 - `simulated-user/package.json` and `simulated-user/src/driver.ts`: the Playwright driver
 - `simulated-user/src/flows.ts`: the flows to walk, from the profile's feature map and the spec
 - `simulated-user/src/bundle.ts`: video, screenshots, trace, console errors and the manifest with content hashes
 - `crates/verifier/src/bundle.rs`: check the manifest, store the bundle by reference, link it from the PR and the Kanban card
-- Settings repository, `targets/luandro/guia-la/profile.toml`: the feature map
+- `luandro/guia-la`, `.factory/profile.toml`: the feature map
 - `crates/conformance/tests/part07_build.rs`: the tests for the new fixtures
 
 ## Out of scope
