@@ -31,11 +31,11 @@ M0-03
 
 ## Declared files
 
-In `transistir/factory-runtime`, except the `.factory/` files, which are in `luandro/guia-la` (M0-10 moves them there).
+All in `transistir/factory-runtime`, as delivered; M0-10 later moves the guia-la profile and entry to `luandro/guia-la/.factory/`.
 
-- `luandro/guia-la`, `.factory/profile.toml`: the guia-la profile
+- `profiles/guia-la.toml`: the guia-la profile
 - `profiles/repository-profile.schema.json`
-- `luandro/guia-la`, `.factory/policy.toml`: the guia-la entry, data class public
+- `policy/factory.toml`: the `luandro/guia-la` entry, data class public
 - `crates/policy/src/profile.rs`: the profile loader; a profile cannot raise automation or remove protected paths
 - `crates/control-plane/Cargo.toml` and `crates/control-plane/src/profile.rs`: `profile.version` and the baseline check of the profile's commands on `main`
 - `crates/factory-cli/src/cmd/setup.rs`: `factory setup` and `factory discover`

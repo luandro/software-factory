@@ -47,7 +47,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Backlog grooming** | Weekly cron over open, unstarted, self-generated P3 work with no defect evidence, security status or owner commitment: merges duplicates into one issue, parks or closes what is not worth pursuing (clairic facts, clef score, policy thresholds); uncertain items stay unchanged; every change can be undone; never creates work. |
 | **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
 | **`.factory/` folder** | A target repository's own settings: `profile.toml` (its facts) and `policy.toml` (its policy entry). Read from the default branch only, always protected, changed only through the owner's review. |
-| **Host file** | `/etc/factory/host.toml` on the factory machine: the repositories this factory works on, their automation ceilings, people routing and provider accounts. Never in a repository. |
+| **Host file** | `/etc/factory/host.toml` on the factory machine: the repositories this factory works on, their automation ceilings and data-class minimums, people routing and provider accounts. Never in a repository. |
 | **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
 ## Operating rules

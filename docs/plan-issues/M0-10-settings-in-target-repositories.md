@@ -17,6 +17,8 @@ The loader reads a target's `.factory/` at the base commit it builds on, from th
 - `PO10`: No effect: settings are read from the default branch at the base commit
 - `PO11`: Ineligible; the owner is told what to set and confirm
 - `PO12`: The host's ceiling applies; the decision records both values
+- `PO13`: Internal applies; work goes only to providers allowed for internal
+- `PO14`: Ineligible until the owner confirms again
 - `RP1`: Factory runs it in shadow with no code changes (re-checked: guia-la's run needs no file about guia-la in the factory repository)
 
 ## Dependencies
@@ -27,13 +29,13 @@ M0-03, M0-04
 
 In `luandro/guia-la` (a PR the owner reviews):
 
-- `.factory/profile.toml`, `.factory/policy.toml`: moved from the factory repository
+- `.factory/profile.toml`, `.factory/policy.toml`: moved from `profiles/guia-la.toml` and the guia-la entry of `policy/factory.toml`, which M0-04 created in the factory repository
 - `.factory/Dockerfile`, `.factory/check.sh`: the warm-image recipe and its check
-- `.github/CODEOWNERS`: the owner reviews every change to `.factory/`
+- `.github/CODEOWNERS`: the owner reviews every change to `.factory/` and to the CODEOWNERS file itself
 
 In `transistir/factory-runtime`:
 
-- `crates/policy/src/settings.rs`: loads a target's `.factory/` at the base commit, the host file and the defaults as one set; adds `.factory/**` to every repository's protected paths; applies the host's ceiling
+- `crates/policy/src/settings.rs`: loads a target's `.factory/` at the base commit, the host file and the defaults as one set; adds `.factory/**` to every repository's protected paths; applies the host's ceiling and data-class minimum; voids the owner's confirmation when the CODEOWNERS file changes
 - `crates/ledger/src/event.rs`: every decision records the factory revision, the host file's hash and the target's base commit
 - `crates/factory-cli/src/main.rs`: reads the host file; `factory setup <repo>` checks a target's `.factory/` and builds its image
 - `deploy/host.example.toml`: the host file's shape, with no real repository in it
