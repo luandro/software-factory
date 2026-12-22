@@ -59,8 +59,8 @@ People and their routing live in the factory repository (`people.toml`): each pe
 | Merge of a type still in shadow (M5) | You merge while autopilot is being earned | Next digest |
 | Review dispute evidence cannot settle (R6) | Both positions are reasonable; you decide | Next digest, or now if it blocks a P1 |
 | New repository profile and fork-safety result (parts 17, 18) | Nothing runs on a repository until you approve | Next digest |
-| External effect whose outcome is unclear: approve or decline a resend, or check by hand after the read window ([part 11](11-ledger.md)) | The factory never resends an effect on its own | Immediately for a merge or a P0 and P1, else digest |
-| Reconfirm the factory fork's settings ([part 17](17-execution-environment.md)) | The factory cannot read them; pushes stop when the confirmation expires | At each drift review, and before the confirmation period ends |
+| External effect whose outcome stays unclear: approve or decline a second resend, or check by hand after the read window ([part 11](11-ledger.md)) | GitHub could not settle it | Immediately for a merge or a P0 and P1, else digest |
+| Reconfirm the factory fork's settings or the connected systems ([part 17](17-execution-environment.md)) | The factory cannot read them | Only after a relevant change or a failed drift review |
 | Regression after merge (W2, W4) | Revert is prepared; you confirm the follow-up | Immediately |
 | Maestro's last rung | Automatic recovery is exhausted | Per priority |
 | Issue budget used up (D6, B7) | Only you decide to spend more | Immediately for evidence-based P1, else digest |
@@ -72,7 +72,7 @@ People and their routing live in the factory repository (`people.toml`): each pe
 2. **Plain words:** every code or label is explained on first use, for example "high priority (P1: users are affected now)".
 3. **Recommendation first**, then one-tap options; free text always accepted.
 4. **One message per issue per moment;** questions batched and numbered.
-5. **Never repeated:** before sending, the channel checks recorded decisions; a semantically identical question is answered from the ledger.
+5. **Never repeated:** before sending, the channel checks recorded decisions; a semantically identical question is answered from the ledger. A voided decision never answers a new question.
 6. **Deadlines and defaults:** low-stakes questions say what happens if unanswered and when; blocking questions say what is waiting.
 
 ## Backpressure
@@ -157,7 +157,8 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 | HC8 | Approval given for a commit that is no longer the candidate | Refused visibly; a new approval is requested |
 | HC9 | 5 owner decisions pending; a new feature reaches spec approval | Feature parks before spec; autopilot maintenance keeps running |
 | HC10 | Merge waits only because two reviewers disagreed | One pre-check by the cheapest qualified senior, charged to the issue; the owner sees it only if evidence does not settle it; not repeated without new evidence |
-| HC11 | Owner answers a question | A short grill turns the answer into a summary; the owner confirms it; workers get only the confirmed summary |
+| HC11 | Owner answers a question in a way that can be read two ways | One follow-up with a summary to confirm; workers get only the confirmed summary |
+| HC12 | Owner answers "yes", picks an option, or gives a clear value | Recorded as given, with no confirmation step; workers get the question and the answer word for word |
 
 ## Decisions
 
@@ -165,4 +166,5 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 - One daily digest across all repositories.
 - Four roles: owner, product manager, maintainer or reviewer, community reporter. Only the owner approves for now.
 - Pages go to every owner channel, loudly, until acknowledged.
-- Owner answers reach workers only as a summary the owner has confirmed after a short grill, never as an unconfirmed rewording (owner, 2026-12-14).
+- Owner answers reach workers word for word. Only an ambiguous answer is turned into a summary, and the owner confirms that one; an unconfirmed rewording never reaches a worker (owner, 2026-12-22), replacing the 2026-12-14 rule that confirmed every answer.
+- Until a second person joins, only the owner role and the GitHub and Telegram adapters are built (proposed 2026-12-22).

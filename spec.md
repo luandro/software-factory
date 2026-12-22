@@ -123,20 +123,20 @@ Review rules decide **who must review**: always one independent reviewer, a spec
 ## Repair and recovery
 
 - A credible finding sends that lane back to build, **up to 3 repairs** per task.
-- **Budget per issue.** When the owner approves a spec, they set its importance and the most plan-window quota it may spend. Types that skip spec approval (bugs, maintenance, dependency patches) get a default budget by priority from the policy file. The budget is a cumulative share of provider plan windows across every quota-consuming attempt (repair, review, Maestro rung, re-planned task); window resets, model switches, aging and re-planning never refill it, and the ledger keeps the original allowance and each increase apart. Every quota-consuming permit reserves its allowance first, and the dispatcher (D6) and build router (B7) check it. When it runs out, the issue parks and the owner is asked once whether to raise it; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending, then parks; P0 and security incidents continue under their emergency limits.
+- **Budget per issue.** When the owner approves a spec, they set its importance and the most attempts and minutes it may spend. Types that skip spec approval (bugs, maintenance, dependency patches) get a default budget by priority from the policy file. The budget is a number of attempts and minutes, cumulative across every attempt (repair, review, Maestro rung, re-planned task); window resets, model switches, aging and re-planning never refill it, and the ledger keeps the original allowance and each increase apart. Every quota-consuming permit reserves its allowance first, and the dispatcher (D6) and build router (B7) check it. When it runs out, the issue parks and the owner is asked once whether to raise it; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending, then parks; P0 and security incidents continue under their emergency limits.
 - **Maestro** handles everything stuck: no progress past the limit for its priority (P0 10 min, P1 15, P2 30, P3 2 h), provider faults, exhausted repairs or CI rounds (2 per task). Its ladder, cheapest rung first: retry, reroute (provider faults only), diagnose with a read-only agent, change approach, re-plan, call the owner. Every rung resumes from the task's last checkpoint. Maestro may rebuild images, clear caches, restart runners and bump a broken dev tool through a normal PR; it may never skip checks, merge, delete work or edit policy.
 
 ## Merge policy
 
 The policy file sets each type's automation **ceiling**; the ledger records its effective level **per type and repository**:
 
-- maintenance, reproduced bugs and dependency patches: ceiling **autopilot**. Autopilot requires **4 weeks in shadow, at least 10 qualifying decisions, zero unsafe calls** (the factory would have merged a change the owner rejected) **and owner activation** per repository and type. Until then the factory records what it would have done and the owner merges; a qualifying decision is one per distinct PR, on the exact candidate, recorded before the owner's outcome. Only dependency patches may pool up to half their decisions from the owner's other repositories. An attributed regression **immediately returns that type to shadow** and holds its queued autonomous merges; reactivation needs 2 fresh weeks, 10 new clean decisions and a fresh owner grant ([part 09](spec/09-merge-router-and-queue.md));
-- features, vulnerabilities and security incidents: ceiling **manual**, never shadow or autopilot: **owner approves**;
+- maintenance and reproduced bugs: ceiling **autopilot**. Autopilot requires **4 weeks in shadow, at least 10 qualifying decisions, zero unsafe calls** (the factory would have merged a change the owner rejected) **and owner activation** per repository and type. Until then the factory records what it would have done and the owner merges; a qualifying decision is one per distinct PR, on the exact candidate, recorded before the owner's outcome. Only dependency patches may pool up to half their decisions from the owner's other repositories. An attributed regression **immediately returns that type to shadow** and holds its queued autonomous merges; reactivation needs 2 fresh weeks, 10 new clean decisions and a fresh owner grant ([part 09](spec/09-merge-router-and-queue.md));
+- features, dependency patches (until the verifier can accept a lockfile change), vulnerabilities and security incidents: ceiling **manual**, never shadow or autopilot: **owner approves**;
 - any protected area, or a diff over 150 lines: **owner approves**. Changes to the factory's own safety code (policy, verifier, permits, merge) always need owner review.
 
 No other rule merges without the owner.
 
-Merges go through the factory's own serial merge queue (GitHub's native merge queue where the repository offers it), one at a time, each re-tested on the newest main, bound to the exact verified head.
+Merges go one at a time, through the factory's own serial merge queue once a repository has more than one lane, each re-tested on the newest main, bound to the exact verified head.
 
 ## After merge: watch, reflection, observe
 
@@ -159,7 +159,7 @@ A **static Kanban** (with "Waiting on you" and "Stuck" columns) and a **zoomable
 
 Safety arrives when the step it protects is first built, so development can run in quick release cycles from day one.
 
-Every attempt runs in one fresh sandbox with no direct network. All egress goes through the broker and its proxy; model calls go through the credential broker, so workers never reach a model endpoint directly. The sandbox backend (rootless Bubblewrap, a Docker container per attempt, or a microVM) is open and is decided by the M2-04 sandbox spike; these requirements hold whichever backend wins ([part 17](spec/17-execution-environment.md)).
+Every attempt runs in one fresh sandbox with no direct network. All egress goes through the broker and its proxy; model calls go through the credential broker, so workers never reach a model endpoint directly. The sandbox is one rootless Docker container per attempt ([part 17](spec/17-execution-environment.md)).
 
 | Safety piece | Protects against | Arrives |
 |---|---|---|
@@ -170,7 +170,7 @@ Every attempt runs in one fresh sandbox with no direct network. All egress goes 
 | Fences on task ownership | Two workers owning one task after a restart | Parallel lanes |
 | Generic outbox and replay | Lost actions in complex failure chains | Only if a real failure shows the need |
 
-The effect log and the recheck are the only outbox the factory has from M0: each external effect is written as an intent, rechecked immediately before it is sent, and reconciled against the destination when its outcome is unknown. A generic outbox that queues and resends effects, and replay cursors, wait until a real failure shows the need ([part 11](spec/11-ledger.md)).
+The effect log and the recheck are the only outbox the factory has from M0: each external effect is written as an intent, rechecked immediately before it is sent, and reconciled against the destination when its outcome is unknown. After a lost reply it reads GitHub, and sends once more only if the effect is proved absent. A generic outbox that queues and resends effects, and replay cursors, wait until a real failure shows the need ([part 11](spec/11-ledger.md)).
 
 ## Development loop
 

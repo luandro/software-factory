@@ -45,13 +45,13 @@ turn.
   size.
 - **Human gates are few and named.** Feature ideas and specs, UI QA, protected or
   manual-type merges, regressions, and whatever Maestro cannot recover.
-- **Autopilot earned per type.** Maintenance, reproduced bugs and dependency patches merge
+- **Autopilot earned per type.** Maintenance and reproduced bugs merge
   themselves only after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call
   (would have merged what the owner rejected) and the owner's grant, per repository and type,
   through the merge queue, re-tested on the newest main. Only dependency patches may pool up
   to half their decisions from the owner's other repositories. An attributed regression
   returns that type to shadow at once; reactivation needs 2 fresh weeks, 10 new clean
-  decisions and a fresh grant. Features, vulnerabilities, incidents, protected areas, diffs over 150
+  decisions and a fresh grant. Features, dependency patches (for now), vulnerabilities, incidents, protected areas, diffs over 150
   lines and the factory's own safety code always need the owner. A 24-hour watch reverts
   regressions.
 - **Bounded loops.** Up to 3 repairs with the same criteria, at most 2 CI rounds, then
@@ -59,10 +59,9 @@ turn.
   from the last checkpoint. Each issue has one budget, set by the owner at spec approval or
   by policy default, that covers every attempt and is never refilled; when it runs out, the
   issue parks and asks (evidence-based P1 gets one grace extension; P0 and security continue).
-- **Evals for every part.** Every stage has an eval that maps which model can do it safely.
-  No model plays a role until its eval proves it clears the quality floor. Two exceptions
-  work after a smoke test only: the walking skeleton's one builder, and M1's investigator
-  and observer, which only record decisions (owner, 2026-12-16).
+- **Evidence before trust.** No model plays a role until it passes a smoke test, and the
+  independent verifier judges everything it builds. A role gets its own eval suite once a
+  model or prompt change causes a regression the verifier missed (owner, 2026-12-22).
 - **Only act when a good-enough model is available.** A task starts only when a model that
   clears its floor is free. Small tasks let cheap models start on simple parts while better
   models recover.

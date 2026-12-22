@@ -123,6 +123,20 @@ Tiers are classes of capability, not vendors; which models fill them changes wee
 | Mid | Spec interview and drafting, general review | Per the policy's data rules |
 | Frontier | Planning multi-part work, risky or urgent builds, critique, security review. The top of the tier is Astra 6.3 (`gpt-6.3-astra`, medium effort), the top-tier senior, reserved for the hardest work (size L, security, repeated failure, senior disagreement); the cheapest qualified frontier model goes first otherwise | Per the policy's data rules; usually all classes including security |
 
+## Start small (owner, 2026-12-22)
+
+Until the evidence below exists, the factory uses only this much of the part. The rest of the part describes what it grows into, and none of it is built ahead of need.
+
+- **Two builder entries, default and strong.** Start with strong for a protected path, size L or weak tests; otherwise start with default. After two real failures of the default, move to strong. If strong fails too, ask the owner.
+- **A new entry** needs its data rules in the policy file, a passing smoke run and the owner's approval. There is no canary share, shadow replay or scorer.
+- **The independent verifier is the test of quality.** Eval suites are built for a role only after a model or prompt change caused a regression the verifier missed. A suite of 10 tasks run 3 times cannot tell two equally good prompts apart, so a suite built earlier would mostly measure noise.
+
+| Evidence | What it brings back |
+| --- | --- |
+| The default builder gets fewer than half of 20 attempts to a verified PR | Change the default model |
+| The strong builder often waits on quota | A middle entry |
+| A model or prompt change causes a regression the verifier missed | The first eval suite, for that role |
+
 ## Promotion ladder per role
 
 | Stage | Entry | What it may do |
@@ -272,4 +286,5 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 - Shadow evaluation runs mainly on soak quota, up to 5% of completed tasks.
 - Frontier-tier entries prefer the Freehand harness wherever the provider allows it; lower tiers and Claude plan accounts keep their first-party harness. A Freehand entry climbs the same ladder per role as any entry, and the first-party entry keeps each role until then. For builder roles with a first-party entry for the same model, production also needs shadow runs that match or beat it on acceptance and on cost per accepted change.
 - Each attempt may report up to 5 friction notes of 20 words or fewer, of kind navigation, checks, standards, tools, info or other; the digest counts them (owner, 2026-12-14).
+- The factory starts with two builder entries, a smoke test and the independent verifier; promotion stages, eval suites and scorers wait for the evidence listed under Start small (owner, 2026-12-22). This narrows the 2026-12-16 decisions on suites, which apply once a suite exists.
 - Best-of-N builds run only as a measured experiment on spare soak quota with strong tests (owner, 2026-12-14).

@@ -20,7 +20,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 | W2 | A new error's top frames fall in files this PR changed, first seen after its deploy | Open a revert PR, open a linked issue, tell the person |
 | W4 | Main CI goes red after the merge | Bisect the queue's recent merges; revert the culprit as in W2 |
 | W3 | The original bug's error returns | Reopen the issue at its old priority with the new evidence |
-| W5 | Window ended without positive evidence: the project's telemetry sent nothing during it, a required deploy event is missing, or the factory host was down during it | Mark unobserved; extend the window once; if still unobserved, ask the person; never close as clear |
+| W5 | Window ended without positive evidence: the project's telemetry sent nothing during it, a required deploy event is missing (where the profile says the project reports them), or the factory host was down during it | Mark unobserved; extend the window once; if still unobserved, ask the person; never close as clear |
 | W1 | Window ended with healthy telemetry, no new error linked to this PR, original error (for bugs) not seen again | Close the issue and its incident |
 
 ## Behaviour
@@ -30,7 +30,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A confirmed regression from an autopilot merge records `automation.demoted`: that type in that repository returns to shadow at once and its queued autonomous merges are held; a suspected link holds them until the owner decides ([part 09](09-merge-router-and-queue.md)). An explicitly authorized revert still merges, through the normal checks, protections and queue.
 4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
 5. **Unobserved is not healthy.** "No new errors" counts only when telemetry shows it was working: events or a Sentry heartbeat received during the window, and the deploy event where the repository requires one. A window without that evidence is unobserved: the issue stays open, and shadow and autopilot records count a merge only once its watch closed clear.
-6. **Independent heartbeat.** The one named exception to "one host": the factory pings an external dead-man switch every 10 minutes. The ping carries no payload; the switch holds only a ping token, with no repository data, credentials or control over the factory. When pings stop, it alerts the owner on the human channel, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
+6. **Independent heartbeat.** It starts with the first continuously running daemon, not with M4 (proposed 2026-12-22). The one named exception to "one host": the factory pings an external dead-man switch every 10 minutes. The ping carries no payload; the switch holds only a ping token, with no repository data, credentials or control over the factory. When pings stop, it alerts the owner on the human channel, because a dead host also stops its own watch. Every window that overlapped the outage is unobserved.
 
 ## Outputs
 
@@ -69,10 +69,11 @@ Window length (24 hours); automatic revert on or off per type; match confidence 
 | WA5 | Main CI red after two queued merges | Culprit found by bisect; reverted |
 | WA6 | Window ends; the project sent no events and no Sentry heartbeat | Unobserved (W5); window extended once, then the person is asked; issue not closed |
 | WA7 | Factory host down for 3 hours during a window | The dead-man switch alerts the owner; effects reconciled before dispatch; the window is unobserved (W5) |
+| WA9 | Repository with no Sentry and no deploy events; main CI is green for the whole window | Closed clear with `evidence: ci_only`; earns no shadow or autopilot credit |
 | WA8 | Deploy completes | Simulated user explores every feature-map flow; each break becomes an issue with its evidence bundle |
 
 ## Decisions
 
-- guia-la reports deploy events, so its window starts at deploy.
+- guia-la reports no deploy events today, so its window starts at merge. Until it sends Sentry or deploy events it has a **CI-only watch**: main's CI must have run after the merge and be green when the window ends. That closes the issue as `watch.clear` with `evidence: ci_only`, which never counts toward autopilot (proposed 2026-12-22).
 - Reverts for autopilot types merge automatically when attribution meets the confidence threshold; reverts for manual types are prepared and the owner is asked. Both are dials in the policy file.
 - After each deploy the simulated user explores the whole app, not only the changed flows (owner, 2026-12-14).

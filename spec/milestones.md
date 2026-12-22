@@ -7,9 +7,10 @@ The factory is built the way it will work. A **walking skeleton** comes first: e
 | Milestone | Scope | Gate to move on |
 | --- | --- | --- |
 | SK Walking skeleton | One labelled guia-la issue through the thinnest form of every stage: GitHub intake, ledger, one policy rule, one harness with one fixed model in a fresh sandbox, independent verifier running Vitest, permit-gated push and PR to the factory fork, owner merges by hand | The run reaches a verified PR, the owner's merge is recorded, the run replays from the ledger, and the safety fixtures of every slice pass (owner decision, 2026-12-14) |
+| Ten issues | About 10 real guia-la issues picked by the owner go through the skeleton, one at a time and started by hand, at least one of them a planned phase slice. An item from M0 to M2 is pulled forward only when a run fails for lack of it (owner, 2026-12-22) | 10 issues walked; for each one that stopped short of a verified PR, the ledger says why; the failures decide the order of M0 to M2 |
 | M0 Foundations | Ledger, policy file + schema, repository profile, role definitions, factory fork, effect log, permit gate with a recheck before every external effect, credential broker, conformance fixtures | M0-scoped fixtures pass (every other fixture is assigned to the milestone that implements it); fork eligibility check green on guia-la |
-| M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Type and priority match the owner's labels on 90% of issues over 2 weeks |
-| M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 80% of reproduced bugs get a verified PR; zero self-certification incidents |
+| M1 Shadow routing | Intake, triage, classifier, pool live on guia-la; decisions recorded, no code changed; state files + static Kanban | Triage, classifier, priority aging and Kanban are deferred until labelling by hand is a measured burden (owner, 2026-12-22); then type and priority match the owner's labels on 18 of the next 20 issues |
+| M2 Build and verify | One lane: build loop, checks, checkpoints, basic Maestro, CodexBar quota; PRs to the fork, owner merges | 4 of the next 5 owner-picked issues reach a verified PR; zero self-certification incidents |
 | M3 Spec and review | Spec loop (grill, EGM), review loop, human channel with digest and Telegram adapter | 70% of PRs accepted without edits; under 5 human minutes per issue |
 | M4 Lanes and merge queue | Parallel lanes, merge router in shadow, watch and revert, factory map | Shadow merge decisions match the owner's for 4 weeks; no lane collisions; the lane rule ([part 03](03-issue-pool-and-dispatcher.md)) runs per repository and changes the lane limit on its own |
 | M5 Autopilot | Autopilot for maintenance then reproduced bugs, model promotion, maintenance cron | Each type joins autopilot only through an owner grant after 4 weeks in shadow, 10 qualifying decisions and no unsafe call; a demotion is shown to work: an attributed regression returns the type to shadow at once, holds its queued autonomous merges, and reactivation is refused without 2 fresh weeks, 10 new clean decisions and a fresh grant |
@@ -18,11 +19,11 @@ Work items are named by milestone and number (for example M2-04); the developmen
 
 | Item | What it decides or delivers |
 | --- | --- |
-| M2-04 Sandbox spike | Compares rootless Bubblewrap, a Docker container per attempt and a microVM against [part 17](17-execution-environment.md)'s requirements (fresh sandbox per attempt, no direct network, egress only through the broker, the isolation tests). The owner picks the backend, and the choice lands in part 17 through a reviewed PR. |
+| M2-04 Sandbox spike | Dropped (owner, 2026-12-22): the skeleton already runs one rootless Docker container per attempt, and [part 17](17-execution-environment.md) adopts it. |
 | M2-06 guia-la runner adapter | Runs guia-la's Vitest suite through the factory's runner adapter ([docs/stack.md](../docs/stack.md)). |
 | M2-18 Simulated user | Adopted 2026-12-11: a Playwright driver that walks the changed flows and produces the proof-of-work bundle (fixtures BU12, BU13). |
 
-The walking skeleton is its own first milestone (SK); M0 to M2 then thicken the stages it runs thin. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
+The walking skeleton is its own first milestone (SK). Ten real issues follow, and what they show decides what M0 to M2 thicken first. Gates use counts, not percentages over weeks, because guia-la gets too few issues for a percentage to mean anything. Gate numbers are defaults: the development plan may refine them with reasons, and the owner approves the change.
 
 ## Development plan
 
@@ -47,29 +48,6 @@ Before M0 starts, a development plan is written and approved by the owner. It is
 5. Check every consumer on the new path, then archive the old path and update the skills' text to point at the shared state.
 
 At every checkpoint each responsibility has exactly one active writer, and `factory migrate <capability> rollback` restores both the data and the ownership, not just a flag.
-
-M0 adds a descriptive `index.json` of the components and contracts to this repository, with a CI check against the files it names. It does not exist yet; its planned shape:
-
-```json
-{
-  "schema_version": 1,
-  "components": [{
-    "id": "factory-runtime",
-    "repository": "transistir/factory-runtime",
-    "role": "control-plane",
-    "status": "planned",
-    "owner": "software-factory",
-    "contracts": ["factory-state@1"],
-    "state_paths": ["~/.software-factory/state/"],
-    "commands": ["factory"],
-    "depends_on": [],
-    "migration": {"replaces": [], "status": "not-started"}
-  }],
-  "contracts": [{"id": "factory-state", "version": 1, "owner": "factory-runtime", "schema": "contracts/factory-state.schema.json"}]
-}
-```
-
-`status` is one of planned, active or deprecated. The index describes; it never configures anything.
 
 ## Dogfooding
 

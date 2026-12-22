@@ -15,7 +15,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
 | Config | Policy file, model registry, repository profiles, people routing, role definitions and eval suites as TOML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
-| Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. Backend open between rootless Bubblewrap, a Docker container per attempt, and a microVM (microsandbox); the M2-04 spike decides ([17 Execution environment](../spec/17-execution-environment.md)) | Open (M2-04) |
+| Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. One rootless Docker container per attempt ([17 Execution environment](../spec/17-execution-environment.md)) | Decided (owner, 2026-12-22) |
 | Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; broker-only egress, so workers hold no credentials and never reach a model endpoint directly | Decided |
 | Coding harnesses | Frontier-tier entries: [Freehand](https://github.com/microsoft/FreeHand) wherever the provider allows it, inside the attempt sandbox. Other tiers and Claude plan accounts: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended (Freehand enters at smoke) |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
@@ -23,7 +23,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles now (product manager, developer); a third for end-user support is deferred until v1.0 | Decided (profiles recommended) |
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
-| Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
+| Merge | One at a time; the factory's own serial queue once a repo has more than one lane | Decided |
 | Views | Static HTML pages built from ledger exports, served over loopback or Tailscale only | Decided |
 | Backup | Nightly encrypted backup to Cloudflare R2 (decided); SQLite online backup API, restic and a restore drill as the tooling (recommended) | Decided (R2) |
 
@@ -39,7 +39,7 @@ The control plane is one Rust service: a Cargo workspace in transistir/factory-r
 
 ## Sandboxes and execution
 
-Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbox per attempt. The verifier and the simulated user run in a separate sandbox from the builder. The backend is open; the M2-04 spike chooses one of these candidates and the choice lands in [17 Execution environment](../spec/17-execution-environment.md) through a reviewed pull request.
+Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbox per attempt. The verifier and the simulated user run in a separate sandbox from the builder. The backend is one rootless Docker container per attempt ([17 Execution environment](../spec/17-execution-environment.md)). The other candidates stay listed in case that is ever not enough.
 
 | Candidate | Fits | Notes |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbo
 | Docker container per attempt (rootless) | Any host with rootless Docker | Reuses the skills boundary Dockerfile; weaker than a VM |
 | microVM ([microsandbox](https://github.com/superradcompany/microsandbox)) | Hosts with KVM | Strongest isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version |
 
-Every candidate must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and no direct network, with egress only through the credential broker and its egress proxy (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
+Any backend must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and no direct network, with egress only through the credential broker and its egress proxy (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
 
 The credential broker hands each attempt a short-lived, scoped token and checks provider, model, data class and limits. It never exposes OAuth tokens or provider keys to workers. LiteLLM may serve as a transport behind it, never as the router.
 
@@ -119,7 +119,7 @@ The factory acts on GitHub through a GitHub App with scoped installation tokens,
 
 Before the first push to a repo, an admission check reads its CI: required checks, whether `merge_group` is handled, and risky patterns such as `pull_request_target` or `issue_comment` workflows with secrets (guia-la's `review.yml` is one).
 
-Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, tests it merged onto the newest main without changing the approved commit, and merges only if the exact verified candidate still passes. Only merges that need no person update the branch first (rule M4), because an update makes a new commit and would void an approval. On repos where GitHub's native merge queue is offered (organization-owned public repos or Enterprise Cloud), the same queue step hands off to it instead. Only maintenance, reproduced bugs and dependency patches can reach autopilot, each by the owner's grant after 4 weeks in shadow, 10 qualifying decisions and zero unsafe calls in that repository; an attributed regression returns the type to shadow at once, and reactivation needs 2 fresh weeks, 10 new clean decisions and a fresh owner grant. Each repository starts with one lane; the lane rule in part 03 adds or drops lanes from measured waiting and integration failures. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
+Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, tests it merged onto the newest main without changing the approved commit, and merges only if the exact verified candidate still passes. Only merges that need no person update the branch first (rule M4), because an update makes a new commit and would void an approval. Only maintenance and reproduced bugs can reach autopilot (dependency patches stay manual for now), each by the owner's grant after 4 weeks in shadow, 10 qualifying decisions and zero unsafe calls in that repository; an attributed regression returns the type to shadow at once, and reactivation needs 2 fresh weeks, 10 new clean decisions and a fresh owner grant. Each repository starts with one lane; the lane rule in part 03 adds or drops lanes from measured waiting and integration failures. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
 
 ## Operations, views and backup
 
