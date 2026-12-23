@@ -37,7 +37,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Backlog grooming | Weekly, only over open, unstarted, factory-generated P3 advice, reflection proposals and maintenance findings with no defect evidence, security status or owner commitment; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise park; uncertain items stay unchanged; related items merged into one issue, keeping every reference | Intake |
 | Issue budget | Set by the owner at spec approval; otherwise a default number of attempts and total attempt minutes by priority, because the quota reader cannot tell which issue used a plan window (owner, 2026-12-22); cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
 | Owner backpressure | An optional senior pre-check per waiting question, skipped when no budget or permitted provider is left and never required before asking the owner; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
-| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked (a project that sends neither Sentry nor deploy events gets a CI-only watch instead, [part 10](10-watch.md)); the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
@@ -118,7 +118,7 @@ attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
 [watch]
 hours = 24
 auto_revert = true
-unobserved_extend_hours = 24   # silence is not health: no telemetry means unobserved, never clear
+unobserved_extend_hours = 24   # silence is not health: missing telemetry means unobserved, never clear (CI-only watch: part 10)
 effect_read_settle_seconds = 120  # wait before the first read of an unknown effect
 effect_read_window_hours = 24     # stop reading an unreadable destination after this; the owner checks by hand
 heartbeat_minutes = 10         # pings to an external dead-man switch: no payload, only a ping token; alerts the owner when pings stop

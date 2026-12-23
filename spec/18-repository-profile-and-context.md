@@ -77,5 +77,5 @@ Tool sets per role; context pack size limits; drift check frequency.
 ## Decisions
 
 - Profiles live in the factory repository, in TOML validated by JSON Schema, the same format as the policy file.
-- Pilot: luandro/guia-la, data class public, with deploy events available to the watch.
+- Pilot: luandro/guia-la, data class public, with no Sentry or deploy events today, so its watch is CI-only ([part 10](10-watch.md)).
 - Process lives only in the factory's pinned skills; the profile and the product repository hold product facts only, and the profile declares what the repository provides (owner, 2026-12-14).
