@@ -624,7 +624,7 @@ ISS.unshift({c:'--brown',tour:1,short:'Tour',title:'Tour: every station, step by
 // Example artifacts: what a person would actually see at each step. Rows appear one by one while the steps inside run.
 // Row kinds: t text, code, add/del diff line, ok/x/warn check, lb labels, btn buttons, msg [who,text], stamp, spark [numbers], bar [label,%], lane [letter,title,detail], qr [title,priority,isThis]
 const STX={
-onboard:{h:['file','factory/repos/acme-web.yaml'],b:[['code','repo: acme/web'],['code','test: npm test'],['code','protected: [src/auth, src/payments]'],['code','data_class: public · maintenance, bugs, patches: shadow; features: manual'],['ok','Fork-safety check passed'],['msg','Factory → you','Profile for acme/web drafted. Approve it?'],['btn',['Approve','Edit']]]},
+onboard:{h:['file','factory/repos/acme-web.yaml'],b:[['code','repo: acme/web'],['code','test: npm test'],['code','protected: [src/auth, src/payments]'],['code','data_class: public · maintenance, bugs: shadow; features, patches: manual'],['ok','Fork-safety check passed'],['msg','Factory → you','Profile for acme/web drafted. Approve it?'],['btn',['Approve','Edit']]]},
 src:{h:['alert','TypeError: session is undefined','acme-web · production'],b:[['spark',[2,3,2,4,3,40,90,140]],['t','140 users in the last hour, since release v2.14'],['ok','Recorded in the ledger as work item W-318']]},
 triage:{h:['term','Read-only investigator','cheap model · cannot write'],b:[['code','$ git log -1 -- src/auth/session.ts'],['t','changed yesterday, in v2.14'],['code','$ search open incidents "session"'],['t','nothing matches'],['stamp','Real bug → issue #142']]},
 pool:{h:['board','Issue pool','2 lanes free'],b:[['qr','#142 Login fails after update','P1',1],['qr','#137 Dark-mode icons','P2'],['qr','#139 Tidy the README','P3'],['t','#142 jumps the queue: higher priority goes first']]},
@@ -678,7 +678,7 @@ const EXS=[null,
 {h:['issue','#63 Add a print stylesheet','filed from review advice'],b:[['lb',['P3','advice']],['ok','3 lanes cleaned up']]},
 {h:['issue','#57 Export the map as a PDF','closed'],b:[['t','Your time: about 10 minutes, 4 messages'],['t','Frontier calls: 3 · Maestro rescues: 2'],['stamp','Shipped']]}],
 [{h:['file','factory/repos/community-map.yaml','draft'],b:[['code','name: community-map'],['code','test: pnpm test'],['code','protected: [src/sync]'],['msg','Factory → you','Profile drafted. Approve?'],['btn',['Approve']]]},
-{h:['term','Onboarding'],b:[['ok','Fork-safety check passed'],['code','data_class: public'],['code','maintenance, bugs, patches: shadow; features: manual'],['ok','Warm image built in 6 minutes'],['stamp','Joined']]},
+{h:['term','Onboarding'],b:[['ok','Fork-safety check passed'],['code','data_class: public'],['code','maintenance, bugs: shadow; features, patches: manual'],['ok','Warm image built in 6 minutes'],['stamp','Joined']]},
 {h:['chat','Your brief','Telegram'],b:[['msg','You','A web app where communities map places, work offline, and share maps by link. Portuguese first.'],['ok','Issue #1 created: Roadmap for the MVP']]},
 {h:['issue','#1 Roadmap: community map MVP'],b:[['t','Written by you'],['stamp','Skip triage']]},
 {h:['board','Issue pool'],b:[['qr','#1 Roadmap: community map MVP','P2',1],['t','Nothing else queued']]},
