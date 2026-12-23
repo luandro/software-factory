@@ -238,7 +238,7 @@ def render_digest(source, items, today):
         link = f"https://github.com/{source['repo']}"
     if not link:
         link = items[0]["url"] if items else ""
-    headline = f"Daily scan of [{label}]({link}) ({kind})." if link else f"Daily scan of {label} ({kind})."
+    headline = f"Scan of [{label}]({link}) ({kind})." if link else f"Scan of {label} ({kind})."
     lines = [
         f"{headline} {len(items)} new item(s) not mentioned in an earlier research issue.",
         "",
@@ -259,7 +259,7 @@ def render_digest(source, items, today):
     lines += [
         "---",
         "",
-        "Filed by the daily research scan (`.github/workflows/research-scan.yml`)."
+        "Filed by the research scan (`.github/workflows/research-scan.yml`)."
         " The agent read follows as a comment.",
     ]
     return title, "\n".join(lines)
