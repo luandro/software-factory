@@ -38,7 +38,7 @@ A failed check makes the repository ineligible (blocked), not degraded.
 
 ## Outputs
 
-`sandbox.started`, `sandbox.ended`, `permit.issued`, `permit.denied`, `effect.intent`, `effect.done`, `effect.failed`, `effect.unknown`, `effect.reconciled`, `effect.cancelled`, `fork_settings.confirmed`, `fork_settings.failed`, `eligibility.checked`.
+`sandbox.started`, `sandbox.ended`, `permit.issued`, `permit.denied`, `effect.intent`, `effect.done`, `effect.failed`, `effect.unknown`, `effect.reconciled`, `effect.cancelled`, `fork_settings.confirmed`, `fork_settings.failed`, `connected_systems.confirmed`, `eligibility.checked`.
 
 ## Who does the work
 
