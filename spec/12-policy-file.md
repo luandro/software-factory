@@ -20,10 +20,9 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 
 | Dial | Default | Where it acts |
 | --- | --- | --- |
-| Automation per type | Ceiling: maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
+| Automation per type | Ceiling: maintenance, reproduced bug: autopilot; dependency patch (for now), feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); once their ceiling is raised, dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
 | Autopilot diff limit | 150 changed lines | Merge |
-| Protected paths | auth, payments, data migrations, CI workflows, infrastructure, and the configuration files, listed in the repository profile, of every system that runs code on a push or on a pull request from the factory fork (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
-| Fork settings confirmation | 14 days (1 to 30); after that the owner must confirm the factory fork's settings again before the next push ([part 17](17-execution-environment.md)) | Eligibility |
+| Protected paths | auth, payments, data migrations, CI workflows, infrastructure, what coding agents and hooks obey (`.claude/**`, `.mcp.json`, `AGENTS.md` and `CLAUDE.md` at any depth, hook scripts), and the configuration files, listed in the repository profile, of every system that runs code on a push or on a pull request from the factory fork (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
 | Effect read settle delay | 2 minutes before the first read of an unknown effect, so an eventually consistent destination can show it ([part 11](11-ledger.md)) | Ledger |
 | Effect read window | 24 hours of reads for a destination that cannot be read; then the owner checks by hand ([part 11](11-ledger.md)) | Ledger |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
@@ -32,13 +31,13 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
 | Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3, shadow work and eval suites, then scorers; evaluation jobs use at most 10% of a window, except the suite rerun after a rollback ([part 13](13-model-registry-and-provider-cron.md)), and never quota still held as reserve | Build, Pool |
 | CI rounds per task | 2 | Build |
-| Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
+| Stuck limit | While no attempt is running: P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
 | Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
 | Backlog grooming | Weekly, only over open, unstarted, factory-generated P3 advice, reflection proposals and maintenance findings with no defect evidence, security status or owner commitment; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise park; uncertain items stay unchanged; related items merged into one issue, keeping every reference | Intake |
-| Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by priority, cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
+| Issue budget | Set by the owner at spec approval; otherwise a default number of attempts and total attempt minutes by priority, because the quota reader cannot tell which issue used a plan window (owner, 2026-12-22); cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
 | Owner backpressure | An optional senior pre-check per waiting question, skipped when no budget or permitted provider is left and never required before asking the owner; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
-| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked (a project that sends neither Sentry nor deploy events gets a CI-only watch instead, [part 10](10-watch.md)); the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
@@ -60,11 +59,11 @@ autopilot_diff_limit = 150
 [repos."transistir/example".automation]   # ceiling: manual | autopilot; the ledger holds the effective level
 maintenance = "autopilot"    # ceiling; starts in shadow, autopilot only after an owner grant
 bug_reproduced = "autopilot" # a confirmed regression always returns the type to shadow
-dependency_patch = "autopilot"
+dependency_patch = "manual"  # until the verifier can accept a lockfile change (part 09)
 shadow_weeks = 4             # local weeks in shadow before the first grant
 reactivation_weeks = 2       # fresh local weeks after a demotion
 shadow_min_decisions = 10    # qualifying decisions per type and repository; one unsafe call resets the count
-shadow_pool_low_risk = ["dependency_patch"]  # may count the same owner's other repositories
+shadow_pool_low_risk = ["dependency_patch"]  # no effect while its ceiling is manual; may count the same owner's other repositories
 shadow_pool_max_fraction = 0.5               # at most half the required decisions are pooled
 feature = "manual"
 vulnerability = "manual"
@@ -119,8 +118,7 @@ attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
 [watch]
 hours = 24
 auto_revert = true
-unobserved_extend_hours = 24   # silence is not health: no telemetry means unobserved, never clear
-fork_confirmation_days = 14       # 1 to 30; the owner reconfirms the factory fork's settings at least this often
+unobserved_extend_hours = 24   # silence is not health: missing telemetry means unobserved, never clear (CI-only watch: part 10)
 effect_read_settle_seconds = 120  # wait before the first read of an unknown effect
 effect_read_window_hours = 24     # stop reading an unreadable destination after this; the owner checks by hand
 heartbeat_minutes = 10         # pings to an external dead-man switch: no payload, only a ping token; alerts the owner when pings stop
@@ -131,8 +129,8 @@ default_deadline_hours = 48
 pending_owner_limit = 5      # distinct unresolved owner decisions, all repositories, undelivered asks included
 precheck_with_senior_reviewers = true   # one cheapest qualified senior check per question, charged to the issue
 
-[budget]                     # cumulative share of plan-window quota per issue, all quota-consuming attempts included
-default = { P0 = 0.10, P1 = 0.05, P2 = 0.02, P3 = 0.01 }   # by priority; the owner overrides per issue at spec approval
+[budget]                     # cumulative per issue; attempts are [maestro] attempts; the owner overrides per issue at spec approval
+attempt_minutes_total = { P0 = 480, P1 = 360, P2 = 240, P3 = 120 }   # wall time of all attempts together
 p1_grace_extensions = 1      # evidence-based P1: one extension of the original budget, from the reserve, while the ask is pending
 
 [grooming]

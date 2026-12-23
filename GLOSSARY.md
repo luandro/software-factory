@@ -37,7 +37,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Intake and triage** | Authorizes the exact issue revision; triage turns machine signals into issues only with evidence; clairic + clef gather facts and rules set type, priority and size. |
 | **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
 | **Planner and router** | Splits work into tasks, one lane each; picks the cheapest qualified model; climbs on real failure; waits if none qualify. |
-| **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is chosen by the M2-04 spike. |
+| **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is rootless Docker. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
 | **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow and the owner's grant; owner for protected and manual types. |
@@ -53,7 +53,7 @@ the spec or the diagram, it is defined here. No acronyms.
 - **Cheapest first, escalate only if needed.** The router takes the cheapest model that clears
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
-- **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
+- **Autopilot per type.** Maintenance and reproduced bugs merge themselves
   after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call and the owner's
   grant, and return to shadow at once after an attributed regression (reactivation: 2 fresh
   weeks, 10 new clean decisions, a fresh grant); features, vulnerabilities, security incidents, protected areas, diffs over

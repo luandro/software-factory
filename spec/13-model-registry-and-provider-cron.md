@@ -123,7 +123,23 @@ Tiers are classes of capability, not vendors; which models fill them changes wee
 | Mid | Spec interview and drafting, general review | Per the policy's data rules |
 | Frontier | Planning multi-part work, risky or urgent builds, critique, security review. The top of the tier is Astra 6.3 (`gpt-6.3-astra`, medium effort), the top-tier senior, reserved for the hardest work (size L, security, repeated failure, senior disagreement); the cheapest qualified frontier model goes first otherwise | Per the policy's data rules; usually all classes including security |
 
+## Start small (owner, 2026-12-22)
+
+Until the evidence below exists, the factory uses only this much of the part. The rest of the part describes what it grows into, and none of it is built ahead of need.
+
+- **Two builder entries, default and strong.** Start with strong for a protected path, size L or weak tests; otherwise start with default. After two real failures of the default, move to strong. If strong fails too, ask the owner.
+- **A new entry** needs its data rules in the policy file, a passing smoke run and the owner's approval. There is no canary share, shadow replay or scorer.
+- **The independent verifier is the test of quality.** Eval suites are built for a role only after a model or prompt change caused a regression the verifier missed. A suite of 10 tasks run 3 times cannot tell two equally good prompts apart, so a suite built earlier would mostly measure noise.
+
+| Evidence | What it brings back |
+| --- | --- |
+| The default builder gets fewer than half of 20 attempts to a verified PR | Change the default model |
+| The strong builder often waits on quota | A middle entry |
+| A model or prompt change causes a regression the verifier missed | The first eval suite, for that role |
+
 ## Promotion ladder per role
+
+This ladder applies to a role once it has an eval suite. Until then the rule for a new entry under Start small holds.
 
 | Stage | Entry | What it may do |
 | --- | --- | --- |
@@ -162,7 +178,7 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 
 **Evaluation jobs.** Smoke, suites, shadow runs and scorers are jobs of the factory, not of an issue. Each reserves its share in the same ledger transaction as any permit, against an evaluation allowance of at most 10% of each plan window (the one exception is below), and never against an issue's budget. They use soak quota only, with one exception: smoke, and a suite that returns an entry to a role it already held (after a harness change or a rollback), may use ordinary quota, but never quota still held as reserve; what the soak rule has released is no longer reserve. With no allowance left, the job waits for the next window, except the suite rerun after a rollback: it runs at once on ordinary quota and is recorded as over the allowance. Until live quota readings exist (M2), the allowance is a fixed number of runs per day in the policy file (20). M1's shadow routing is ordinary station work, not a shadow run in this sense, and charges the issue.
 
-**First entry.** A role or prompt variant with no production entry in any tier, because it is new or because every entry was demoted, has nothing to compare with or shadow. The owner approves its first roster, or a new one after a full demotion, in one decision: up to one entry per tier, and one per model family where the role needs independent families, such as council answers and reviews. Each must pass smoke, reach the suite's floor and pass every run of every known-failure case. Those entries go straight to production; only the comparison and the shadow runs are waived. After that, while any entry holds production for that role and variant, a new one climbs the ladder, even into an empty tier. In both cases, an entry that was demoted from the role or variant may return only with a new role version or a new entry version. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until their suites arrive in M2.
+**First entry.** A role or prompt variant with no production entry in any tier, because it is new or because every entry was demoted, has nothing to compare with or shadow. The owner approves its first roster, or a new one after a full demotion, in one decision: up to one entry per tier, and one per model family where the role needs independent families, such as council answers and reviews. Each must pass smoke and, once the role has a suite, reach its floor and pass every run of every known-failure case. Those entries go straight to production; only the comparison and the shadow runs are waived. After that, while any entry holds production for that role and variant, a new one climbs the ladder, even into an empty tier. In both cases, an entry that was demoted from the role or variant may return only with a new role version or a new entry version. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until they have suites.
 
 ## Scorers
 
@@ -272,4 +288,5 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 - Shadow evaluation runs mainly on soak quota, up to 5% of completed tasks.
 - Frontier-tier entries prefer the Freehand harness wherever the provider allows it; lower tiers and Claude plan accounts keep their first-party harness. A Freehand entry climbs the same ladder per role as any entry, and the first-party entry keeps each role until then. For builder roles with a first-party entry for the same model, production also needs shadow runs that match or beat it on acceptance and on cost per accepted change.
 - Each attempt may report up to 5 friction notes of 20 words or fewer, of kind navigation, checks, standards, tools, info or other; the digest counts them (owner, 2026-12-14).
+- The factory starts with two builder entries, a smoke test and the independent verifier; promotion stages, eval suites and scorers wait for the evidence listed under Start small (owner, 2026-12-22). This narrows the 2026-12-16 decisions on suites, which apply once a suite exists.
 - Best-of-N builds run only as a measured experiment on spare soak quota with strong tests (owner, 2026-12-14).
