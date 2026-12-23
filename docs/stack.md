@@ -74,7 +74,7 @@ Freehand has no sandbox and no approval prompt: every command runs with the righ
 
 ## Models, routing and quota
 
-The router picks the cheapest qualified way to do each step, and climbs only on evidence. Spend is governed by plans (Anthropic, OpenAI, z.ai) and free providers (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM), not by money.
+The router picks the cheapest qualified way to do each step, and climbs only on evidence. Spend is governed by plans (Anthropic, OpenAI, z.ai, OpenCode Go) and free providers (OpenRouter, Kilo, NVIDIA NIM, OpenCode's free models), not by money.
 
 1. Deterministic tools first: scripts, Git, codemods, tests, static analysis.
 2. Narrow observation models: [Clef](https://developers.cloudflare.com/changelog/post/2026-10-01-clef-workers-ai/) for typed decisions with confidence, Clairic for extraction, Jev for calibrated judgments. They are advisory inputs to the rules, never the rule.
@@ -82,7 +82,7 @@ The router picks the cheapest qualified way to do each step, and climbs only on 
 4. Plan-based senior harnesses for hard builds and mandatory review.
 5. Frontier models only when risk, capability or repeated failure calls for it. Astra 6.3 (`gpt-6.3-astra`, medium effort) is the top of the tier, reserved for the hardest work: size L, security, repeated failure and senior disagreement.
 
-Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, aiming to use every window on eligible work; spare quota may go unused. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
+Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, aiming to use every window on eligible work; spare quota may go unused. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries, except that a free builder pool admits them by smoke ([part 13](../spec/13-model-registry-and-provider-cron.md#model-source)); promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
 
 Local inference (llama.cpp with llama-swap) is optional and best kept on a separate machine so it does not compete with builds.
 
