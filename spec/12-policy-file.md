@@ -40,7 +40,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked (a project that sends neither Sentry nor deploy events gets a CI-only watch instead, [part 10](10-watch.md)); the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
-| Model source | None; when the policy names one: a snapshot at most 120 minutes old and at most 3 smoke runs in one selection ([part 13](13-model-registry-and-provider-cron.md#model-source)) | Build |
+| Model source | None; when the policy names one: a snapshot at most 120 minutes old, at most 3 smoke runs in one selection, and a coding score of at least 25 for an unranked model other than the pinned one ([part 13](13-model-registry-and-provider-cron.md#model-source)) | Build |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
 | Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say. Fixed for every sandbox: 512 processes, 60 minutes and 50 MB of console output per attempt; artifacts such as videos count against disk ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
 | Retention | Events forever; model transcripts 90 days | Ledger |
@@ -111,6 +111,7 @@ timeout_minutes = 30
 name = "free-models"
 max_age_minutes = 120        # older snapshot: only the pinned model
 max_candidates = 3           # most smoke runs in one selection
+min_coding = 25              # coding floor for an unranked model; not for the pinned one
 
 [sandbox]                    # the most a repository profile may ask for, per sandbox
 max_cpu = 4
