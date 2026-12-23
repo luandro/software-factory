@@ -206,7 +206,7 @@ Which model may see which work is fully configurable, and nothing about it is ha
 3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
 4. Every model call, including grooming, reflection and pre-checks, only considers models qualified for the role whose provider allows the task's class; with no permitted qualified provider, the item is left unchanged. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed. Evaluation jobs may call entries that are not qualified yet, because they are what qualifies them, and so may the two smoke-only cases part 13 names; every other data rule applies to both ([part 13](13-model-registry-and-provider-cron.md)).
 5. Every model call records the provider, the class sent and the rule that allowed it.
-6. A free builder pool (`[build.source]`) serves only public repositories and never a security issue; merging the policy that names it is the owner's approval of the pool ([part 13](13-model-registry-and-provider-cron.md#model-source)).
+6. A free builder pool (`[build.source]`) serves only public repositories and never a security issue; merging the policy that names it is the owner's approval of the pool ([part 13](13-model-registry-and-provider-cron.md#model-source)). Until M1-05 brings per-provider rules, the code itself limits the pool to public, non-security work.
 
 ## Decision records
 

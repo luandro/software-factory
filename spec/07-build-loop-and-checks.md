@@ -19,7 +19,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): the 
 | --- | --- | --- |
 | B7 | The issue's budget is used up, the next attempt spends quota, and it is not P0, a security incident, or an evidence-based P1 within its one grace extension | Hand to Maestro to park the issue and ask; no retry, diagnosis or re-plan |
 | B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
-| B5 | The same check failed twice for real | Move up one rung |
+| B5 | The same check failed twice for real | Move up one rung; if that would leave a free pool for a paid plan, wait for the owner's choice |
 | B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
 | B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
 | B4 | Weak tests, a risky area, or size L | Frontier first |
