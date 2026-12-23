@@ -53,7 +53,7 @@ the spec or the diagram, it is defined here. No acronyms.
 - **Cheapest first, escalate only if needed.** The router takes the cheapest model that clears
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
-- **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
+- **Autopilot per type.** Maintenance and reproduced bugs merge themselves
   after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call and the owner's
   grant, and return to shadow at once after an attributed regression (reactivation: 2 fresh
   weeks, 10 new clean decisions, a fresh grant); features, vulnerabilities, security incidents, protected areas, diffs over

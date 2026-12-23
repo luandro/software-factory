@@ -81,7 +81,7 @@ Automation ceiling per type and repository (manual or autopilot; the effective l
 | MG12 | 12 shadow decisions; one would have merged a change the owner rejected | Stays in shadow: an unsafe call resets the count |
 | MG13 | Autopilot maintenance merge later linked to a regression | That type returns to shadow in that repository; the owner is told |
 | MG14 | Shadow log holds two decisions on one PR, one on a protected-path candidate and one abstention; later an unsafe call | None of the four earns a qualifying decision; the unsafe call resets the clean count to zero |
-| MG15 | Dependency patches with 4 local and 6 pooled decisions; others with 5 local and 5 pooled from repositories with equivalent rules | 4 + 6 stays in shadow; 5 + 5 qualifies; maintenance or bugs with pooled decisions never qualify |
+| MG15 | (Once their ceiling is raised to autopilot) Dependency patches with 4 local and 6 pooled decisions; others with 5 local and 5 pooled from repositories with equivalent rules | 4 + 6 stays in shadow; 5 + 5 qualifies; maintenance or bugs with pooled decisions never qualify |
 | MG16 | A type qualifies, runs on autopilot, then is demoted by a regression | First grant after 4 local weeks; after demotion, 2 fresh weeks; both need 10 new clean decisions and an owner grant; no type grants itself |
 | MG17 | Autopilot merge queued when a regression of that type is confirmed; the owner authorized a corrective revert | The queued merge fails its authority recheck and is held; the revert stays eligible through the normal checks and queue |
 | MG19 | A revert conflicts with a later merge | No merge lands in that repository; the owner is paged with the conflicting files; the factory does not resolve the conflict |

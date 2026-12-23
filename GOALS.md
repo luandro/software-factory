@@ -48,7 +48,7 @@ turn.
 - **Autopilot earned per type.** Maintenance and reproduced bugs merge
   themselves only after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call
   (would have merged what the owner rejected) and the owner's grant, per repository and type,
-  through the merge queue, re-tested on the newest main. Only dependency patches may pool up
+  through the merge queue, re-tested on the newest main. Once their ceiling is raised, only dependency patches may pool up
   to half their decisions from the owner's other repositories. An attributed regression
   returns that type to shadow at once; reactivation needs 2 fresh weeks, 10 new clean
   decisions and a fresh grant. Features, dependency patches (for now), vulnerabilities, incidents, protected areas, diffs over 150
