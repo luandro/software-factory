@@ -199,7 +199,7 @@ These rules hold for every TOML file in the factory repository: the policy file,
 
 ## Data rules
 
-Which model may see which work is fully configurable, and nothing about it is hard-coded.
+Which model may see which work is configurable per provider and per repository. One limit is still in the code: the free builder pool (rule 6).
 
 1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
 2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
