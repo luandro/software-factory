@@ -1,0 +1,9 @@
+{
+  "lastQuery": "You are reviewing pull request 37 of the software factory specification, a documentation repository. The checkout is at the exact head commit. Review the change with: git diff origin/main...HEAD (skip pure renames under docs/archive). Read the touched spec files in full where needed.\nPay special attention to spec/10-watch.md: rules W5 and W6 (CI-only watch), W2 without deploy events, and whether parts 09, 12 and 18 agree with it. Also judge the PR create row in part 11: can an old closed pull request satisfy a new intent? The runtime uses a new branch per attempt.\nReport only defects that matter: contradictions between files or rules, rules that cannot be implemented as written, unsafe behaviour, broken references. The owner has already decided these, so do not block on them as choices: ten real issues first; eval suites deferred; one automatic resend after a proved absence; fork confirmations do not expire but are renewed after a relevant change; rootless Docker; budgets in attempts and minutes; a CI-only watch may close issues without autopilot credit. Points marked (proposed 2026-12-22) are accepted by the owner if this merges.\nFor each finding give file:line, the problem, and the smallest fix, and say whether it blocks. The last line must be exactly VERDICT: APPROVE or VERDICT: BLOCK.",
+  "perAgentQuery": {},
+  "graftReads": 0,
+  "sourceReads": 0,
+  "savedTokens": 0,
+  "injectedPointers": [],
+  "nudges": 0
+}

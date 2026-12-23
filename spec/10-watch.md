@@ -26,7 +26,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): ever
 
 ## Behaviour
 
-1. **Link incidents.** Every new Sentry issue during any watch window is matched to merged PRs by release and by the files in its stack trace; the match and its confidence are recorded.
+1. **Link incidents.** Every new Sentry issue during any watch window is matched to merged PRs by release (or, where the project reports no deploys, by being first seen after the merge) and by the files in its stack trace; the match and its confidence are recorded.
 2. **Revert.** A revert PR is generated, verified and, for autopilot types, merged automatically when the policy allows it. Otherwise the person is asked, with the revert ready.
 3. **Learn.** Each closed issue records its full route, cost, human minutes and outcome. Regressions count against the route that produced them: that type, ladder and model. A confirmed regression from an autopilot merge records `automation.demoted`: that type in that repository returns to shadow at once and its queued autonomous merges are held; a suspected link holds them until the owner decides ([part 09](09-merge-router-and-queue.md)). An explicitly authorized revert still merges, through the normal checks, protections and queue.
 4. **Deploy-aware.** When deploy events exist, the window starts at deploy, not merge.
@@ -49,7 +49,7 @@ W2 and W4 immediately, with the revert prepared, what broke and since when. W1, 
 
 - Close an issue that caused new errors.
 - Edit main directly: reverts go through the normal checks and merge queue.
-- Attribute a regression without evidence (release plus files); a weak match is reported as suspected only.
+- Attribute a regression without evidence: the changed files plus the release or, where the project reports no deploys, plus an error first seen after the merge. A weak match is reported as suspected only.
 
 ## Failure and recovery
 

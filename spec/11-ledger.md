@@ -72,12 +72,12 @@ Any change to an input or authorization invalidates the intent. An intent whose 
 | Kind | Present when | Absent when |
 | --- | --- | --- |
 | Candidate push | The branch is at the candidate commit | The branch is missing, or still at the commit the intent expected |
-| PR create | A PR, open or closed, has this head branch in the target repository | The list of PRs for this head is empty |
+| PR create | A PR, open or closed, goes from this intent's head branch to its intended base and was opened after the intent was recorded; a closed one counts, because a person may have closed it already | The full list of PRs for this head branch, closed ones included, is empty |
 | PR update, label | The PR or issue holds the intended values | Never proved: a person may have changed it back, so the owner is asked |
 | Comment | A comment by the factory carries this intent's `effect_id` in a hidden marker | Every page of the comments was read and none carries it |
 | Merge, revert merge | The PR is merged at the expected head | The PR is open at the expected head |
 
-A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. An intent moves only as this table says:
+Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. An intent moves only as this table says:
 
 | From | What happens | To |
 | --- | --- | --- |

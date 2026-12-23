@@ -98,7 +98,9 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 | [M1-06](archive/plan-issues/M1-06-state-file-exporter-and-static-kanban.md) | State-file exporter and static Kanban | [part 19](../spec/19-visualizations.md) | `VZ1`, `VZ2`, `VZ5`, `VZ6`, `VZ7`, `VZ8` | M0-01, M1-04 | M |
 | [M1-07](archive/plan-issues/M1-07-cli-operator-verbs-and-shadow-run.md) | CLI operator verbs and shadow run on guia-la | [part 15](../spec/15-human-channel.md) | `HC6`, `HC7` | M1-04, M1-05, M1-06 | S |
 
-### M2: Build and verify (21 issues)
+### M2: Build and verify (18 issues, and 3 deferred)
+
+M2-20, M2-21 and M2-22 are not part of M2's scope or gate. They are built only after a model or prompt change causes a regression the verifier missed (owner, 2026-12-22).
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
@@ -126,7 +128,7 @@ Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `tr
 
 ### M3: Spec and review (epics only)
 
-An epic that first uses a role delivers its definition and eval suite before that role does real work; the reviewer suite of E3-06 lands before E3-02 goes live.
+An epic that first uses a role delivers its definition and a passing smoke run before that role does real work. Its eval suite, the reviewer suite of E3-06 included, waits for a regression the verifier missed (owner, 2026-12-22).
 
 - **E3-01 Spec loop** ([part 05](../spec/05-spec-loop.md)): code-first grounding, batched grill questions, EGM Lite and Full cold critics, WorkSpec hashing and invalidation; for a design question the repository cannot settle, 2 or 3 model families each propose an answer and vote blind, and the owner gets the winner with the votes instead of an open question (owner, 2026-12-14); each WorkSpec has a product part (what must be true for users, which the owner reviews and the simulated user tests against) and a tech part (the shape of the code, which reviewers check) (owner, 2026-12-14) (`SP1`–`SP8`).
 - **E3-02 Review loop** ([part 08](../spec/08-review-loop.md)): independent read-only reviewers, review ladder, credible-finding repair loop, bot auto-fix, UI QA checklists; policy rule (owner, 2026-12-14): a code reviewer's model tier is never below the builder's, and cheaper models review only narrow lenses such as style and typos. Each reviewer has one specialty (correctness, security, UX, simplicity, or "real fix or workaround"), and the triage risk picks which run, so low-risk jobs skip security (owner, 2026-12-14) (`RV1`–`RV8`).
