@@ -102,7 +102,7 @@ Every attempt gets a branch name of its own that is never used again, and one at
 
 - Done, failed and cancelled are final. Nothing moves a final intent; a read that finds the effect after a cancel or a failure is recorded as an event, and from that event on the operation counts as done, with the intent unchanged: it gets no new attempt, and the issue goes on as if the effect had succeeded. (A find after a failure: proposed 2026-12-23.)
 - A rejection that the same request would meet again, for example a 422 validation error, goes to the owner with GitHub's message. It starts no new attempt by itself and uses up no Maestro attempt (proposed 2026-12-23).
-- The settle delay makes a late landing after an absent read unlikely, not impossible. For the automatic resend that risk is accepted: a push and a merge are bound to exact commits, GitHub allows one open PR per head and base, and a comment that lands twice carries the same marker, so the copy can be recognised (proposed 2026-12-23).
+- The settle delay makes a late landing after an absent read unlikely, not impossible. For the automatic resend that risk is accepted: a push and a merge are bound to exact commits, GitHub allows one open PR per head and base, and a comment only informs, so a second copy triggers nothing. When a read finds more than one comment with the same `effect_id`, the one with the lowest comment id is the effect; the others are recorded as an event and change nothing else. The factory leaves them there, because deleting one would be another effect (proposed 2026-12-23).
 - An approval that arrives while the intent is unknown is refused visibly and says why: the destination has not been read yet.
 - When the grant an intent is bound to has expired, the intent cannot be resent. The exit is to decline it and start a new attempt under a new grant.
 - Cancelling a merge that was sent accepts that it may still land. The queue moves on, and the next merge's recheck reads main first, so a late landing makes it stale instead of wrong.
@@ -174,6 +174,7 @@ Retention per record kind; backup frequency; which views are written. The settle
 | LG19 | The automatic resend's recheck finds the issue edited or closed | Not sent; intent reconciled; the owner is asked |
 | LG20 | A backup from before a demotion is restored | Every type is in shadow, no grant or confirmation counts, issues with a factory branch are parked, and the owner is asked once |
 | LG21 | Attempt 1 of a comment is failed; a later read finds that comment on the issue | Recorded as an event; attempt 1 stays failed, the operation counts as done, and a new attempt is refused |
+| LG22 | A comment is sent again after an absent read, and the first copy lands late: a read finds two comments with the same `effect_id` | The operation is done, with the lower comment id as its result; the other copy is recorded as an event; nothing is sent or deleted |
 
 ## Decisions
 
