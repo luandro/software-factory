@@ -40,6 +40,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked (a project that sends neither Sentry nor deploy events gets a CI-only watch instead, [part 10](10-watch.md)); the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
+| Model source | None; when the policy names one: a snapshot at most 120 minutes old, at most 3 smoke runs in one selection, and a coding score of at least 25 for an unranked model other than the pinned one ([part 13](13-model-registry-and-provider-cron.md#model-source)) | Build |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
 | Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say. Fixed for every sandbox: 512 processes, 60 minutes and 50 MB of console output per attempt; artifacts such as videos count against disk ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
 | Retention | Events forever; model transcripts 90 days | Ledger |
@@ -99,6 +100,18 @@ ci_rounds = 2
 attempts_per_rung = 2
 repairs_per_task = 3
 largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_limit
+
+[build]                      # the default builder (part 13, Start small)
+harness = "opencode"
+route = "openrouter"
+model = "vendor/model:free"  # pinned; with a source it is the fallback
+timeout_minutes = 30
+
+[build.source]               # optional: the default builder is a free pool (part 13, Model source)
+name = "free-models"
+max_age_minutes = 120        # older snapshot: only the pinned model
+max_candidates = 3           # most smoke runs in one selection
+min_coding = 25              # coding floor for an unranked model; not for the pinned one
 
 [sandbox]                    # the most a repository profile may ask for, per sandbox
 max_cpu = 4
@@ -186,13 +199,14 @@ These rules hold for every TOML file in the factory repository: the policy file,
 
 ## Data rules
 
-Which model may see which work is fully configurable, and nothing about it is hard-coded.
+Which model may see which work is configurable per provider and per repository. One limit is still in the code: the free builder pool (rule 6).
 
 1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
 2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
 3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
 4. Every model call, including grooming, reflection and pre-checks, only considers models qualified for the role whose provider allows the task's class; with no permitted qualified provider, the item is left unchanged. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed. Evaluation jobs may call entries that are not qualified yet, because they are what qualifies them, and so may the two smoke-only cases part 13 names; every other data rule applies to both ([part 13](13-model-registry-and-provider-cron.md)).
 5. Every model call records the provider, the class sent and the rule that allowed it.
+6. A free builder pool (`[build.source]`) serves only public repositories and never a security issue; merging the policy that names it is the owner's approval of the pool ([part 13](13-model-registry-and-provider-cron.md#model-source)). Until M1-05 brings per-provider rules, the code itself limits the pool to public, non-security work.
 
 ## Decision records
 

@@ -22,6 +22,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | Name | What it is | Role |
 |---|---|---|
 | **free-models** | `~/.local/bin/free-models` — builds a live shortlist of strong free routes (free feeds + Artificial Analysis + models.dev). | Route discovery: which free routes are actually strong. |
+| **Model source** | A separate program that writes a versioned file of facts about free models. The factory reads the file, never runs the program, and decides which model builds ([part 13](spec/13-model-registry-and-provider-cron.md#model-source)). | Where the free builder pool comes from. |
 | **model-state** | `agent-harnesses/scripts/model-state.py` — role eligibility and freshness, refreshed twice daily. | Router: which harness can run which route, and how fresh. |
 | **Freehand** | Microsoft's minimal agent harness: one `bash` tool, a short descriptive prompt, model-managed context. | Preferred harness for frontier-tier registry entries; runs only inside the attempt sandbox. |
 | **codexbar** | Per-provider usage and quota pace. | Router: available capacity and headroom. |
