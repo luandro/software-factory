@@ -9,7 +9,7 @@ The pool is one global ordered queue of accepted issues across all repositories;
 
 ## Inputs
 
-Issues with type and priority; each issue's remaining budget; owner decisions pending; tasks with declared files from the planner; plan quota left in each window and the reserve; host CPU, memory and disk; time each item has waited.
+Issues with type and priority; each issue's remaining budget; owner decisions pending; tasks with declared files from the planner; plan quota left in each window and the reserve; free CPU, memory and disk on each node ([part 20](20-nodes-and-council.md)); time each item has waited.
 
 ## Ordering rules
 
@@ -35,7 +35,7 @@ First match wins, walked in the order below each time the dispatcher runs ([part
 | D7 | 5 or more distinct owner decisions are unresolved across all repositories (undelivered asks included), the item will need the owner, and it is not an evidence-based P0 or P1 or a security incident | Defer it before it spends anything; consider the next eligible item; it resumes by itself below 5 |
 | D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
 | D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
-| D1 | The repository is below its lane limit (starts at 1; behaviour 7), an allowed plan window has quota for the task's tier, the host has capacity for the sandbox the repository's profile declares (2 CPU, 4 GB memory and 10 GB disk by default), and the task's declared files are unclaimed | Reserve the issue's and the window's allowance ([part 11](11-ledger.md)), open a new lane for the task and claim its files |
+| D1 | The repository is below its lane limit (starts at 1; behaviour 7), an allowed plan window has quota for the task's tier, a node has room for the whole run, from install to the last verifier tree ([part 20](20-nodes-and-council.md)), and the task's declared files are unclaimed | Reserve the issue's and the window's allowance ([part 11](11-ledger.md)) and the run's slot on that node, open a new lane for the task and claim its files |
 
 ## Behaviour
 
@@ -71,7 +71,7 @@ On restart, claims and lanes are rebuilt from the ledger; any lane whose worker 
 
 ## Dials
 
-Lane rule per repository (start 1; window 4 weeks; at least 20 tasks; add when independent ready tasks wait a median over 1 day and under 20% overlap; drop when integration failures plus forced re-reviews exceed 10% of merges); pending owner decisions limit (5); sandbox size (2 CPU, 4 GB); host headroom kept free; aging interval (72 hours) and ceiling (P1); preemption (off).
+Lane rule per repository (start 1; window 4 weeks; at least 20 tasks; add when independent ready tasks wait a median over 1 day and under 20% overlap; drop when integration failures plus forced re-reviews exceed 10% of merges); pending owner decisions limit (5); slot shares and the headroom each node keeps ([part 20](20-nodes-and-council.md)); aging interval (72 hours) and ceiling (P1); preemption (off).
 
 ## Acceptance fixtures
 

@@ -43,7 +43,9 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Model source | None; when the policy names one: a snapshot at most 120 minutes old, at most 3 smoke runs in one selection, and a coding score of at least 25 for an unranked model other than the pinned one ([part 13](13-model-registry-and-provider-cron.md#model-source)) | Build |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
 | Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say. Fixed for every sandbox: 512 processes, 60 minutes and 50 MB of console output per attempt; artifacts such as videos count against disk ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
-| Retention | Events forever; model transcripts 90 days | Ledger |
+| Slots | Reserved per run while it lasts: build 0.5 CPU and 4 GB, verify 2 CPU and 4 GB, browser 4 CPU and 8 GB; each node keeps 1 CPU, 3 GB and 20 GB of disk for itself ([part 20](20-nodes-and-council.md)) | Pool, Nodes |
+| Nodes | Lost after 2 minutes of silence; an attempt without a lead ends after 10 minutes; a lost voter is replaced after 30 minutes; council thresholds over 7 days ([part 20](20-nodes-and-council.md)) | Nodes |
+| Retention | Events forever; model transcripts 90 days; checkouts and Git directories 14 days; the two newest warm images per repository | Ledger, Nodes |
 
 ## Schema sketch
 
@@ -123,6 +125,21 @@ default_disk_gb = 10
 processes = 512              # these three are fixed for every sandbox; a profile cannot change them
 attempt_minutes = 60
 console_output_mb = 50       # artifacts count against disk
+
+[slots]                      # reserved while a run needs them; sized by the repository's measured use, never above its profile (part 20)
+build = { cpu = 0.5, memory_gb = 4 }
+verify = { cpu = 2, memory_gb = 4 }
+browser = { cpu = 4, memory_gb = 8 }
+
+[nodes]                      # part 20
+keep_cpu = 1                 # what each node keeps for itself
+keep_memory_gb = 3
+keep_disk_gb = 20
+lost_after_seconds = 120
+attempt_without_lead_minutes = 10
+replace_voter_after_minutes = 30
+checkout_days = 14
+warm_images_kept = 2
 
 [maestro]
 stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }

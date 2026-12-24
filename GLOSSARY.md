@@ -87,6 +87,8 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; the lane rule adds one at a time when independent work waits and drops one when integration failures rise. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
+| **Node** | A machine that has joined the factory. A worker node runs sandboxes; a council node also keeps a copy of the ledger and votes; the lead is the one council node that dispatches and sends effects ([part 20](spec/20-nodes-and-council.md)). |
+| **Slot** | CPU, memory and disk reserved on a node while a run needs them. A lane holds files; a slot holds hardware. |
 | **Policy file** | Every dial and data rule, plus the rule rows the running factory loads, generated from the part specs that own them, in TOML validated by JSON Schema, changed only by reviewed PR. |
 | **Role definition** | The versioned files that say what a model is asked to do in one role: its prompt, inputs, output and pinned skills. Changed only by reviewed PR. |
 | **Eval suite** | The repeatable test of one role: real tasks on pinned commits with a check or a known answer. A changed prompt or a new model must pass it. |

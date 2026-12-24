@@ -198,6 +198,16 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 
 **First entry.** A role or prompt variant with no production entry in any tier, because it is new or because every entry was demoted, has nothing to compare with or shadow. The owner approves its first roster, or a new one after a full demotion, in one decision: up to one entry per tier, and one per model family where the role needs independent families, such as council answers and reviews. Each must pass smoke and, once the role has a suite, reach its floor and pass every run of every known-failure case. Those entries go straight to production; only the comparison and the shadow runs are waived. After that, while any entry holds production for that role and variant, a new one climbs the ladder, even into an empty tier. In both cases, an entry that was demoted from the role or variant may return only with a new role version or a new entry version. The walking skeleton comes before any suite: its builder entry (the fixed one, or each entry of its free pool) passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until they have suites.
 
+## Local inference
+
+A model on the owner's own inference node ([part 20](20-nodes-and-council.md)) is a provider like any other: a registry entry, a data rule and a smoke run. It uses no plan window, and its prompts stay on the owner's machines.
+
+1. **Use.** Local and free routes run the factory's own end-to-end tests, smoke runs of local entries, and evaluation work that does not judge a particular model. Production work runs on paid plans, except where the policy file approves a free route for it.
+2. **A pass counts only for the model that ran.** A suite that decides about a production entry runs on that entry, within the evaluation allowance. A good result on a local model says nothing about another one.
+3. **One request at a time.** The node loads one model at a time, so its route takes one request and the rest queue. Loading time does not count as a provider fault. The machine's other services come first: when they need it, evaluation waits.
+4. **Only the broker reaches it**, over the private network. A sandbox never calls it directly.
+5. **Never on the way to production.** When the node is off, evaluation waits and production does not notice.
+
 ## Scorers
 
 Some qualities have no test and no known answer, such as whether a plan is clear or a finding is useful. A scorer is a model that grades a sample of finished work against a written rubric. It observes; it never decides.
@@ -307,6 +317,7 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 
 ## Decisions
 
+- Evaluations and tests use the local inference node and free routes; production uses paid plans (owner, 2026-12-24).
 - First registry: Anthropic, OpenAI and z.ai plans; free models from OpenCode Go, OpenRouter, Kilo and NVIDIA NIM.
 - Plan windows are tracked with CodexBar, with guided onboarding for CodexBar and the free providers.
 - Free models, including those that train on inputs, are allowed wherever the policy's data rules allow them.

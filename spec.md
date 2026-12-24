@@ -1,12 +1,12 @@
 # Software Factory — General Specification
 
 - **Status:** Authoritative and the single source of truth for the factory. Changes go through a pull request reviewed by the owner.
-- **Scope:** Single Linux host; Rust-first control plane; GitHub issue intake; private local UI; incremental replacement of `transistir/skills`
+- **Scope:** One lead at a time on Linux nodes that join with one command ([part 20](spec/20-nodes-and-council.md)); Rust-first control plane; GitHub issue intake; private local UI; incremental replacement of `transistir/skills`
 - **Executable module:** Rust Cargo workspace in `transistir/factory-runtime` (crates `factory-*`), CLI `factory` (planned, not implemented; see [docs/stack.md](docs/stack.md))
 - **Index/contract hub:** `~/Dev/AI/software-factory` (this repository)
 - **Shared state:** `~/.software-factory` (ledger backed up nightly to Cloudflare R2)
 - **Pilot repository:** `luandro/guia-la` (public; sends no Sentry or deploy events today)
-- **Part specs:** [spec/README.md](spec/README.md) (19 parts: rule tables, fixtures, dials, decisions) · **Milestones and gates:** [spec/milestones.md](spec/milestones.md) · **Stack:** [docs/stack.md](docs/stack.md)
+- **Part specs:** [spec/README.md](spec/README.md) (20 parts: rule tables, fixtures, dials, decisions) · **Milestones and gates:** [spec/milestones.md](spec/milestones.md) · **Stack:** [docs/stack.md](docs/stack.md)
 - **Goals:** [GOALS.md](GOALS.md) · **Glossary:** [GLOSSARY.md](GLOSSARY.md) · **Diagram (high level):** [spec/diagrams/00-architecture-loop.svg](spec/diagrams/00-architecture-loop.svg) (source [.mmd](spec/diagrams/00-architecture-loop.mmd)) · **Map (detailed, generated):** [spec/diagrams/00-architecture-map.svg](spec/diagrams/00-architecture-map.svg), generated from [architecture/model.json](architecture/model.json) · **Main view:** [index.html](index.html) (factory issue journeys, with a copy of every router's rule table). index.html and the diagrams are derived views: spec.md and spec/ win on any difference, and index.html's rule tables are generated from spec/ by `scripts/build_index_rules.py`; CI fails when they are stale.
 
 ## Purpose
@@ -20,7 +20,7 @@ When a design choice is unclear, the higher goal wins.
 1. **Safe.** Never sacrifice quality: escalate or wait, never downgrade. Nothing certifies its own work. Every change is a small pull request, the smallest reviewable and independently testable one, bound to the exact commit that was checked.
 2. **Autonomous.** Routine work runs end to end without a person in each turn; people decide intent, taste and risky approvals.
 3. **Economical.** Plans, not money: free and cheap models first, seniors spent sparingly but they gate, and every plan window used on eligible work, never on made-up work.
-4. **Respectful of human time.** Few, batched, self-contained messages, each with a recommendation. The factory stays simple enough for one person to hold the whole loop: one host (the only exception is an external dead-man switch for the heartbeat), one writer, one authority, and every decision names the rule that made it.
+4. **Respectful of human time.** Few, batched, self-contained messages, each with a recommendation. The factory stays simple enough for one person to hold the whole loop: one lead at a time (an external dead-man switch notices when the whole factory is down), one writer, one authority, and every decision names the rule that made it.
 5. **General.** Any repository joins with a profile and a policy entry and no code changes; models, harnesses, channels and sandbox backends sit behind adapters and can be swapped.
 
 Full list in [GOALS.md](GOALS.md).
@@ -102,7 +102,7 @@ The code and past decisions answer first; the owner answers only what is theirs,
 
 ## Planning and lanes
 
-The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. Each repository starts with one lane: tasks run in plan order. The lane rule adds one lane at a time, automatically and reported in the digest, when over a rolling 4 weeks (at least 20 tasks) independent ready tasks wait a median of more than 1 day and under 20% of ready tasks overlap on declared files; it drops one when integration failures plus forced re-reviews exceed 10% of merges ([part 03](spec/03-issue-pool-and-dispatcher.md)). Plan quota, host capacity (about 2 CPU and 4 GB per sandbox) and file claims still limit lanes, since tasks touching the same files run in order, and lanes never bypass an owner gate. Feature branches only when a change cannot ship in pieces.
+The planner splits a spec into the smallest independently testable tasks, each declaring the files it will touch. Each repository starts with one lane: tasks run in plan order. The lane rule adds one lane at a time, automatically and reported in the digest, when over a rolling 4 weeks (at least 20 tasks) independent ready tasks wait a median of more than 1 day and under 20% of ready tasks overlap on declared files; it drops one when integration failures plus forced re-reviews exceed 10% of merges ([part 03](spec/03-issue-pool-and-dispatcher.md)). Plan quota, room on a node for the whole run ([part 20](spec/20-nodes-and-council.md)) and file claims still limit lanes, since tasks touching the same files run in order, and lanes never bypass an owner gate. Feature branches only when a change cannot ship in pieces.
 
 ## Routing, quota and the eval map
 
@@ -203,7 +203,7 @@ These hold everywhere; each part spec says how it enforces them, and each has co
 
 ## Part specifications
 
-The 19 part specs are in [spec/](spec/README.md), each with rule tables, failure handling, dials, acceptance fixtures and decisions. They and this file are the whole specification.
+The 20 part specs are in [spec/](spec/README.md), each with rule tables, failure handling, dials, acceptance fixtures and decisions. They and this file are the whole specification.
 
 | # | Part | # | Part |
 |---|---|---|---|

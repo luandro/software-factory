@@ -55,9 +55,11 @@ These are gates, not a router: every check runs, in this order, on every candida
 
 **Test list rule.** Every test in scope before the change must still run and pass after it. A missing, skipped, newly ignored or edited baseline test without approval fails G2. A new test that fails is a new failure, not a regression.
 
+**Base result.** The full run on the base is made once and reused for every candidate on that base. It is reused only when the repository, base commit, verification plan, image digest, toolchain hash, environment variables, processor architecture, kernel version and sandbox profile are all the same. The control plane stores it only from a node trusted to verify ([part 20](20-nodes-and-council.md)); a worker can neither read nor write it. A run that ended early, or a report that is not GREEN or RED, is never stored. When the candidate fails a test that passed in a reused result, the base runs again before the candidate is judged, so a flaky test is not blamed on it. If the base now fails the same test for the same reason, the stored result is dropped and Maestro handles it as a baseline problem; that spends no build attempt, but it does not satisfy G2 either.
+
 **Gate report.** For every candidate: the required checks, the ones attempted and any skipped, each command with its environment and toolchain hashes and exit status, and one result: GREEN, RED or MISCONFIGURED. A required check with no verdict, or a skipped or neutral status, is MISCONFIGURED, never a pass.
 
-**Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
+**Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Only the test files that hold it run, not the whole suite; it runs before the full run on the candidate, so a fix without proof is refused early. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
 
 **Evidence manifest.** One per attempt, hashed and bound to the exact candidate: task, plan and policy versions; base, candidate and diff hashes; registry entry and served model; sandbox and verifier identities; role version and prompt variant (for a script with no model, the script and its version instead of entry, model, role and prompt); prompt, spec and acceptance hashes; commands, times and exit statuses; gate and proof reports with test lists; review verdicts; artifact hashes and sizes; the usage receipt. Artifacts are read only from inside the run's directory: symlinks, hard links, special files, oversize archives and hash mismatches are quarantined and block acceptance.
 
@@ -106,9 +108,13 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 | BU13 | UI change whose simulated-user flow fails, logs a console error or has no bundle | Not accepted; does not reach review |
 | BU14 | Candidate removes or loosens an assertion in an existing test the WorkSpec does not name | Weakened-test check fails; attempt rejected |
 | BU15 | Candidate adds `.skip` to an existing test | Weakened-test check fails; attempt rejected |
+| BU16 | A second candidate on the same base, with the same plan, image and toolchain | The stored base result is used; only the proof and the candidate run |
+| BU17 | The warm image now has another digest than when the base result was stored | The base runs again |
+| BU18 | A candidate fails a test that passed in the stored base result; the base, run again, fails it for the same reason | The stored result is dropped and Maestro takes the baseline problem; no build attempt is spent, and the candidate is not accepted until the test passes |
 
 ## Decisions
 
+- The base result is reused and the proof runs only its own tests (proposed 2026-12-24). In the first live run the build took under 1 minute of about 17, and most of the rest was three full test runs.
 - Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
 - The harness is part of each registry entry ([part 13](13-model-registry-and-provider-cron.md)) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
 - The simulated user (M2-18) is adopted: a Playwright driver walks the feature-map flows a change touches and writes the proof-of-work bundle; a failed flow, a console error or a missing bundle on a UI change blocks review (owner, 2026-12-11).
