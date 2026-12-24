@@ -216,7 +216,8 @@ The 20 part specs are in [spec/](spec/README.md), each with rule tables, failure
 | 07 | [Build loop and checks](spec/07-build-loop-and-checks.md) | 17 | [Execution environment](spec/17-execution-environment.md) |
 | 08 | [Review loop](spec/08-review-loop.md) | 18 | [Repository profile and context](spec/18-repository-profile-and-context.md) |
 | 09 | [Merge router and queue](spec/09-merge-router-and-queue.md) | 19 | [Visualizations](spec/19-visualizations.md) |
-| 10 | [Watch](spec/10-watch.md) | | [Milestones and gates](spec/milestones.md) |
+| 10 | [Watch](spec/10-watch.md) | 20 | [Nodes and council](spec/20-nodes-and-council.md) |
+| | | | [Milestones and gates](spec/milestones.md) |
 
 ## Non-goals
 

@@ -145,6 +145,7 @@ Until the evidence below exists, the factory uses only this much of the part. Th
 
 A model source is a separate program that reports which free models it sees. It writes a versioned file of facts. The factory reads the file, never runs the program, and decides by its own rules. The policy names the source ([part 12](12-policy-file.md)); where the file sits is a setting of the factory host. The file holds no commands, addresses or credentials that the factory acts on. A pool entry is recorded in the ledger and needs no pull request of its own.
 
+0. **Senior check first.** The pool is used only when `senior_check` names an entry that may fill the role ([part 08](08-review-loop.md), R7). Without one, no smoke runs and the issue waits.
 1. **A missing or bad file.** The file is missing, unreadable, over 4 MiB, of an unknown schema version, stale or from the future ([Freshness](#freshness)): the reason is recorded, and only the pinned model is a candidate.
 2. **Eligible.** The repository's data class is public. The issue has no security label: its whole current label set is checked, whoever added a label, ignoring case, scoped labels such as `type:security` included. The route is on a provider whose price and model identity the factory can check (today only OpenRouter). The model id ends in `:free` and is not an alias or a router. The source reports it ready for agent work, and not gone, unsupported or refusing the key; the source can never rule out the pinned model this way, because the owner chose it. A rate limit or a passing error does not exclude it, but puts it after healthy models of its group. A model the source has not probed yet is allowed the same way; it was never known good, so it needs a fresh smoke run. Two conflicting records of one route drop that route.
 3. **Order.** Ranked models first, by intelligence, then coding, then agentic score, then id. Then the pinned model. Then the qualifying unranked models, by coding score, highest first; ties go to those that passed smoke, then the latest success, then id. Inside a group, healthy models still go first.
@@ -202,7 +203,7 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 
 A model on the owner's own inference node ([part 20](20-nodes-and-council.md)) is a provider like any other: a registry entry, a data rule and a smoke run. It uses no plan window, and its prompts stay on the owner's machines.
 
-1. **Use.** Local and free routes run the factory's own end-to-end tests, smoke runs of local entries, and evaluation work that does not judge a particular model. Production work runs on paid plans, except where the policy file approves a free route for it.
+1. **Use.** Local and free routes run the factory's own end-to-end tests, smoke runs of local entries, and evaluation work that does not judge a particular model. Production work runs on paid plans, or on a free pool behind a senior check by a frontier model ([part 08](08-review-loop.md)).
 2. **A pass counts only for the model that ran.** A suite that decides about a production entry runs on that entry, within the evaluation allowance. A good result on a local model says nothing about another one.
 3. **One request at a time.** The node loads one model at a time, so its route takes one request and the rest queue. Loading time does not count as a provider fault. The machine's other services come first: when they need it, evaluation waits.
 4. **Only the broker reaches it**, over the private network. A sandbox never calls it directly.
@@ -313,11 +314,12 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR38 | Evaluation allowance used up and no candidate is qualified; the work is a GitHub issue | The issue waits; not taken in, no attempt counted |
 | MR39 | A selection is replayed after the source file and the policy changed | The same choice, order and rejected candidates |
 | MR40 | Every free candidate fails, or the free builder fails the same check twice | No paid plan is used by itself; the issue waits or the owner chooses |
+| MR42 | The policy names a model source and no senior check | The pool is not used; no smoke runs; the issue waits and says why |
 | MR41 | An unranked source model has no coding score; the pinned model has none either | The source model is refused with its reason and no smoke runs for it; the pinned model is not affected |
 
 ## Decisions
 
-- Evaluations and tests use the local inference node and free routes; production uses paid plans (owner, 2026-12-24).
+- Evaluations and tests use the local inference node and free routes; production uses paid plans, or free builders gated by a senior frontier model (owner, 2026-12-24).
 - First registry: Anthropic, OpenAI and z.ai plans; free models from OpenCode Go, OpenRouter, Kilo and NVIDIA NIM.
 - Plan windows are tracked with CodexBar, with guided onboarding for CodexBar and the free providers.
 - Free models, including those that train on inputs, are allowed wherever the policy's data rules allow them.
