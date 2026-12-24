@@ -114,7 +114,7 @@ The blueprint is plain Markdown plus a few generators that keep the diagrams and
 
 1. [GOALS.md](GOALS.md): what the factory is for.
 2. [spec.md](spec.md): purpose, architecture and the global invariants.
-3. [spec/README.md](spec/README.md): the 19 parts, each with rule tables, fixtures and decisions.
+3. [spec/README.md](spec/README.md): the 20 parts, each with rule tables, fixtures and decisions.
 4. [GLOSSARY.md](GLOSSARY.md): the words used everywhere.
 
 ### Check your changes
@@ -142,7 +142,7 @@ python3 -m http.server 8000
 
 ```text
 spec.md                 the entry point: purpose, goals, invariants
-spec/                   19 part specs, milestones, diagrams
+spec/                   20 part specs, milestones, diagrams
 GOALS.md, GLOSSARY.md   tie-breaking goals and shared vocabulary
 architecture/model.json source of the generated architecture map
 docs/                   stack, development plan, assets

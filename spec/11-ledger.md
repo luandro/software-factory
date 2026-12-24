@@ -9,7 +9,7 @@ The ledger is the factory's only source of truth: an append-only record of every
 
 ## Storage
 
-SQLite in WAL mode with a single writer process (the control plane), on the factory host, backed up nightly to Cloudflare R2. Workers never write to it; they return observations that the control plane records.
+SQLite in WAL mode with a single writer process (the control plane on the lead), backed up nightly to Cloudflare R2. Once there is a node council, every council node keeps a full copy, and an entry counts only once it is committed there ([part 20](20-nodes-and-council.md)). Workers never write to it; they return observations that the control plane records.
 
 ## Core records
 
@@ -40,7 +40,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 4. **Views.** After each change the ledger exports read-only state files (issues, lanes, stats, events) that the Kanban and the factory map read ([part 19](19-visualizations.md)), and rewrites GitHub labels and the lane plan file. Human label changes are read back as input events.
 5. **Snapshots.** `next_action` reads a consistent snapshot; decisions record the snapshot hash so they can be replayed.
 6. **Data minimization.** Model transcripts are stored by reference with retention limits; secrets never enter the ledger.
-7. **Reserve before spend.** Before every permit that consumes quota, grace extensions included, the issue's allowance (attempts and minutes, [part 12](12-policy-file.md)) and the plan window's quota are reserved in one transaction, so parallel lanes cannot spend the same allowance twice; an evaluation job reserves against the evaluation allowance instead of an issue's; actual use is reconciled afterwards. Authorized actions that spend no quota stay allowed when a budget is used up.
+7. **Reserve before spend.** Before every permit that consumes quota, grace extensions included, the issue's allowance (attempts and minutes, [part 12](12-policy-file.md)), the plan window's quota and the run's slot on a node ([part 20](20-nodes-and-council.md)) are reserved in one transaction, so parallel lanes cannot spend the same allowance twice; an evaluation job reserves against the evaluation allowance instead of an issue's; actual use is reconciled afterwards. Authorized actions that spend no quota stay allowed when a budget is used up.
 
 ## Storage details
 
@@ -91,7 +91,7 @@ Every attempt gets a branch name of its own that is never used again, and one at
 | sent | The destination answers that it did not apply it | failed |
 | sent | Timeout, lost reply, or a restart that finds no recorded answer | unknown |
 | unknown | After the settle delay, a read finds the effect | done |
-| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent) |
+| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent). If the lead has changed since the send, this holds only for a push, a merge and a PR create; any other effect stays reconciled until the old lead has stepped down or the owner answers ([part 20](20-nodes-and-council.md)) |
 | unknown, sent twice or more | A read proves the effect is absent | reconciled; the owner is asked |
 | unknown | A read succeeds but cannot tell | reconciled; the owner is asked |
 | unknown | The destination cannot be read | unknown; reads repeat with backoff until the read window ends, then the owner is asked once to check by hand |
@@ -175,7 +175,7 @@ Retention per record kind; backup frequency; which views are written. The settle
 ## Decisions
 
 - After a lost reply the factory reads GitHub and resends once by itself only if the effect is proved absent and the recheck passes (owner, 2026-12-22). The earlier rule asked the owner before every resend.
-- Task fences (LG3) arrive with parallel lanes in M4; with one lane there is no second worker to fence off (owner, 2026-12-22).
+- Task fences (LG3) arrive with parallel lanes in M4; with one lane there is no second worker to fence off (owner, 2026-12-22). Remote worker nodes need them earlier, in N1 (proposed 2026-12-24).
 - Retention: events and decisions forever; model transcripts 90 days.
-- One SQLite ledger for the whole factory, on the factory host, with a nightly backup to Cloudflare R2.
+- One SQLite ledger for the whole factory, written only by the lead, with a nightly backup to Cloudflare R2; council nodes hold copies of it, never a second ledger ([part 20](20-nodes-and-council.md), proposed 2026-12-24).
 - Run history is for people: workers never read past runs, decisions or transcripts, and ledger fields are marked as agent-written or system-written for the owner's weekly retro bundle (owner, 2026-12-14).

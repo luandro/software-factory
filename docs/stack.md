@@ -1,6 +1,6 @@
 # Software Factory stack
 
-The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier (proposed: one that also drives the app like a user), and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
+The factory runs as one program, a modular monolith in transistir/factory-runtime, on one or more Linux nodes with one lead at a time ([part 20](../spec/20-nodes-and-council.md)): a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier (proposed: one that also drives the app like a user), and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
 
 ## Stack at a glance
 
@@ -124,11 +124,11 @@ Merge: the factory runs its own small queue in the effects runner. It takes one 
 ## Operations, views and backup
 
 - **Deploy.** A pinned release installed as systemd services with their own service accounts; rollback to the previous release, never against an incompatible ledger migration.
-- **Host capacity.** At startup and hourly, a probe records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
+- **Host capacity.** At startup and hourly, a probe on each node records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
 - **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served over loopback or Tailscale only. They never write state.
 - **Logs and metrics.** Structured JSONL logs to journald first; OpenTelemetry export later with sensitive content left out. Cost and time are recorded per job from M1.
 - **Backup.** SQLite online backup API, restic to Cloudflare R2 (encrypted) nightly, and a scripted restore drill that replays GitHub reconciliation.
-- **Heartbeat.** The one exception to a single host: an external dead-man switch the factory pings every 10 minutes with no payload, holding only a ping token. Options: a Cloudflare Worker on a cron trigger, or a hosted check service. Not a GitHub Actions cron, whose schedule drifts.
+- **Heartbeat.** Outside every node: an external dead-man switch the factory pings every 10 minutes with no payload, holding only a ping token. Options: a Cloudflare Worker on a cron trigger, or a hosted check service. Not a GitHub Actions cron, whose schedule drifts.
 - **Break glass.** A manual CLI and an emergency stop that work without Hermes or the running daemon.
 
 ## Left out on purpose

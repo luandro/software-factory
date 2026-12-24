@@ -115,11 +115,11 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 
 ## Decisions
 
-- One factory host runs the control plane, the ledger and the sandboxes (about 2 CPU and 4 GB each); lanes open while the host has headroom.
+- One lead runs the control plane; sandboxes run on any node with room for the whole run ([part 20](20-nodes-and-council.md), proposed 2026-12-24). On a worker node the broker's way out is a relay: the node service passes each call to the lead's broker over the private network and holds no credential.
 - The sandbox backend is rootless Docker, one container per attempt (owner, 2026-12-22); the requirements above hold for every backend.
 - Confirmations do not expire. The owner confirms once, and again after a relevant change or a failed drift review (owner, 2026-12-22).
 - One broker is the only way out. The separate package-registry proxy arrives with the first dependency-update job; until then installs run offline from the warm image (proposed 2026-12-22).
-- Dependency trees are deleted at the end of every run, however it ends; the checkout, the Git directory, the transcript and the reports stay (proposed 2026-12-22).
+- Dependency trees are deleted at the end of every run, however it ends; the checkout, the Git directory, the transcript and the reports stay (proposed 2026-12-22) until they expire ([part 20](20-nodes-and-council.md)).
 - Workers have broker-only egress: they never reach a model endpoint, package registry or any other host directly.
 - Every external effect is rechecked by the permit gate right before it happens, from the first one; it does not wait until merges run without the owner.
 - The factory fork runs no code on push: Actions stay disabled and nothing is connected to it except the factory's own GitHub App, which pushes and runs no code, confirmed by the owner at onboarding and each drift review; the owner also confirms there the complete list of systems connected to the target repository, so none escapes the check by being missing from the profile; and a system the profile lists makes the repository ineligible while it can run code from the fork with secrets (owner decision, issue #4).
