@@ -85,7 +85,7 @@ Every attempt gets a branch name of its own that is never used again, and one at
 | (new), held or authorized, never sent | The permit recheck fails | held |
 | held | A fresh recheck passes | authorized |
 | authorized for a resend | The permit recheck fails | reconciled; any approval is voided and the owner is asked |
-| held or authorized, never sent | The control plane drops it, for example when a new candidate replaces it | cancelled |
+| held or authorized, never sent | The control plane drops it, for example when a new candidate replaces it or an earlier attempt is found to have landed | cancelled |
 | authorized | Marked sent in one transaction before the call; that transaction consumes the resend approval, if any | sent |
 | sent | The destination answers that it applied the request | done |
 | sent | The destination answers that it did not apply it | failed |
@@ -99,13 +99,16 @@ Every attempt gets a branch name of its own that is never used again, and one at
 | unknown or reconciled, read window ended | The owner asks for a fresh read | Reads start again for one more read window and follow the rows above |
 | unknown or reconciled | The owner checked by hand and says it landed | done, with the owner's reference as evidence |
 | unknown or reconciled | The owner declines | cancelled; reads stop |
+| unknown, reconciled, or authorized for a resend | An earlier attempt of the operation is found to have landed, and a read proves this one absent | cancelled instead of resent; any approval is voided |
 
-- Done, failed and cancelled are final. Nothing moves a final intent; a read that finds the effect after a cancel is recorded as an event, and that event counts as a done attempt: the operation gets no new one.
+- Done, failed and cancelled are final. Nothing moves a final intent; a read that finds the effect after a cancel or a failure is recorded as an event, and from that event on the operation counts as done, with the intent unchanged: it gets no new attempt, and the issue goes on as if the effect had succeeded. If a later attempt is already open by then, it is never sent or resent: one that was never sent is cancelled, and one that was sent follows the table's rows for its answer or its reads, but is never resent. The transaction that marks an intent sent checks that no earlier attempt was found. (A find after a failure, and the rule for an open later attempt: proposed 2026-12-23.)
+- A rejection that the same request would meet again, for example a 422 that names an invalid field, goes to the owner with GitHub's message. So does one whose reply does not make clear whether it would repeat. It starts no new attempt by itself and uses up no Maestro attempt (proposed 2026-12-23).
+- The settle delay makes a late landing after an absent read unlikely, not impossible. For the automatic resend that risk is accepted: a push and a merge are bound to exact commits, GitHub allows one open PR per head and base (a second one is possible only if the first lands late and is closed before the resend; it shows the same commit and is accepted too), and a comment carries no approval and starts nothing in the factory. A second copy has the same text, but it can notify people again and reach other systems that read comments; that is part of the accepted risk. When a read finds more than one comment with the same `effect_id`, the one with the lowest comment id is the effect; the others are recorded as an event and change nothing else. The factory leaves them there, because deleting one would be another effect (proposed 2026-12-23).
 - An approval that arrives while the intent is unknown is refused visibly and says why: the destination has not been read yet.
 - When the grant an intent is bound to has expired, the intent cannot be resent. The exit is to decline it and start a new attempt under a new grant.
 - Cancelling a merge that was sent accepts that it may still land. The queue moves on, and the next merge's recheck reads main first, so a late landing makes it stale instead of wrong.
 - A resend keeps the same intent, `attempt` and `idempotency_key`. Its recheck accepts the grant that this same intent consumed (the grant's consumed-by names it) while that grant has not expired; an expired grant sends the intent back to reconciled, and the owner is asked again.
-- A new attempt is a new intent whose `retry_of` names the latest attempt of the operation, which must be failed or cancelled, with the next `attempt` and a new key, all written in one transaction. It starts only when every earlier attempt of the operation is final and none is done, checked in that transaction. After a cancelled intent that had been sent, only an explicit request from the owner starts one, accepting that the earlier attempt may have landed.
+- A new attempt is a new intent whose `retry_of` names the latest attempt of the operation, which must be failed or cancelled, with the next `attempt` and a new key, all written in one transaction. It starts only when every earlier attempt of the operation is final, none is done and no later read found the effect, checked in that transaction. After a cancelled intent that had been sent, only an explicit request from the owner starts one, accepting that the earlier attempt may have landed.
 - Resends and new attempts count against the issue's Maestro attempts ([part 14](14-maestro.md)). Waiting for reads or for the owner is a recorded state, not a stuck lane.
 
 ## Effect log, not a generic outbox
@@ -159,7 +162,7 @@ Retention per record kind; backup frequency; which views are written. The settle
 | LG6 | Binary meets a ledger with a newer schema | Refused; nothing written |
 | LG7 | Merge intent's recheck finds main moved | Intent held; never sent on restart without a fresh recheck |
 | LG8 | Push outcome unknown after its first send; the read finds the fork ref unchanged | Intent reconciled, then resent once through a fresh recheck, same intent and key; the owner is not asked |
-| LG9 | The comment on issue 42 for task T7 fails with a definite error (GitHub answers 422) | Intent failed; a retry is a new intent linked to it, keyed by that operation and attempt 2 |
+| LG9 | The comment on issue 42 for task T7 is rejected as invalid (GitHub answers 422 and names the field) | Intent failed; the owner is asked and no new attempt starts by itself; one the owner requests is a new intent linked to it, keyed by that operation and attempt 2 |
 | LG10 | Comment outcome unknown; reconciliation finds the comment on the issue | Intent done; nothing resent |
 | LG11 | Attempt 1 of an operation is reconciled and waiting for the owner; a retry of the same operation is requested | Refused; no attempt 2 while attempt 1 is open |
 | LG12 | Reconciliation cannot read the destination (GitHub answers 5xx or times out) | Intent stays unknown and reads repeat; if the read window ends the owner is asked once; a read that finds the effect makes it done |
@@ -171,6 +174,9 @@ Retention per record kind; backup frequency; which views are written. The settle
 | LG18 | A push is resent once and its reply is lost again; the ref is still unchanged | Intent reconciled; the owner is asked; nothing is sent until they answer |
 | LG19 | The automatic resend's recheck finds the issue edited or closed | Not sent; intent reconciled; the owner is asked |
 | LG20 | A backup from before a demotion is restored | Every type is in shadow, no grant or confirmation counts, issues with a factory branch are parked, and the owner is asked once |
+| LG21 | Attempt 1 of a comment is failed; a later read finds that comment on the issue | Recorded as an event; attempt 1 stays failed, the operation counts as done, and a new attempt is refused |
+| LG22 | A comment is sent again after an absent read, and the first copy lands late: a read finds two comments with the same `effect_id` | The operation is done, with the lower comment id as its result; the other copy is recorded as an event; nothing is sent or deleted |
+| LG23 | Attempt 1 of a comment failed and attempt 2 is authorized but not sent; a read finds the comment of attempt 1 | Recorded as an event; the operation counts as done; attempt 2 is cancelled and never sent |
 
 ## Decisions
 
