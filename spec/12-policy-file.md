@@ -44,7 +44,7 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
 | Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say. Fixed for every sandbox: 512 processes, 60 minutes and 50 MB of console output per attempt; artifacts such as videos count against disk ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
 | Slots | Reserved per run while it lasts: build 0.5 CPU and 4 GB, verify 2 CPU and 4 GB, browser 4 CPU and 8 GB; each node keeps 1 CPU, 3 GB and 20 GB of disk for itself ([part 20](20-nodes-and-council.md)) | Pool, Nodes |
-| Nodes | Lost after 2 minutes of silence; an attempt without a lead ends after 10 minutes; a majority confirmation is void after 5 seconds, and an open model stream needs one every 30 seconds; council thresholds over 7 days ([part 20](20-nodes-and-council.md)) | Nodes |
+| Nodes | Lost after 2 minutes of silence; an attempt without a lead ends after 10 minutes; a majority confirmation is void 5 seconds after its request started, and an open model stream needs one every 30 seconds; council thresholds over 7 days ([part 20](20-nodes-and-council.md)) | Nodes |
 | Retention | Events forever; model transcripts 90 days; checkouts and Git directories 14 days; the two newest warm images per repository | Ledger, Nodes |
 
 ## Schema sketch
@@ -138,8 +138,8 @@ keep_memory_gb = 3
 keep_disk_gb = 20
 lost_after_seconds = 120
 attempt_without_lead_minutes = 10
-confirmation_seconds = 5     # a majority confirmation older than this allows nothing
-stream_confirm_seconds = 30  # an open model stream is closed without a new one
+confirmation_seconds = 5     # counted from before the request; a later confirmation allows nothing
+stream_confirm_seconds = 30  # from the start of the last successful request; then an open model stream is closed
 checkout_days = 14
 warm_images_kept = 2
 

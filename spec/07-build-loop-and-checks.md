@@ -63,7 +63,7 @@ These are gates, not a router: every check runs, in this order, on every candida
 
 **Evidence manifest.** One per attempt, hashed and bound to the exact candidate: task, plan and policy versions; base, candidate and diff hashes; registry entry and served model; sandbox and verifier identities; role version and prompt variant (for a script with no model, the script and its version instead of entry, model, role and prompt); prompt, spec and acceptance hashes; commands, times and exit statuses; gate and proof reports with test lists; review verdicts; artifact hashes and sizes; the usage receipt. Artifacts are read only from inside the run's directory: symlinks, hard links, special files, oversize archives and hash mismatches are quarantined and block acceptance.
 
-**Where evidence lives.** A result counts only once its gate and proof reports, test lists and review verdicts are committed in the ledger, so they survive the loss of a node. Larger files, such as videos and logs, stay on the node that made them, with their hashes in the manifest. Whoever reads one checks its hash. If a file is needed and is gone or differs, that result is dropped and the check runs again; a stored hash alone proves nothing.
+**Where evidence lives.** A verification result counts only once its gate and proof reports and test lists are committed in the ledger, and a review result only once its verdict is, so they survive the loss of a node. Acceptance requires the complete evidence manifest. Larger files, such as videos and logs, stay on the node that made them, with their hashes in the manifest. Whoever reads one checks its hash. If a file is needed and is gone or differs, that result is dropped and the check runs again; a stored hash alone proves nothing.
 
 ## Outputs
 

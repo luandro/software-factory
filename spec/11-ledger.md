@@ -91,7 +91,7 @@ Every attempt gets a branch name of its own that is never used again, and one at
 | sent | The destination answers that it did not apply it | failed |
 | sent | Timeout, lost reply, or a restart that finds no recorded answer | unknown |
 | unknown | After the settle delay, a read finds the effect | done |
-| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent). If the lead has changed since the send, only a read made after the wait in [part 20](20-nodes-and-council.md) proves absence, because the old lead could still send before that |
+| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent). If the lead has changed since the send, only a read made after the wait in [part 20](20-nodes-and-council.md) proves absence, because an earlier lead could still send before that |
 | unknown, sent twice or more | A read proves the effect is absent | reconciled; the owner is asked |
 | unknown | A read succeeds but cannot tell | reconciled; the owner is asked |
 | unknown | The destination cannot be read | unknown; reads repeat with backoff until the read window ends, then the owner is asked once to check by hand |
