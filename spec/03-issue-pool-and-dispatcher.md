@@ -35,7 +35,7 @@ First match wins, walked in the order below each time the dispatcher runs ([part
 | D7 | 5 or more distinct owner decisions are unresolved across all repositories (undelivered asks included), the item will need the owner, and it is not an evidence-based P0 or P1 or a security incident | Defer it before it spends anything; consider the next eligible item; it resumes by itself below 5 |
 | D3 | A task depends on another (planner order) | Wait until the dependency is approved in review |
 | D2 | The next task's files overlap a running task | Skip it; take the next eligible one; the skipped task keeps its place |
-| D1 | The repository is below its lane limit (starts at 1; behaviour 7), an allowed plan window has quota for the task's tier, a node has room for the whole run, from install to the last verifier tree ([part 20](20-nodes-and-council.md)), and the task's declared files are unclaimed | Reserve the issue's and the window's allowance ([part 11](11-ledger.md)) and the run's slot on that node, open a new lane for the task and claim its files |
+| D1 | The repository is below its lane limit (starts at 1; behaviour 7), an allowed plan window has quota for the task's tier, there is room for the whole run, with the build on a node that may build it and the verification on a trusted node, which may be the same one ([part 20](20-nodes-and-council.md)), and the task's declared files are unclaimed | In one transaction, reserve the issue's and the window's allowance ([part 11](11-ledger.md)) and the run's slots, open a new lane for the task and claim its files; if any of these fails, reserve nothing |
 
 ## Behaviour
 
@@ -89,6 +89,7 @@ Lane rule per repository (start 1; window 4 weeks; at least 20 tasks; add when i
 | PL10 | Repository at 1 lane; over 4 weeks, 26 tasks dispatched, independent ready tasks waited a median of 30 hours, 12% overlapped | Limit rises to 2 with no owner grant; the digest says so |
 | PL11 | Same wait, but only 15 tasks dispatched, or 25% overlapped | Limit stays at 1 |
 | PL12 | Repository at 3 lanes; 2 integration failures and 1 forced re-review over 20 merges (15%) | Limit drops to 2 |
+| PL13 | One node has room only for the build; another, trusted to verify, has room only for the verification | Dispatched; both shares are reserved together, or neither |
 
 ## Decisions
 

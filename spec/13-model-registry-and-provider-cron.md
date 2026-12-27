@@ -207,7 +207,8 @@ A model on the owner's own inference node ([part 20](20-nodes-and-council.md)) i
 2. **A pass counts only for the model that ran.** A suite that decides about a production entry runs on that entry, within the evaluation allowance. A good result on a local model says nothing about another one.
 3. **One request at a time.** The node loads one model at a time, so its route takes one request and the rest queue. Loading time does not count as a provider fault. The machine's other services come first: when they need it, evaluation waits.
 4. **Only the broker reaches it**, over the private network. A sandbox never calls it directly.
-5. **Never on the way to production.** When the node is off, evaluation waits and production does not notice.
+5. **Never on the way to production.** When the inference service is off, evaluation waits and production does not notice. Its host may also be a council node; then losing the whole machine costs a vote ([part 20](20-nodes-and-council.md)).
+6. **No factory credentials.** The inference service holds none, and cannot read those of a control plane or broker on the same host.
 
 ## Scorers
 

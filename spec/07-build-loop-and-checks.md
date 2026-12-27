@@ -46,7 +46,7 @@ These are gates, not a router: every check runs, in this order, on every candida
 3. **Checkpoint** after every meaningful step: a work-in-progress commit pushed by the control plane to the factory fork (`factory/wip/<task>`). Any attempt can resume from the last checkpoint.
 4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
 5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
-6. **Push** the verified candidate to the factory fork and open or update the PR (for a free pool's candidate only after its senior check, [part 08](08-review-loop.md)), through the permit gate ([part 17](17-execution-environment.md)).
+6. **Push** the verified candidate to the factory fork and open or update the PR (when a free pool model wrote any part of its history, only after the senior check accepts this exact commit, [part 08](08-review-loop.md)), through the permit gate ([part 17](17-execution-environment.md)).
 7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault. A build on a free pool ([part 13](13-model-registry-and-provider-cron.md#model-source)) never climbs out of it for a paid plan without the owner's choice. A failed smoke run is not a failed build: it never counts toward B5.
 
 ## Evidence formats
@@ -62,6 +62,8 @@ These are gates, not a router: every check runs, in this order, on every candida
 **Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Only the test files that hold it run, not the whole suite; it runs before the full run on the candidate, so a fix without proof is refused early. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
 
 **Evidence manifest.** One per attempt, hashed and bound to the exact candidate: task, plan and policy versions; base, candidate and diff hashes; registry entry and served model; sandbox and verifier identities; role version and prompt variant (for a script with no model, the script and its version instead of entry, model, role and prompt); prompt, spec and acceptance hashes; commands, times and exit statuses; gate and proof reports with test lists; review verdicts; artifact hashes and sizes; the usage receipt. Artifacts are read only from inside the run's directory: symlinks, hard links, special files, oversize archives and hash mismatches are quarantined and block acceptance.
+
+**Where evidence lives.** A result counts only once its gate and proof reports, test lists and review verdicts are committed in the ledger, so they survive the loss of a node. Larger files, such as videos and logs, stay on the node that made them, with their hashes in the manifest. Whoever reads one checks its hash. If a file is needed and is gone or differs, that result is dropped and the check runs again; a stored hash alone proves nothing.
 
 ## Outputs
 

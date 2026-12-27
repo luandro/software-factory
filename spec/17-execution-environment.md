@@ -24,7 +24,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 2. Check action-specific authority and that bindings (candidate commit, base commit, spec hash, policy version, grant; [part 11](11-ledger.md)) are current. For a push to the fork, a pull request, a comment or a label, the base commit is current while it is still on the target branch: these change nothing there, so newer commits on it do not hold them (proposed 2026-12-22). Only a merge needs the newest commit ([part 09](09-merge-router-and-queue.md)).
 3. Check plan quota and reservations (the issue's budget, or the evaluation allowance for an evaluation job), and the owner fence.
 4. Persist the intent and consume any single-use grant in the same transaction.
-5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it.
+5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it. With a node council the order is fixed: get the short-lived token, commit the intent as sent, send ([part 20](20-nodes-and-council.md)).
 
 ## Repository eligibility (checked before every push and every PR create or update)
 
@@ -115,7 +115,7 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 
 ## Decisions
 
-- One lead runs the control plane; sandboxes run on any node with room for the whole run ([part 20](20-nodes-and-council.md), proposed 2026-12-24). On a worker node the broker's way out is a relay: the node service passes each call to the lead's broker over the private network and holds no credential.
+- One lead runs the control plane; sandboxes run on any node that holds a reservation for them ([part 20](20-nodes-and-council.md), proposed 2026-12-24). On a worker node the broker's way out is a relay: the node service passes each call to the lead's broker over the private network and holds no credential.
 - The sandbox backend is rootless Docker, one container per attempt (owner, 2026-12-22); the requirements above hold for every backend.
 - Confirmations do not expire. The owner confirms once, and again after a relevant change or a failed drift review (owner, 2026-12-22).
 - One broker is the only way out. The separate package-registry proxy arrives with the first dependency-update job; until then installs run offline from the warm image (proposed 2026-12-22).

@@ -20,7 +20,7 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | R4 | A credible finding is open (reproduced by a failing test, a clear spec violation, or, for a security, concurrency or data-loss problem, a reproducible analysis when no failing test is practical) | Send the lane back to Build with the finding attached; review again after |
 | R6 | A finding is disputed and evidence cannot settle it, even after one senior pre-check ([part 15](15-human-channel.md)) | Ask a person, with both positions |
 | R5 | A bot or CI comment is open (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
-| R7 | A free pool model built the candidate, and the senior check has not reviewed this exact commit | The entry named by `senior_check` reviews it, before the pull request is opened; this also counts as R1's general review |
+| R7 | A free pool model wrote any part of the candidate's history, checkpoints and repairs included, and the senior check has not accepted this exact commit | The entry named by `senior_check` reviews it, before the candidate is pushed to its pull request branch or the pull request is opened or updated; this also counts as R1's general review |
 | R1 | Any code change, and no independent general review yet on this exact commit | One independent general reviewer |
 | R2 | A protected path in the policy file touched (auth, payments, data migrations, CI workflows, infrastructure by default) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
 | R3 | UI change, and no QA result yet on this exact commit | Short QA checklist for a person |
@@ -29,7 +29,7 @@ When no row matches, every required reviewer has reviewed the exact commit and n
 
 **Starting rung.** Size sets where R1's general reviewer starts on the ladder (spec.md, Tiered flows): S at the risk floor, M one rung above it, L at the frontier tier. A reviewer that cannot establish acceptance hands up the ladder as usual.
 
-**Senior check.** A free model may build only when a senior check is named: `senior_check` in the policy, or `--senior-check <entry>` for one run ([part 13](13-model-registry-and-provider-cron.md#model-source)). The named entry fills the reviewer role. In production, meaning any run that can push or open a pull request, it must be a frontier entry the owner approved as reviewer; the flag cannot lower that. In evaluations and tests, which send nothing outside, any registered entry may fill the role, a local one included. The check is a gate: with a credible finding open the lane goes back to Build (R4), and when the senior is unavailable the candidate waits. No cheaper model steps in.
+**Senior check.** A free model may build only when a senior check is named: `senior_check` in the policy, or `--senior-check <entry>` for one run ([part 13](13-model-registry-and-provider-cron.md#model-source)). The named entry fills the reviewer role. In production, meaning any run that can push or open a pull request, it must be a frontier entry the owner approved as reviewer; the flag cannot lower that. In evaluations and tests, which send nothing outside, any registered entry may fill the role, a local one included. The check is a gate: with a credible finding open the lane goes back to Build (R4), and when the senior is unavailable the candidate waits. No cheaper model steps in. The need for it stays with the code, not with the last builder: the ledger records it, and a retry, a repair by a paid model, another builder or a change of lead does not remove it. Only a candidate started again from the base, with no free pool commit under it, is free of it. Checkpoints may still go to the fork before it. Accepted means that the named entry reviewed the exact commit and left no credible finding open.
 
 ## Behaviour
 
@@ -91,6 +91,7 @@ Areas that need specialists; which types need QA; repair limit (3); reviewer ind
 | RV13 | A production run names a local or cheap model with `--senior-check` | Refused before the build starts |
 | RV14 | An evaluation run names a local model with `--senior-check` | Allowed; it fills the reviewer role, and nothing is sent outside |
 | RV15 | The senior check's plan is out of quota | The candidate waits; no other model takes the role |
+| RV16 | A free model wrote most of a change; after two failures the owner chose a paid builder, which made a small repair | R7 still applies: no push to the pull request branch, and no pull request, until the senior check accepts the repaired commit |
 
 ## Decisions
 
