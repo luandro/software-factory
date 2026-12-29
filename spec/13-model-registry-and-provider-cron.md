@@ -56,7 +56,7 @@ Each role is a directory in the factory repository:
 
 ## Discovery and requalification
 
-Discovery only proposes. A discovered model, harness or account does nothing until it passes the promotion ladder below.
+Discovery only proposes. A discovered model, harness or account does nothing until it passes the promotion ladder below. The one exception is a free builder pool ([Model source](#model-source)).
 
 - Probe known executables with `--version` and `--help`, without running inference; read CodexBar's provider list through its CLI and never its credential fields.
 - Record the evidence, time, source version and any error for every candidate. Unknown capabilities stay unknown; a missing capability is never assumed.
@@ -101,11 +101,13 @@ Readings are evidence, never commands. A newer reading always wins; an older one
 | Reading | Refreshed | Fresh for | After that |
 | --- | --- | --- | --- |
 | Plan-window quota (CodexBar) | Every 5 minutes | 5 minutes | 5 to 15 minutes old: low-risk work only, fewer lanes; older: counts as empty |
-| Free-route liveness | Every 30 minutes | 30 minutes | Older: the route is unknown and not used |
+| Free-route liveness | Every 30 minutes | 30 minutes | Older: the route is unknown and not used. For a pool entry, the factory's own smoke run renews it |
+| [Model source](#model-source) snapshot | By the source | 2 hours (`max_age_minutes`) | Older: only the pinned model is a candidate |
+| Model source catalogue | By the source | 48 hours | Older: only the pinned model is a candidate |
 | Provider catalogs | Daily | 48 hours | Older: no promotions from it |
 | Harness version | Hourly | 24 hours | A version change triggers requalification |
 
-Passing a window's reset time does not restore quota by itself; the next fresh reading does.
+Passing a window's reset time does not restore quota by itself; the next fresh reading does. A model source's snapshot or catalogue time may be up to 5 minutes in the future, for clock skew; later than that it is not evidence.
 
 ## Route decisions
 
@@ -127,8 +129,10 @@ Tiers are classes of capability, not vendors; which models fill them changes wee
 
 Until the evidence below exists, the factory uses only this much of the part. The rest of the part describes what it grows into, and none of it is built ahead of need.
 
-- **Two builder entries, default and strong.** Start with strong for a protected path, size L or weak tests; otherwise start with default. After two real failures of the default, move to strong. If strong fails too, ask the owner.
+- **Two builder entries, default and strong.** Start with strong for a protected path, size L or weak tests; otherwise start with default. After two real failures of a fixed default builder, move to strong. If strong fails too, ask the owner.
+- **The default may be a free pool** (proposed, takes effect when the owner merges this change). The policy may name a [model source](#model-source). The default builder is then the free models it reports, with the policy's pinned free model as fallback. The strong builder is a separate entry that the owner approves. Free work never moves to a paid plan by itself: after the same check fails twice for real on the pool, the owner chooses whether strong takes over. The owner's explicit choice of the strong builder works as before. When no free builder is available, the issue waits and the reason is recorded.
 - **A new entry** needs its data rules in the policy file, a passing smoke run and the owner's approval. There is no canary share, shadow replay or scorer.
+- **One exception: the pool** (proposed, takes effect when the owner merges this change). Merging the policy that names the source is the owner's approval of the pool. Each pool entry still needs its own passing smoke run for its exact identity. It works only as builder, only on public repositories, and never on a security issue. Every other new entry still needs the owner's approval, one by one.
 - **The independent verifier is the test of quality.** Eval suites are built for a role only after a model or prompt change caused a regression the verifier missed. A suite of 10 tasks run 3 times cannot tell two equally good prompts apart, so a suite built earlier would mostly measure noise.
 
 | Evidence | What it brings back |
@@ -136,6 +140,20 @@ Until the evidence below exists, the factory uses only this much of the part. Th
 | The default builder gets fewer than half of 20 attempts to a verified PR | Change the default model |
 | The strong builder often waits on quota | A middle entry |
 | A model or prompt change causes a regression the verifier missed | The first eval suite, for that role |
+
+## Model source
+
+A model source is a separate program that reports which free models it sees. It writes a versioned file of facts. The factory reads the file, never runs the program, and decides by its own rules. The policy names the source ([part 12](12-policy-file.md)); where the file sits is a setting of the factory host. The file holds no commands, addresses or credentials that the factory acts on. A pool entry is recorded in the ledger and needs no pull request of its own.
+
+1. **A missing or bad file.** The file is missing, unreadable, over 4 MiB, of an unknown schema version, stale or from the future ([Freshness](#freshness)): the reason is recorded, and only the pinned model is a candidate.
+2. **Eligible.** The repository's data class is public. The issue has no security label: its whole current label set is checked, whoever added a label, ignoring case, scoped labels such as `type:security` included. The route is on a provider whose price and model identity the factory can check (today only OpenRouter). The model id ends in `:free` and is not an alias or a router. The source reports it ready for agent work, and not gone, unsupported or refusing the key; the source can never rule out the pinned model this way, because the owner chose it. A rate limit or a passing error does not exclude it, but puts it after healthy models of its group. A model the source has not probed yet is allowed the same way; it was never known good, so it needs a fresh smoke run. Two conflicting records of one route drop that route.
+3. **Order.** Ranked models first, by intelligence, then coding, then agentic score, then id. Then the pinned model. Then the qualifying unranked models, by coding score, highest first; ties go to those that passed smoke, then the latest success, then id. Inside a group, healthy models still go first.
+4. **Coding floor for unranked models.** An unranked model other than the pinned one also needs a known coding score of at least `min_coding` (default 25) from a named source the factory accepts (today `llm-stats`). A score or source that is missing, malformed or unknown refuses it, each with its own reason code. Smoke proves the plumbing; the floor proves ability. Both are needed. With no candidate left, the issue waits. Ranked models and the pinned model are not affected.
+5. **Price and identity.** Once per selection the factory reads the provider's own public model list. The exact id must be listed once, with a prompt price, a completion price and every other listed price exactly zero. A missing or malformed price, or a missing canonical name, refuses the model. The list's canonical model name is part of the entry's identity, so a changed model needs a new smoke run. The pinned model is checked the same way. When the list cannot be read, the issue waits.
+6. **Liveness.** A passing smoke run of the exact entry is always required. A source probe alone never qualifies an entry; it only keeps a pass fresh. The newest reading wins: the factory's last smoke run of the exact entry, or the source's last probe. It must be a success and at most 30 minutes old. Otherwise smoke runs again. A smoke or probe time in the future is never evidence.
+7. **Automatic smoke.** A pass builds. A failure, a rate limit or a timeout is recorded and the next candidate is tried, with at most 3 smoke runs in one selection (`max_candidates`). A candidate is skipped only when its newest smoke run failed, in the last 30 minutes. A refused key or payment (401, 402 or 403), a sandbox error or a broker that cannot start stops the selection. A provider that cannot be reached is a failed smoke run. When the evaluation allowance is used up, an entry that is already qualified is used; with none, the issue waits.
+8. **Waiting.** The order is: repository eligibility, find the issue (read only), security check, selection and smoke, and only then the intake record. A security issue never uses the pool: it waits before any pool model is considered, and the factory looks at the next issue instead. The strong builder may still take it by its own rules. Right before the intake record the issue and its whole label set are read again; if it changed or became a security issue, it waits. This order holds for GitHub issues, which stay on GitHub until the next run. An item from a source that does not keep it gets its intake record first. A waiting GitHub issue is not taken in; an item already recorded at intake keeps its record. Neither is claimed, and no attempt is counted. The reason is recorded, and the next run looks at it again.
+9. **Replay.** The selection is a pure function of a stored snapshot: the source's readings, the price check's result for each candidate, smoke results, the security check, the time and the effective source settings, the coding floor included. It reads no policy and no file, so it gives the same result after either changes. The record names the chosen model, the order and every rejected candidate with its reason. What the file lists but never became a candidate (a route of another provider, a malformed row, a route whose rows conflict) is counted by reason and not quoted, because the file is untrusted. The recorded decision is bound to this complete result, so a changed record fails replay.
 
 ## Promotion ladder per role
 
@@ -178,7 +196,7 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 
 **Evaluation jobs.** Smoke, suites, shadow runs and scorers are jobs of the factory, not of an issue. Each reserves its share in the same ledger transaction as any permit, against an evaluation allowance of at most 10% of each plan window (the one exception is below), and never against an issue's budget. They use soak quota only, with one exception: smoke, and a suite that returns an entry to a role it already held (after a harness change or a rollback), may use ordinary quota, but never quota still held as reserve; what the soak rule has released is no longer reserve. With no allowance left, the job waits for the next window, except the suite rerun after a rollback: it runs at once on ordinary quota and is recorded as over the allowance. Until live quota readings exist (M2), the allowance is a fixed number of runs per day in the policy file (20). M1's shadow routing is ordinary station work, not a shadow run in this sense, and charges the issue.
 
-**First entry.** A role or prompt variant with no production entry in any tier, because it is new or because every entry was demoted, has nothing to compare with or shadow. The owner approves its first roster, or a new one after a full demotion, in one decision: up to one entry per tier, and one per model family where the role needs independent families, such as council answers and reviews. Each must pass smoke and, once the role has a suite, reach its floor and pass every run of every known-failure case. Those entries go straight to production; only the comparison and the shadow runs are waived. After that, while any entry holds production for that role and variant, a new one climbs the ladder, even into an empty tier. In both cases, an entry that was demoted from the role or variant may return only with a new role version or a new entry version. The walking skeleton comes before any suite: its one fixed builder entry passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until they have suites.
+**First entry.** A role or prompt variant with no production entry in any tier, because it is new or because every entry was demoted, has nothing to compare with or shadow. The owner approves its first roster, or a new one after a full demotion, in one decision: up to one entry per tier, and one per model family where the role needs independent families, such as council answers and reviews. Each must pass smoke and, once the role has a suite, reach its floor and pass every run of every known-failure case. Those entries go straight to production; only the comparison and the shadow runs are waived. After that, while any entry holds production for that role and variant, a new one climbs the ladder, even into an empty tier. In both cases, an entry that was demoted from the role or variant may return only with a new role version or a new entry version. The walking skeleton comes before any suite: its builder entry (the fixed one, or each entry of its free pool) passes smoke, works on an issue the owner picked, is verified outside the worker and is merged by hand. That run earns the entry no stage. M1 as a whole runs in shadow, with decisions recorded and no code changed, so its investigator and observer entries may also work after smoke only, until they have suites.
 
 ## Scorers
 
@@ -204,7 +222,8 @@ Spend is measured in plan windows, not money, and the factory aims to use every 
 | Anthropic | Subscription plan (session and weekly windows) | CodexBar CLI |
 | OpenAI | Subscription plan (Codex windows) | CodexBar CLI |
 | z.ai | Subscription plan (5-hour and weekly windows) | CodexBar CLI |
-| OpenCode Go, OpenRouter, Kilo, NVIDIA NIM | Free or free-tier models | Provider APIs, or CodexBar where it supports them |
+| OpenCode Go | Subscription plan, not a free provider | Provider API, or CodexBar where it supports it |
+| OpenRouter, Kilo, NVIDIA NIM, OpenCode's free models | Free or free-tier models | Provider APIs, or CodexBar where it supports them |
 
 1. **Quota reading.** The CodexBar command-line tool runs on the factory host every 5 minutes and returns each window's remaining share and reset time as JSON; the registry records it per provider.
 2. **Reserve.** 30% of each window is held for evidence-based P0 and P1 work until the window's last 20%.
@@ -234,7 +253,7 @@ Approving promotion for every role except builder and investigator, and the firs
 
 ## Failure and recovery
 
-A provider failing health checks is removed from selection until it recovers; Maestro reroutes affected tasks. If no qualified model exists for a role and tier, the build router climbs to the next tier that has one.
+A provider failing health checks is removed from selection until it recovers; Maestro reroutes affected tasks. If no qualified model exists for a role and tier, the build router climbs to the next tier that has one. A build on a free pool does not climb to a paid plan this way; it waits ([Model source](#model-source)).
 
 ## Dials
 
@@ -244,7 +263,7 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 
 | Id | Given | Then |
 | --- | --- | --- |
-| MR1 | New free model discovered | Discovered; no real work |
+| MR1 | New free model discovered, outside a free builder pool | Discovered; no real work |
 | MR2 | Free model passes the builder suite and 20 shadow builds | Canary for builder, automatically |
 | MR3 | Free model qualifies as reviewer in shadow | Waits for a person's approval |
 | MR4 | Private repository task | Only providers whose policy allows the private class are eligible |
@@ -275,6 +294,16 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 | MR29 | Builder suite first passes for a free, a cheap and a frontier entry | The owner approves the roster in one decision; all three enter production |
 | MR30 | Smoke suite runs before any live quota reading exists | Reserved against the fixed evaluation allowance; no issue is charged |
 | MR31 | Owner reverts the PR that added a variant, after its cases merged | The revert also removes exactly those cases; the set loads and the old role version is in use |
+| MR32 | Model source reports a new eligible free model, ranked first; the repository is public | Smoke runs by itself; on a pass it builds, with no owner approval |
+| MR33 | The only eligible source model is unranked, with a coding score at the floor from a named source; the pinned model is unavailable | The unranked model is allowed; it needs its own smoke pass |
+| MR34 | A candidate, or the pinned model, is unlisted or has a price that is missing or not zero | Refused with the reason; never called |
+| MR35 | The source file is older than 2 hours | Only the pinned model is a candidate; the reason is recorded |
+| MR36 | A model passed smoke; the source then reports a newer failed probe | A new smoke run before it builds |
+| MR37 | The issue has a `type:security` label | It waits; no smoke runs for it; it is not taken in; the next issue is looked at. With no other issue, the reason is recorded |
+| MR38 | Evaluation allowance used up and no candidate is qualified; the work is a GitHub issue | The issue waits; not taken in, no attempt counted |
+| MR39 | A selection is replayed after the source file and the policy changed | The same choice, order and rejected candidates |
+| MR40 | Every free candidate fails, or the free builder fails the same check twice | No paid plan is used by itself; the issue waits or the owner chooses |
+| MR41 | An unranked source model has no coding score; the pinned model has none either | The source model is refused with its reason and no smoke runs for it; the pinned model is not affected |
 
 ## Decisions
 
@@ -290,3 +319,5 @@ Shadow sample rate (up to 5%, paid from soak quota); canary share (10%); promoti
 - Each attempt may report up to 5 friction notes of 20 words or fewer, of kind navigation, checks, standards, tools, info or other; the digest counts them (owner, 2026-12-14).
 - The factory starts with two builder entries, a smoke test and the independent verifier; promotion stages, eval suites and scorers wait for the evidence listed under Start small (owner, 2026-12-22). This narrows the 2026-12-16 decisions on suites, which apply once a suite exists.
 - Best-of-N builds run only as a measured experiment on spare soak quota with strong tests (owner, 2026-12-14).
+- Proposed, takes effect when the owner merges this change: the default builder may be a free pool from a model source, admitted by smoke under one policy approval; an unranked model other than the pinned one also needs the coding floor.
+- Proposed, takes effect when the owner merges this change: OpenCode Go is a paid plan, not a free provider. This corrects the free list in the first registry above. OpenCode's free models are a different offer.

@@ -68,6 +68,8 @@ Owner decision, 2026-12-22: after SK-01, about 10 real guia-la issues picked by 
 | M4 task fences | Two lanes run in parallel |
 | Per-repository settings file | The 10 issues are done and a second repository is named |
 
+One named exception (proposed, takes effect when the owner merges this change): the free builder pool is built now, without a failed run first. It is a slice of M1-05: the model source reader, the price check, automatic smoke and the recorded selection ([part 13](../spec/13-model-registry-and-provider-cron.md#model-source), fixtures `MR32`–`MR41`). The rest of M1-05 stays deferred.
+
 M2-04 is dropped: [part 17](../spec/17-execution-environment.md) adopts rootless Docker. SK-02 is not part of the skeleton; it is an ordinary guia-la issue.
 
 ### M0: Foundations (9 issues)

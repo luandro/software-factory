@@ -19,7 +19,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): the 
 | --- | --- | --- |
 | B7 | The issue's budget is used up, the next attempt spends quota, and it is not P0, a security incident, or an evidence-based P1 within its one grace extension | Hand to Maestro to park the issue and ask; no retry, diagnosis or re-plan |
 | B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
-| B5 | The same check failed twice for real | Move up one rung |
+| B5 | The same check failed twice for real | Move up one rung; if that would leave a free pool for a paid plan, wait for the owner's choice |
 | B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
 | B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
 | B4 | Weak tests, a risky area, or size L | Frontier first |
@@ -47,7 +47,7 @@ These are gates, not a router: every check runs, in this order, on every candida
 4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
 5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
 6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate ([part 17](17-execution-environment.md)).
-7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault.
+7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault. A build on a free pool ([part 13](13-model-registry-and-provider-cron.md#model-source)) never climbs out of it for a paid plan without the owner's choice. A failed smoke run is not a failed build: it never counts toward B5.
 
 ## Evidence formats
 
@@ -93,7 +93,7 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 | --- | --- | --- |
 | BU1 | P1 evidence-based bug, reserve 12% used | Frontier first (B2) |
 | BU2 | Low-priority task with strong tests | Free model first (B3) |
-| BU3 | Free model fails the same test twice | Next rung (B5) |
+| BU3 | Free model fails the same test twice | Next rung (B5); from a free pool to a paid plan only by the owner's choice |
 | BU4 | 429 from provider | Maestro event, no rung change |
 | BU5 | Diff renames variables in an undeclared file | Scope veto (G3) |
 | BU6 | Candidate deletes a failing test | G2 fails; attempt rejected |
