@@ -24,7 +24,7 @@ The execution environment runs every worker in an isolated sandbox with no push 
 2. Check action-specific authority and that bindings (candidate commit, base commit, spec hash, policy version, grant; [part 11](11-ledger.md)) are current. For a push to the fork, a pull request, a comment or a label, the base commit is current while it is still on the target branch: these change nothing there, so newer commits on it do not hold them (proposed 2026-12-22). Only a merge needs the newest commit ([part 09](09-merge-router-and-queue.md)).
 3. Check plan quota and reservations (the issue's budget, or the evaluation allowance for an evaluation job), and the owner fence.
 4. Persist the intent and consume any single-use grant in the same transaction.
-5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it.
+5. Issue the permit; recheck immediately before the external effect (push, comment, label, merge). The recheck runs for every external effect from the first one, whether or not a person approved it. With a node council the order is fixed: get the short-lived token, commit the intent as sent, send ([part 20](20-nodes-and-council.md)).
 
 ## Repository eligibility (checked before every push and every PR create or update)
 
@@ -115,11 +115,11 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 
 ## Decisions
 
-- One factory host runs the control plane, the ledger and the sandboxes (about 2 CPU and 4 GB each); lanes open while the host has headroom.
+- One lead runs the control plane; sandboxes run on any node that holds a reservation for them ([part 20](20-nodes-and-council.md), proposed 2026-12-24). On a worker node the broker's way out is a relay: the node service passes each call to the lead's broker over the private network and holds no credential.
 - The sandbox backend is rootless Docker, one container per attempt (owner, 2026-12-22); the requirements above hold for every backend.
 - Confirmations do not expire. The owner confirms once, and again after a relevant change or a failed drift review (owner, 2026-12-22).
 - One broker is the only way out. The separate package-registry proxy arrives with the first dependency-update job; until then installs run offline from the warm image (proposed 2026-12-22).
-- Dependency trees are deleted at the end of every run, however it ends; the checkout, the Git directory, the transcript and the reports stay (proposed 2026-12-22).
+- Dependency trees are deleted at the end of every run, however it ends; the checkout, the Git directory, the transcript and the reports stay (proposed 2026-12-22); all but the reports later expire ([part 20](20-nodes-and-council.md)).
 - Workers have broker-only egress: they never reach a model endpoint, package registry or any other host directly.
 - Every external effect is rechecked by the permit gate right before it happens, from the first one; it does not wait until merges run without the owner.
 - The factory fork runs no code on push: Actions stay disabled and nothing is connected to it except the factory's own GitHub App, which pushes and runs no code, confirmed by the owner at onboarding and each drift review; the owner also confirms there the complete list of systems connected to the target repository, so none escapes the check by being missing from the profile; and a system the profile lists makes the repository ineligible while it can run code from the fork with secrets (owner decision, issue #4).

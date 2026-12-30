@@ -29,6 +29,7 @@ Each part owns one decision or one service, reads from the ledger, and writes it
 | 17 | [Execution environment](17-execution-environment.md) | Sandboxes, warm images, the factory fork, permits, secrets | `permit.*`, `effect.*`, `sandbox.*` | Give a worker push rights or secrets |
 | 18 | [Repository profile and context](18-repository-profile-and-context.md) | Per-repo rules, commands, protected paths, tool sets | profile versions | Let repository content change policy |
 | 19 | [Visualizations](19-visualizations.md) | Static Kanban and the zoomable, animated factory map | nothing; reads state files only | Change any state |
+| 20 | [Nodes and council](20-nodes-and-council.md) | Machines that join and leave, capacity slots, the elected lead, ledger copies | `node.*`, `slot.*`, `council.*`, `lead.*`, `run.expired` | Have two leads; let a model vote on the lead |
 
 ## How each part spec is written
 
