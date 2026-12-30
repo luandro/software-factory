@@ -10,7 +10,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | --- | --- | --- |
 | Code repository | transistir/factory-runtime (code, policy, profiles); transistir/skills pinned for sandbox and verifier pieces | Decided |
 | Language | Rust (stable, Cargo workspace) for the control plane; existing Python kept as adapters; TypeScript for views and target test drivers | Decided |
-| Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe sets the lane ceiling; no fixed machine size | Decided |
+| Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe feeds slot reservations; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
 | Config | Policy file, model registry, repository profiles, people routing, role definitions and eval suites as TOML validated by JSON Schema | Decided |
@@ -124,7 +124,7 @@ Merge: the factory runs its own small queue in the effects runner. It takes one 
 ## Operations, views and backup
 
 - **Deploy.** A pinned release installed as systemd services with their own service accounts; rollback to the previous release, never against an incompatible ledger migration.
-- **Host capacity.** At startup and hourly, a probe on each node records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
+- **Host capacity.** At startup and hourly, a probe on each node records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; each run reserves them as slots ([part 20](../spec/20-nodes-and-council.md)). Browser runs for the simulated user need a bigger envelope than plain build lanes.
 - **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served over loopback or Tailscale only. They never write state.
 - **Logs and metrics.** Structured JSONL logs to journald first; OpenTelemetry export later with sensitive content left out. Cost and time are recorded per job from M1.
 - **Backup.** SQLite online backup API, restic to Cloudflare R2 (encrypted) nightly, and a scripted restore drill that replays GitHub reconciliation.

@@ -9,7 +9,7 @@ The ledger is the factory's only source of truth: an append-only record of every
 
 ## Storage
 
-SQLite in WAL mode with a single writer process (the control plane on the lead), backed up nightly to Cloudflare R2. Once there is a node council, every council node keeps a full copy, and an entry counts only once it is committed there ([part 20](20-nodes-and-council.md)). Workers never write to it; they return observations that the control plane records.
+SQLite in WAL mode with a single writer process (the control plane on the lead), backed up nightly to Cloudflare R2. Once there is a node council, every council node keeps a full copy, and an entry counts only once it is committed there; a council node writes its copy only by applying committed entries ([part 20](20-nodes-and-council.md)). Workers never write to it; they return observations that the control plane records.
 
 ## Core records
 
@@ -77,7 +77,7 @@ Any change to an input or authorization invalidates the intent. An intent whose 
 | Comment | A comment by the factory carries this intent's `effect_id` in a hidden marker | Every page of the comments was read and none carries it |
 | Merge, revert merge | The PR is merged at the expected head | The PR is open at the expected head |
 
-Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. An intent moves only as this table says:
+Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. After a change of lead, no intent is sent or resent, and no read proves an effect absent, until the wait in [part 20](20-nodes-and-council.md) is over, because an earlier lead could still send before that. An intent moves only as this table says:
 
 | From | What happens | To |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ Every attempt gets a branch name of its own that is never used again, and one at
 | sent | The destination answers that it did not apply it | failed |
 | sent | Timeout, lost reply, or a restart that finds no recorded answer | unknown |
 | unknown | After the settle delay, a read finds the effect | done |
-| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent). If the lead has changed since the send, only a read made after the wait in [part 20](20-nodes-and-council.md) proves absence, because an earlier lead could still send before that |
+| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent). |
 | unknown, sent twice or more | A read proves the effect is absent | reconciled; the owner is asked |
 | unknown | A read succeeds but cannot tell | reconciled; the owner is asked |
 | unknown | The destination cannot be read | unknown; reads repeat with backoff until the read window ends, then the owner is asked once to check by hand |

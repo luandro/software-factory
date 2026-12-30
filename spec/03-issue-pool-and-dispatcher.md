@@ -20,7 +20,7 @@ These are sort keys for the queue, applied together; they are not a router and p
 | Q1 | Higher priority first: P0, P1, P2, P3. |
 | Q2 | Within a priority, older first. |
 | Q3 | Aging: a waiting item rises one level every 72 hours, never above P1. Aging never raises frontier rights: only evidence-based P0 and P1 use the reserve. |
-| Q4 | Preemption is off: a P0 waits only for quota or node capacity, which the reserve keeps available. It can be turned on in the policy file. |
+| Q4 | Preemption is off: a P0 waits only for quota or node capacity; only quota has a reserve. It can be turned on in the policy file. |
 | Q5 | Work already in a lane always finishes its current step before pausing. |
 
 ## Dispatch rules

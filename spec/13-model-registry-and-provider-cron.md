@@ -203,7 +203,7 @@ An eval suite is the repeatable test of one role. It lives in the factory reposi
 
 A model on the owner's own inference node ([part 20](20-nodes-and-council.md)) is a provider like any other: a registry entry, a data rule and a smoke run. It uses no plan window, and its prompts stay on the owner's machines.
 
-1. **Use.** Local and free routes run the factory's own end-to-end tests, smoke runs of local entries, and evaluation work that does not judge a particular model. Production work runs on paid plans, or on a free pool behind a senior check by a frontier model ([part 08](08-review-loop.md)).
+1. **Use.** Local and free routes run the factory's own end-to-end tests, smoke runs of local entries, and evaluation work that does not judge a particular model. Production work runs on paid plans, or on a free model (from a pool or fixed) behind a senior check by a frontier model ([part 08](08-review-loop.md)).
 2. **A pass counts only for the model that ran.** A suite that decides about a production entry runs on that entry, within the evaluation allowance. A good result on a local model says nothing about another one.
 3. **One request at a time.** The node loads one model at a time, so its route takes one request and the rest queue. Loading time does not count as a provider fault. The machine's other services come first: when they need it, evaluation waits.
 4. **Only the broker reaches it**, over the private network. A sandbox never calls it directly.
