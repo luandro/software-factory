@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import render_architecture as r  # noqa: E402
@@ -80,6 +81,23 @@ class RenderDocsTest(unittest.TestCase):
 
     def test_duplicate_markers_fail(self):
         self.assertExits([self.doc(GOOD + "<!-- BEGIN GENERATED:loop -->\n")], "exactly one BEGIN")
+
+    def test_unknown_block_name_fails(self):
+        extra = "<!-- BEGIN GENERATED:laddr -->\nold\n<!-- END GENERATED:laddr -->\n"
+        self.assertExits([self.doc(GOOD + extra)], "unknown GENERATED block 'laddr'")
+
+    def test_failed_write_leaves_the_document_whole(self):
+        doc = self.doc(GOOD, "spec.md")
+        model = self.doc("{}", "model.json")
+        with mock.patch.multiple(r, ROOT=self.dir, MODEL=model, OUT=self.dir / "map.svg",
+                                 OUT_MERMAID=self.dir / "map.mmd", DOCS=[doc],
+                                 render=lambda m: "svg", to_mermaid=lambda m: "mmd",
+                                 render_docs=lambda m: {doc: "new text"}), \
+                mock.patch.object(r.sys, "argv", ["render_architecture.py"]), \
+                mock.patch("os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                r.main()
+        self.assertEqual(doc.read_text(encoding="utf-8"), GOOD)
 
 
 if __name__ == "__main__":
