@@ -108,13 +108,13 @@ harness = "opencode"
 route = "openrouter"
 model = "vendor/model:free"  # pinned; with a source it is the fallback
 timeout_minutes = 30
+senior_check = "entry-id"    # required when model is free: who checks its work (part 08, R7); a frontier entry in production; --senior-check replaces it for one run
 
 [build.source]               # optional: the default builder is a free pool (part 13, Model source)
 name = "free-models"
 max_age_minutes = 120        # older snapshot: only the pinned model
 max_candidates = 3           # most smoke runs in one selection
 min_coding = 25              # coding floor for an unranked model; not for the pinned one
-senior_check = "entry-id"    # required: who checks what the pool builds (part 08, R7); a frontier entry in production
 
 [sandbox]                    # the most a repository profile may ask for, per sandbox
 max_cpu = 4

@@ -19,7 +19,7 @@ SQLite in WAL mode with a single writer process (the control plane on the lead),
 | Work item and issue | Source, content revision, type, priority, evidence-based flag, state |
 | Obligation | Required check, who added it and why, status; never deleted, only satisfied or reassessed |
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
-| Attempt | Task, rung, model and harness version, the qualification key (entry id and content hash, role version, prompt variant) or, for a script with no model, the script and its version, checkpoint, whether its starting commit or its own work contains free pool work ([part 08](08-review-loop.md)), result, tokens and plan-window share used |
+| Attempt | Task, rung, model and harness version, the qualification key (entry id and content hash, role version, prompt variant) or, for a script with no model, the script and its version, checkpoint, whether its starting commit or its own work contains free model work ([part 08](08-review-loop.md)), result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
 | Effect intent | External action (push, comment, merge) persisted before it runs, with its state and outcome: done, failed, unknown, reconciled or cancelled, moving only as the retry table under [Effect intent](#effect-intent) says |
 | Claim and lane | Declared files held by a running task; lane state |

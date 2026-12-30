@@ -46,7 +46,7 @@ These are gates, not a router: every check runs, in this order, on every candida
 3. **Checkpoint** after every meaningful step: a work-in-progress commit pushed by the control plane to the factory fork (`factory/wip/<task>`). Any attempt can resume from the last checkpoint.
 4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
 5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
-6. **Push** the verified candidate to the factory fork and open or update the PR (when a free pool model wrote any part of its history, only after the senior check accepts this exact commit, [part 08](08-review-loop.md)), through the permit gate ([part 17](17-execution-environment.md)).
+6. **Push** the verified candidate to the factory fork and open or update the PR (when a free model wrote any part of its history, only after the senior check accepts this exact commit, [part 08](08-review-loop.md)), through the permit gate ([part 17](17-execution-environment.md)).
 7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault. A build on a free pool ([part 13](13-model-registry-and-provider-cron.md#model-source)) never climbs out of it for a paid plan without the owner's choice. A failed smoke run is not a failed build: it never counts toward B5.
 
 ## Evidence formats

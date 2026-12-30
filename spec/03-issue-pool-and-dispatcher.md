@@ -20,7 +20,7 @@ These are sort keys for the queue, applied together; they are not a router and p
 | Q1 | Higher priority first: P0, P1, P2, P3. |
 | Q2 | Within a priority, older first. |
 | Q3 | Aging: a waiting item rises one level every 72 hours, never above P1. Aging never raises frontier rights: only evidence-based P0 and P1 use the reserve. |
-| Q4 | Preemption is off: a P0 waits only for quota or host capacity, which the reserve keeps available. It can be turned on in the policy file. |
+| Q4 | Preemption is off: a P0 waits only for quota or node capacity, which the reserve keeps available. It can be turned on in the policy file. |
 | Q5 | Work already in a lane always finishes its current step before pausing. |
 
 ## Dispatch rules
@@ -45,7 +45,7 @@ First match wins, walked in the order below each time the dispatcher runs ([part
 4. **Claims cover meaning, not only files.** Besides its paths, each task claims the shared areas it touches, derived from the repository profile's domain rules ([part 18](18-repository-profile-and-context.md)): public interfaces, schemas and migrations, generated outputs, dependency manifests and lock files, configuration and deployment files, shared runtime behaviour, and test infrastructure. Two claims conflict when at least one task writes; reading the same thing is fine.
 5. **Unknown means conflict.** A declared path or glob that cannot be resolved against the base, or a touched area the domain rules cannot classify, becomes a wildcard claim that conflicts with every other lane in that repository, so the task runs alone.
 6. Before review, the task's actual diff is compared with its claims; an undeclared change is a scope veto (D4), never a silent widening.
-7. **Lane limit.** Each repository starts with one lane. Once a day, over a rolling 4 weeks with at least 20 dispatched tasks, the limit rises by one when ready tasks whose declared files overlap no running task waited a median of more than 1 day and under 20% of ready tasks overlapped on declared files; the same rule takes 2 to 3 and onwards. It drops by one when integration failures plus forced re-reviews exceed 10% of the window's merges; a drop wins over a rise, and after any change the next one needs a full new window. Changes are automatic, need no owner grant, are recorded as `lane.limit_changed` and reported in the digest. Plan quota, host capacity and file claims still apply, and more lanes never bypass an owner gate.
+7. **Lane limit.** Each repository starts with one lane. Once a day, over a rolling 4 weeks with at least 20 dispatched tasks, the limit rises by one when ready tasks whose declared files overlap no running task waited a median of more than 1 day and under 20% of ready tasks overlapped on declared files; the same rule takes 2 to 3 and onwards. It drops by one when integration failures plus forced re-reviews exceed 10% of the window's merges; a drop wins over a rise, and after any change the next one needs a full new window. Changes are automatic, need no owner grant, are recorded as `lane.limit_changed` and reported in the digest. Plan quota, node capacity and file claims still apply, and more lanes never bypass an owner gate.
 
 ## Outputs
 
@@ -94,5 +94,5 @@ Lane rule per repository (start 1; window 4 weeks; at least 20 tasks; add when i
 ## Decisions
 
 - One global pool across repositories.
-- Each repository starts with one lane; the lane rule (behaviour 7) adds or drops one at a time from ledger measurements, with no owner grant. Plan quota, host capacity and file claims still limit lanes.
+- Each repository starts with one lane; the lane rule (behaviour 7) adds or drops one at a time from ledger measurements, with no owner grant. Plan quota, node capacity and file claims still limit lanes.
 - P0 preemption is off by default.

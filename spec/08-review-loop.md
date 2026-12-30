@@ -20,7 +20,7 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | R4 | A credible finding is open (reproduced by a failing test, a clear spec violation, or, for a security, concurrency or data-loss problem, a reproducible analysis when no failing test is practical) | Send the lane back to Build with the finding attached; review again after |
 | R6 | A finding is disputed and evidence cannot settle it, even after one senior pre-check ([part 15](15-human-channel.md)) | Ask a person, with both positions |
 | R5 | A bot or CI comment is open (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
-| R7 | A free pool model wrote any part of the candidate's history, checkpoints and repairs included, and the senior check has not accepted this exact commit | The entry named by `senior_check` reviews it, before the candidate is pushed to its pull request branch or the pull request is opened or updated; it counts as R1's general review only when it meets R1's independence and context requirements (behaviour 2, Reviewer context), otherwise R1 asks for a separate one |
+| R7 | A free model (from a pool or fixed) wrote any part of the candidate's history, checkpoints and repairs included, and the senior check has not accepted this exact commit | The effective senior check reviews it, before the candidate is pushed to its pull request branch or the pull request is opened or updated; it counts as R1's general review only when it meets R1's independence and context requirements (behaviour 2, Reviewer context), otherwise R1 asks for a separate one |
 | R1 | Any code change, and no independent general review yet on this exact commit | One independent general reviewer |
 | R2 | A protected path in the policy file touched (auth, payments, data migrations, CI workflows, infrastructure by default) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
 | R3 | UI change, and no QA result yet on this exact commit | Short QA checklist for a person |
@@ -29,7 +29,7 @@ When no row matches, every required reviewer has reviewed the exact commit and n
 
 **Starting rung.** Size sets where R1's general reviewer starts on the ladder (spec.md, Tiered flows): S at the risk floor, M one rung above it, L at the frontier tier. A reviewer that cannot establish acceptance hands up the ladder as usual.
 
-**Senior check.** A free model may build only when a senior check is named: `senior_check` in the policy, or `--senior-check <entry>` for one run ([part 13](13-model-registry-and-provider-cron.md#model-source)). The named entry fills the reviewer role. In production, meaning any run that can push or open a pull request, it must be a frontier entry the owner approved as reviewer; the flag cannot lower that. In evaluations and tests, which send nothing outside, any registered entry may fill the role, a local one included. The check is a gate: with a credible finding open the lane goes back to Build (R4), and when the senior is unavailable the candidate waits. No cheaper model steps in. The need for it stays with the code, not with the last builder: the ledger records it, and a retry, a repair by a paid model, another builder or a change of lead does not remove it. Only a candidate started again from the base, with no free pool commit under it, is free of it. Checkpoints may still go to the fork before it. Accepted means that the named entry reviewed the exact commit and left no credible finding open.
+**Senior check.** A free model, from a pool or fixed, may build only when a senior check is named ([part 13](13-model-registry-and-provider-cron.md#model-source)). The effective senior check of a run is the entry that `--senior-check <entry>` names for that run, or else `senior_check` in the policy; selection and R7 use this one entry. It fills the reviewer role. In production, meaning any run that can push or open a pull request, it must be a frontier entry the owner approved as reviewer; the flag cannot lower that. In evaluations and tests, which send nothing outside, any registered entry may fill the role, a local one included. The check is a gate: with a credible finding open the lane goes back to Build (R4), and when the senior is unavailable the candidate waits. No cheaper model steps in. The need for it stays with the code, not with the last builder: the ledger records it, and a retry, a repair by a paid model, another builder or a change of lead does not remove it. Only a candidate started again from the base, with no free model commit under it, is free of it. Checkpoints may still go to the fork before it. Accepted means that the effective entry reviewed the exact commit and left no credible finding open.
 
 ## Behaviour
 
@@ -66,7 +66,7 @@ R3 QA (about 4 minutes, a numbered checklist) and R6 disputes. QA for several la
 
 ## Failure and recovery
 
-Reviewer unavailable: Maestro reroutes to an equivalent qualified reviewer. Repair loops are bounded: after 3 repairs on one task, Maestro takes over (re-plan or ask).
+Reviewer unavailable: Maestro reroutes to an equivalent qualified reviewer, except for the senior check, which waits. Repair loops are bounded: after 3 repairs on one task, Maestro takes over (re-plan or ask).
 
 ## Dials
 
