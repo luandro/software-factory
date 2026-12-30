@@ -144,7 +144,7 @@ python3 -m http.server 8000
 spec.md                 the entry point: purpose, goals, invariants
 spec/                   20 part specs, milestones, diagrams
 GOALS.md, GLOSSARY.md   tie-breaking goals and shared vocabulary
-architecture/model.json source of the generated architecture map
+architecture/model.json source of the generated architecture map (SVG, and Mermaid text for LLMs)
 docs/                   stack, development plan, assets
 index.html              the interactive tour served on GitHub Pages
 scripts/                generators and their tests
