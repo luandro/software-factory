@@ -20,7 +20,7 @@ Decided means the specification or the owner already chose it. Recommended means
 | Coding harnesses | Frontier-tier entries: [Freehand](https://github.com/microsoft/FreeHand) wherever the provider allows it, inside the attempt sandbox. Other tiers and Claude plan accounts: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended (Freehand enters at smoke) |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
 | Quota | CodexBar read every 5 minutes; 30% reserve; soak the rest | Decided |
-| Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles now (product manager, developer); a third for end-user support is deferred until v1.0 | Decided (profiles recommended) |
+| Human channel | Hermes, Telegram first, GitHub as the permanent record; one owner profile until a second person joins (`factory-owner`), then one per role; one for end-user support is deferred until v1.0 | Decided (profiles recommended) |
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
 | Merge | One at a time; the factory's own serial queue once a repo has more than one lane | Decided |
@@ -92,11 +92,12 @@ Local inference (llama.cpp with llama-swap) is optional and best kept on a separ
 
 | Hermes profile | For | Can do | Starts |
 | --- | --- | --- | --- |
-| `factory-product-manager` | Owner as product manager | Intake, spec questions with a recommendation, QA checklists and evidence bundles, product approvals | M1 read-only and intake; full loop in M3 |
-| `factory-dev` | Owner as maintainer | Health, failed checks, Maestro dossiers, bounded recovery requests | M1 read-only; bounded actions in M2 and M3 |
+| `factory-owner` | The owner, one bot per project | Overview, answers and the digest now; the work of the next two rows until a second person joins | Now; each row's work at its own milestone |
+| `factory-product-manager` | A product manager, once a second person joins | Intake, spec questions with a recommendation, QA checklists and evidence bundles, product approvals the policy grants | M1 read-only and intake; full loop in M3 |
+| `factory-dev` | A maintainer, once a second person joins | Health, failed checks, Maestro dossiers, bounded recovery requests | M1 read-only; bounded actions in M2 and M3 |
 | `factory-product-support` | End users of a product | Answers from released docs, structured bug reports | Not before v1.0; end users report through GitHub issues until then |
 
-Profiles are separate Hermes homes provisioned from templates in `integrations/hermes/` in factory-runtime; recent Hermes releases (0.22.x in October 2026) add a profile builder, but provisioning stays scripted so it is reviewable. A profile is a configuration split, not a security boundary: each one gets its own bot token, service account and narrow factory API, with no shell, no repository write, no merge and no credentials. Approvals go through an authenticated confirmation bound to the exact revision or candidate; a bot message or the profile's memory never counts as approval. Maestro has no chat agent of its own; it talks through the developer profile and the same request record.
+Profiles are separate Hermes homes provisioned from templates in `integrations/hermes/` in factory-runtime; recent Hermes releases (0.22.x in October 2026) add a profile builder, but provisioning stays scripted so it is reviewable. A profile is a configuration split, not a security boundary: each one gets its own bot token, service account and narrow factory API, with no shell, no repository write, no merge and no credentials. Approvals go through an authenticated confirmation bound to the exact revision or candidate; a bot message or the profile's memory never counts as approval (for now, [part 15](../spec/15-human-channel.md), Decisions). Maestro has no chat agent of its own; it talks through the owner profile, or the developer profile once there is one, and the same request record.
 
 ## Verification and proof of work
 
