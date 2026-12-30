@@ -1,12 +1,13 @@
-# Daily research scan
+# Research scan
 
-Status: proposed. The pieces exist (`.github/workflows/research-scan.yml`,
-`scripts/research_scan.py`, `.github/research-sources.json`); the owner turns it
-on by merging them and optionally adding a model key.
+Status: manual only. The daily schedule ran from 2026-12-18 to 2026-12-22 and the
+owner turned it off: it filed six digests in four days and nobody acted on one.
+Start it by hand when you want a digest (`.github/workflows/research-scan.yml`,
+Run workflow). A model key is optional.
 
 ## What it does
 
-Every day at 11:17 UTC (or on manual dispatch) one GitHub Actions run:
+When started by hand, one GitHub Actions run:
 
 1. Reads every existing issue labelled `research` into a corpus file.
 2. Scans each source in `.github/research-sources.json` for items published in
@@ -36,14 +37,14 @@ plus the NVIDIA/auto-ontology repository.
   the idea; that is enough to file a pointer. Subtitles could be added later
   (yt-dlp) but YouTube rate-limits subtitle fetches (HTTP 429 was observed while
   designing this), so it is not on the critical path.
-- **One issue per source per day, not per item.** Keeps the issue list readable
+- **One issue per source per run, not per item.** Keeps the issue list readable
   and batches the owner's attention, which the "respectful of human time" goal
   asks for. Items are sections inside.
 - **Issues before reads.** Filing is deterministic and cheap; the agent read is
   best effort (`continue-on-error`) and can fail without losing the pointers.
 - **The agent is advisory.** It writes a comment; it never edits the spec, opens
   PRs, or decides the roadmap. Rules and the owner do that.
-- **Public repositories only.** A scheduled job on a public repo with a model
+- **Public repositories only.** A job on a public repo with a model
   secret could leak that secret if a scanned item contained a prompt injection.
   The agent runs with `--tool-profile none` so it cannot act on injected text, the
   digest is fenced and labelled as untrusted data, and the step is the only place

@@ -19,10 +19,10 @@ M0-04, M2-03
 
 ## Declared files
 
-In `transistir/factory-runtime` unless another repository is named.
+All in `transistir/factory-runtime`.
 
 - `crates/control-plane/src/context.rs`: build the pack for a role and record `context.pack` with its hash
-- `luandro/guia-la`, `.factory/profile.toml`: tool sets per role
+- `profiles/guia-la.toml`: tool sets per role
 - `crates/policy/src/profile.rs`: load and validate the tool sets
 - `crates/sandbox/src/lib.rs`: mount only the role's tool set
 - `crates/conformance/tests/part18_profile.rs`: the `RP4` test

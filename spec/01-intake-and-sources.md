@@ -35,6 +35,7 @@ Every item is normalized into one record:
 
 Issue content is data, and authority comes only from configured identities and exact revisions.
 
+- Sentry text can quote users. An item from Sentry is classed at least `private`, whatever the repository's class, so it goes only to providers allowed that class. Sentry counts alone never make an item P1: it also needs a reproduction or the owner's label, because anyone who can trigger errors can raise a count (proposed 2026-12-22).
 - Every dispatch is bound to the issue's revision hash (title, body, acceptance criteria and linked spec hashes) and the policy version. Right before a task is dispatched, the issue is read again by id; any difference stops the dispatch.
 - Editing those fields invalidates the spec approval and queued work; a running attempt may checkpoint but cannot advance until the spec loop re-approves.
 - Closing or transferring the issue, or losing access to it, cancels queued work and stops running attempts; evidence is kept.

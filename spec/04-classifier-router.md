@@ -22,7 +22,7 @@ The table is walked as described in [part 12](12-policy-file.md): once for type 
 | Id | If | Then |
 | --- | --- | --- |
 | C1 | Breach or leaked secret | Security incident, P0 (emergency), page a person ([part 16](16-security-track.md)) |
-| C2 | Sentry: 20 or more users affected per hour | P1 (users affected now), evidence-based |
+| C2 | Sentry: 20 or more users affected per hour, and the error is reproduced or the owner's label confirms it | P1 (users affected now), evidence-based |
 | C3 | Stack trace or reproducible broken behaviour | Type bug |
 | C7 | Dependency patch with a fixed version available | Type dependency, P2; P1 if the advisory is high severity |
 | C4 | Found by the maintenance cron | Type maintenance, P3 (whenever capacity is spare) |
@@ -104,7 +104,8 @@ Thresholds (20 users per hour); type rules; size thresholds (modules, changed li
 
 | Id | Given | Then |
 | --- | --- | --- |
-| CL1 | 140 users per hour with a stack trace | Bug, P1, evidence-based (C2, C3) |
+| CL1 | 140 users per hour with a stack trace, reproduced | Bug, P1, evidence-based (C2, C3) |
+| CL12 | 140 users per hour, not reproduced and no owner label | Bug by C3; priority by C6, not evidence-based; the owner is asked at once |
 | CL2 | Cron finding | Maintenance, P3 (C4) |
 | CL3 | Vague human request with no match | C6 proposal, not evidence-based |
 | CL4 | Model proposes P1 at 0.8 for a vague request | P1 by C6, not evidence-based; frontier reserve still denied |

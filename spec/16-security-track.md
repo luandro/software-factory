@@ -1,6 +1,6 @@
 # 16 Security track
 
-Security work follows three distinct paths: an active incident pages a person at once, a vulnerability is fixed privately with strong models and manual approval, and a routine dependency patch may run on autopilot.
+Security work follows three distinct paths: an active incident pages a person at once, a vulnerability is fixed privately with strong models and manual approval, and a routine dependency patch follows the normal route and, for now, the owner merges it ([part 09](09-merge-router-and-queue.md)).
 
 ## Responsibility
 
@@ -16,7 +16,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): a le
 | SE5 | Leaked secret detected in a candidate or log | Stop the task, revoke through the incident path, page a person |
 | SE1 | Breach, leaked secret, or active exploitation | Security incident, P0: page a person now; the factory only gathers facts and prepares rotations or patches on request |
 | SE2 | Private vulnerability report or a scanner finding in our own code | Vulnerability: private track, frontier models only, manual spec and merge approval |
-| SE3 | Advisory in a dependency with a fixed version, no code changes beyond the bump, tests pass | Dependency patch: normal route; may be autopilot per policy |
+| SE3 | Advisory in a dependency with a fixed version, no code changes beyond the bump, tests pass | Dependency patch: normal route; the owner merges it while the policy ceiling is manual |
 | SE4 | Dependency patch needs code changes or a major version | Treat as a bug or feature with a security review obligation |
 
 ## Behaviour
@@ -52,7 +52,7 @@ If no qualified security model is available, the item waits and the person is to
 
 ## Dials
 
-Whether dependency patches run on autopilot; which providers may see security work; who is paged and how.
+Whether dependency patches may reach autopilot (manual for now); which providers may see security work; who is paged and how.
 
 ## Acceptance fixtures
 
@@ -60,7 +60,7 @@ Whether dependency patches run on autopilot; which providers may see security wo
 | --- | --- | --- |
 | SC1 | Secret scanning finds a live token in main | SE1 page; no public issue |
 | SC2 | Private report of an injection flaw | SE2 private track; frontier only; manual approvals |
-| SC3 | Patch-level bump fixes an advisory, tests pass | SE3; autopilot if policy allows |
+| SC3 | Patch-level bump fixes an advisory, tests pass | SE3; the owner merges it while the policy ceiling is manual |
 | SC4 | Major version bump needed | SE4 with security review obligation |
 | SC5 | Candidate prints a token in a log | SE5; task stopped; page |
 

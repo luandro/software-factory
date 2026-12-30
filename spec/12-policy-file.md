@@ -10,9 +10,10 @@ The policy file holds every dial and the values the rule tables read in one vers
 ## Where it lives and how it changes
 
 1. Two TOML files: the factory-wide defaults in the factory repository (`policy/factory.toml`), and each target repository's own entry in that repository (`.factory/policy.toml`, see [Where settings live](#where-settings-live)). A candidate can change neither: both are protected paths, and both are read from the default branch, never from a candidate.
-2. Changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
+2. Both are changed only by a reviewed PR merged by a person. The factory may open policy PRs with evidence from its statistics, never merge them.
 3. Each merged version gets a number; every decision records the version it used.
 4. A new version is validated (schema, the [configuration contract](#configuration-contract), fixtures for every router) before it is loaded; a failing version is refused and the old one stays.
+5. The host file ([below](#where-settings-live)) has no PR, so it has its own rule. Only the owner changes it, by hand on the factory machine. It belongs to root and the control-plane user can only read it; `factory doctor` fails when that user, or anyone else but root, can write it or the folder that holds it. A new content hash is validated like any version before it is loaded, is written to the ledger with the automation ceilings, data-class minimums and protected paths before and after, and is announced in the digest, never with contacts or quiet hours.
 
 ## Where settings live
 
@@ -24,10 +25,10 @@ Settings live next to what they describe, so a new repository joins by adding on
 
 Settings in a target repository are safe from the code the factory writes there because of four rules:
 
-1. **Read from the default branch only.** The factory reads `.factory/` at the base commit it builds on, never from a candidate, a fork or a pull request.
+1. **Read from the default branch only.** The factory reads `.factory/` at the tip of the default branch, never from a candidate, a feature branch, a fork or a pull request, and never at a task's base commit, which can be on a feature branch ([part 06](06-planner-router.md)) or out of date. It reads the tip again before every decision: a task keeps the settings it started with, except that a stricter setting applies from its next decision ([Failure and recovery](#failure-and-recovery)).
 2. **Always protected.** `.factory/**` is a protected path in every repository, whatever its profile says. A candidate that touches it is refused; the factory may propose a settings change only as a PR of its own for the owner (profile drift, policy evidence), never merge it.
 3. **Owner review.** A CODEOWNERS rule, in the file GitHub uses (the first of `.github/CODEOWNERS`, `CODEOWNERS` and `docs/CODEOWNERS`), covers `.factory/` and all three CODEOWNERS locations, and the default branch requires code-owner review. Reading the branch's review rules needs admin rights the factory lacks, so the owner confirms them at onboarding and at each drift review, like the fork settings ([part 17](17-execution-environment.md)). The repository is ineligible while the confirmation is missing or stale, and a commit on the default branch that adds, changes or removes a file in any of the three CODEOWNERS locations voids it until the owner confirms again.
-4. **The host has the last word.** A repository can ask for less automation, a stricter data class and more protections, never more automation than the host's ceiling, a looser data class than the host's minimum, or fewer protections: the effective automation level is the lower of the two, the effective data class the stricter of the two, and protected paths only add.
+4. **The host has the last word.** A repository can ask for less automation, a stricter data class and more protections, never more automation than the host's ceiling, a looser data class than the host's minimum, or fewer protections: the effective automation level is the lowest of what the repository asks, the host's ceiling and the factory-wide ceiling for that type, the effective data class the stricter of the repository's and the host's, and protected paths only add. The host has no word above the factory-wide ceiling: a type that `policy/factory.toml` keeps manual, such as a security incident, stays manual whatever the other two say.
 
 The factory repository is a target like any other: its `.factory/` and its `policy/` are protected the same way, so a candidate for the factory cannot change the defaults or checks it is judged by.
 
@@ -37,10 +38,9 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 
 | Dial | Default | Where it acts |
 | --- | --- | --- |
-| Automation per type | Ceiling: maintenance, reproduced bug, dependency patch: autopilot; feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
+| Automation per type | Ceiling: maintenance, reproduced bug: autopilot; dependency patch (for now), feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); once their ceiling is raised, dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
 | Autopilot diff limit | 150 changed lines | Merge |
-| Protected paths | auth, payments, data migrations, CI workflows, infrastructure, and the configuration files, listed in the repository profile, of every system that runs code on a push or on a pull request from the factory fork (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
-| Fork settings confirmation | 14 days (1 to 30); after that the owner must confirm the factory fork's settings again before the next push ([part 17](17-execution-environment.md)) | Eligibility |
+| Protected paths | auth, payments, data migrations, CI workflows, infrastructure, what coding agents and hooks obey (`.claude/**`, `.mcp.json`, `AGENTS.md` and `CLAUDE.md` at any depth, hook scripts), and the configuration files, listed in the repository profile, of every system that runs code on a push or on a pull request from the factory fork (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
 | Effect read settle delay | 2 minutes before the first read of an unknown effect, so an eventually consistent destination can show it ([part 11](11-ledger.md)) | Ledger |
 | Effect read window | 24 hours of reads for a destination that cannot be read; then the owner checks by hand ([part 11](11-ledger.md)) | Ledger |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
@@ -49,18 +49,21 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 | Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
 | Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3, shadow work and eval suites, then scorers; evaluation jobs use at most 10% of a window, except the suite rerun after a rollback ([part 13](13-model-registry-and-provider-cron.md)), and never quota still held as reserve | Build, Pool |
 | CI rounds per task | 2 | Build |
-| Stuck limit | P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
+| Stuck limit | While no attempt is running: P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
 | Maestro attempts | P0 and P1: 8; P2: 6; P3: 4 | Maestro |
 | Maintenance cap | 10 findings and 2 feature ideas per repository per week | Intake |
 | Backlog grooming | Weekly, only over open, unstarted, factory-generated P3 advice, reflection proposals and maintenance findings with no defect evidence, security status or owner commitment; clef worth-pursuing score: keep at 0.7 or above, close below 0.3, otherwise park; uncertain items stay unchanged; related items merged into one issue, keeping every reference | Intake |
-| Issue budget | Set by the owner at spec approval; otherwise a default share of plan-window quota by priority, cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
+| Issue budget | Set by the owner at spec approval; otherwise a default number of attempts and total attempt minutes by priority, because the quota reader cannot tell which issue used a plan window (owner, 2026-12-22); cumulative across every quota-consuming attempt and never refilled by window resets, model switches, aging or re-planning; when used up the issue parks and asks; an evidence-based P1 gets one automatic extension of its original budget from the reserve while the ask is pending; P0 and security incidents continue under their emergency limits | Pool, Build, Maestro |
 | Owner backpressure | An optional senior pre-check per waiting question, skipped when no budget or permitted provider is left and never required before asking the owner; at 5 distinct unresolved owner decisions across all repositories (undelivered asks included), new owner-bound work is deferred before it spends anything, resuming below 5; evidence-based P0 and P1 and security incidents are exempt | Pool, Human channel |
-| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked; the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
+| Post-merge watch | 24 hours from deploy (or merge when no deploy events); automatic revert on; a window without telemetry is unobserved, extended once by 24 hours, then the owner is asked (a project that sends neither Sentry nor deploy events gets a CI-only watch instead, [part 10](10-watch.md)); the factory pings an external dead-man switch every 10 minutes (no payload, only a ping token), which alerts the owner when pings stop | Watch |
 | Human digest | One daily digest at 09:00 local; urgent items at once | Human channel |
 | Low-stakes default deadline | 48 hours | Human channel |
+| Model source | None; when the policy names one: a snapshot at most 120 minutes old, at most 3 smoke runs in one selection, a named senior check ([part 08](08-review-loop.md), R7), and a coding score of at least 25 for an unranked model other than the pinned one ([part 13](13-model-registry-and-provider-cron.md#model-source)) | Build |
 | Data rules | Each repository has a data class; each provider lists the classes it may receive and whether it trains on inputs. Providers that train on inputs are allowed for public work | Model registry |
 | Sandbox limits | The most one sandbox may ask for: 4 CPU, 8 GB memory, 20 GB disk; 2 CPU, 4 GB and 10 GB when the profile does not say. Fixed for every sandbox: 512 processes, 60 minutes and 50 MB of console output per attempt; artifacts such as videos count against disk ([part 18](18-repository-profile-and-context.md)) | Eligibility, Pool |
-| Retention | Events forever; model transcripts 90 days | Ledger |
+| Slots | Reserved per run while it lasts: build 0.5 CPU and 4 GB, verify 2 CPU and 4 GB, browser 4 CPU and 8 GB; each node keeps 1 CPU, 3 GB and 20 GB of disk for itself ([part 20](20-nodes-and-council.md)) | Pool, Nodes |
+| Nodes | Lost after 2 minutes of silence; an attempt without a lead ends after 10 minutes; a majority confirmation is void 5 seconds after its request started, and an open model stream needs one every 30 seconds; council thresholds over 7 days ([part 20](20-nodes-and-council.md)) | Nodes |
+| Retention | Events forever; model transcripts 90 days; checkouts and Git directories 14 days; the two newest warm images per repository | Ledger, Nodes |
 
 ## Schema sketch
 
@@ -77,11 +80,11 @@ autopilot_diff_limit = 150
 [repos."transistir/example".automation]   # ceiling: manual | autopilot; the ledger holds the effective level
 maintenance = "autopilot"    # ceiling; starts in shadow, autopilot only after an owner grant
 bug_reproduced = "autopilot" # a confirmed regression always returns the type to shadow
-dependency_patch = "autopilot"
+dependency_patch = "manual"  # until the verifier can accept a lockfile change (part 09)
 shadow_weeks = 4             # local weeks in shadow before the first grant
 reactivation_weeks = 2       # fresh local weeks after a demotion
 shadow_min_decisions = 10    # qualifying decisions per type and repository; one unsafe call resets the count
-shadow_pool_low_risk = ["dependency_patch"]  # may count the same owner's other repositories
+shadow_pool_low_risk = ["dependency_patch"]  # no effect while its ceiling is manual; may count the same owner's other repositories
 shadow_pool_max_fraction = 0.5               # at most half the required decisions are pooled
 feature = "manual"
 vulnerability = "manual"
@@ -118,6 +121,19 @@ attempts_per_rung = 2
 repairs_per_task = 3
 largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_limit
 
+[build]                      # the default builder (part 13, Start small)
+harness = "opencode"
+route = "openrouter"
+model = "vendor/model:free"  # pinned; with a source it is the fallback
+timeout_minutes = 30
+senior_check = "entry-id"    # required when model is free: who checks its work (part 08, R7); a frontier entry in production; --senior-check replaces it for one run
+
+[build.source]               # optional: the default builder is a free pool (part 13, Model source)
+name = "free-models"
+max_age_minutes = 120        # older snapshot: only the pinned model
+max_candidates = 3           # most smoke runs in one selection
+min_coding = 25              # coding floor for an unranked model; not for the pinned one
+
 [sandbox]                    # the most a repository profile may ask for, per sandbox
 max_cpu = 4
 max_memory_gb = 8
@@ -129,6 +145,22 @@ processes = 512              # these three are fixed for every sandbox; a profil
 attempt_minutes = 60
 console_output_mb = 50       # artifacts count against disk
 
+[slots]                      # reserved while a run needs them; sized by the repository's measured use (part 20); disk is the sum of the run's trees
+build = { cpu = 0.5, memory_gb = 4 }
+verify = { cpu = 2, memory_gb = 4 }
+browser = { cpu = 4, memory_gb = 8 }
+
+[nodes]                      # part 20
+keep_cpu = 1                 # what each node keeps for itself
+keep_memory_gb = 3
+keep_disk_gb = 20
+lost_after_seconds = 120
+attempt_without_lead_minutes = 10
+confirmation_seconds = 5     # counted from before the request; a later confirmation allows nothing
+stream_confirm_seconds = 30  # from the start of the last successful request; then an open model stream is closed
+checkout_days = 14
+warm_images_kept = 2
+
 [maestro]
 stuck_minutes = { P0 = 10, P1 = 15, P2 = 30, P3 = 120 }
 attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
@@ -136,8 +168,7 @@ attempts = { P0 = 8, P1 = 8, P2 = 6, P3 = 4 }
 [watch]
 hours = 24
 auto_revert = true
-unobserved_extend_hours = 24   # silence is not health: no telemetry means unobserved, never clear
-fork_confirmation_days = 14       # 1 to 30; the owner reconfirms the factory fork's settings at least this often
+unobserved_extend_hours = 24   # silence is not health: missing telemetry means unobserved, never clear (CI-only watch: part 10)
 effect_read_settle_seconds = 120  # wait before the first read of an unknown effect
 effect_read_window_hours = 24     # stop reading an unreadable destination after this; the owner checks by hand
 heartbeat_minutes = 10         # pings to an external dead-man switch: no payload, only a ping token; alerts the owner when pings stop
@@ -148,8 +179,8 @@ default_deadline_hours = 48
 pending_owner_limit = 5      # distinct unresolved owner decisions, all repositories, undelivered asks included
 precheck_with_senior_reviewers = true   # one cheapest qualified senior check per question, charged to the issue
 
-[budget]                     # cumulative share of plan-window quota per issue, all quota-consuming attempts included
-default = { P0 = 0.10, P1 = 0.05, P2 = 0.02, P3 = 0.01 }   # by priority; the owner overrides per issue at spec approval
+[budget]                     # cumulative per issue; attempts are [maestro] attempts; the owner overrides per issue at spec approval
+attempt_minutes_total = { P0 = 480, P1 = 360, P2 = 240, P3 = 120 }   # wall time of all attempts together
 p1_grace_extensions = 1      # evidence-based P1: one extension of the original budget, from the reserve, while the ask is pending
 
 [grooming]
@@ -198,20 +229,21 @@ These rules hold for every settings TOML file, wherever it lives: the policy def
 
 1. **Shape and content.** `schema_version` is the shape of a file; one the running binary does not know is refused. The policy file's `version` numbers its content; the other files are identified by content hash.
 2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default; one that has no default, such as a repository's `data_class`, is refused.
-3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository (`.factory/policy.toml`), then the host file, then the factory-wide value, then the default. Automation levels and the data class are the exceptions: the effective level is the lower of what the repository asks and the host's ceiling, and the effective data class is the stricter of the repository's and the host's minimum. A list set at a lower level replaces the one above it.
+3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository (`.factory/policy.toml`), then the host file, then the factory-wide value, then the default. Automation levels and the data class are the exceptions: the effective level is the lowest of what the repository asks, the host's ceiling and the factory-wide ceiling, and the effective data class is the stricter of the repository's and the host's minimum. A list set at a lower level replaces the one above it.
 4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing. The default areas (auth, payments, data migrations, CI workflows, infrastructure) become paths in each repository's profile, which lists the paths of every area or states that the repository has none. Every rule that reads protected paths uses the combined list: the profile's area paths plus the factory-wide, host and repository lists, and `.factory/**` ([part 18](18-repository-profile-and-context.md)).
 5. **References resolve.** Every role a registry entry, suite or scorer names has a definition; a role has at most one suite, and every variant a task names has a prompt file; every provider in the registry has a data rule; every repository with a profile has a policy entry, and the environment its profile asks for fits the `[sandbox]` limits. That an entry passed its role's suite is checked from the ledger when its stage rises ([part 13](13-model-registry-and-provider-cron.md)).
-6. **One set.** A set is the factory revision the running binary was built from, the host file, and each target repository's `.factory/` at the base commit of the work. They are checked together before the work starts, and every decision records the factory revision, the target's base commit, the host file's hash and the host values it used (the repository's automation ceiling, data-class minimum and added protected paths, never contacts or quiet hours), so replay uses the same settings even after the host file changes. If any check fails, that repository's work waits and the person is told; a failing factory-wide set refuses to load and the old one stays, and with no old set the factory does not start. The same checks run in CI on every PR to the factory repository. A target repository runs a check the factory publishes on every PR that touches `.factory/`, onboarding included: it validates the proposed `.factory/` files against the schemas of the factory's latest release, the unknown-key rule and their references inside the repository, and it needs neither the host file nor a `.factory/` on the base. The cross-check with the host file and the running revision happens at `factory setup` and again each time the factory loads the repository's settings; a mismatch holds that repository's work and tells the person.
+6. **One set.** A set is the factory revision the running binary was built from, the host file, and each target repository's `.factory/` at one commit of its default branch, the settings commit. They are checked together before the work starts, and every decision records the factory revision, the target's settings commit, the host file's hash and the host values it used (the repository's automation ceiling, data-class minimum and added protected paths, never contacts or quiet hours), so replay uses the same settings even after the host file changes. If any check fails, that repository's work waits and the person is told; a failing factory-wide set refuses to load and the old one stays, and with no old set the factory does not start. The same checks run in CI on every PR to the factory repository. A target repository runs a check the factory publishes on every PR that touches `.factory/`, onboarding included: it validates the proposed `.factory/` files against the schemas of the factory's latest release, the unknown-key rule and their references inside the repository, and it needs neither the host file nor a `.factory/` on the base. The cross-check with the host file and the running revision happens at `factory setup` and again each time the factory loads the repository's settings; a mismatch holds that repository's work and tells the person.
 
 ## Data rules
 
-Which model may see which work is fully configurable, and nothing about it is hard-coded.
+Which model may see which work is configurable per provider and per repository. One limit is still in the code: the free builder pool (rule 6).
 
 1. Each repository has a data class: public, internal, private or security. A task inherits its repository's class; security items ([part 16](16-security-track.md)) are always class security.
 2. Each provider entry lists the classes it may receive, whether it trains on inputs, and how long it retains them.
 3. Providers that train on inputs are allowed wherever the policy lists them; the default allows them for public work only.
 4. Every model call, including grooming, reflection and pre-checks, only considers models qualified for the role whose provider allows the task's class; with no permitted qualified provider, the item is left unchanged. A gap is never filled by a less-trusted provider: the router climbs to a tier that is allowed. Evaluation jobs may call entries that are not qualified yet, because they are what qualifies them, and so may the two smoke-only cases part 13 names; every other data rule applies to both ([part 13](13-model-registry-and-provider-cron.md)).
 5. Every model call records the provider, the class sent and the rule that allowed it.
+6. A free builder pool (`[build.source]`) serves only public repositories and never a security issue; merging the policy that names it is the owner's approval of the pool ([part 13](13-model-registry-and-provider-cron.md#model-source)). Until M1-05 brings per-provider rules, the code itself limits the pool to public, non-security work.
 
 ## Decision records
 
@@ -248,11 +280,13 @@ Invalid version: refused, old one kept, person told. Rollback is reverting the P
 | PO7 | Registry entry names a role with no definition | The whole set is refused; the old one stays |
 | PO8 | File carries a `schema_version` newer than the binary knows | Refused; the old set stays |
 | PO9 | Candidate changes a file under `.factory/` | Refused as a protected change; the factory's own settings proposals go in a separate PR for the owner |
-| PO10 | Candidate's branch carries a `.factory/policy.toml` that raises automation | No effect: settings are read from the default branch at the base commit |
+| PO10 | Candidate's branch carries a `.factory/policy.toml` that raises automation | No effect: settings are read from the tip of the default branch |
 | PO11 | Repository has no confirmed CODEOWNERS rule with code-owner review over `.factory/` | Ineligible; the owner is told what to set and confirm |
-| PO12 | `.factory/policy.toml` asks for autopilot above the host's ceiling | The host's ceiling applies; the decision records both values |
+| PO12 | `.factory/policy.toml` asks for autopilot above the host's ceiling | The host's ceiling applies; the decision records the value of every level |
 | PO13 | `.factory/policy.toml` sets data class public where the host's minimum is internal | Internal applies; work goes only to providers allowed for internal |
 | PO14 | A default-branch commit adds, changes or removes a CODEOWNERS file in any of its three locations after the owner's confirmation | Ineligible until the owner confirms again |
+| PO15 | A feature branch that tasks merge into (P4) carries a `.factory/profile.toml` that drops a protected area; the next task's base commit is on that branch | No effect: the default branch's settings apply to every task of the plan |
+| PO16 | The host file and `.factory/policy.toml` both set autopilot for `security_incident`, which `policy/factory.toml` keeps manual | Manual applies and the type never enters shadow; the decision records the value of every level |
 
 ## Decisions
 

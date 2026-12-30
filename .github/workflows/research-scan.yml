@@ -1,12 +1,12 @@
 name: Research scan
 
-# Daily: read the research sources (.github/research-sources.json), file one
+# Run by hand (Actions, Research scan, Run workflow): read the research sources (.github/research-sources.json), file one
 # research issue per source with new items, then let an agent write a short
 # research read as a comment. Design notes: docs/plan-research-scan.md.
 
 on:
-  schedule:
-    - cron: "17 11 * * *" # daily, 11:17 UTC
+  # No schedule: the owner turned the daily run off on 2026-12-22, because digests
+  # arrived faster than anyone read them.
   workflow_dispatch:
     inputs:
       dry_run:

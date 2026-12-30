@@ -19,7 +19,7 @@ First match wins, walked in the order below ([part 12](12-policy-file.md)): the 
 | --- | --- | --- |
 | B7 | The issue's budget is used up, the next attempt spends quota, and it is not P0, a security incident, or an evidence-based P1 within its one grace extension | Hand to Maestro to park the issue and ask; no retry, diagnosis or re-plan |
 | B6 | Provider down or rate-limited | Hand to Maestro: equivalent model or wait |
-| B5 | The same check failed twice for real | Move up one rung |
+| B5 | The same check failed twice for real | Move up one rung; if that would leave a free pool for a paid plan, wait for the owner's choice |
 | B1 | Mechanical change (rename, version bump, codemod) | Script or codemod, no model |
 | B2 | P0 or P1 and evidence-based, reserve left in a frontier plan window | Frontier first, from the 30% window reserve |
 | B4 | Weak tests, a risky area, or size L | Frontier first |
@@ -46,8 +46,8 @@ These are gates, not a router: every check runs, in this order, on every candida
 3. **Checkpoint** after every meaningful step: a work-in-progress commit pushed by the control plane to the factory fork (`factory/wip/<task>`). Any attempt can resume from the last checkpoint.
 4. **Verify** in a separate verifier sandbox, using the pinned plan from the approved spec and the base branch, never files from the candidate.
 5. **Scope judge** compares the diff to declared files and the spec; a cheap model explains, but the file check is deterministic.
-6. **Push** the verified candidate to the factory fork and open or update the PR, through the permit gate ([part 17](17-execution-environment.md)).
-7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault.
+6. **Push** the verified candidate to the factory fork and open or update the PR (when a free model wrote any part of its history, only after the senior check accepts this exact commit, [part 08](08-review-loop.md)), through the permit gate ([part 17](17-execution-environment.md)).
+7. **Climb** only on real failures (B5); a failure caused by the environment or provider is not the task's fault. A build on a free pool ([part 13](13-model-registry-and-provider-cron.md#model-source)) never climbs out of it for a paid plan without the owner's choice. A failed smoke run is not a failed build: it never counts toward B5.
 
 ## Evidence formats
 
@@ -55,11 +55,15 @@ These are gates, not a router: every check runs, in this order, on every candida
 
 **Test list rule.** Every test in scope before the change must still run and pass after it. A missing, skipped, newly ignored or edited baseline test without approval fails G2. A new test that fails is a new failure, not a regression.
 
+**Base result.** The full run on the base is made once and reused for every candidate on that base. It is reused only when the repository, base commit, verification plan, image digest, toolchain hash, environment variables, processor architecture, kernel version and sandbox profile are all the same. The control plane stores it only from a node trusted to verify ([part 20](20-nodes-and-council.md)); a worker can neither read nor write it. Only a GREEN report is stored; when the base is not GREEN, it runs again for every candidate. When the candidate fails a test that passed in a reused result, the base runs again before the candidate is judged, so a flaky test is not blamed on it. If the base now fails the same test for the same reason, the stored result is dropped and Maestro handles it as a baseline problem; that spends no build attempt, but it does not satisfy G2 either.
+
 **Gate report.** For every candidate: the required checks, the ones attempted and any skipped, each command with its environment and toolchain hashes and exit status, and one result: GREEN, RED or MISCONFIGURED. A required check with no verdict, or a skipped or neutral status, is MISCONFIGURED, never a pass.
 
-**Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
+**Proof report (bugs only, G1).** The reproducing test is run on the base and on the candidate in a throwaway verifier sandbox, never by reverting the patch in the lane's checkout. Only the test files that hold it run, not the whole suite; it runs before the full run on the candidate, so a fix without proof is refused early. Result: PROVEN (fails on base for the expected reason, passes on the candidate), FAILED (passes on base), UNPROVEN (fails on base for an unrelated reason such as an import error) or MISCONFIGURED. Other task types record NOT_APPLICABLE; a migration instead needs its WorkSpec oracle to pass.
 
 **Evidence manifest.** One per attempt, hashed and bound to the exact candidate: task, plan and policy versions; base, candidate and diff hashes; registry entry and served model; sandbox and verifier identities; role version and prompt variant (for a script with no model, the script and its version instead of entry, model, role and prompt); prompt, spec and acceptance hashes; commands, times and exit statuses; gate and proof reports with test lists; review verdicts; artifact hashes and sizes; the usage receipt. Artifacts are read only from inside the run's directory: symlinks, hard links, special files, oversize archives and hash mismatches are quarantined and block acceptance.
+
+**Where evidence lives.** A verification result counts only once its gate and proof reports and test lists are committed in the ledger, and a review result only once its verdict is, so they survive the loss of a node. Acceptance requires the complete evidence manifest. Larger files, such as videos and logs, stay on the node that made them, with their hashes in the manifest. Whoever reads one checks its hash. If a file is needed and is gone or differs, that result is dropped and the check runs again; a stored hash alone proves nothing.
 
 ## Outputs
 
@@ -93,7 +97,7 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 | --- | --- | --- |
 | BU1 | P1 evidence-based bug, reserve 12% used | Frontier first (B2) |
 | BU2 | Low-priority task with strong tests | Free model first (B3) |
-| BU3 | Free model fails the same test twice | Next rung (B5) |
+| BU3 | Free model fails the same test twice | Next rung (B5); from a free pool to a paid plan only by the owner's choice |
 | BU4 | 429 from provider | Maestro event, no rung change |
 | BU5 | Diff renames variables in an undeclared file | Scope veto (G3) |
 | BU6 | Candidate deletes a failing test | G2 fails; attempt rejected |
@@ -106,9 +110,13 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 | BU13 | UI change whose simulated-user flow fails, logs a console error or has no bundle | Not accepted; does not reach review |
 | BU14 | Candidate removes or loosens an assertion in an existing test the WorkSpec does not name | Weakened-test check fails; attempt rejected |
 | BU15 | Candidate adds `.skip` to an existing test | Weakened-test check fails; attempt rejected |
+| BU16 | A second candidate on the same base, with the same plan, image and toolchain | The stored base result is used; only the proof and the candidate run |
+| BU17 | The warm image now has another digest than when the base result was stored | The base runs again |
+| BU18 | A candidate fails a test that passed in the stored base result; the base, run again, fails it for the same reason | The stored result is dropped and Maestro takes the baseline problem; no build attempt is spent, and the candidate is not accepted until the test passes |
 
 ## Decisions
 
+- The base result is reused and the proof runs only its own tests (proposed 2026-12-24). In the first live run the build took under 1 minute of about 17, and most of the rest was three full test runs.
 - Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
 - The harness is part of each registry entry ([part 13](13-model-registry-and-provider-cron.md)) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
 - The simulated user (M2-18) is adopted: a Playwright driver walks the feature-map flows a change touches and writes the proof-of-work bundle; a failed flow, a console error or a missing bundle on a UI change blocks review (owner, 2026-12-11).

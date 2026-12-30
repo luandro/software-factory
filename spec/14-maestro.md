@@ -11,13 +11,13 @@ Maestro is the watchdog that keeps every lane moving: it detects stuck or failed
 
 | Trigger | Example |
 | --- | --- |
-| No new ledger event past the stuck limit for the priority | Lane B silent for 30 minutes at P2 |
+| A running attempt past its own time limit, or no new ledger event past the stuck limit while no attempt is running | An attempt still open after its 30 minutes; a task waiting 30 minutes at P2 with nothing running |
 | Provider fault | 429, 5xx, model removed from a free tier |
 | CI rounds exhausted | Third CI round needed (G4) |
 | Repair limit hit in review | Fourth repair on one task |
 | Grill rounds exceeded in spec | Fourth round of questions |
 | Attempts exhausted | The issue's attempts for its priority are used up |
-| Budget exhausted | The issue's plan-window budget (set at spec approval or by policy default) is used up; it covers every repair, rung and re-planned task, and window resets, model switches, aging and re-planning never refill it |
+| Budget exhausted | The issue's budget of attempts and minutes (set at spec approval or by policy default) is used up; it covers every repair, rung and re-planned task, and window resets, model switches, aging and re-planning never refill it |
 | Orphaned work after restart | Lane with no live worker |
 
 ## The ladder
@@ -52,7 +52,7 @@ Failures are expected and handled by three mechanisms: checkpoints so no work is
 
 - **One retry owner.** Maestro owns every retry of a stuck or faulted attempt; adapters and stations do not retry on their own, so retries never nest. Backoff times are persisted, so a restart keeps the schedule.
 - **Two timeouts.** Every attempt has a wall-clock limit and an inactivity limit; a noisy but progressing attempt is not stalled.
-- **By outcome** ([part 13](13-model-registry-and-provider-cron.md)): transient failures get a bounded retry or a reroute; capability failures climb through the build router as a new attempt that never brings more authority; input or approval needed waits as a recorded state with no retry; unknown outcomes are reconciled (process, provider, artifacts, usage) before any retry or release of claims. External effects follow the retry table in [part 11](11-ledger.md): Maestro never resends one on its own, an unknown or reconciled one waits for reads or the owner as a recorded state, and a new attempt starts only when every earlier attempt is final.
+- **By outcome** ([part 13](13-model-registry-and-provider-cron.md)): transient failures get a bounded retry or a reroute; capability failures climb through the build router as a new attempt that never brings more authority; input or approval needed waits as a recorded state with no retry; unknown outcomes are reconciled (process, provider, artifacts, usage) before any retry or release of claims. External effects follow the retry table in [part 11](11-ledger.md): Maestro never resends one itself, an unknown or reconciled one follows that table and otherwise waits for reads or the owner as a recorded state, and a new attempt starts only when every earlier attempt is final.
 - **Workspaces.** A retry reuses a workspace only if it is fenced to the task and its base is verified. A workspace whose process state is unknown is never reused or removed. Cleanup archives the evidence first and keeps the workspace if archiving fails.
 
 ## Behaviour
@@ -87,14 +87,15 @@ Maestro itself is restarted by the host supervisor; its state is the ledger, so 
 
 ## Dials
 
-Stuck limits per priority (P0 10 min, P1 15, P2 30, P3 2 h); attempts per priority (8, 8, 6, 4); which environment fixes diagnosis may apply.
+Stuck limits per priority while nothing is running (P0 10 min, P1 15, P2 30, P3 2 h); attempts per priority (8, 8, 6, 4); which environment fixes diagnosis may apply.
 
 ## Acceptance fixtures
 
 | Id | Given | Then |
 | --- | --- | --- |
 | MA1 | Lane C gets 429 | Rung 2 reroute; retry skipped; resumes from checkpoint |
-| MA2 | Lane B silent 30 minutes at P2 | Rung 1 retry |
+| MA2 | Lane B at P2 has no attempt running and no event for 30 minutes | Rung 1 retry |
+| MA9 | An attempt with a 60-minute limit has printed nothing to the ledger for 40 minutes at P2 | Nothing happens; only the attempt's own time and inactivity limits end it |
 | MA3 | Retry hangs again; same hang on main | Rung 3 diagnose; environment fixed; resume |
 | MA4 | Attempts exhausted | Rung 6 message with summary and options |
 | MA5 | Factory restarts mid-task | Orphaned lane resumed from checkpoint |

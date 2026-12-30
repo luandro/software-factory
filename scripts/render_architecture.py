@@ -6,16 +6,19 @@ generator lays them out on a fixed column grid so the reader keeps their bearing
 facts change. The docs carry generated blocks that point back at these records.
 
 Usage:
-    python3 scripts/render_architecture.py            # write the SVG
-    python3 scripts/render_architecture.py --check    # fail if committed SVG is stale
+    python3 scripts/render_architecture.py            # write the SVG and its Mermaid text
+    python3 scripts/render_architecture.py --check    # fail if a committed file is stale
 """
 import json
 import sys
 from pathlib import Path
 
+from architecture_to_mermaid import to_mermaid
+
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "architecture" / "model.json"
 OUT = ROOT / "spec" / "diagrams" / "00-architecture-map.svg"
+OUT_MERMAID = OUT.with_suffix(".mmd")
 
 TOP = 160
 BOX_H = 92
@@ -285,12 +288,14 @@ def main():
     check = "--check" in sys.argv
     m = json.loads(MODEL.read_text(encoding="utf-8"))
     svg = render(m)
+    mermaid = to_mermaid(m)
     docs = render_docs(m)
     if check:
         stale = False
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != svg:
-            print(f"STALE: {OUT.relative_to(ROOT)}")
-            stale = True
+        for path, text in ((OUT, svg), (OUT_MERMAID, mermaid)):
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                print(f"STALE: {path.relative_to(ROOT)}")
+                stale = True
         for path, text in docs.items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 print(f"STALE: {path.relative_to(ROOT)}")
@@ -301,9 +306,10 @@ def main():
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(svg, encoding="utf-8")
+    OUT_MERMAID.write_text(mermaid, encoding="utf-8")
     for path, text in docs.items():
         path.write_text(text, encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)} and {len(docs)} doc block file(s)")
+    print(f"wrote {OUT.relative_to(ROOT)}, {OUT_MERMAID.name} and {len(docs)} doc block file(s)")
 
 
 if __name__ == "__main__":

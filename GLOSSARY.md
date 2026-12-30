@@ -22,6 +22,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | Name | What it is | Role |
 |---|---|---|
 | **free-models** | `~/.local/bin/free-models` — builds a live shortlist of strong free routes (free feeds + Artificial Analysis + models.dev). | Route discovery: which free routes are actually strong. |
+| **Model source** | A separate program that writes a versioned file of facts about free models. The factory reads the file, never runs the program, and decides which model builds ([part 13](spec/13-model-registry-and-provider-cron.md#model-source)). | Where the free builder pool comes from. |
 | **model-state** | `agent-harnesses/scripts/model-state.py` — role eligibility and freshness, refreshed twice daily. | Router: which harness can run which route, and how fresh. |
 | **Freehand** | Microsoft's minimal agent harness: one `bash` tool, a short descriptive prompt, model-managed context. | Preferred harness for frontier-tier registry entries; runs only inside the attempt sandbox. |
 | **codexbar** | Per-provider usage and quota pace. | Router: available capacity and headroom. |
@@ -37,7 +38,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Intake and triage** | Authorizes the exact issue revision; triage turns machine signals into issues only with evidence; clairic + clef gather facts and rules set type, priority and size. |
 | **Spec creator (EGM)** | Turns an authorized issue into one small pull request and its spec, using EGM (Elephant-Goldfish). |
 | **Planner and router** | Splits work into tasks, one lane each; picks the cheapest qualified model; climbs on real failure; waits if none qualify. |
-| **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is chosen by the M2-04 spike. |
+| **Sandbox** | Runs each attempt in its own fresh sandbox: its own checkout, throwaway home, time and memory caps, no host credentials and no direct network (egress only through the broker). The backend is rootless Docker. |
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
 | **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow and the owner's grant; owner for protected and manual types. |
@@ -47,7 +48,7 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Backlog grooming** | Weekly cron over open, unstarted, self-generated P3 work with no defect evidence, security status or owner commitment: merges duplicates into one issue, parks or closes what is not worth pursuing (clairic facts, clef score, policy thresholds); uncertain items stay unchanged; every change can be undone; never creates work. |
 | **Kanban and factory map** | Read-only views from ledger state files: what waits on you, what is stuck, and a zoomable animated map with live statistics. |
 | **`.factory/` folder** | A target repository's own settings: `profile.toml` (its facts) and `policy.toml` (its policy entry). Read from the default branch only, always protected, changed only through the owner's review. |
-| **Host file** | `/etc/factory/host.toml` on the factory machine: the repositories this factory works on, their automation ceilings and data-class minimums, people routing and provider accounts. Never in a repository. |
+| **Host file** | `/etc/factory/host.toml` on the factory machine: the repositories this factory works on, their automation ceilings and data-class minimums, people routing and provider accounts. Never in a repository; only the owner changes it, by hand, and the factory can only read it. |
 | **Maestro** | Watchdog for stuck work: retry, reroute, diagnose, change approach, re-plan, call the owner, resuming from checkpoints. |
 
 ## Operating rules
@@ -55,7 +56,7 @@ the spec or the diagram, it is defined here. No acronyms.
 - **Cheapest first, escalate only if needed.** The router takes the cheapest model that clears
   the role's evaluation and risk bar, and escalates to a stronger one only when the cheaper
   one cannot establish acceptance.
-- **Autopilot per type.** Maintenance, reproduced bugs and dependency patches merge themselves
+- **Autopilot per type.** Maintenance and reproduced bugs merge themselves
   after 4 weeks in shadow, at least 10 qualifying decisions, no unsafe call and the owner's
   grant, and return to shadow at once after an attributed regression (reactivation: 2 fresh
   weeks, 10 new clean decisions, a fresh grant); features, vulnerabilities, security incidents, protected areas, diffs over
@@ -88,6 +89,9 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Grill** | A short interview that asks only the questions the code cannot answer. |
 | **Lane** | Where one task is built and reviewed in its own copy of the code; lanes rejoin at the merge queue. Each repository starts with one; the lane rule adds one at a time when independent work waits and drops one when integration failures rise. |
 | **Ledger** | The SQLite record of every event and decision; the only truth. |
+| **Node** | A machine that has joined the factory. A worker node runs sandboxes; a council node also keeps a copy of the ledger and votes; the lead is the one council node that dispatches and sends effects ([part 20](spec/20-nodes-and-council.md)). |
+| **Factory host** | Where a part says this, it means the lead node. The factory host is down when no lead is working. |
+| **Slot** | CPU, memory and disk reserved on a node while a run needs them. A lane holds files; a slot holds hardware. |
 | **Policy file** | Every dial and data rule, plus the rule rows the running factory loads, generated from the part specs that own them, in TOML validated by JSON Schema, changed only by reviewed PR. |
 | **Role definition** | The versioned files that say what a model is asked to do in one role: its prompt, inputs, output and pinned skills. Changed only by reviewed PR. |
 | **Eval suite** | The repeatable test of one role: real tasks on pinned commits with a check or a known answer. A changed prompt or a new model must pass it. |

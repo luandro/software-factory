@@ -1,6 +1,6 @@
 # Software Factory stack
 
-The factory runs on one host of any size as a modular monolith in transistir/factory-runtime: a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier (proposed: one that also drives the app like a user), and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
+The factory runs as one program, a modular monolith in transistir/factory-runtime, on one or more Linux nodes with one lead at a time ([part 20](../spec/20-nodes-and-council.md)): a SQLite ledger, pure decision rules, disposable sandboxed workers, an independent verifier (proposed: one that also drives the app like a user), and Hermes on Telegram as the human front door. Everything else (models, coding harnesses, chat, Git hosting) sits behind small adapters so it can be swapped. The specification in this repository (`spec.md` and the pages it links) is the single source of truth; this doc picks the tools that implement it, and where the two differ, the specification wins.
 
 ## Stack at a glance
 
@@ -10,20 +10,20 @@ Decided means the specification or the owner already chose it. Recommended means
 | --- | --- | --- |
 | Code repository | transistir/factory-runtime (code, policy, profiles); transistir/skills pinned for sandbox and verifier pieces | Decided |
 | Language | Rust (stable, Cargo workspace) for the control plane; existing Python kept as adapters; TypeScript for views and target test drivers | Decided |
-| Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe sets the lane ceiling; no fixed machine size | Decided |
+| Host | Any Linux host that passes the `factory doctor` isolation probe (unprivileged user namespaces, seccomp, cgroup v2 delegation; KVM only for microsandbox); capacity probe feeds slot reservations; no fixed machine size | Decided |
 | Supervision | systemd units and timers, journald | Recommended |
 | Ledger | SQLite in WAL mode, one writer, append-only events, nightly backup to Cloudflare R2 | Decided |
 | Config | Policy file, model registry, repository profiles, people routing, role definitions and eval suites as TOML validated by JSON Schema | Decided |
 | Contracts | JSON Schema for every boundary; Serde types checked against them | Recommended |
-| Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. Backend open between rootless Bubblewrap, a Docker container per attempt, and a microVM (microsandbox); the M2-04 spike decides ([17 Execution environment](../spec/17-execution-environment.md)) | Open (M2-04) |
+| Sandbox | One fresh sandbox per attempt behind the sandbox adapter; no direct network. One rootless Docker container per attempt ([17 Execution environment](../spec/17-execution-environment.md)) | Decided (owner, 2026-12-22) |
 | Egress and secrets | Existing skills boundary egress proxy plus a small credential broker; broker-only egress, so workers hold no credentials and never reach a model endpoint directly | Decided |
 | Coding harnesses | Frontier-tier entries: [Freehand](https://github.com/microsoft/FreeHand) wherever the provider allows it, inside the attempt sandbox. Other tiers and Claude plan accounts: Claude Code, Codex, OpenCode via existing adapters. Challengers in shadow: Pi, mini-swe-agent, fabro | Recommended (Freehand enters at smoke) |
 | Model observers | Clef (decisions), Clairic (extraction), Jev (calibrated judgments) behind adapters, advisory only | Recommended |
 | Quota | CodexBar read every 5 minutes; 30% reserve; soak the rest | Decided |
-| Human channel | Hermes, Telegram first, GitHub as the permanent record; two role profiles now (product manager, developer); a third for end-user support is deferred until v1.0 | Decided (profiles recommended) |
+| Human channel | Hermes, Telegram first, GitHub as the permanent record; one owner profile until a second person joins (`factory-owner`), then one per role; one for end-user support is deferred until v1.0 | Decided (profiles recommended) |
 | Verifier | Trusted verifier in its own sandbox; vitest adapter for guia-la; cargo tests for factory code | Decided |
 | Proof of work | Simulated-user driver on Playwright: video, screenshots, trace, console errors in a hashed evidence bundle | Proposed (M2-18) |
-| Merge | Factory-run serial queue on every repo; GitHub's native merge queue where the repo supports it | Decided |
+| Merge | One at a time; the factory's own serial queue once a repo has more than one lane | Decided |
 | Views | Static HTML pages built from ledger exports, served over loopback or Tailscale only | Decided |
 | Backup | Nightly encrypted backup to Cloudflare R2 (decided); SQLite online backup API, restic and a restore drill as the tooling (recommended) | Decided (R2) |
 
@@ -39,7 +39,7 @@ The control plane is one Rust service: a Cargo workspace in transistir/factory-r
 
 ## Sandboxes and execution
 
-Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbox per attempt. The verifier and the simulated user run in a separate sandbox from the builder. The backend is open; the M2-04 spike chooses one of these candidates and the choice lands in [17 Execution environment](../spec/17-execution-environment.md) through a reviewed pull request.
+Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbox per attempt. The verifier and the simulated user run in a separate sandbox from the builder. The backend is one rootless Docker container per attempt ([17 Execution environment](../spec/17-execution-environment.md)). The other candidates stay listed in case that is ever not enough.
 
 | Candidate | Fits | Notes |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Workers run in disposable sandboxes behind one sandbox adapter: one fresh sandbo
 | Docker container per attempt (rootless) | Any host with rootless Docker | Reuses the skills boundary Dockerfile; weaker than a VM |
 | microVM ([microsandbox](https://github.com/superradcompany/microsandbox)) | Hosts with KVM | Strongest isolation, per-sandbox network allowlist, snapshots; Python, Rust and TypeScript SDKs. Still beta and warns of breaking changes, so pin a version |
 
-Every candidate must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and no direct network, with egress only through the credential broker and its egress proxy (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
+Any backend must pass the same boundary proofs: non-root user, temporary HOME, no host credentials or Docker socket, CPU, memory, time and output limits, process-tree cleanup on cancel, and no direct network, with egress only through the credential broker and its egress proxy (package registries are reached through the proxy, never directly). Images are pinned and rebuilt nightly and on lockfile change (the guia-la image is Node 24 with pnpm).
 
 The credential broker hands each attempt a short-lived, scoped token and checks provider, model, data class and limits. It never exposes OAuth tokens or provider keys to workers. LiteLLM may serve as a transport behind it, never as the router.
 
@@ -74,7 +74,7 @@ Freehand has no sandbox and no approval prompt: every command runs with the righ
 
 ## Models, routing and quota
 
-The router picks the cheapest qualified way to do each step, and climbs only on evidence. Spend is governed by plans (Anthropic, OpenAI, z.ai) and free providers (OpenCode Go, OpenRouter, Kilo, NVIDIA NIM), not by money.
+The router picks the cheapest qualified way to do each step, and climbs only on evidence. Spend is governed by plans (Anthropic, OpenAI, z.ai, OpenCode Go) and free providers (OpenRouter, Kilo, NVIDIA NIM, OpenCode's free models), not by money.
 
 1. Deterministic tools first: scripts, Git, codemods, tests, static analysis.
 2. Narrow observation models: [Clef](https://developers.cloudflare.com/changelog/post/2026-10-01-clef-workers-ai/) for typed decisions with confidence, Clairic for extraction, Jev for calibrated judgments. They are advisory inputs to the rules, never the rule.
@@ -82,7 +82,7 @@ The router picks the cheapest qualified way to do each step, and climbs only on 
 4. Plan-based senior harnesses for hard builds and mandatory review.
 5. Frontier models only when risk, capability or repeated failure calls for it. Astra 6.3 (`gpt-6.3-astra`, medium effort) is the top of the tier, reserved for the hardest work: size L, security, repeated failure and senior disagreement.
 
-Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, aiming to use every window on eligible work; spare quota may go unused. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries; promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
+Quota: CodexBar is read every 5 minutes and each window is tracked on its own; 30% is held for evidence-based P0 and P1 until the last 20% of a window, then the rest goes to maintenance, P3 and shadow runs, aiming to use every window on eligible work; spare quota may go unused. Stale or unknown quota counts as empty. Discovery tools (`free-models`, `model-state`) only propose entries, except that a free builder pool admits them by smoke ([part 13](../spec/13-model-registry-and-provider-cron.md#model-source)); promotion goes discovered, smoke (with shadow runs), canary, production, and the owner approves roles that cannot be checked automatically (reviewers, critics, planners). No paid fallback happens silently.
 
 Local inference (llama.cpp with llama-swap) is optional and best kept on a separate machine so it does not compete with builds.
 
@@ -92,11 +92,12 @@ Local inference (llama.cpp with llama-swap) is optional and best kept on a separ
 
 | Hermes profile | For | Can do | Starts |
 | --- | --- | --- | --- |
-| `factory-product-manager` | Owner as product manager | Intake, spec questions with a recommendation, QA checklists and evidence bundles, product approvals | M1 read-only and intake; full loop in M3 |
-| `factory-dev` | Owner as maintainer | Health, failed checks, Maestro dossiers, bounded recovery requests | M1 read-only; bounded actions in M2 and M3 |
+| `factory-owner` | The owner, one bot per project | Overview, answers and the digest now; the work of the next two rows until a second person joins | Now; each row's work at its own milestone |
+| `factory-product-manager` | A product manager, once a second person joins | Intake, spec questions with a recommendation, QA checklists and evidence bundles, product approvals the policy grants | M1 read-only and intake; full loop in M3 |
+| `factory-dev` | A maintainer, once a second person joins | Health, failed checks, Maestro dossiers, bounded recovery requests | M1 read-only; bounded actions in M2 and M3 |
 | `factory-product-support` | End users of a product | Answers from released docs, structured bug reports | Not before v1.0; end users report through GitHub issues until then |
 
-Profiles are separate Hermes homes provisioned from templates in `integrations/hermes/` in factory-runtime; recent Hermes releases (0.22.x in October 2026) add a profile builder, but provisioning stays scripted so it is reviewable. A profile is a configuration split, not a security boundary: each one gets its own bot token, service account and narrow factory API, with no shell, no repository write, no merge and no credentials. Approvals go through an authenticated confirmation bound to the exact revision or candidate; a bot message or the profile's memory never counts as approval. Maestro has no chat agent of its own; it talks through the developer profile and the same request record.
+Profiles are separate Hermes homes provisioned from templates in `integrations/hermes/` in factory-runtime; recent Hermes releases (0.22.x in October 2026) add a profile builder, but provisioning stays scripted so it is reviewable. A profile is a configuration split, not a security boundary: each one gets its own bot token, service account and narrow factory API, with no shell, no repository write, no merge and no credentials. Approvals go through an authenticated confirmation bound to the exact revision or candidate; a bot message or the profile's memory never counts as approval (for now, [part 15](../spec/15-human-channel.md), Decisions). Maestro has no chat agent of its own; it talks through the owner profile, or the developer profile once there is one, and the same request record.
 
 ## Verification and proof of work
 
@@ -119,16 +120,16 @@ The factory acts on GitHub through a GitHub App with scoped installation tokens,
 
 Before the first push to a repo, an admission check reads its CI: required checks, whether `merge_group` is handled, and risky patterns such as `pull_request_target` or `issue_comment` workflows with secrets (guia-la's `review.yml` is one).
 
-Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, tests it merged onto the newest main without changing the approved commit, and merges only if the exact verified candidate still passes. Only merges that need no person update the branch first (rule M4), because an update makes a new commit and would void an approval. On repos where GitHub's native merge queue is offered (organization-owned public repos or Enterprise Cloud), the same queue step hands off to it instead. Only maintenance, reproduced bugs and dependency patches can reach autopilot, each by the owner's grant after 4 weeks in shadow, 10 qualifying decisions and zero unsafe calls in that repository; an attributed regression returns the type to shadow at once, and reactivation needs 2 fresh weeks, 10 new clean decisions and a fresh owner grant. Each repository starts with one lane; the lane rule in part 03 adds or drops lanes from measured waiting and integration failures. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
+Merge: the factory runs its own small queue in the effects runner. It takes one accepted PR at a time, tests it merged onto the newest main without changing the approved commit, and merges only if the exact verified candidate still passes. Only merges that need no person update the branch first (rule M4), because an update makes a new commit and would void an approval. Only maintenance and reproduced bugs can reach autopilot (dependency patches stay manual for now), each by the owner's grant after 4 weeks in shadow, 10 qualifying decisions and zero unsafe calls in that repository; an attributed regression returns the type to shadow at once, and reactivation needs 2 fresh weeks, 10 new clean decisions and a fresh owner grant. Each repository starts with one lane; the lane rule in part 03 adds or drops lanes from measured waiting and integration failures. Features, vulnerabilities and security incidents, protected areas, diffs over 150 lines and changes to the factory's own safety code (policy, verifier, permits, merge) always need the owner (see `spec.md`). No autonomous deploys.
 
 ## Operations, views and backup
 
 - **Deploy.** A pinned release installed as systemd services with their own service accounts; rollback to the previous release, never against an incompatible ledger migration.
-- **Host capacity.** At startup and hourly, a probe records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; the lane ceiling is derived from them. Browser runs for the simulated user need a bigger envelope than plain build lanes.
+- **Host capacity.** At startup and hourly, a probe on each node records CPUs, memory, disk and Docker or KVM presence (cgroup limits win) as a `host_capacity` event. Per-sandbox cost and headroom are policy values; each run reserves them as slots ([part 20](../spec/20-nodes-and-council.md)). Browser runs for the simulated user need a bigger envelope than plain build lanes.
 - **Views.** Static HTML and TypeScript pages (Kanban, waiting on you, stuck work, the factory map from `architecture/model.json`) built from ledger exports, phone first, served over loopback or Tailscale only. They never write state.
 - **Logs and metrics.** Structured JSONL logs to journald first; OpenTelemetry export later with sensitive content left out. Cost and time are recorded per job from M1.
 - **Backup.** SQLite online backup API, restic to Cloudflare R2 (encrypted) nightly, and a scripted restore drill that replays GitHub reconciliation.
-- **Heartbeat.** The one exception to a single host: an external dead-man switch the factory pings every 10 minutes with no payload, holding only a ping token. Options: a Cloudflare Worker on a cron trigger, or a hosted check service. Not a GitHub Actions cron, whose schedule drifts.
+- **Heartbeat.** Outside every node: an external dead-man switch the factory pings every 10 minutes with no payload, holding only a ping token. Options: a Cloudflare Worker on a cron trigger, or a hosted check service. Not a GitHub Actions cron, whose schedule drifts.
 - **Break glass.** A manual CLI and an emergency stop that work without Hermes or the running daemon.
 
 ## Left out on purpose
