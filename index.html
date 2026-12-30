@@ -26,7 +26,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mag);outli
 .band{padding-block:clamp(16px,3vw,36px);padding-inline:max(3vw,14px)}
 .wrap{max-width:1320px;margin:0 auto}
 @media (prefers-reduced-motion:no-preference){
-  #zin [data-z].on .fe,#zsay .face.on{--spark:twinkle;--turn:gearTurn}
+  #zin [data-z].on .fe,#zin .zn.on>.zbtn .fe,#zsay .face.on{--spark:twinkle;--turn:gearTurn}
   .star{transform-origin:16px 3.75px;animation:var(--spark,none) .85s ease-in-out infinite}
   .gear{animation:var(--turn,none) 3s linear infinite}
   #zsay .face.big .av{animation:speakerPop .32s ease-out}
@@ -1086,7 +1086,7 @@ let fin=[],flow=[],phase='idle',runMs=0,autoZ=true;
 function later(ms,fn,arr){const my=gen;arr.push(setTimeout(()=>{if(my===gen)fn()},reduce?0:ms/speed))}
 function clearFin(){fin.forEach(clearTimeout);fin=[]}
 function clearFlow(){flow.forEach(clearTimeout);flow=[];clearFin()}
-function finish(){clearFin();phase='out';const my=gen;later(Math.max(1600,readMs()-runMs),()=>zoomOut(()=>{if(my===gen&&playing)later(1400,()=>{if(playing)advance()},fin)}),fin)}
+function finish(){clearFin();phase='out';const my=gen;later(Math.max(1600,readMs()-runMs),()=>{zoomFrom=null;zoomOut(()=>{if(my===gen&&playing)later(1400,()=>{if(playing)advance()},fin)})},fin)}
 function schedule(){clearTimeout(timer);if(playing&&phase==='done')finish()}
 function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';if(p)schedule();else{clearFin();if(phase==='out')phase='done'}}
 function advance(){const S=ISS[iss].steps;if(step<S.length-1)go(step+1);else if(iss<ISS.length-1)setIssue(iss+1);else{playing=false;$('play').textContent='Replay'}}
@@ -1148,6 +1148,7 @@ function paintSay(){const b=$('zsay');if(!b)return;const id=zpick||zcurId;const 
   paintZ();
 }
 function rerun(){clearFin();phase='run';runInside(()=>{phase='done';schedule()})}
+// A step change redraws the map and replaces that node, so go, setIssue and finish clear zoomFrom first.
 let zoomFrom=null;
 function zinA(){if($('zin').contains(document.activeElement)){const t=zoomFrom&&zoomFrom.isConnected?zoomFrom:$('play');t.focus({preventScroll:true})}zoomFrom=null}
 function setInsideInert(inside){const zinEl=$('zin'),camEl=$('cam'),navEl=$('navz'),ae=document.activeElement;if(inside){zinEl.removeAttribute('inert');if(ae&&(camEl.contains(ae)||navEl.contains(ae))){zoomFrom=ae;(zinEl.querySelector('[data-zclose]')||zinEl.querySelector('button')||zinEl).focus({preventScroll:true})}camEl.setAttribute('inert','');navEl.setAttribute('inert','')}else{camEl.removeAttribute('inert');navEl.removeAttribute('inert');zinA();zinEl.setAttribute('inert','')}}
@@ -1174,7 +1175,7 @@ const ISSUES_C=()=>ISS[iss].c;
 function go(i,manual){
   if(!started)endStart(false);
   clearTimeout(timer);clearFlow();if(manual&&playing)setPlay(false);
-  const my=++gen;zoomOut(()=>{if(my===gen)goNow(i,manual)});
+  const my=++gen;zoomFrom=null;zoomOut(()=>{if(my===gen)goNow(i,manual)});
 }
 function goNow(i){
   $('map').style.transform='';
@@ -1201,7 +1202,7 @@ function endStart(p){
   return true;
 }
 function begin(p){if(!endStart(p))return;afterMove()}
-function setIssue(k){endStart(false);cancelAnimationFrame(anim);gen++;clearFlow();zt.forEach(clearTimeout);zt=[];zoomed=false;setInsideInert(false);fig.classList.remove('zoomed');$('map').style.transform='';zpick=null;zcurId=null;zst={};curP=null;iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();if(!view.moved)fit();KEYS.forEach(q=>tok[q].i=G&&!G.loops?G.start:0);if(G&&!G.loops){tmax=[G.start,G.start,G.start];placeAll()}placeCall();afterMove()}
+function setIssue(k){endStart(false);cancelAnimationFrame(anim);gen++;clearFlow();zt.forEach(clearTimeout);zt=[];zoomed=false;zoomFrom=null;setInsideInert(false);fig.classList.remove('zoomed');$('map').style.transform='';zpick=null;zcurId=null;zst={};curP=null;iss=k;step=0;mode='M';tmax=[0,0,0];pick();render();draw();if(!view.moved)fit();KEYS.forEach(q=>tok[q].i=G&&!G.loops?G.start:0);if(G&&!G.loops){tmax=[G.start,G.start,G.start];placeAll()}placeCall();afterMove()}
 function layout(){cardMin=!mq.matches;render();draw();placeCall()}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setIssue(+b.dataset.i)});
 $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.k,true);if(!mq.matches)toggleDrawer(false)}});
@@ -1247,7 +1248,7 @@ drawer.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.clo
 drawer.querySelector('.dtabs').addEventListener('keydown',e=>{const tabs=[...drawer.querySelectorAll('[role=tab]')],k=tabs.indexOf(e.target);if(k<0)return;const n={ArrowRight:k+1,ArrowLeft:k-1,Home:0,End:tabs.length-1}[e.key];if(n==null)return;e.preventDefault();e.stopPropagation();selectTab(tabs[(n+tabs.length)%tabs.length],true)});
 function trapTab(e,root){const f=[...root.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&!el.hidden&&el.getClientRects().length);if(!f.length){e.preventDefault();return}const i=f.indexOf(document.activeElement);if(e.shiftKey){if(i<=0){e.preventDefault();f[f.length-1].focus()}}else if(i<0||i===f.length-1){e.preventDefault();f[0].focus()}}
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.key==='Tab'){const gp=$('gpop');if(!gp.hidden)trapTab(e,gp);else if(!started)trapTab(e,$('start'));if(e.defaultPrevented)return}
+  if(e.key==='Tab'){const gp=$('gpop');if(!gp.hidden)trapTab(e,gp);else if(!started&&$('start').contains(document.activeElement))trapTab(e,$('start'));if(e.defaultPrevented)return}
   if(e.key==='Escape'&&hidePop())return;
   if(e.target.closest&&e.target.closest('#gpop'))return;
   if(e.key==='Escape'){if(zoomed)zoomOut(()=>{});else if(drawer.classList.contains('open'))toggleDrawer(false)}
