@@ -9,7 +9,7 @@ The ledger is the factory's only source of truth: an append-only record of every
 
 ## Storage
 
-SQLite in WAL mode with a single writer process (the control plane), on the factory host, backed up nightly to Cloudflare R2. Workers never write to it; they return observations that the control plane records.
+SQLite in WAL mode with a single writer process (the control plane on the lead), backed up nightly to Cloudflare R2. Once there is a node council, every council node keeps a full copy, and an entry counts only once it is committed there; a council node writes its copy only by applying committed entries ([part 20](20-nodes-and-council.md)). Workers never write to it; they return observations that the control plane records.
 
 ## Core records
 
@@ -19,7 +19,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | Work item and issue | Source, content revision, type, priority, evidence-based flag, state |
 | Obligation | Required check, who added it and why, status; never deleted, only satisfied or reassessed |
 | Decision | Rule id, inputs snapshot hash, chosen action, reason |
-| Attempt | Task, rung, model and harness version, the qualification key (entry id and content hash, role version, prompt variant) or, for a script with no model, the script and its version, checkpoint, result, tokens and plan-window share used |
+| Attempt | Task, rung, model and harness version, the qualification key (entry id and content hash, role version, prompt variant) or, for a script with no model, the script and its version, checkpoint, whether its starting commit or its own work contains free model work ([part 08](08-review-loop.md)), result, tokens and plan-window share used |
 | Grant | Kind, exact bindings (spec hash, commit), actor, expiry, durable or single-use, consumed-by |
 | Effect intent | External action (push, comment, merge) persisted before it runs, with its state and outcome: done, failed, unknown, reconciled or cancelled, moving only as the retry table under [Effect intent](#effect-intent) says |
 | Claim and lane | Declared files held by a running task; lane state |
@@ -27,7 +27,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 | WorkSpec | The approved spec and its hashes ([part 05](05-spec-loop.md)) |
 | Route decision | Chosen registry entry and its qualification key (none when a script does the work), every rejected candidate with its reason code, and the hash of the inputs, so the same inputs give the same decision ([part 13](13-model-registry-and-provider-cron.md)) |
 | Eval result | Suite version, the qualification key of every configuration compared, result per task and run, plan-window share and time; scorer grades are stored apart, marked advisory ([part 13](13-model-registry-and-provider-cron.md)) |
-| Evidence manifest | What ran on which candidate and with what result ([part 07](07-build-loop-and-checks.md)) |
+| Evidence manifest | What ran on which candidate and with what result, with the reports themselves ([part 07](07-build-loop-and-checks.md)) |
 | Automation authority | Per repository and type: the effective level, `automation.granted` (by the authenticated owner) and `automation.demoted` (the confirmed regression); the qualifying shadow decisions, each for one distinct PR on its exact candidate and recorded before the owner's comparable outcome; and the clean count, which an unsafe call resets ([part 09](09-merge-router-and-queue.md)) |
 | Evaluation allowance | Per plan window: the share evaluation jobs may use, with reserved and actual use, and any rollback rerun recorded over it; never mixed with an issue's budget ([part 13](13-model-registry-and-provider-cron.md)) |
 | Issue budget | The original allowance in attempts and minutes, each explicit increase and grace extension as separate entries, and reserved and actual use, cumulative across every attempt; tokens are recorded beside it but do not limit it |
@@ -40,7 +40,7 @@ SQLite in WAL mode with a single writer process (the control plane), on the fact
 4. **Views.** After each change the ledger exports read-only state files (issues, lanes, stats, events) that the Kanban and the factory map read ([part 19](19-visualizations.md)), and rewrites GitHub labels and the lane plan file. Human label changes are read back as input events.
 5. **Snapshots.** `next_action` reads a consistent snapshot; decisions record the snapshot hash so they can be replayed.
 6. **Data minimization.** Model transcripts are stored by reference with retention limits; secrets never enter the ledger.
-7. **Reserve before spend.** Before every permit that consumes quota, grace extensions included, the issue's allowance (attempts and minutes, [part 12](12-policy-file.md)) and the plan window's quota are reserved in one transaction, so parallel lanes cannot spend the same allowance twice; an evaluation job reserves against the evaluation allowance instead of an issue's; actual use is reconciled afterwards. Authorized actions that spend no quota stay allowed when a budget is used up.
+7. **Reserve before spend.** Before every permit that consumes quota, grace extensions included, the issue's allowance (attempts and minutes, [part 12](12-policy-file.md)), the plan window's quota and the run's slots on its nodes ([part 20](20-nodes-and-council.md)) are reserved in one transaction, so parallel lanes cannot spend the same allowance twice; an evaluation job reserves against the evaluation allowance instead of an issue's; actual use is reconciled afterwards. Authorized actions that spend no quota stay allowed when a budget is used up.
 
 ## Storage details
 
@@ -77,7 +77,7 @@ Any change to an input or authorization invalidates the intent. An intent whose 
 | Comment | A comment by the factory carries this intent's `effect_id` in a hidden marker | Every page of the comments was read and none carries it |
 | Merge, revert merge | The PR is merged at the expected head | The PR is open at the expected head |
 
-Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. An intent moves only as this table says:
+Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. After a change of lead, no intent is sent or resent, and no read proves an effect absent, until the wait in [part 20](20-nodes-and-council.md) is over, because an earlier lead could still send before that. An intent moves only as this table says:
 
 | From | What happens | To |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ Every attempt gets a branch name of its own that is never used again, and one at
 | sent | The destination answers that it did not apply it | failed |
 | sent | Timeout, lost reply, or a restart that finds no recorded answer | unknown |
 | unknown | After the settle delay, a read finds the effect | done |
-| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent) |
+| unknown, sent once | After the settle delay, a read proves the effect is absent | reconciled, then the recheck runs without asking (authorized, then sent). |
 | unknown, sent twice or more | A read proves the effect is absent | reconciled; the owner is asked |
 | unknown | A read succeeds but cannot tell | reconciled; the owner is asked |
 | unknown | The destination cannot be read | unknown; reads repeat with backoff until the read window ends, then the owner is asked once to check by hand |
@@ -144,7 +144,7 @@ Never asked. People read it through the digest and dashboards.
 
 ## Failure and recovery
 
-Crash: restart from the database; reconcile open intents; resume tasks from checkpoints. Corruption: restore from backup, then reconcile every effect since the backup from GitHub and Sentry (merges, PRs, comments, labels, reverts) before any dispatch or new effect resumes; watch windows that overlapped the gap are unobserved ([part 10](10-watch.md)). A restored ledger may have lost a demotion, a failed confirmation or a withdrawn grant, so it never brings authority back: the restore records `ledger.restored`, which ends every grant, voids the fork-settings and connected-systems confirmations, returns every type to shadow and parks every issue that has a factory branch. The owner is asked once, with that list. Disk full: stop dispatching, page the person.
+Crash: restart from the database; reconcile open intents; resume tasks from checkpoints. Corruption: restore from backup, then reconcile every effect since the backup from GitHub and Sentry (merges, PRs, comments, labels, reverts) before any dispatch or new effect resumes; watch windows that overlapped the gap are unobserved ([part 10](10-watch.md)). A restored ledger may have lost a demotion, a failed confirmation or a withdrawn grant, so it never brings authority back: the restore records `ledger.restored`, which ends every grant, every node's membership and trust ([part 20](20-nodes-and-council.md)), voids the fork-settings and connected-systems confirmations, returns every type to shadow and parks every issue that has a factory branch. The owner is asked once, with that list. Disk full: stop dispatching, page the person.
 
 ## Dials
 
@@ -181,7 +181,7 @@ Retention per record kind; backup frequency; which views are written. The settle
 ## Decisions
 
 - After a lost reply the factory reads GitHub and resends once by itself only if the effect is proved absent and the recheck passes (owner, 2026-12-22). The earlier rule asked the owner before every resend.
-- Task fences (LG3) arrive with parallel lanes in M4; with one lane there is no second worker to fence off (owner, 2026-12-22).
+- Task fences (LG3) arrive with parallel lanes in M4; with one lane there is no second worker to fence off (owner, 2026-12-22). Remote worker nodes need them earlier, in N1 (proposed 2026-12-24).
 - Retention: events and decisions forever; model transcripts 90 days.
-- One SQLite ledger for the whole factory, on the factory host, with a nightly backup to Cloudflare R2.
+- One SQLite ledger for the whole factory, written only by the lead, with a nightly backup to Cloudflare R2; council nodes hold copies of it, never a second ledger ([part 20](20-nodes-and-council.md), proposed 2026-12-24).
 - Run history is for people: workers never read past runs, decisions or transcripts, and ledger fields are marked as agent-written or system-written for the owner's weekly retro bundle (owner, 2026-12-14).
