@@ -93,7 +93,7 @@ Local inference (llama.cpp with llama-swap) is optional and best kept on a separ
 | Hermes profile | For | Can do | Starts |
 | --- | --- | --- | --- |
 | `factory-owner` | The owner, one bot per project | Overview, answers and the digest now; the work of the next two rows until a second person joins | Now; each row's work at its own milestone |
-| `factory-product-manager` | A product manager, once a second person joins | Intake, spec questions with a recommendation, QA checklists and evidence bundles, product approvals | M1 read-only and intake; full loop in M3 |
+| `factory-product-manager` | A product manager, once a second person joins | Intake, spec questions with a recommendation, QA checklists and evidence bundles, product approvals the policy grants | M1 read-only and intake; full loop in M3 |
 | `factory-dev` | A maintainer, once a second person joins | Health, failed checks, Maestro dossiers, bounded recovery requests | M1 read-only; bounded actions in M2 and M3 |
 | `factory-product-support` | End users of a product | Answers from released docs, structured bug reports | Not before v1.0; end users report through GitHub issues until then |
 
