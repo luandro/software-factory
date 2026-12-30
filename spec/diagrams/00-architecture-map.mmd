@@ -1,0 +1,96 @@
+---
+title: "Software Factory — Detailed Architecture"
+---
+flowchart TB
+  %% Generated from architecture/model.json by scripts/render_architecture.py. Do not edit.
+  %% Rule: Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.
+  %% Rule: Autopilot per type and repo by owner grant after 4 weeks + 10 decisions, none unsafe; regression: shadow, then 2 weeks + 10 new + fresh grant. Manual types, protected areas, diffs over 150, safety code: owner.
+  %% Rule: Evidence binds to the exact commit; any change resets checks and review.
+  %% Rule: Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro.
+  subgraph z_operator["Operator plane"]
+    n_people["Owners and maintainers"]
+    n_setup["Setup and policy review"]
+    n_dashboard["Kanban + factory map: waiting on you · stuck; zoom: factory → station → issue"]
+    n_human["Owner gates (rare)"]
+  end
+  subgraph z_control["Control plane"]
+    n_intake["1. Intake and triage: clairic/clef gather facts; rules set type, priority, size"]
+    n_spec["2. Spec creator (EGM): reads code first; asks only what code cannot answer"]
+    n_route["3. Planner and router: one lane per repo; the lane rule adds or drops lanes; cheapest qualified"]
+    n_review["6. Independent review: rules pick required reviewers from the ladder"]
+    n_merge["7. Merge queue: autopilot per type after shadow; owner for protected"]
+    n_effect["8. Effects and watch: reconcile merge; 24 h watch; revert on regression"]
+    n_reflection["9. Reflection: propose context/doc updates; cleanup"]
+    n_observe["10. Observe: scorecard feeds eval map and shadow evaluation"]
+    n_data["SQLite ledger · ~/.software-factory: attempt before launch; effect intents; state files for views"]
+    n_recovery["Restart recovery: drain or quarantine old process"]
+    n_pr["Open pull request"]
+    n_repair["Up to 3 repairs: same criteria, new candidate"]
+    n_park["Maestro: recovery ladder from checkpoint"]
+  end
+  subgraph z_untrusted["Untrusted plane"]
+    n_build["4. Sandbox build (per lane): isolated worker; checkpoints to factory fork"]
+    n_verify["5. Verifier: pinned checks on exact candidate; scope judge"]
+  end
+  subgraph z_broker["Broker plane"]
+    n_budget["Plan quota: reserve + soak"]
+    n_adapters["Qualified harness adapters"]
+    n_guard["Inspected egress guard"]
+    n_creds["Scoped credential broker"]
+  end
+  subgraph z_external["External authorities"]
+    n_sources["GitHub · Sentry · maintenance crons"]
+    n_models["clairic · clef (intake models)"]
+    n_discovery["free-models · model-state · CodexBar"]
+    n_freeroutes["free routes (build targets)"]
+    n_reviewers["Review services: open-code-review; sol; opus; fable; astra (Astra 6.3); OhMyBug"]
+    n_github["GitHub merge host"]
+  end
+  n_intake -->|"authorized issue"| n_spec
+  n_spec -->|"spec"| n_route
+  n_route -->|"selected route"| n_build
+  n_build -->|"candidate commit"| n_verify
+  n_verify -->|"candidate"| n_pr
+  n_pr -->|"diff"| n_review
+  n_review -->|"verdicts"| n_merge
+  n_merge -->|"authorize merge"| n_effect
+  n_effect -->|"confirmed landed"| n_reflection
+  n_reflection -->|"outcome"| n_observe
+  n_observe -.->|"route health + eval map"| n_intake
+  n_people -->|"maintain"| n_setup
+  n_setup -->|"policy + enablement"| n_data
+  n_sources -->|"issues"| n_intake
+  n_spec -.->|"split into small issues"| n_intake
+  n_intake -->|"reserve"| n_budget
+  n_spec -->|"reserve"| n_budget
+  n_build -->|"reserve"| n_budget
+  n_review -->|"reserve"| n_budget
+  n_reflection -->|"reserve"| n_budget
+  n_budget --> n_adapters
+  n_adapters --> n_guard
+  n_guard --> n_creds
+  n_creds -->|"approved inference"| n_models
+  n_creds -->|"approved inference"| n_freeroutes
+  n_creds -->|"review call"| n_reviewers
+  n_review -.->|"QA · disputes"| n_human
+  n_merge -.->|"protected · manual type"| n_human
+  n_human -->|"approve"| n_merge
+  n_human -.->|"hold"| n_park
+  n_effect -->|"merge"| n_github
+  n_github -.->|"outcome (uncertain → reconcile)"| n_effect
+  n_merge -.->|"base moved → update (unattended only)"| n_route
+  n_verify -->|"repairable"| n_repair
+  n_review -->|"findings"| n_repair
+  n_repair -->|"new candidate"| n_route
+  n_repair -->|"repair spent"| n_park
+  n_review -->|"cannot accept"| n_park
+  n_verify -->|"non-repairable"| n_park
+  n_park -->|"recovered"| n_route
+  n_park -.-> n_dashboard
+  n_reflection -.->|"context + doc proposals"| n_intake
+  n_data -.->|"headroom"| n_route
+  n_budget -.->|"reservation"| n_data
+  n_data -.->|"attempts"| n_recovery
+  n_recovery -.->|"drain first"| n_build
+  n_data -.-> n_dashboard
+  n_observe -.->|"cost"| n_dashboard
