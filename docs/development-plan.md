@@ -66,13 +66,13 @@ Owner decision, 2026-12-22: after SK-01, about 10 real guia-la issues picked by 
 | M1-06 state files and Kanban | The CLI's answer to "what happened to this issue" is not enough |
 | M2-20, M2-21, M2-22 eval suites | A model or prompt change causes a regression the verifier missed |
 | M4 task fences | Two lanes run in parallel |
-| Per-repository settings file | The 10 issues are done and a second repository is named |
+| Per-repository settings file (M0-10) | The 10 issues are done and a second repository is named |
 
 One named exception (proposed, takes effect when the owner merges this change): the free builder pool is built now, without a failed run first. It is a slice of M1-05: the model source reader, the price check, automatic smoke and the recorded selection ([part 13](../spec/13-model-registry-and-provider-cron.md#model-source), fixtures `MR32`–`MR41`). The rest of M1-05 stays deferred.
 
 M2-04 is dropped: [part 17](../spec/17-execution-environment.md) adopts rootless Docker. SK-02 is not part of the skeleton; it is an ordinary guia-la issue.
 
-### M0: Foundations (9 issues)
+### M0: Foundations (10 issues)
 
 | Issue | Title | Part | Acceptance fixtures | Dependencies | Size |
 | --- | --- | --- | --- | --- | --- |
@@ -85,6 +85,7 @@ M2-04 is dropped: [part 17](../spec/17-execution-environment.md) adopts rootless
 | [M0-07](archive/plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Credential broker and egress proxy | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX8`, `EX9` | M0-05 | M |
 | [M0-08](archive/plan-issues/M0-08-component-index-and-conformance-harness.md) | Component index and conformance harness | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M0-03 | S |
 | [M0-09](archive/plan-issues/M0-09-role-definitions.md) | Role definitions | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR12` | M0-03 | S |
+| [M0-10](archive/plan-issues/M0-10-settings-in-target-repositories.md) | Settings in target repositories (deferred, not part of the M0 gate) | [part 12](../spec/12-policy-file.md) | `PO9`–`PO22`, `EX22`–`EX24`, `RP1` | M0-03, M0-04, M0-05 | M |
 
 Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `transistir/factory-runtime` (`crates/ledger`, `crates/factory-cli`).
 
