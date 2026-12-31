@@ -48,7 +48,7 @@ A pull request from the factory fork gets no preview from the target's own pipel
 3. The upload key reaches only the preview and staging projects. It cannot reach the live site, a domain or real data. The owner creates it, and the broker holds it.
 4. The page states its commit, is not listed by search engines, has an address of its own for each commit, never used again and with no login cookies of the product, and is removed when the pull request closes or the batch is published.
 
-A preview or staging site of a repository whose data class is not public opens only after the owner signs in, and only on a provider allowed that class; without both, nothing is uploaded and the card says so. A pull request gets static files only. Staging gets a merged commit of `main`, its server code included, with made-up content only. A database migration never reaches staging without the owner, because it is a protected change.
+A preview or staging site of a repository whose data class is not public opens only after the owner signs in, and only on a provider allowed that class; without both, nothing is uploaded and the card says so. A pull request gets static files only. The staging command runs in a sandbox of its own, never in the control plane; its only way out is the broker, which adds the staging key. Staging gets a merged commit of `main`, its server code included, with made-up content only. A database migration never reaches staging without the owner, because it is a protected change.
 
 ## Outputs
 

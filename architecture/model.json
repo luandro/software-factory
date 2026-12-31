@@ -107,7 +107,7 @@
   ],
   "rules": [
     "Cheapest qualified first; escalate on real failure; never downgrade: wait, or Maestro recovers.",
-    "Autopilot per type and repo by owner grant after 4 weeks + 10 decisions, none unsafe; regression: shadow, then 2 weeks + 10 new + fresh grant. Manual types, protected areas, diffs over 150, safety code: owner.",
+    "Autopilot per type and repo by owner grant after 4 weeks + 10 decisions, none unsafe; regression: shadow, then 2 weeks + 10 new + fresh grant. Manual types, protected areas, diffs over 150, safety code: owner. Behind a release gate: part 09.",
     "Evidence binds to the exact commit; any change resets checks and review.",
     "Rules decide, models gather facts and do the work. Up to 3 repairs, then Maestro."
   ]
