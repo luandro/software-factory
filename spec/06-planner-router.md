@@ -17,7 +17,7 @@ First match wins, walked in the order below for the proposed parts ([part 12](12
 
 | Id | If | Then |
 | --- | --- | --- |
-| P1 | Size S, or the whole change fits one small, testable PR (under the diff limit, one module) | One task, one lane |
+| P1 | Size S, or the whole change fits one small, testable PR (150 changed lines or fewer, one module) | One task, one lane |
 | P5 | A task's estimate exceeds the largest allowed task | Split again |
 | P4 | The change cannot ship in pieces without breaking main | Feature branch: tasks merge into it, then one final combined check and merge to main |
 | P3 | Parts share files or a contract | Order them: the later task waits until the earlier is approved in review |
@@ -59,7 +59,7 @@ A task that keeps failing may be re-planned by Maestro (ladder rung 5): split, r
 
 ## Dials
 
-Largest allowed task (by default the autopilot diff limit and one module, the same bounds as size S); whether feature branches are allowed (on); feature-flag preference (off); whether feature plans are shown (on).
+Largest allowed task (150 changed lines and one module, the same bounds as size S); whether feature branches are allowed (on); feature-flag preference (off); whether feature plans are shown (on).
 
 ## Acceptance fixtures
 

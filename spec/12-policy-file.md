@@ -23,7 +23,7 @@ Settings live next to what they describe, so a new repository joins by adding on
 
 - **Each target repository** holds its own settings in `.factory/`: `profile.toml` (the repository's facts: commands, runner, environment and warm-image recipe, protected areas, systems that run code on push; [part 18](18-repository-profile-and-context.md)) and `policy.toml` (its policy entry: data class, requested automation levels, added protected paths, a lower autopilot diff limit, review bots heard, connected sources, and nothing else).
 - **The factory repository** holds what every deployment shares: the code, every JSON Schema, role definitions, eval suites, scorers, the model registry ([part 13](13-model-registry-and-provider-cron.md)) and the factory-wide default dials (`policy/factory.toml`). It names no target repository; its own tests use a neutral fixture repository.
-- **The host file** on the factory machine (`/etc/factory/host.toml`, never in a repository) holds what one deployment decides and what is personal: the target repositories this factory works on, the ceiling of automation, the minimum data class and the highest autopilot diff limit it allows each one, the people whose labels count there, any protected paths it adds, people routing with contacts and quiet hours ([part 15](15-human-channel.md)), and the provider accounts the registry's entries use. Credentials stay in the environment and the credential broker, never in any of these files.
+- **The host file** on the factory machine (`/etc/factory/host.toml`, never in a repository) holds what one deployment decides and what is personal: the target repositories this factory works on, the ceiling of automation, the minimum data class and the highest autopilot diff limit it allows each one, the people whose labels count there, any protected paths it adds, whether it has a release gate ([part 09](09-merge-router-and-queue.md#release-gate)), people routing with contacts and quiet hours ([part 15](15-human-channel.md)), and the provider accounts the registry's entries use. Credentials stay in the environment and the credential broker, never in any of these files.
 
 Settings in a target repository are safe from the code the factory writes there because of four rules:
 
@@ -31,7 +31,7 @@ Settings in a target repository are safe from the code the factory writes there 
 2. **Always protected.** `.factory/**` is a protected path in every repository, whatever its profile says. A candidate that touches it is refused; the factory may propose a settings change only as a PR of its own for the owner (profile drift, policy evidence), never merge it.
 3. **Only a weaker safeguard waits for the owner.** The owner accepts a repository's settings once, at onboarding; the repository is ineligible until then. After that a merged change to `.factory/` applies by itself and is listed in the digest, and work never pauses for it. Two kinds of change wait for the owner, because the host file does not limit them:
    - **Less protection:** a protected path or a protected area's path removed or narrowed, an area declared absent, or a tool added to a role.
-   - **Different proof:** the commands, the runner, the environment, the warm-image recipe or its check script, since these decide what a passing test means; and a connected source removed or pointed elsewhere, or less watch evidence required ([part 10](10-watch.md)), since these decide what an unwatched failure looks like. A new recipe or script does not run before the owner accepts it.
+   - **Different proof:** the commands, the runner, the environment, the warm-image recipe or its check script, since these decide what a passing test means; the publish and staging commands; and a connected source removed or pointed elsewhere, or less watch evidence required ([part 10](10-watch.md)), since these decide what an unwatched failure looks like. A new recipe or script does not run before the owner accepts it.
 
    Each new version is compared, list entry by list entry, with the settings in force: what the owner accepted plus every change that applied since. So a protected path that applied by itself also waits for the owner before it can go. The settings in force are kept on the factory machine with the accepted content.
 
@@ -48,15 +48,16 @@ All behaviour that a team might reasonably disagree with is a dial in the policy
 
 | Dial | Default | Where it acts |
 | --- | --- | --- |
-| Automation per type | Ceiling: maintenance, reproduced bug: autopilot; dependency patch (for now), feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); once their ceiling is raised, dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot ([part 09](09-merge-router-and-queue.md)) | Merge |
-| Autopilot diff limit | 150 changed lines | Merge |
+| Automation per type | Ceiling: maintenance, reproduced bug: autopilot; dependency patch (for now), feature, vulnerability, security incident: manual. Autopilot types start in shadow; only an owner grant activates autopilot, after 4 local weeks, 10 qualifying decisions and no unsafe call (after a regression: 2 fresh weeks and 10 new clean decisions); once their ceiling is raised, dependency patches may pool up to half their decisions from the owner's other repositories; a confirmed regression always returns the type to shadow; manual types never use shadow or autopilot; behind a release gate, features may earn autopilot too and the 4 weeks and 2 weeks do not apply ([part 09](09-merge-router-and-queue.md)) | Merge |
+| Autopilot diff limit | 150 changed lines; 400 behind a release gate, with a second reviewer over 150 ([part 09](09-merge-router-and-queue.md#release-gate)) | Merge |
+| Release gate | Off; the owner turns it on per repository in the host file, only where a merge publishes nothing; at most one publish card a week, except for P0 and P1 | Merge, Human channel |
 | Protected paths | auth, payments, data migrations, CI workflows, infrastructure, what coding agents and hooks obey (`.claude/**`, `.mcp.json`, `AGENTS.md` and `CLAUDE.md` at any depth, hook scripts), and the configuration files, listed in the repository profile, of every system that runs code on a push or on a pull request from the factory fork (for example `vercel.json`, `netlify.toml`; [part 18](18-repository-profile-and-context.md)) | Review, Merge |
 | Effect read settle delay | 2 minutes before the first read of an unknown effect, so an eventually consistent destination can show it ([part 11](11-ledger.md)) | Ledger |
 | Effect read window | 24 hours of reads for a destination that cannot be read; then the owner checks by hand ([part 11](11-ledger.md)) | Ledger |
 | Priority thresholds | P1 at 20 affected users per hour in Sentry; the owner's label may also grant evidence-based status | Classifier |
 | Priority aging | One level per 72 hours waiting, never above P1 | Pool |
 | Lanes | Each repository starts with 1. Over a rolling 4 weeks with at least 20 dispatched tasks, add one lane when ready tasks with no declared-file overlap wait a median of more than 1 day and under 20% of ready tasks overlap; drop one when integration failures plus forced re-reviews exceed 10% of merges. Automatic, no owner grant, told in the digest; never bypasses an owner gate ([part 03](03-issue-pool-and-dispatcher.md)) | Pool, Planner |
-| Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and within the autopilot diff limit; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
+| Size thresholds | Starting defaults in the policy file, tuned by the owner: Small is one module and at most 150 changed lines; Medium is 2 or 3 modules; confidence floor 0.7. The criteria themselves are defined in [part 04](04-classifier-router.md) | Classifier |
 | Plan reserve and soak | 30% of each window for evidence-based P0 and P1; unused quota near window end runs maintenance, P3, shadow work and eval suites, then scorers; evaluation jobs use at most 10% of a window, except the suite rerun after a rollback ([part 13](13-model-registry-and-provider-cron.md)), and never quota still held as reserve | Build, Pool |
 | CI rounds per task | 2 | Build |
 | Stuck limit | While no attempt is running: P0 10 min, P1 15 min, P2 30 min, P3 2 h | Maestro |
@@ -102,7 +103,8 @@ schema_version = 1
 data_class_minimum = "public"
 label_owners = ["example-owner"]  # GitHub logins whose labels count; no repository can add one
 protected_paths = [".claude/**", "**/AGENTS.md"]
-autopilot_diff_limit = 150   # may only lower the limit
+autopilot_diff_limit = 150   # may only lower the limit; leave it out to use the factory-wide value
+release_gate = false         # true only where a merge publishes nothing; then [release_gate] below applies
 
 [repos."transistir/example".automation]   # ceiling; a type left out is manual
 maintenance = "autopilot"
@@ -131,6 +133,14 @@ shadow_min_decisions = 10    # qualifying decisions per type and repository; one
 shadow_pool_low_risk = ["dependency_patch"]  # no effect while its ceiling is manual; may count the same owner's other repositories
 shadow_pool_max_fraction = 0.5               # at most half the required decisions are pooled
 
+[release_gate]               # replaces the values of the same name above, only where the host file turns the gate on (part 09)
+feature = "autopilot"        # ceiling; the owner still approves each spec, and grants the type after its trial
+autopilot_diff_limit = 400
+second_review_over = 150     # changed lines; the second reviewer is from another model family
+shadow_weeks = 0
+reactivation_weeks = 0
+publish_card_days = 7        # at most one card in this many days; P0 and P1 at once
+
 [lanes]                      # per repository; changes are automatic, reported in the digest, no owner grant
 start = 1
 window_weeks = 4
@@ -146,7 +156,8 @@ aging_hours_per_level = 72
 aging_ceiling = "P1"
 
 [size]                       # starting defaults, tuned by the owner
-small_max_modules = 1         # Small's line limit is autopilot_diff_limit
+small_max_modules = 1
+small_max_lines = 150        # does not follow autopilot_diff_limit
 medium_max_modules = 3
 confidence_floor = 0.7
 
@@ -160,7 +171,7 @@ eval_runs_per_day = 20       # used instead until live quota readings exist; sam
 ci_rounds = 2
 attempts_per_rung = 2
 repairs_per_task = 3
-largest_task_lines = 150      # planner P5; by default equal to autopilot_diff_limit
+largest_task_lines = 150      # planner P5; does not follow autopilot_diff_limit
 
 [build]                      # the default builder (part 13, Start small)
 harness = "opencode"
@@ -270,7 +281,7 @@ These rules hold for every settings TOML file, wherever it lives: the policy def
 
 1. **Shape and content.** `schema_version` is the shape of a file; one the running binary does not know is refused. The policy file's `version` numbers its content; the other files are identified by content hash.
 2. **Unknown keys are refused**, with the key and file named, so a misspelt dial cannot silently fall back to its default. A key that is left out takes its default; one that has no default, such as a repository's `data_class`, is refused.
-3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository (`.factory/policy.toml`), then the host file, then the factory-wide value, then the default. A repository may set only the keys listed for `.factory/policy.toml` above. Automation levels, the data class and the autopilot diff limit are the exceptions to the order: the effective level is the lowest of what the repository asks, the host's ceiling and the factory-wide ceiling, the effective data class is the stricter of the repository's and the host's minimum, and the effective diff limit is the lowest value any level sets. A list set at a lower level replaces the one above it.
+3. **Layers.** A value comes from the most specific level that sets it: the issue (only where a rule allows it, such as the budget), then the repository (`.factory/policy.toml`), then the host file, then the factory-wide value, then the default. A repository may set only the keys listed for `.factory/policy.toml` above. Automation levels, the data class and the autopilot diff limit are the exceptions to the order: the effective level is the lowest of what the repository asks, the host's ceiling and the factory-wide ceiling, the effective data class is the stricter of the repository's and the host's minimum, and the effective diff limit is the lowest value any level sets. A list set at a lower level replaces the one above it. Behind a release gate, the factory-wide `[release_gate]` values replace the factory-wide values of the same name before the lowest is taken; the host file and the repository can still only lower them.
 4. **Protections only add.** `protected_paths` is the exception to rule 3: every level adds to the one above, the defaults included, and an empty list removes nothing. The default areas (auth, payments, data migrations, CI workflows, infrastructure) become paths in each repository's profile, which lists the paths of every area or states that the repository has none. Every rule that reads protected paths uses the combined list: the profile's area paths plus the factory-wide, host and repository lists, and `.factory/**` ([part 18](18-repository-profile-and-context.md)).
 5. **References resolve.** Every role a registry entry, suite or scorer names has a definition; a role has at most one suite, and every variant a task names has a prompt file; every provider in the registry has a data rule; every repository with a profile has a policy entry, and the environment its profile asks for fits the `[sandbox]` limits. That an entry passed its role's suite is checked from the ledger when its stage rises ([part 13](13-model-registry-and-provider-cron.md)).
 6. **One set.** A set is the factory revision the running binary was built from, the host file, and each target repository's `.factory/` at one commit of its default branch, the settings commit. They are checked together before the work starts, and every decision records the factory revision, the target's settings commit (and, when a stricter setting from a newer one applied, that commit and the setting), the host file's hash and the host values it used (the repository's automation ceiling, data-class minimum, diff limit, label owners and added protected paths, never contacts or quiet hours), and the hash of the settings in force with any change that was waiting, so replay uses the same settings even after the host file changes. If any check fails, that repository's work waits and the person is told; a failing factory-wide set refuses to load and the old one stays, and with no old set the factory does not start. The same checks run in CI on every PR to the factory repository. A target repository runs a check the factory publishes on every PR that touches `.factory/`, onboarding included: it validates the proposed `.factory/` files against the schemas of the factory's latest release, the unknown-key rule and their references inside the repository, and it needs neither the host file nor a `.factory/` on the base. The cross-check with the host file and the running revision happens at `factory setup` and again each time the factory loads the repository's settings; a mismatch holds that repository's work and tells the person.

@@ -22,8 +22,9 @@ The table is first-match and is walked again after each action ([part 12](12-pol
 | R5 | A bot or CI comment is open (lint, formatting, typo, dependency bot) | Fix automatically, then confirm in review |
 | R7 | A free model (from a pool or fixed) wrote any part of the candidate's history, checkpoints and repairs included, and the senior check has not accepted this exact commit | The effective senior check reviews it, before the candidate is pushed to its pull request branch or the pull request is opened or updated; it counts as R1's general review only when it meets R1's independence and context requirements (behaviour 2, Reviewer context), otherwise R1 asks for a separate one |
 | R1 | Any code change, and no independent general review yet on this exact commit | One independent general reviewer |
+| R8 | The change is over 150 lines, would merge on autopilot behind a release gate, and has no second general review on this exact commit from another model family than the first ([part 09](09-merge-router-and-queue.md#release-gate)) | One more general reviewer, from another family; without one the change waits |
 | R2 | A protected path in the policy file touched (auth, payments, data migrations, CI workflows, infrastructure by default) or a specialist-review obligation present, and no specialist review yet on this exact commit | A specialist reviewer, frontier tier |
-| R3 | UI change, and no QA result yet on this exact commit | Short QA checklist for a person |
+| R3 | UI change, no QA result yet on this exact commit, and it will not merge on autopilot behind a release gate ([part 09](09-merge-router-and-queue.md#release-gate)), where the owner tries it on staging before it goes live | Short QA checklist for a person |
 
 When no row matches, every required reviewer has reviewed the exact commit and no credible finding is open: review is complete.
 
@@ -56,7 +57,7 @@ Mid model for general review; frontier model for specialist and security review;
 
 ## People
 
-R3 QA (about 4 minutes, a numbered checklist) and R6 disputes. QA for several lanes of one issue is one message.
+R3 QA (about 4 minutes, a numbered checklist) and R6 disputes. QA for several lanes of one issue is one message, and it shares one card with the merge approval when both are due on the same commit.
 
 ## Never
 
@@ -91,6 +92,7 @@ Areas that need specialists; which types need QA; repair limit (3); reviewer ind
 | RV13 | A production run names a local or cheap model with `--senior-check` | Refused before the build starts |
 | RV14 | An evaluation run names a local model with `--senior-check` | Allowed; it fills the reviewer role, and nothing is sent outside |
 | RV15 | The senior check's plan is out of quota | The candidate waits; no other model takes the role |
+| RV17 | Release gate; a 300-line maintenance change on autopilot has one general review | A second general reviewer from another family is asked (R8); the review is not complete before |
 | RV16 | A free model wrote most of a change; after two failures the owner chose a paid builder, which made a small repair | R7 still applies: no push to the pull request branch, and no pull request, until the senior check accepts the repaired commit |
 
 ## Decisions

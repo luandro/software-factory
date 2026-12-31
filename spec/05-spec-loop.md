@@ -33,7 +33,7 @@ The router picks one activity at a time, in this fixed order. The first row that
 2. **Grill.** Remaining questions go to the person in one message: numbered, each with a recommendation and why. Answers become `decision.recorded` and are never asked again.
 3. **Critique.** The critic sees only the draft WorkSpec and the repository, never the conversation, so it reads cold. Its findings are applied when the repository proves them; otherwise they become questions.
 4. **Tests.** Acceptance criteria become executable tests or a pinned verification plan. Bugs need a test that fails on current main.
-5. **Approval.** Policy decides who approves: autopilot and shadow types are approved by policy once S7 holds; manual types (features, vulnerabilities) need the person's approval.
+5. **Approval.** Policy decides who approves: autopilot and shadow types are approved by policy once S7 holds; features, whatever their level, and vulnerabilities need the person's approval.
 6. **Binding.** The approved WorkSpec is hashed; any later edit invalidates the approval and everything built on it. The ledger holds the truth; a readable copy is written to `specs/<issue>.md` and lands with the first PR, for people and agents.
 
 ## The WorkSpec
@@ -71,7 +71,7 @@ S1 and S3 questions; S5 sign-off; approval of manual-type specs. Always one batc
 
 - Guess a product decision or preference.
 - Ask what the code or a past decision already answers.
-- Start building a manual-type issue before its spec is approved.
+- Start building a feature or a manual-type issue before its spec is approved.
 - Let the critic see the conversation it is critiquing.
 
 ## Failure and recovery

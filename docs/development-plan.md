@@ -67,6 +67,8 @@ Owner decision, 2026-12-22: after SK-01, about 10 real guia-la issues picked by 
 | M2-20, M2-21, M2-22 eval suites | A model or prompt change causes a regression the verifier missed |
 | M4 task fences | Two lanes run in parallel |
 | Per-repository settings file (M0-10) | The 10 issues are done and a second repository is named |
+| Approval card with pictures, links and Telegram approval; previews of factory pull requests | The 10 issues are done, or a merge was approved without a way to try it and turned out wrong |
+| Release gate | The 10 issues are done, and the merge router (E4-03) and M0-10 are built |
 
 One named exception (proposed, takes effect when the owner merges this change): the free builder pool is built now, without a failed run first. It is a slice of M1-05: the model source reader, the price check, automatic smoke and the recorded selection ([part 13](../spec/13-model-registry-and-provider-cron.md#model-source), fixtures `MR32`–`MR41`). The rest of M1-05 stays deferred.
 
@@ -157,6 +159,8 @@ An epic that first uses a role delivers its definition and a passing smoke run b
 - **E5-03 Maintenance cron and backlog grooming** ([part 01](../spec/01-intake-and-sources.md)): weekly findings and ideas caps, weekly P3 self-generated grooming with eligibility checks (`IN6`, `IN9`); drafts of new repository profiles by the qualified investigator.
 - **E5-04 Full Maestro recovery** ([part 14](../spec/14-maestro.md)): rung 4 approach change and rung 5 re-plan.
 - **E5-05 Advisory scorers** ([part 13](../spec/13-model-registry-and-provider-cron.md)): rubric scorers calibrated on decisions the owner already made, built only once at least 20 exist for a role; grades appear in the weekly model report and are never used by a gate, route or promotion (`MR16`, `MR17`).
+- **E5-06 Approval card, previews and Telegram approval** ([part 15](../spec/15-human-channel.md#the-approval-card), [part 17](../spec/17-execution-environment.md#previews-and-staging)): one card per approval with proof, pictures and a link; uploads by the control plane; a tap recorded as a decision (`HC13`–`HC15`, `EX25`–`EX27`). The owner creates the preview key and changes the rule in `luandro/guia-la`'s `docs/security/APPROVAL-LIST.md` about pull requests from forks first.
+- **E5-07 Release gate** ([part 09](../spec/09-merge-router-and-queue.md#release-gate)): trial by 10 decisions, second reviewer over 150 lines, batches on staging, hold and revert, publish command bound to the approved commit (`MG21`–`MG32`, `RV17`, `WA12`).
 
 ## 3. Delivery loop
 

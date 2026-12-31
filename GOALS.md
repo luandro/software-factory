@@ -54,6 +54,9 @@ turn.
   decisions and a fresh grant. Features, dependency patches (for now), vulnerabilities, incidents, protected areas, diffs over 150
   lines and the factory's own safety code always need the owner. A 24-hour watch reverts
   regressions.
+- **Approve what goes live, not every merge.** Where a merge publishes nothing, the owner can
+  turn on a release gate: 10 correct calls in a row earn autopilot, features included, and the
+  owner approves each batch from one card with proof, pictures and a staging link.
 - **Bounded loops.** Up to 3 repairs with the same criteria, at most 2 CI rounds, then
   Maestro: retry, reroute, diagnose, change approach, re-plan, call the owner, always resuming
   from the last checkpoint. Each issue has one budget, set by the owner at spec approval or

@@ -42,6 +42,8 @@ the spec or the diagram, it is defined here. No acronyms.
 | **Verifier** | Runs the repository's checks on the exact candidate. |
 | **Review** | Rules decide the required reviewers; the ladder supplies them. |
 | **Merge queue** | Lands PRs one at a time on the newest main; autopilot per type after shadow and the owner's grant; owner for protected and manual types. |
+| **Release gate** | For a repository where a merge publishes nothing: the owner approves each batch on staging before it goes live, instead of each merge. Turned on by the owner in the host file. |
+| **Approval card** | The one message that asks for an approval: recommendation, what changes, proof, pictures, a link to try, what to check, how to undo, and the buttons. |
 | **Effects and watch** | Reconciles the GitHub merge; watches 24 hours after deploy and reverts regressions. A window with no telemetry is **unobserved**, not clear. |
 | **Reflection** | Proposes updates to AGENTS.md and skills (context) and documentation, and cleans up worktrees and sandboxes; a docs- or context-only PR makes no further proposals. |
 | **Observe** | Publishes the cost and quality scorecard that feeds route health and the eval map. |
@@ -61,6 +63,7 @@ the spec or the diagram, it is defined here. No acronyms.
   grant, and return to shadow at once after an attributed regression (reactivation: 2 fresh
   weeks, 10 new clean decisions, a fresh grant); features, vulnerabilities, security incidents, protected areas, diffs over
   150 lines and the factory's own safety code (policy, verifier, permits, merge) always need the owner.
+  Behind a release gate the owner approves what goes live instead (part 09).
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to

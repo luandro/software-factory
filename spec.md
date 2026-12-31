@@ -94,7 +94,7 @@ Size (an output of the classifier's size rules) and type choose the path, so sma
 |---|---|---|---|---|
 | **Small** | direct spec | cheapest qualified route | rule-required reviewers, starting at open-code-review | per type (see Merge policy) |
 | **Medium** | spec + dependencies; owner approves features | cheapest qualified | one rung above the risk floor | per type |
-| **Large** | senior splits scope into lanes | stronger qualified model | full ladder as needed | per type; features always owner |
+| **Large** | senior splits scope into lanes | stronger qualified model | full ladder as needed | per type; features owner, or behind a release gate per type |
 
 ## Spec creation
 
@@ -118,7 +118,7 @@ The planner splits a spec into the smallest independently testable tasks, each d
 `open-code-review` (automated first pass) `sol` → `opus` → `fable` → `astra (Astra 6.3)` → `OhMyBug`: the ordered pool that review rules draw from. Review starts at the rung the risk requires and advances when a reviewer cannot establish acceptance. A change that drifts from spec resets checks and review on the new commit.
 <!-- END GENERATED:ladder -->
 
-Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes. The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it, or, for security, concurrency and data-loss problems, a reproducible analysis when no failing test is practical; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
+Review rules decide **who must review**: always one independent reviewer, a specialist for protected areas (auth, payments, data migrations, CI, infrastructure), the owner for a short QA checklist on UI changes (behind a release gate, on staging before the batch goes live). The ladder above is the ordered pool those rules draw from. Reviewers see the spec, the diff and the check results, never the builder's reasoning, and use a different model family from the builder where one qualifies. A finding counts when a failing test or the spec backs it, or, for security, concurrency and data-loss problems, a reproducible analysis when no failing test is practical; other findings are filed as P3 follow-up issues. Bot and CI comments are fixed automatically.
 
 ## Repair and recovery
 
@@ -134,13 +134,15 @@ The policy file sets each type's automation **ceiling**; the ledger records its 
 - features, dependency patches (until the verifier can accept a lockfile change), vulnerabilities and security incidents: ceiling **manual**, never shadow or autopilot: **owner approves**;
 - any protected area, or a diff over 150 lines: **owner approves**. Changes to the factory's own safety code (policy, verifier, permits, merge) always need owner review.
 
+Where a merge publishes nothing, the owner can turn on a **release gate**: maintenance, reproduced bugs and features then earn autopilot after 10 correct calls in a row and a grant, up to 400 lines with a second reviewer over 150, and the owner approves each batch on staging before it goes live ([part 09](spec/09-merge-router-and-queue.md#release-gate)). In every repository, third-party code, personal data and tracking, security fixes and weakened tests also ask the owner.
+
 No other rule merges without the owner.
 
 Merges go one at a time, through the factory's own serial merge queue once a repository has more than one lane, each re-tested on the newest main, bound to the exact verified head.
 
 ## After merge: watch, reflection, observe
 
-- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by files and release (or by first appearing after the merge, where no deploys are reported) opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types. Silence is not health: a window with no telemetry, or one that overlapped a factory outage, is unobserved and extended, never closed as clear. The one exception is a project that sends neither Sentry nor deploy events: green CI on main closes its issue, without autopilot credit. The factory pings an external dead-man switch every 10 minutes, which alerts the owner when the whole factory goes quiet.
+- **Watch:** 24 hours from deploy (or merge where no deploy events). A new error linked to the PR by files and release (or by first appearing after the merge, where no deploys are reported) opens a revert: automatic for autopilot types on confident attribution, prepared and asked for manual types. Silence is not health: a window with no telemetry, or one that overlapped a factory outage, is unobserved and extended, never closed as clear. The one exception is a project that sends neither Sentry nor deploy events: green CI on main closes its issue, without autopilot credit outside a release gate. The factory pings an external dead-man switch every 10 minutes, which alerts the owner when the whole factory goes quiet.
 - **Reflection:** propose context and doc updates (user guide, changelog, skills, architecture artifacts) and clean up ([part 18](spec/18-repository-profile-and-context.md)). A PR that only updates docs or context makes no further reflection proposals.
 - **Backlog grooming (weekly cron):** considers only open, unstarted P3 work the factory generated itself (review advice, reflection proposals, maintenance findings) that has no defect evidence, security status or owner commitment; merges duplicates and related items into one issue, keeping every reference, parks or closes items not worth pursuing. Scripts check eligibility first, clairic extracts the facts, clef scores how worth pursuing each item is, and policy thresholds decide keep, park, merge or close; uncertain items stay unchanged. Every change is recorded in the ledger with its reason and can be undone. Grooming never creates work; the weekly cap on self-generated issues stays as a safety net ([part 01](spec/01-intake-and-sources.md)).
 - **Observe:** the scorecard (cost per accepted change, human minutes, plan-window use, escaped regressions) feeds the eval map and shadow evaluation.
