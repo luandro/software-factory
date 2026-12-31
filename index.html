@@ -1249,7 +1249,7 @@ drawer.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.clo
 drawer.querySelector('.dtabs').addEventListener('keydown',e=>{const tabs=[...drawer.querySelectorAll('[role=tab]')],k=tabs.indexOf(e.target);if(k<0)return;const n={ArrowRight:k+1,ArrowLeft:k-1,Home:0,End:tabs.length-1}[e.key];if(n==null)return;e.preventDefault();e.stopPropagation();selectTab(tabs[(n+tabs.length)%tabs.length],true)});
 function trapTab(e,root){const f=[...root.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&!el.hidden&&el.getClientRects().length);if(!f.length){e.preventDefault();return}const i=f.indexOf(document.activeElement);if(e.shiftKey){if(i<=0){e.preventDefault();f[f.length-1].focus()}}else if(i<0||i===f.length-1){e.preventDefault();f[0].focus()}}
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.key==='Tab'){const gp=$('gpop');if(!gp.hidden)trapTab(e,gp);else if(!started&&(document.activeElement===document.body||$('start').contains(document.activeElement)))trapTab(e,$('start'));if(e.defaultPrevented)return}
+  if(e.key==='Tab'){const gp=$('gpop');if(!gp.hidden)trapTab(e,gp);else if(!started&&!dlg.open&&(document.activeElement===document.body||$('start').contains(document.activeElement)))trapTab(e,$('start'));if(e.defaultPrevented)return}
   if(e.key==='Escape'&&hidePop())return;
   if(e.target.closest&&e.target.closest('#gpop'))return;
   if(e.key==='Escape'){if(zoomed)zoomOut(()=>{});else if(drawer.classList.contains('open'))toggleDrawer(false)}
