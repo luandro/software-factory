@@ -301,6 +301,13 @@ class BuildIndexRulesTest(unittest.TestCase):
         self.mutate("index.html", "{at:'build',t:'build',m:['B1']}", "'oops'")
         self.assertFails("is not an object")
 
+    def test_story_step_with_a_list_for_a_name_fails_cleanly(self):
+        for bad in ("{at:['build'],t:'build',m:['B1']}", "{at:'build',t:'build',m:[['B1']]}"):
+            with self.subTest(bad):
+                self.write("index.html", PAGE)
+                self.mutate("index.html", "{at:'build',t:'build',m:['B1']}", bad)
+                self.assertFails("needs text in at and in every m entry")
+
     def test_station_tables_that_are_not_a_list_fail_cleanly(self):
         self.mutate("index.html", "['build'],'r']", "'build','r']")
         self.assertFails("not a list of names")
@@ -407,6 +414,13 @@ class BuildIndexRulesTest(unittest.TestCase):
         self.assertEqual(b.JsParser(r"'a\nb\t\x41\u0042\u{43}\'\q'").value(), "a\nb\tABC'q")
         with self.assertRaisesRegex(b.BuildError, "escape"):
             b.JsParser(r"'\u00'").value()
+
+    def test_line_continuations_and_padded_escapes_are_decoded(self):
+        for end in ("\n", "\r", "\r\n"):
+            self.assertEqual(b.JsParser("'abc\\" + end + "def'").value(), "abcdef")
+        self.assertEqual(b.JsParser(r"'\u{0001F600}'").value(), "\U0001F600")
+        with self.assertRaisesRegex(b.BuildError, "escape"):
+            b.JsParser(r"'\u{110000}'").value()
 
     def test_backtick_strings_are_read_and_expressions_rejected(self):
         self.assertEqual(b.JsParser("\x60plain\x60").value(), "plain")

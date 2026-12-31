@@ -990,7 +990,7 @@ function animate(done){
 function focusSel(el,root){
   if(!el||!root||!root.contains(el))return null;
   if(el.id)return '#'+el.id;
-  for(const a of ['data-open','data-cast','data-g','data-k','data-i','data-z','data-zclose','data-rerun','data-how'])if(el.hasAttribute(a))return '['+a+'="'+el.getAttribute(a)+'"]';
+  for(const a of ['data-open','data-cast','data-g','data-k','data-i','data-z','data-zoom','data-zclose','data-rerun','data-how'])if(el.hasAttribute(a))return '['+a+'="'+el.getAttribute(a)+'"]';
   if(el.matches('.chev'))return '.chev';
   if(el.matches('summary'))return 'summary';
   if(el.matches('button'))return 'button';
@@ -1125,7 +1125,10 @@ function paintZ(){document.querySelectorAll('#ins [data-z], #zin [data-z]').forE
   paintSay();
   document.querySelectorAll('#zin .xr').forEach((el,i)=>el.classList.toggle('in',i<exShown));
   const cur=$('inscur');if(cur)cur.textContent=zcur;const su=$('zsum');if(su)su.textContent=zsum}
-function paintSay(){const b=$('zsay');if(!b)return;const id=zpick||zcurId;const x=id&&zx(id);
+function paintSay(){const b=$('zsay');if(!b)return;const held=focusSel(document.activeElement,b);fillSay(b);
+  // New words replace the focused one: keep focus in the panel.
+  if(held&&!b.contains(document.activeElement)){const t=b.querySelector(held)||$('zin').querySelector('[data-zclose]');if(t)t.focus({preventScroll:true})}}
+function fillSay(b){const id=zpick||zcurId;const x=id&&zx(id);
   if(!x){if(b.dataset.say!=='idle'){b.dataset.say='idle';delete b.dataset.body;b.dataset.speaker='';b.innerHTML='<p class="idle">The crew is about to start. Each step will appear here in plain words.</p>'}return}
   b.dataset.say='';
   const c=CAST[x[0]],st=zst[id],w=curP&&curP.why[id];
@@ -1212,8 +1215,8 @@ $('zin').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[
 $('zin').addEventListener('keydown',e=>{const z=e.target.closest('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();zpick=zpick===z.dataset.z?null:z.dataset.z;paintZ()}});
 call.addEventListener('toggle',e=>{if(e.target.matches('details.more'))moreOpen=e.target.open},true);
 let popFrom=null;
-function showPop(el,title,emoji,role,text,kind){popFrom=el;const p=$('gpop');p.innerHTML=`<button class="x" data-gclose="1" aria-label="Close">✕</button><div class="gph">${emoji?`<span class="gfe" aria-hidden="true">${emoji}</span>`:''}<div><b id="gptitle">${title}</b>${role?`<small>${role}</small>`:''}</div></div><p>${text}</p>${kind&&KIND[kind]?`<p class="kd k-${kind}"><b>${KIND[kind][0]}.</b> ${KIND[kind][1]}</p>`:''}`;p.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(330,innerWidth-24);p.style.width=w+'px';p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';const ph=p.offsetHeight;let y=r.bottom+8;if(y+ph>innerHeight-12)y=Math.max(12,r.top-8-ph);p.style.top=y+'px';p.focus({preventScroll:true})}
-const hidePop=()=>{const p=$('gpop');if(p.hidden)return false;const back=p.contains(document.activeElement)&&popFrom&&popFrom.isConnected;p.hidden=true;if(back)popFrom.focus();popFrom=null;return true};
+function showPop(el,title,emoji,role,text,kind){popFrom=el;const p=$('gpop');p.innerHTML=`<button class="x" data-gclose="1" aria-label="Close">✕</button><div class="gph">${emoji?`<span class="gfe" aria-hidden="true">${emoji}</span>`:''}<div><b id="gptitle">${title}</b>${role?`<small>${role}</small>`:''}</div></div><p>${text}</p>${kind&&KIND[kind]?`<p class="kd k-${kind}"><b>${KIND[kind][0]}.</b> ${KIND[kind][1]}</p>`:''}`;p.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(330,innerWidth-24);p.style.width=w+'px';p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';const ph=p.offsetHeight;let y=r.bottom+8;if(y+ph>innerHeight-12)y=Math.max(12,r.top-8-ph);p.style.top=y+'px';$('start').removeAttribute('aria-modal');p.focus({preventScroll:true})}
+const hidePop=()=>{const p=$('gpop');if(p.hidden)return false;const back=p.contains(document.activeElement)&&popFrom;p.hidden=true;$('start').setAttribute('aria-modal','true');if(back){const t=popFrom.isConnected?popFrom:zoomed&&$('zin').querySelector('[data-zclose]')||$('fig');t.focus({preventScroll:true})}popFrom=null;return true};
 document.addEventListener('click',e=>{const t=e.target.closest('.term,[data-cast]');if(t){e.stopPropagation();e.preventDefault();if(t.dataset.g!=null){const g=GLOS[+t.dataset.g],c=CAST[g[1]];showPop(t,g[2],c?c[0]:'',c?(c[1]===g[2]?c[2]:c[1]+' · '+c[2]):'',g[3],c?c[4]:'')}else{const c=CAST[t.dataset.cast];if(c)showPop(t,c[1],c[0],c[2],c[3],c[4])}return}if(e.target.closest('[data-gclose]')||!e.target.closest('#gpop'))hidePop()},true);
 $('navz').addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b)return;const v=b.dataset.nz;if(v==='auto'){autoZ=!autoZ;b.setAttribute('aria-pressed',autoZ);if(!autoZ&&zoomed)zoomOut(()=>{});return}if(v==='fit')fit();else zoomBy(v==='in'?1.4:1/1.4)});
 // drag to pan, pinch and wheel to zoom
