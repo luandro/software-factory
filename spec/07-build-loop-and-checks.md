@@ -35,7 +35,7 @@ These are gates, not a router: every check runs, in this order, on every candida
 | --- | --- | --- |
 | G0 | Shift-left tools the builder may call any time: lint, type check, unit tests of touched files | Builder fixes; not counted as an attempt |
 | G1 | Bugs: the reproducing test fails before the fix and passes after | Attempt failed |
-| G2 | Full pinned suite passes; no test removed, skipped or weakened | Attempt failed |
+| G2 | Full pinned suite passes; no test removed, skipped or weakened | Attempt failed. Exception: a test the WorkSpec names, which passes here and asks the owner before the merge (M2) |
 | G3 | Scope judge: the diff touches only declared files and only what the spec asked | Veto; builder undoes the extra changes |
 | G4 | At most 2 CI rounds on the fork | Maestro takes over |
 
@@ -120,4 +120,4 @@ Ladder per task type; frontier reserve share; CI rounds (2); attempts per rung (
 - Test strength starts as line coverage of declared files plus acceptance tests that fail on main; mutation score is added later.
 - The harness is part of each registry entry ([part 13](13-model-registry-and-provider-cron.md)) and is shadow-tested together with its model; any harness must route model calls through the credential broker.
 - The simulated user (M2-18) is adopted: a Playwright driver walks the feature-map flows a change touches and writes the proof-of-work bundle; a failed flow, a console error or a missing bundle on a UI change blocks review (owner, 2026-12-11).
-- A deterministic weakened-test check compares every edited test file with base; removed or loosened assertions, skips, deleted cases, unexplained snapshot updates and raised timeouts or retries fail it unless the WorkSpec names that test. A model may phrase the finding, never decide it (owner, 2026-12-14).
+- A deterministic weakened-test check compares every edited test file with base; removed or loosened assertions, skips, deleted cases, unexplained snapshot updates and raised timeouts or retries fail it unless the WorkSpec names that test. A model may phrase the finding, never decide it (owner, 2026-12-14). When the WorkSpec names the test, the check passes but still records `test_weakened` with the lines, and the merge router then asks the owner (M2, [part 09](09-merge-router-and-queue.md)).

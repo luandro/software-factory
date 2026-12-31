@@ -39,6 +39,17 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 A failed check makes the repository ineligible (blocked), not degraded.
 
+## Previews and staging
+
+A pull request from the factory fork gets no preview from the target's own pipeline, because that would run its code beside a secret. The factory makes the link itself:
+
+1. The verifier sandbox builds the site, with no key and no network, as for any check.
+2. The control plane scans the finished files for secrets and uploads them, through the permit gate. It runs nothing from them.
+3. The upload key reaches only the preview and staging projects. It cannot reach the live site, a domain or real data. The owner creates it, and the broker holds it.
+4. The page states its commit, is not listed by search engines, has an address of its own for each commit, never used again and with no login cookies of the product, and is removed when the pull request closes or the batch is published.
+
+A preview or staging site of a repository whose data class is not public opens only after the owner signs in, and only on a provider allowed that class; without both, nothing is uploaded and the card says so. A pull request gets static files only. The staging command runs in a sandbox of its own, never in the control plane; its only way out is the broker, which adds the staging key. Staging gets a merged commit of `main`, its server code included, with made-up content only. A database migration never reaches staging without the owner, because it is a protected change.
+
 ## Outputs
 
 `sandbox.started`, `sandbox.ended`, `permit.issued`, `permit.denied`, `effect.intent`, `effect.done`, `effect.failed`, `effect.unknown`, `effect.reconciled`, `effect.cancelled`, `fork_settings.confirmed`, `fork_settings.failed`, `connected_systems.confirmed`, `settings.confirmed`, `eligibility.checked`.
@@ -118,6 +129,10 @@ Destinations the egress proxy allows; sandbox CPU, memory and time limits; warm 
 | EX22 | An autopilot merge of a maintenance change has its permit; before it is sent, the owner sets maintenance to manual in the host file | Merge refused at the recheck; the change waits for the owner's approval |
 | EX23 | The owner removes a repository from the host file while a push to its fork is pending | Push refused; nothing more is sent for that repository |
 | EX24 | Only quiet hours change in the host file between permit and push | The push goes ahead |
+| EX25 | A factory pull request changes the build script to print environment variables | The build has no key to print; the upload runs outside it |
+| EX26 | The built files hold a registered secret | Upload refused; handled as a secret leak: the work stops and the owner is paged ([part 16](16-security-track.md)) |
+| EX27 | The preview key is used against the live site's project | Refused by the provider; `factory doctor` checks at setup that the key cannot reach it |
+| EX28 | A repository of class internal; a pull request copies a private document into the built site | Only the signed-in owner can open the preview; with no sign-in set up, nothing is uploaded |
 
 ## Decisions
 

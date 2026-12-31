@@ -57,7 +57,7 @@ Every external action is one intent record, written before the call:
 
 | Field | Meaning |
 | --- | --- |
-| `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, merge, revert |
+| `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, preview or staging upload, merge, revert |
 | `operation_id`, `attempt`, `retry_of` | The one effect on one target this intent performs (never only its kind), its attempt number, and the failed or cancelled intent it retries, if any |
 | `idempotency_key` | Identifies one attempt of the operation: derived from `operation_id` and `attempt` (the first attempt is 1, each new attempt adds one, and an operation never has two intents with the same attempt). A resend of the same intent keeps it; a new attempt gets a new one |
 | Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, the settings commit and host file hash ([part 12](12-policy-file.md#configuration-contract)), and the grant it uses |
@@ -76,6 +76,7 @@ Any change to an input or authorization invalidates the intent, except that a ch
 | PR update, label | The PR or issue holds the intended values | Never proved: a person may have changed it back, so the owner is asked |
 | Comment | A comment by the factory carries this intent's `effect_id` in a hidden marker | Every page of the comments was read and none carries it |
 | Merge, revert merge | The PR is merged at the expected head | The PR is open at the expected head |
+| Preview or staging upload | The address of this commit serves its content hash | The address answers that it holds nothing; each commit has its own address, so a late upload never replaces another commit |
 
 Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. After a change of lead, no intent is sent or resent, and no read proves an effect absent, until the wait in [part 20](20-nodes-and-council.md) is over, because an earlier lead could still send before that. An intent moves only as this table says:
 

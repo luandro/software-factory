@@ -25,6 +25,7 @@ The repository profile is what makes the factory general: everything specific to
 | Docs to keep updated | User guide, changelog, architecture docs, skills |
 | Sentry project and release naming | For triage and watch |
 | Watch evidence | Whether the project sends Sentry events, whether it sends deploy events, and whether a deploy event is required; a project that sends neither gets a CI-only watch ([part 10](10-watch.md)) |
+| Publish command | Only for a repository with a release gate: the command that puts one commit on the live site, and the one that puts it on staging ([part 09](09-merge-router-and-queue.md#release-gate)). The profile lists every script and configuration file they run and every repository file those load, and all of them are protected paths. A change to either command waits for the owner ([part 12](12-policy-file.md#where-settings-live)) |
 
 ## Behaviour
 

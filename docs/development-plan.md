@@ -67,6 +67,8 @@ Owner decision, 2026-12-22: after SK-01, about 10 real guia-la issues picked by 
 | M2-20, M2-21, M2-22 eval suites | A model or prompt change causes a regression the verifier missed |
 | M4 task fences | Two lanes run in parallel |
 | Per-repository settings file (M0-10) | The 10 issues are done and a second repository is named |
+| Approval card with pictures, links and Telegram approval; previews of factory pull requests | The 10 issues are done, or a merge was approved without a way to try it and turned out wrong |
+| Release gate | The 10 issues are done, and M0-10, the merge router (E4-03), the watch (E4-04), autopilot grants (E5-01) and the approval card with previews (E5-06) are built |
 
 One named exception (proposed, takes effect when the owner merges this change): the free builder pool is built now, without a failed run first. It is a slice of M1-05: the model source reader, the price check, automatic smoke and the recorded selection ([part 13](../spec/13-model-registry-and-provider-cron.md#model-source), fixtures `MR32`–`MR41`). The rest of M1-05 stays deferred.
 
@@ -145,7 +147,7 @@ An epic that first uses a role delivers its definition and a passing smoke run b
 
 - **E4-01 Parallel lanes and automatic lane rule** ([part 03](../spec/03-issue-pool-and-dispatcher.md)): concurrent lanes with file and domain-rule claims, daily rolling-window lane limit updates (`PL9`–`PL12`).
 - **E4-02 Multi-task planner** ([part 06](../spec/06-planner-router.md)): parallel task decomposition, shared-file ordering, feature branches when partial shipping breaks main (`PN2`, `PN3`).
-- **E4-03 Merge router in shadow and serial queue** ([part 09](../spec/09-merge-router-and-queue.md)): merge router, serial merge queue, destination guard (`MG1`–`MG10`).
+- **E4-03 Merge router in shadow and serial queue** ([part 09](../spec/09-merge-router-and-queue.md)): merge router, serial merge queue, destination guard (`MG1`–`MG10`, `MG22`, `MG23`, `MG32`).
 - **E4-04 Post-merge watch and dead-man switch** ([part 10](../spec/10-watch.md)): 24-hour deploy-aware watch, Sentry incident linking, revert PRs, unobserved-window handling, external 10-minute heartbeat; after each deploy the M2-18 simulated user explores the whole app (every feature-map flow, not only the changed ones) and files issues with its evidence bundle for what breaks (owner, 2026-12-14; needs fixture) (`WA1`–`WA7`).
 - **E4-05 Reflection PRs** ([part 18](../spec/18-repository-profile-and-context.md)): post-merge context and doc proposals with no-loop guard (`RP5`).
 - **E4-06 Zoomable animated factory map** ([part 19](../spec/19-visualizations.md)): live L0/L1/L2 map with station rule-match counts and issue journey replay (`VZ3`, `VZ4`).
@@ -157,6 +159,8 @@ An epic that first uses a role delivers its definition and a passing smoke run b
 - **E5-03 Maintenance cron and backlog grooming** ([part 01](../spec/01-intake-and-sources.md)): weekly findings and ideas caps, weekly P3 self-generated grooming with eligibility checks (`IN6`, `IN9`); drafts of new repository profiles by the qualified investigator.
 - **E5-04 Full Maestro recovery** ([part 14](../spec/14-maestro.md)): rung 4 approach change and rung 5 re-plan.
 - **E5-05 Advisory scorers** ([part 13](../spec/13-model-registry-and-provider-cron.md)): rubric scorers calibrated on decisions the owner already made, built only once at least 20 exist for a role; grades appear in the weekly model report and are never used by a gate, route or promotion (`MR16`, `MR17`).
+- **E5-06 Approval card, previews and Telegram approval** ([part 15](../spec/15-human-channel.md#the-approval-card), [part 17](../spec/17-execution-environment.md#previews-and-staging)): one card per approval with proof, pictures and a link; uploads by the control plane; a tap recorded as a decision (`HC13`–`HC15`, `EX25`–`EX28`). The owner creates the preview key and changes the rule in `luandro/guia-la`'s `docs/security/APPROVAL-LIST.md` about pull requests from forks first.
+- **E5-07 Release gate** ([part 09](../spec/09-merge-router-and-queue.md#release-gate)): trial by 10 decisions, second reviewer over 150 lines, batches on staging, hold and revert, publish command bound to the approved commit (`MG21`, `MG24`–`MG31`, `MG33`–`MG37`, `RV17`, `WA12`–`WA14`).
 
 ## 3. Delivery loop
 

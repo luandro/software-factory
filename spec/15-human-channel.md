@@ -35,9 +35,10 @@ People and their routing live in the host file on the factory machine, never in 
 | --- | --- | --- |
 | Page | C1 security incident; security track SE1 and SE5; a P0 set by a person | Acknowledge, then free text |
 | Questions | Spec S1, S3 | Numbered answers; one tap accepts all recommendations |
-| Spec approval | Spec S5 and manual types | Approve, read, or comment |
+| Spec approval | Spec S5, features and manual types | Approve, read, or comment |
 | QA checklist | Review R3 | All good, or report a problem with a note |
 | Merge approval | Merge M2, M3; shadow merges (M5) | Approve, show change, hold |
+| Ready to publish | A batch behind a release gate ([part 09](09-merge-router-and-queue.md#release-gate)) | Approve all, or hold one with a reason |
 | Dispute | Review R6 | Pick a position, or reply |
 | Repository approval | Onboarding: profile and fork-safety ([parts 17](17-execution-environment.md) and [18](18-repository-profile-and-context.md)) | Approve, or edit first |
 | Regression | Watch W2, W4 | Merge revert, investigate, ignore with reason |
@@ -53,8 +54,9 @@ People and their routing live in the host file on the factory machine, never in 
 | --- | --- | --- |
 | Security incident or leaked secret (C1, SE1, SE5) | Breach response needs a person now | Page immediately |
 | Open product decision or preference (S1, S3) | Only you know intent and taste | Next digest, or now if it blocks a P1 |
-| Feature spec approval (S5, manual types) | Commits the team to building it | Next digest |
+| Feature spec approval (S5, features and manual types) | Commits the team to building it | Next digest |
 | UI change QA (R3) | Look and feel needs human eyes | Next digest |
+| A batch is ready to publish ([part 09](09-merge-router-and-queue.md#release-gate)) | You decide what visitors see | At most weekly; at once for P0, P1 and the revert of a published change |
 | Merge in a protected area or of a manual type (M2, M3) | Policy reserves it | Immediately for P0 and P1, else digest |
 | Merge of a type still in shadow (M5) | You merge while autopilot is being earned | Next digest |
 | Review dispute evidence cannot settle (R6) | Both positions are reasonable; you decide | Next digest, or now if it blocks a P1 |
@@ -66,6 +68,25 @@ People and their routing live in the host file on the factory machine, never in 
 | Maestro's last rung | Automatic recovery is exhausted | Per priority |
 | Issue budget used up (D6, B7) | Only you decide to spend more | Immediately for evidence-based P1, else digest |
 | Promoting a model to an unchecked role | Mistakes could slip past tests | Weekly |
+
+## The approval card
+
+> **Not built yet.** It waits for the ten guia-la issues ([development plan](../docs/development-plan.md)). Until then the factory posts its card on GitHub, without pictures, link or buttons.
+
+Every merge and publish approval is one card that can be judged on a phone in under a minute. It holds, in this order:
+
+1. **Recommendation** in one sentence, and why this needs the owner.
+2. **What changes** for a person who uses the product, in plain words.
+3. **Proof:** for a bug, which test failed before and passes now; for a feature, its acceptance tests; for a migration, the check its spec names; for maintenance, that behaviour did not change. Then the result of the whole suite and what the reviewers found.
+4. **Look:** screenshots of each changed screen, before and after, and a short video when steps or movement changed.
+5. **Try it:** a link to a preview or to staging that serves this exact commit, with the steps to try. When there is none, the card says so and why.
+6. **Check yourself:** what the factory could not check. Never left out: "nothing" is written when it is nothing.
+7. **Undo:** how to take it back.
+8. **Buttons:** Approve, and Hold with "broken or not as planned" or "changed my mind".
+
+A publish card has 2 to 5 for each change in the batch. A card is sent only when its proof is complete for the exact commit. A new commit on the pull request voids a merge card, and the old buttons then do nothing. A publish card stays about its own commit when `main` moves, and is void when a change in its batch is held, reverted or linked to a regression.
+
+**A tap is an approval** once the ledger records it as `decision.recorded`. The adapter accepts it only from the owner's Telegram account id, from a button made for one exact commit that works once. No sandbox or coding agent may read the bot's credential, which can send cards but cannot tap for the owner. A tap never accepts a settings change that needs the password ([part 12](12-policy-file.md#where-settings-live)).
 
 ## Message rules
 
@@ -82,7 +103,7 @@ When decisions pile up, waiting gets worse: PRs go stale as main moves, re-tests
 
 1. Before a question goes to the owner, the cheapest qualified senior reviewer checks it once per candidate and question, charged to the issue's budget and repeated only on material new evidence; it may settle a blocker only through evidence, never delays an urgent notification, and leaves a short summary and a recommendation. The check is optional: it is skipped when the issue has no budget left or no permitted qualified senior exists, and it is never a prerequisite for asking the owner, including for a budget increase.
 2. Items that wait only because reviewers disagreed or were unsure may be settled by the stronger reviewers.
-3. Hard owner gates still wait: feature specs, UI QA, protected or manual-type merges, releases. No model approves on a person's behalf.
+3. Hard owner gates still wait: feature specs, UI QA, protected or manual-type merges, batches ready to publish. No model approves on a person's behalf.
 4. At 5 distinct unresolved owner decisions across all repositories (policy dial), asks not yet delivered included, new work that will need the owner is deferred before it spends anything (D7, [part 03](03-issue-pool-and-dispatcher.md)) and resumes automatically below 5. Work that needs no owner decision, evidence-based P0 and P1 and security incidents continue. The same limit stops the model registry from starting evaluations or role proposals that would need the owner ([part 13](13-model-registry-and-provider-cron.md)).
 
 ## Behaviour
@@ -109,6 +130,7 @@ The `factory` command line is the operator's direct way in. It works without Her
 | `factory reconcile`, `factory rebuild` | Reconcile unknown effects with their destinations; rebuild state files from the ledger |
 | `factory migrate <capability> <shadow\|active\|rollback>` | Move one responsibility between the old and new implementation ([milestones](milestones.md)) |
 | `factory release rollback <version>` | Restore the previous factory release; the ledger is untouched |
+| `factory publish <repository>` | Behind a release gate, run by the owner: publish the approved commit and no other ([part 09](09-merge-router-and-queue.md#release-gate)) |
 | `factory ui` | Serve the views over loopback |
 
 **Output.** Standard output carries one JSON envelope with `ok`, `settled`, the exit namespace and the result (run id, attempt id, sequence, evidence hash, tokens, plan share used, model, what it is blocked on, anything unknown); diagnostics go to standard error. `ok` and `settled` are separate, and an unknown outcome never maps to success or to not started.
@@ -161,6 +183,9 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 | HC10 | Merge waits only because two reviewers disagreed | One pre-check by the cheapest qualified senior, charged to the issue; the owner sees it only if evidence does not settle it; not repeated without new evidence |
 | HC11 | Owner answers a question in a way that can be read two ways | One follow-up with a summary to confirm; workers get only the confirmed summary |
 | HC12 | Owner answers "yes", picks an option, or gives a clear value | Recorded as given, with no confirmation step; workers get the question and the answer word for word |
+| HC13 | The owner taps Approve on a card whose commit has been replaced | Nothing is approved; a card for the new commit follows when its proof is complete |
+| HC14 | Someone else in the chat taps Approve, or a coding agent calls the adapter with the owner's name | Refused and recorded |
+| HC15 | A UI change has no preview link, because the upload failed | The card is not sent as complete; the factory retries, then says there is no link and why |
 
 ## Decisions
 
@@ -171,4 +196,5 @@ Digest time (one digest, 09:00 local); quiet hours per person; urgency per kind;
 - Owner answers reach workers word for word. Only an ambiguous answer is turned into a summary, and the owner confirms that one; an unconfirmed rewording never reaches a worker (owner, 2026-12-22), replacing the 2026-12-14 rule that confirmed every answer.
 - Until a second person joins, only the owner role and the GitHub and Telegram adapters are built (proposed 2026-12-22).
 - Until a second person joins, the owner has one Hermes profile per project, `factory-owner`, for product and maintainer work together; only one project for now (owner, 2026-12-30).
-- Until the ledger records Telegram answers as `decision.recorded`, a Telegram tap or message answers questions but approves nothing; a request that needs an approval shows the exact text to post on GitHub, not an Approve button; for a repository's settings it shows the `factory confirm settings` command instead. The owner approves on GitHub: a label on an issue lets work on it start and approves no commit, and a change is approved by merging it or, except on a pull request the factory opened, by a comment naming its exact commit; there the factory takes an owner's comment as feedback to work on. `factory confirm` covers only the fork's settings, the connected systems and a repository's settings; the last also needs the owner's password ([part 12](12-policy-file.md#where-settings-live)). Agents share the owner's GitHub account for now, so these show what was done, not who did it, and no automatic merge (M6) or autopilot grant may rest on them; an agent never posts an approval or applies an approving label on its own (owner, 2026-12-30).
+- Until the ledger records Telegram answers as `decision.recorded`, a Telegram tap or message answers questions but approves nothing; a request that needs an approval shows the exact text to post on GitHub, not an Approve button; for a repository's settings it shows the `factory confirm settings` command instead. The owner approves on GitHub: a label on an issue lets work on it start and approves no commit, and a change is approved by merging it or, except on a pull request the factory opened, by a comment naming its exact commit; there the factory takes an owner's comment as feedback to work on. `factory confirm` covers only the fork's settings, the connected systems, a repository's settings and the publish access of a release gate; the last two also need the owner's password ([part 12](12-policy-file.md#where-settings-live)). Agents share the owner's GitHub account for now, so these show what was done, not who did it, and no automatic merge (M6) or autopilot grant may rest on them; an agent never posts an approval or applies an approving label on its own (owner, 2026-12-30).
+- A tap in Telegram by the owner approves the exact commit on the card, once the ledger records it; every approval is one card with proof, pictures and a link to try (owner, 2026-12-31).
