@@ -35,7 +35,7 @@ These are gates, not a router: every check runs, in this order, on every candida
 | --- | --- | --- |
 | G0 | Shift-left tools the builder may call any time: lint, type check, unit tests of touched files | Builder fixes; not counted as an attempt |
 | G1 | Bugs: the reproducing test fails before the fix and passes after | Attempt failed |
-| G2 | Full pinned suite passes; no test removed, skipped or weakened | Attempt failed Exception: a test the WorkSpec names, which passes here and asks the owner before the merge (M2) |
+| G2 | Full pinned suite passes; no test removed, skipped or weakened | Attempt failed. Exception: a test the WorkSpec names, which passes here and asks the owner before the merge (M2) |
 | G3 | Scope judge: the diff touches only declared files and only what the spec asked | Veto; builder undoes the extra changes |
 | G4 | At most 2 CI rounds on the fork | Maestro takes over |
 
