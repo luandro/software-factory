@@ -310,7 +310,9 @@ def main():
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     for path, text in ((OUT, svg), (OUT_MERMAID, mermaid), *docs.items()):
-        write_atomic(path, text)
+        # Keep a CRLF checkout's line endings: the text was read with LF.
+        crlf = path.exists() and b"\r\n" in path.read_bytes()
+        write_atomic(path, text.replace("\n", "\r\n") if crlf else text)
     print(f"wrote {OUT.relative_to(ROOT)}, {OUT_MERMAID.name} and {len(docs)} doc block file(s)")
 
 
