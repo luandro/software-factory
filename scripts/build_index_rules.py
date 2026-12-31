@@ -14,7 +14,8 @@ Both modes also fail, with a message, when:
   first column holds rule ids: its header is Id, Rule id or Rule, or its first
   cell looks like an id (D1, TR3);
 - a rule id appears twice;
-- a rule table row has no rule id, too many cells, or repeats an id;
+- a rule table row has no rule id, a different number of cells from its header,
+  or more than 3 cells;
 - a story step lights a rule id, or names a table (t:'...'), that its
   station (EX[at][3] in index.html) does not show;
 - a station's "Full spec" link names a file that does not exist under spec/;
@@ -66,6 +67,14 @@ class BuildError(Exception):
 ID = re.compile(r"[A-Z]+\d+")
 SEPARATOR = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 FENCE = re.compile(r"^\s*(\x60{3,}|~{3,})(.*)$")
+
+
+def read_text(path, newline=None):
+    try:
+        with open(path, encoding="utf-8", newline=newline) as handle:
+            return handle.read()
+    except UnicodeDecodeError as err:
+        raise BuildError(f"{path} is not valid utf-8 ({err.reason} at byte {err.start})")
 
 
 def md_to_text(cell):
@@ -144,7 +153,7 @@ def rule_tables(spec_dir):
     """Every rule table in spec/: {(file, heading): rows}."""
     found = {}
     for path in sorted(Path(spec_dir).glob("*.md")):
-        for heading, header, rows in markdown_tables(path.read_text(encoding="utf-8")):
+        for heading, header, rows in markdown_tables(read_text(path)):
             if not is_rule_table(heading, header, rows):
                 continue
             key = (path.name, heading)
@@ -173,14 +182,17 @@ def build_tables(spec_dir, tables=TABLES):
             if not cells or not ID.fullmatch(cells[0]):
                 errors.append(f"{where}: row without a rule id: {cells}")
                 continue
-            if len(cells) != len(header) or len(cells) > 3:
-                errors.append(f"{where}: row {cells[0]} has {len(cells)} cells but the header has {len(header)}"
-                              " (at most 3; escape a pipe inside a cell as \\|)")
-                continue
             if cells[0] in seen:
                 errors.append(f"rule id {cells[0]} appears twice: in '{seen[cells[0]]}' and '{key}'")
                 continue
             seen[cells[0]] = key
+            if len(cells) != len(header):
+                errors.append(f"{where}: row {cells[0]} has {len(cells)} cells but the header has {len(header)}"
+                              " (escape a pipe inside a cell as \\|)")
+                continue
+            if len(cells) > 3:
+                errors.append(f"{where}: row {cells[0]} has {len(cells)} cells; at most 3 fit the table in index.html")
+                continue
             cells = (cells + ["", ""])[:3]
             rows.append([cells[0]] + [md_to_text(c) for c in cells[1:]])
         if not rows:
@@ -218,6 +230,9 @@ def replace_block(page, block):
     return page[:start] + block + page[end:]
 
 
+ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "v": "\v", "0": "\0"}
+
+
 class JsParser:
     """Reads the JavaScript literals index.html uses: objects, arrays, strings, numbers, null."""
 
@@ -240,7 +255,7 @@ class JsParser:
             return self.arr()
         if ch in ("'", '"', "\x60"):
             return self.string()
-        m = re.compile(r"-?\d+(\.\d+)?|null|true|false").match(self.text, self.i)
+        m = re.compile(r"-?\d+(\.\d+)?|(?:null|true|false)(?![\w$.])").match(self.text, self.i)
         if not m and self.refs:
             ref = re.compile(r"[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*").match(self.text, self.i)
             if ref:
@@ -261,8 +276,7 @@ class JsParser:
             if ch == "\\":
                 if self.i + 1 >= len(self.text):
                     self.fail("a string ending in a backslash")
-                out.append(self.text[self.i + 1])
-                self.i += 2
+                out.append(self.escape())
                 continue
             if ch == quote:
                 self.i += 1
@@ -272,6 +286,21 @@ class JsParser:
             out.append(ch)
             self.i += 1
         self.fail("a string")
+
+    def escape(self):
+        """The text one backslash escape stands for."""
+        ch = self.text[self.i + 1]
+        if ch not in "xu":
+            self.i += 3 if self.text.startswith("\r\n", self.i + 1) else 2
+            # A backslash before a line break continues the string; any other character stands for itself.
+            return "" if ch in "\r\n" else ESCAPES.get(ch, ch)
+        digits = r"x([0-9a-fA-F]{2})" if ch == "x" else r"u(?:([0-9a-fA-F]{4})|\{([0-9a-fA-F]+)\})"
+        m = re.compile(digits).match(self.text, self.i + 1)
+        code = int(next(g for g in m.groups() if g), 16) if m else None
+        if code is None or code > 0x10FFFF:
+            self.fail("a string escape")
+        self.i = m.end()
+        return chr(code)
 
     def arr(self):
         self.i += 1
@@ -337,7 +366,7 @@ def story_steps(page):
 
 
 def check_page(page, tables, spec_dir):
-    """Check story steps and spec links against the generated tables."""
+    """Check the page's stations, stories, example artifacts and spec links against the generated tables."""
     errors = []
     keys = {key for key, _, _, _ in tables}
     ids = {key: {row[0] for row in rows} for key, _, rows, _ in tables}
@@ -357,6 +386,7 @@ def check_page(page, tables, spec_dir):
                 errors.append(f"station '{name}' shows table '{tk}', which does not exist")
         shown[name] = [tk for tk in tabs if tk in keys]
 
+    steps = story_steps(page)
     stories = js_const(page, "ISS")
     examples = js_const(page, "EXS", refs=True)
     if not isinstance(examples, list):
@@ -366,12 +396,15 @@ def check_page(page, tables, spec_dir):
         errors.append(f"EXS has {len(examples)} entries; expected {len(stories) + 1} (the tour, then one per story)")
     for k, story in enumerate(stories):
         ex = examples[k + 1] if k + 1 < len(examples) else None
+        if ex is not None and not isinstance(ex, list):
+            raise BuildError(f"index.html: EXS[{k + 1}] is not a list; update check_page")
         if ex is not None and len(ex) != len(story.get("steps", [])):
             errors.append(f"EXS[{k + 1}] has {len(ex)} example artifacts but story '{story.get('title')}' has {len(story.get('steps', []))} steps; they pair by position")
-    steps = story_steps(page)
     for step in steps:
         if not isinstance(step, dict) or not isinstance(step.get("m", []), list):
             raise BuildError(f"index.html: story step {str(step)[:40]} is not an object with an m list; update check_page")
+        if not isinstance(step.get("at"), str) or not all(isinstance(i, str) for i in step.get("m") or []):
+            raise BuildError(f"index.html: story step {str(step)[:40]} needs text in at and in every m entry; update check_page")
     lit = [s for s in steps if s.get("m")]
     if not lit:
         raise BuildError("index.html: found no story steps with m:[...]; the story format changed, update check_page")
@@ -413,8 +446,8 @@ def write_atomic(path, text):
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".index-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
-            os.fchmod(handle.fileno(), mode)
             handle.write(text)
+        os.chmod(tmp, mode)  # not os.fchmod, which Windows lacks before Python 3.13
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
@@ -426,9 +459,10 @@ def run(root, check, tables=None):
     tables = TABLES if tables is None else tables
     root = Path(root)
     page_path = root / "index.html"
-    page = page_path.read_text(encoding="utf-8")
+    page = read_text(page_path, newline="")  # keep a CRLF checkout's line endings
     built = build_tables(root / "spec", tables)
-    new = replace_block(page, render_block(built))
+    eol = "\r\n" if "\r\n" in page else "\n"
+    new = replace_block(page, render_block(built).replace("\n", eol))
     steps, links = check_page(new, built, root / "spec")
     rows = sum(len(r) for _, _, r, _ in built)
     if check:
@@ -449,7 +483,7 @@ def main(argv=None):
         sys.exit(2)
     try:
         print(run(ROOT, "--check" in args))
-    except BuildError as err:
+    except (BuildError, OSError) as err:
         print(err, file=sys.stderr)
         sys.exit(1)
 

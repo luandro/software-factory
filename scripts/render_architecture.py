@@ -10,10 +10,12 @@ Usage:
     python3 scripts/render_architecture.py --check    # fail if a committed file is stale
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 from architecture_to_mermaid import to_mermaid
+from build_index_rules import write_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "architecture" / "model.json"
@@ -230,7 +232,6 @@ def gen_ladder(m):
 
 
 def apply_blocks(text, blocks):
-    import re
     for name, content in blocks.items():
         pat = re.compile(rf"(<!-- BEGIN GENERATED:{name} -->)(.*?)(<!-- END GENERATED:{name} -->)", re.S)
         text = pat.sub(lambda mo: mo.group(1) + "\n" + content + "\n" + mo.group(3), text)
@@ -262,6 +263,9 @@ def check_markers(docs):
     seen, texts = set(), {}
     for p in docs:
         t = texts[p] = read_doc(p)
+        for n in re.findall(r"<!-- (?:BEGIN|END) GENERATED:(\S+) -->", t):
+            if n not in BLOCKS:
+                sys.exit(f"render_architecture: {p} has an unknown GENERATED block '{n}' (fix the name or add it to BLOCKS)")
         # A stray END marker counts too, so a block with only an END is reported.
         names = [n for n in BLOCKS if f"<!-- BEGIN GENERATED:{n} -->" in t or f"<!-- END GENERATED:{n} -->" in t]
         if not names:
@@ -305,10 +309,10 @@ def main():
         print("OK: map and doc blocks are current")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(svg, encoding="utf-8")
-    OUT_MERMAID.write_text(mermaid, encoding="utf-8")
-    for path, text in docs.items():
-        path.write_text(text, encoding="utf-8")
+    for path, text in ((OUT, svg), (OUT_MERMAID, mermaid), *docs.items()):
+        # Keep a CRLF checkout's line endings: the text was read with LF.
+        crlf = path.exists() and b"\r\n" in path.read_bytes()
+        write_atomic(path, text.replace("\n", "\r\n") if crlf else text)
     print(f"wrote {OUT.relative_to(ROOT)}, {OUT_MERMAID.name} and {len(docs)} doc block file(s)")
 
 

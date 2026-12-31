@@ -1,8 +1,10 @@
 """Tests for scripts/render_architecture.py document handling."""
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import render_architecture as r  # noqa: E402
@@ -80,6 +82,39 @@ class RenderDocsTest(unittest.TestCase):
 
     def test_duplicate_markers_fail(self):
         self.assertExits([self.doc(GOOD + "<!-- BEGIN GENERATED:loop -->\n")], "exactly one BEGIN")
+
+    def test_unknown_block_name_fails(self):
+        extra = "<!-- BEGIN GENERATED:laddr -->\nold\n<!-- END GENERATED:laddr -->\n"
+        self.assertExits([self.doc(GOOD + extra)], "unknown GENERATED block 'laddr'")
+
+    def test_failed_write_leaves_the_document_whole(self):
+        doc = self.doc(GOOD, "spec.md")
+        replace = os.replace
+
+        def fail_on_document(source, target):
+            if Path(target) == doc:
+                raise OSError("disk full")
+            replace(source, target)
+
+        with mock.patch("os.replace", side_effect=fail_on_document), self.assertRaises(OSError):
+            self.write_docs(doc, "new text")
+        self.assertEqual((self.dir / "map.svg").read_text(encoding="utf-8"), "svg")
+        self.assertEqual(doc.read_text(encoding="utf-8"), GOOD)
+
+    def test_write_keeps_the_line_endings_of_the_document(self):
+        doc = self.doc("", "spec.md")
+        doc.write_bytes(b"old\r\ntext\r\n")
+        self.write_docs(doc, "new\ntext\n")
+        self.assertEqual(doc.read_bytes(), b"new\r\ntext\r\n")
+
+    def write_docs(self, doc, text):
+        model = self.doc("{}", "model.json")
+        with mock.patch.multiple(r, ROOT=self.dir, MODEL=model, OUT=self.dir / "map.svg",
+                                 OUT_MERMAID=self.dir / "map.mmd", DOCS=[doc],
+                                 render=lambda m: "svg", to_mermaid=lambda m: "mmd",
+                                 render_docs=lambda m: {doc: text}), \
+                mock.patch.object(r.sys, "argv", ["render_architecture.py"]):
+            r.main()
 
 
 if __name__ == "__main__":
