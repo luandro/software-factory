@@ -85,7 +85,7 @@ M2-04 is dropped: [part 17](../spec/17-execution-environment.md) adopts rootless
 | [M0-07](archive/plan-issues/M0-07-credential-broker-and-egress-proxy.md) | Credential broker and egress proxy | [part 17](../spec/17-execution-environment.md) | `EX1`, `EX2`, `EX6`, `EX7`, `EX8`, `EX9` | M0-05 | M |
 | [M0-08](archive/plan-issues/M0-08-component-index-and-conformance-harness.md) | Component index and conformance harness | [part 11](../spec/11-ledger.md) | needs fixture | M0-01, M0-03 | S |
 | [M0-09](archive/plan-issues/M0-09-role-definitions.md) | Role definitions | [part 13](../spec/13-model-registry-and-provider-cron.md) | `MR12` | M0-03 | S |
-| [M0-10](archive/plan-issues/M0-10-settings-in-target-repositories.md) | Settings in target repositories (deferred, not part of the M0 gate) | [part 12](../spec/12-policy-file.md) | `PO9`–`PO16`, `RP1` | M0-03, M0-04 | M |
+| [M0-10](archive/plan-issues/M0-10-settings-in-target-repositories.md) | Settings in target repositories (deferred, not part of the M0 gate) | [part 12](../spec/12-policy-file.md) | `PO9`–`PO22`, `EX22`–`EX24`, `RP1` | M0-03, M0-04, M0-05 | M |
 
 Note: `M0-01` is being prototyped in parallel on branch `m0-ledger-spike` in `transistir/factory-runtime` (`crates/ledger`, `crates/factory-cli`).
 

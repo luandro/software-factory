@@ -60,12 +60,12 @@ Every external action is one intent record, written before the call:
 | `effect_id`, `kind` | Identity and kind: candidate push, PR create or update, comment, label, merge, revert |
 | `operation_id`, `attempt`, `retry_of` | The one effect on one target this intent performs (never only its kind), its attempt number, and the failed or cancelled intent it retries, if any |
 | `idempotency_key` | Identifies one attempt of the operation: derived from `operation_id` and `attempt` (the first attempt is 1, each new attempt adds one, and an operation never has two intents with the same attempt). A resend of the same intent keeps it; a new attempt gets a new one |
-| Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, and the grant it uses |
+| Bindings | Exact inputs: candidate commit, base commit, spec hash, policy version, the settings commit and host file hash ([part 12](12-policy-file.md#configuration-contract)), and the grant it uses |
 | `preconditions` | What must still hold at the destination, for example "main is still at this commit" |
 | `state` | held, authorized, sent, done, failed, unknown, reconciled, cancelled; done, failed and cancelled are final |
 | `destination_ref` | The destination's own id for the operation, once known |
 
-Any change to an input or authorization invalidates the intent. An intent whose recheck fails becomes held (a resend goes back to reconciled) and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
+Any change to an input or authorization invalidates the intent, except that a change to the settings or the host file does so only when the action no longer meets the settings in force ([part 17](17-execution-environment.md)). An intent whose recheck fails becomes held (a resend goes back to reconciled) and is never sent without a fresh recheck. Only the destination's answer moves an intent to done or failed; a timeout, lost reply or crash makes it unknown.
 
 **Retries of an effect.** GitHub takes no idempotency key, so after a lost reply the factory reads GitHub before it does anything else. It sends again only when the read proves the effect is absent and a fresh recheck passes, and only once; every other doubt goes to the owner (owner, 2026-12-22). Each kind is proved like this:
 
@@ -144,7 +144,7 @@ Never asked. People read it through the digest and dashboards.
 
 ## Failure and recovery
 
-Crash: restart from the database; reconcile open intents; resume tasks from checkpoints. Corruption: restore from backup, then reconcile every effect since the backup from GitHub and Sentry (merges, PRs, comments, labels, reverts) before any dispatch or new effect resumes; watch windows that overlapped the gap are unobserved ([part 10](10-watch.md)). A restored ledger may have lost a demotion, a failed confirmation or a withdrawn grant, so it never brings authority back: the restore records `ledger.restored`, which ends every grant, every node's membership and trust ([part 20](20-nodes-and-council.md)), voids the fork-settings and connected-systems confirmations, returns every type to shadow and parks every issue that has a factory branch. The owner is asked once, with that list. Disk full: stop dispatching, page the person.
+Crash: restart from the database; reconcile open intents; resume tasks from checkpoints. Corruption: restore from backup, then reconcile every effect since the backup from GitHub and Sentry (merges, PRs, comments, labels, reverts) before any dispatch or new effect resumes; watch windows that overlapped the gap are unobserved ([part 10](10-watch.md)). A restored ledger may have lost a demotion, a failed confirmation or a withdrawn grant, so it never brings authority back: the restore records `ledger.restored`, which ends every grant, every node's membership and trust ([part 20](20-nodes-and-council.md)), voids the fork-settings, connected-systems and repository-settings confirmations, returns every type to shadow and parks every issue that has a factory branch. The owner is asked once, with that list. Disk full: stop dispatching, page the person.
 
 ## Dials
 
