@@ -63,7 +63,8 @@ the spec or the diagram, it is defined here. No acronyms.
   grant, and return to shadow at once after an attributed regression (reactivation: 2 fresh
   weeks, 10 new clean decisions, a fresh grant); features, vulnerabilities, security incidents, protected areas, diffs over
   150 lines and the factory's own safety code (policy, verifier, permits, merge) always need the owner.
-  Behind a release gate the owner approves what goes live instead (part 09).
+  Behind a release gate the owner approves what goes live instead of each other merge; everything
+  on the high-risk list, protected areas and safety code included, still asks before the merge (part 09).
 - **Never downgrade to hide a failure.** If no qualified model is free, the work waits; it does
   not settle for a weaker one.
 - **Evidence binds to the exact commit.** Checks and review carry the head SHA; any change to

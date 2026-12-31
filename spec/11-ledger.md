@@ -76,7 +76,7 @@ Any change to an input or authorization invalidates the intent, except that a ch
 | PR update, label | The PR or issue holds the intended values | Never proved: a person may have changed it back, so the owner is asked |
 | Comment | A comment by the factory carries this intent's `effect_id` in a hidden marker | Every page of the comments was read and none carries it |
 | Merge, revert merge | The PR is merged at the expected head | The PR is open at the expected head |
-| Preview or staging upload | The address serves the intended commit and content hash | The address answers and serves another commit, or none |
+| Preview or staging upload | The address of this commit serves its content hash | The address answers that it holds nothing; each commit has its own address, so a late upload never replaces another commit |
 
 Every attempt gets a branch name of its own that is never used again, and one attempt has one PR create intent, so an earlier attempt's PR cannot stand in for a new one. A revert is two intents, a push and a PR create, each proved on its own. Anything else, for example a branch at a third commit, means the read cannot tell. After a change of lead, no intent is sent or resent, and no read proves an effect absent, until the wait in [part 20](20-nodes-and-council.md) is over, because an earlier lead could still send before that. An intent moves only as this table says:
 

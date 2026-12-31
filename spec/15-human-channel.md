@@ -77,7 +77,7 @@ Every merge and publish approval is one card that can be judged on a phone in un
 
 1. **Recommendation** in one sentence, and why this needs the owner.
 2. **What changes** for a person who uses the product, in plain words.
-3. **Proof:** which test failed before and passes now, the result of the whole suite, and what the reviewers found.
+3. **Proof:** for a bug, which test failed before and passes now; for a feature, its acceptance tests; for a migration, the check its spec names; for maintenance, that behaviour did not change. Then the result of the whole suite and what the reviewers found.
 4. **Look:** screenshots of each changed screen, before and after, and a short video when steps or movement changed.
 5. **Try it:** a link to a preview or to staging that serves this exact commit, with the steps to try. When there is none, the card says so and why.
 6. **Check yourself:** what the factory could not check. Never left out: "nothing" is written when it is nothing.
