@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build_index_rules as b  # noqa: E402
@@ -347,6 +348,85 @@ class BuildIndexRulesTest(unittest.TestCase):
     def test_example_artifacts_must_match_story_steps(self):
         self.mutate("index.html", "[STX.src,", "[")
         self.assertFails("EXS\\[1\\] has 2 example artifacts")
+
+    def test_cli_reports_a_missing_or_undecodable_file_without_a_traceback(self):
+        (self.root / "index.html").unlink()
+        code, _, err = self.run_cli("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("index.html", err)
+        (self.root / "index.html").write_bytes(b"\xff not utf-8")
+        code, _, err = self.run_cli("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("utf-8", err)
+
+    def test_story_list_that_is_not_a_list_fails_cleanly(self):
+        page = self.read("index.html")
+        start = page.index("const ISS=") + len("const ISS=")
+        end = page.index("]}];", start) + len("]}]")
+        self.write("index.html", page[:start] + "5" + page[end:])
+        self.assertFails("const ISS is not a non-empty list of stories")
+
+    def test_story_that_is_not_an_object_fails_cleanly(self):
+        self.mutate("index.html", "const ISS=[", "const ISS=['oops',")
+        self.assertFails("has no steps list")
+
+    def test_example_entry_that_is_not_a_list_fails_cleanly(self):
+        self.mutate("index.html", "const EXS=[null,[STX.src,{{h:['t','x'],b:[]}},null]];".replace("{{", "{").replace("}}", "}"),
+                    "const EXS=[null,5];")
+        self.assertFails(r"EXS\[1\] is not a list")
+
+    def test_example_list_must_have_one_entry_per_story_plus_the_tour(self):
+        self.mutate("index.html", "const EXS=[null,", "const EXS=[null,null,")
+        self.assertFails("EXS has 3 entries; expected 2")
+
+    def test_table_wider_than_three_columns_says_so(self):
+        self.write("spec/07-build.md", "## Decision rules\n\n| Id | If | Then | Why |\n|-|-|-|-|\n| B1 | a | b | c |\n")
+        with self.assertRaises(b.BuildError) as caught:
+            self.run_build()
+        self.assertIn("row B1 has 4 cells; at most 3 fit", str(caught.exception))
+        self.assertNotIn("but the header has", str(caught.exception))
+
+    def test_duplicate_id_after_a_short_row_is_reported(self):
+        self.mutate("spec/07-build.md", "| B1 | Mechanical change | Script |", "| B1 | short |\n| B1 | Mechanical change | Script |")
+        self.assertFails("B1 appears twice")
+
+    def test_row_with_empty_id_cell_fails(self):
+        self.mutate("spec/02-triage.md", "| TR1 |", "|  |")
+        self.assertFails("row without a rule id")
+
+    def test_rule_table_is_detected_by_its_first_id_alone(self):
+        # "Key" is not an accepted header name, so only the id in the first row marks this as a rule table.
+        self.write("spec/03-pool.md", "## Dispatch rules\n\n| Key | If | Then |\n| --- | --- | --- |\n| D1 | a | b |\n")
+        self.assertFails("not listed in TABLES")
+
+    def test_reference_that_starts_like_a_keyword_is_read_whole(self):
+        self.assertEqual(b.JsParser("[nullable,true.x,null]", refs=True).value(),
+                         [{"ref": "nullable"}, {"ref": "true.x"}, None])
+
+    def test_string_escapes_are_decoded_as_javascript_does(self):
+        self.assertEqual(b.JsParser(r"'a\nb\t\x41\u0042\u{43}\'\q'").value(), "a\nb\tABC'q")
+        with self.assertRaisesRegex(b.BuildError, "escape"):
+            b.JsParser(r"'\u00'").value()
+
+    def test_backtick_strings_are_read_and_expressions_rejected(self):
+        self.assertEqual(b.JsParser("\x60plain\x60").value(), "plain")
+        with self.assertRaisesRegex(b.BuildError, "template string"):
+            b.JsParser("\x60a ${x}\x60").value()
+
+    def test_crlf_page_keeps_its_line_endings(self):
+        path = self.root / "index.html"
+        path.write_bytes(PAGE.replace("\n", "\r\n").encode("utf-8"))
+        self.run_build()
+        data = path.read_bytes()
+        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+        self.assertIn("OK", self.run_build(check=True))
+
+    def test_write_works_without_fchmod(self):
+        page = self.root / "index.html"
+        page.chmod(0o640)
+        with mock.patch.object(b.os, "fchmod", create=True, side_effect=AttributeError("no fchmod")):
+            self.run_build()
+        self.assertEqual(page.stat().st_mode & 0o777, 0o640)
 
 
 if __name__ == "__main__":
