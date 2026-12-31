@@ -17,7 +17,7 @@ The policy file holds every dial and the values the rule tables read in one vers
 
 ## Where settings live
 
-> **Not built yet.** Until M0-10 is built ([development plan](../docs/development-plan.md)), the factory repository's single `policy/factory.toml` and the profiles beside it stay in force. No repository adds a `.factory/` folder before then, and a repository without one is not out of order.
+> **Not built yet.** Until M0-10 is built ([development plan](../docs/development-plan.md)), the factory repository's single `policy/factory.toml` and its profiles stay in force, and there is no host file. No repository adds a `.factory/` folder before then, and a repository without one is not out of order.
 
 Settings live next to what they describe, so a new repository joins by adding one folder to itself, and another organisation runs the factory with no repository of settings to keep in step.
 

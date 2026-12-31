@@ -20,6 +20,8 @@ The execution environment runs every worker in an isolated sandbox with no push 
 
 ## Permit gate
 
+> **Not built yet.** Until M0-10 is built, the recheck in step 5 and the eligibility check below read the factory repository's `policy/factory.toml` and its profiles. The host file, `.factory/` and the owner's acceptance of `.factory/` settings count only from then on ([part 12](12-policy-file.md#where-settings-live)). Every other check applies now.
+
 1. Check the action is the current decision and the task is dispatchable.
 2. Check action-specific authority and that bindings (candidate commit, base commit, spec hash, policy version, the settings of [part 12](12-policy-file.md#where-settings-live), grant; [part 11](11-ledger.md)) are current. For a push to the fork, a pull request, a comment or a label, the base commit is current while it is still on the target branch: these change nothing there, so newer commits on it do not hold them (proposed 2026-12-22). Only a merge needs the newest commit ([part 09](09-merge-router-and-queue.md)).
 3. Check plan quota and reservations (the issue's budget, or the evaluation allowance for an evaluation job), and the owner fence.

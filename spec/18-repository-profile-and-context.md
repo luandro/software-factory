@@ -7,7 +7,7 @@ The repository profile is what makes the factory general: everything specific to
 - **Owns:** the facts about each repository that routers and workers need, the curated context each worker receives, and reflection after merge.
 - **Does not own:** policy ([part 12](12-policy-file.md)); the profile describes, the policy decides.
 
-> **Not built yet.** Until M0-10 is built ([development plan](../docs/development-plan.md)), the factory repository's single `policy/factory.toml` and the profiles beside it stay in force. No repository adds a `.factory/` folder before then, and a repository without one is not out of order.
+> **Not built yet.** Until M0-10 is built ([development plan](../docs/development-plan.md)), the factory repository's single `policy/factory.toml` and its profiles stay in force, and there is no host file. No repository adds a `.factory/` folder before then, and a repository without one is not out of order.
 
 ## Profile contents
 
