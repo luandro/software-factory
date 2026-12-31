@@ -291,10 +291,10 @@ class JsParser:
         """The text one backslash escape stands for."""
         ch = self.text[self.i + 1]
         if ch not in "xu":
-            self.i += 2
+            self.i += 3 if self.text.startswith("\r\n", self.i + 1) else 2
             # A backslash before a line break continues the string; any other character stands for itself.
             return "" if ch in "\r\n" else ESCAPES.get(ch, ch)
-        digits = r"x([0-9a-fA-F]{2})" if ch == "x" else r"u(?:([0-9a-fA-F]{4})|\{([0-9a-fA-F]{1,6})\})"
+        digits = r"x([0-9a-fA-F]{2})" if ch == "x" else r"u(?:([0-9a-fA-F]{4})|\{([0-9a-fA-F]+)\})"
         m = re.compile(digits).match(self.text, self.i + 1)
         code = int(next(g for g in m.groups() if g), 16) if m else None
         if code is None or code > 0x10FFFF:
@@ -403,6 +403,8 @@ def check_page(page, tables, spec_dir):
     for step in steps:
         if not isinstance(step, dict) or not isinstance(step.get("m", []), list):
             raise BuildError(f"index.html: story step {str(step)[:40]} is not an object with an m list; update check_page")
+        if not isinstance(step.get("at"), str) or not all(isinstance(i, str) for i in step.get("m") or []):
+            raise BuildError(f"index.html: story step {str(step)[:40]} needs text in at and in every m entry; update check_page")
     lit = [s for s in steps if s.get("m")]
     if not lit:
         raise BuildError("index.html: found no story steps with m:[...]; the story format changed, update check_page")
