@@ -406,7 +406,7 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}
 <section class="dpane" data-p="compare" id="dp-compare" role="tabpanel" aria-labelledby="dt-compare" tabindex="0"><h2>The five stories, side by side</h2><div class="scroll"><table class="rep" id="rep"></table></div><p class="note">Illustrative numbers, chosen to show how the rules behave.</p></section>
 <section class="dpane" data-p="rules" id="dp-rules" role="tabpanel" aria-labelledby="dt-rules" tabindex="0"><h2>Every router's rule table</h2><p class="note">Routers are rules, not models. Each table below says how it is walked: a router takes the first matching row, acts, and walks again; the classifier walks once per output; the build checks and the pool order keys are not routers. The tables are generated from spec/, which is where a rule is changed and which wins on any difference; the policy file holds the values the rules read, such as thresholds and limits, and a checked copy of the rows.</p><div class="cards" id="cards"></div></section>
 </div></aside>
-<div class="gpop float" id="gpop" role="dialog" aria-labelledby="gptitle" tabindex="-1" hidden></div>
+<div class="gpop float" id="gpop" role="dialog" aria-modal="true" aria-labelledby="gptitle" tabindex="-1" hidden></div>
 <dialog class="dlg" id="dlg"><div class="in" id="dlgin"></div></dialog>
 
 <script>
